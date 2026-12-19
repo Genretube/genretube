@@ -1,0 +1,105 @@
+<p align="center"><img src="images/icon-192.png" width="88" alt="Genretube icon"></p>
+
+<h1 align="center">Genretube</h1>
+
+<p align="center"><b>YouTube, without the slop.</b><br>
+Follow what you're into, not an algorithm.</p>
+
+<p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
+
+<p align="center">
+<img src="images/app-home.webp" width="250" alt="Home">&nbsp;
+<img src="images/app-genres.webp" width="250" alt="Genres">&nbsp;
+<img src="images/app-history.webp" width="250" alt="The History genre">
+</p>
+
+## YouTube is drowning in slop
+
+You open YouTube for one good video and get a wall of thumbnails with red arrows and shocked faces. Many of them come from content farms: faceless channels that pump out the same video every day with an AI voice and a recycled script. The rest of the screen is Shorts, built to keep your thumb moving, not to show you anything. An hour later you've watched forty clips and can't remember one.
+
+The good creators are still there. The historians, the engineers, the essayists, the people who spend months on a single video. YouTube just stopped putting them in front of you.
+
+## Genretube makes it worth watching again
+
+Genretube is a different way into YouTube. Every creator is checked before they get in, and the ones that pass are sorted into genres you actually care about. You don't follow a feed tuned to keep you scrolling. You follow your interests.
+
+- **21 genres, about 200 sub-genres.** History, Science, Computing, Video Essays, Engineering, Music, Food, Cars, Money, Plants and gardening and more, down to Cold War, Bonsai, Game design or Personal finance.
+- **Over 1,400 creators and close to 30,000 videos to start with,** all checked for slop. That's only the head start: as you browse, Genretube keeps finding new creators on YouTube and runs the same check on each one before they show up in your genres.
+- **Long videos first.** Home is built around videos worth sitting down for. Shorts stay in their own corner, with a limit you choose.
+- **Follow genres, not just people.** Pick History and you get the best of history on YouTube, including creators you've never heard of.
+
+Less scrolling, more watching. It's built to give you your attention span back.
+
+## Features
+
+### The slop check
+Every creator is checked before they show up. The check reads their recent uploads and looks for the signs: AI-made voices and scripts, YouTube's own "Made with AI" labels, content farms, re-uploads, clickbait titles and channels made to farm kids' views. Good signs, like viewers of that genre actually liking the videos, take points off. Too many points and the channel is left out. Nothing is hidden quietly: a channel that doesn't pass is marked "Likely slop", always with the reasons.
+
+### Paths
+Watching a video about the early Middle Ages? Paths lays out what comes before and after it: the first cities, 19th-century Europe, the Cold War. It works through time, from beginner to advanced, or across places, so one good video turns into a whole evening of learning instead of a random next click.
+
+### Read
+Under the player, Read pulls up the Wikipedia articles on the people, places and ideas the video talks about. Pause, read a little, go back. It's the closest thing to a study guide YouTube has ever had.
+
+### Make your own genres
+Like a playlist, but for creators. Name a genre, search any creator on YouTube and add them. Suggestions appear as you go, based on who you picked. Split it into sub-genres, drag creators between them, and it shows up on your Home and in your Feed. Only you see it.
+
+### Ads and sponsors, skipped
+No YouTube ads. Sponsor segments inside the video skip themselves with SponsorBlock, so "this video is sponsored by" is gone too.
+
+### Clearer titles
+Turn on DeArrow and clickbait titles and thumbnails are swapped for honest ones written by the community. "YOU WON'T BELIEVE WHAT THIS BRIDGE DID" becomes "How engineers stopped a bridge from swaying".
+
+### Shorts, on your terms
+The Feed shows a few Shorts between longer videos, up to a daily limit you set. When they're used up, that's it for today. No bottomless scroll.
+
+### Watch together
+Share a code with a friend and watch the same video at the same time, each on your own phone. Play, pause and skip stay in sync.
+
+## Everything you use on YouTube is still here
+
+Genretube takes the slop out, not the features. The things you already rely on work the way you expect.
+
+- Watch in up to 4K, with chapters, captions and playback speed
+- Picture-in-picture and background play, with the screen off
+- Live streams
+- Search with suggestions, across videos and channels
+- Channel pages with Videos, Shorts, Live and Playlists
+- Follow channels without signing in, and get their new videos on Home and in Following
+- Bring your YouTube subscriptions over in one go, if you want to: each one gets checked and sorted into a genre
+- Comments, descriptions and dislike counts
+- Up next, Play next and loop
+- Playlists, saved videos and your watch history
+- Transcripts, and translated captions
+
+### And a few extras
+
+- Sleep timer, including "stop at the end of this video"
+- Voice boost for clearer speech, and skip silences
+- Notes on any video
+- Your stats: how much you've watched
+- Export all your data, and take it with you
+
+## Privacy
+
+There is no Genretube account and no tracking. Your history, genres and settings stay on your phone. The app talks to YouTube directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike and Wikipedia for the features above. Signing in to YouTube is optional and only used to bring your subscriptions over.
+
+Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.html)
+
+## Install
+
+1. On your Android phone (Android 7 or newer), tap **[Download for Android](https://github.com/Genretube/genretube/releases/latest/download/genretube.apk)**.
+2. Open the downloaded file. Android asks once to allow installs from your browser: allow it.
+3. Open Genretube and pick a few genres.
+
+Genretube isn't on the Play Store, so Play Protect may show a warning the first time. New versions arrive inside the app: you get a note, tap it, and Android installs the update.
+
+## This repository
+
+It holds the releases and `gt-verdicts.json`, the list of checked creators the app refreshes once a day.
+
+## License
+
+Free to use and to share unchanged. See [LICENSE.md](LICENSE.md).
+
+Not affiliated with YouTube or Google. YouTube is a trademark of Google LLC. Videos, thumbnails and channel names belong to their creators.

@@ -1,0 +1,26 @@
+# Copies the creator list from the private build repo once a day.
+name: Update creator list
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_READ }}
+          SRC: ${{ secrets.PRIVATE_REPO }}
+        run: |
+          gh api repos/$SRC/contents/release-data/gt-verdicts.json -H "Accept: application/vnd.github.raw" > gt-verdicts.json
+      - name: Commit if changed
+        run: |
+          python3 -c "import json;json.load(open('gt-verdicts.json'))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gt-verdicts.json
+          git diff --cached --quiet || (git commit -m "Update creator list" && git push)
