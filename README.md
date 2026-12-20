@@ -3,6 +3,7 @@
 <h1 align="center">Genretube</h1>
 
 <p align="center"><b>YouTube and YouTube Music, without the slop.</b><br>
+A free YouTube alternative and YouTube Music alternative for Android.<br>
 Follow what you're into, not an algorithm.</p>
 
 <p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
@@ -103,7 +104,9 @@ Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.
 2. Open the downloaded file. Android asks once to allow installs from your browser: allow it.
 3. Open Genretube and pick a few genres. Music is the note at the top.
 
-Genretube isn't on the Play Store, so Play Protect may show a warning the first time. New versions arrive inside the app: you get a note, tap it, and Android installs the update.
+Genretube isn't on the Play Store, so Play Protect may show a warning the first time. New versions arrive inside the app: you get a note, tap it, and Android installs the update. If you use Obtainium, add `https://github.com/Genretube/genretube` and it picks up new releases too.
+
+If Genretube is useful to you, a star on this repository helps other people find it.
 
 ## This repository
 
