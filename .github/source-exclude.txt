@@ -1,0 +1,15 @@
+app/tools
+app/old.html
+app/player.old.js
+app/player.v2.js
+app/player.r5.js
+app/server.r5.py
+app/app.r5.css
+catalog/seeds
+catalog/cache
+catalog/grow
+catalog/audit.txt
+catalog/fixes2.txt
+catalog/label-sweep.log
+catalog/words171.txt
+catalog/grow-daily.cmd

@@ -3,7 +3,7 @@
 <h1 align="center">Genretube</h1>
 
 <p align="center"><b>YouTube and YouTube Music, without the slop.</b><br>
-A free YouTube alternative and YouTube Music alternative for Android.<br>
+A free, open-source YouTube alternative and YouTube Music alternative for Android.<br>
 Follow what you're into, not an algorithm.</p>
 
 <p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
@@ -94,7 +94,7 @@ Genretube takes the slop out, not the features. The things you already rely on w
 
 ## Privacy
 
-There is no Genretube account and no tracking. Your history, genres, music library, downloads and settings stay on your phone. The app talks to YouTube and YouTube Music directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike, Wikipedia and LRCLIB for the features above. Signing in to YouTube is optional. It brings your subscriptions over, and adds your plays to your YouTube Music history only if you turn that on. ListenBrainz is only used if you connect it.
+There is no Genretube account and no tracking, and the code is here for anyone to check. Your history, genres, music library, downloads and settings stay on your phone. The app talks to YouTube and YouTube Music directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike, Wikipedia and LRCLIB for the features above. Signing in to YouTube is optional. It brings your subscriptions over, and adds your plays to your YouTube Music history only if you turn that on. ListenBrainz is only used if you connect it.
 
 Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.html)
 
@@ -108,12 +108,36 @@ Genretube isn't on the Play Store, so Play Protect may show a warning the first 
 
 If Genretube is useful to you, a star on this repository helps other people find it.
 
-## This repository
+## Source code
 
-It holds the releases and `gt-verdicts.json`, the list of checked creators the app refreshes once a day.
+Genretube is open source. Everything the app runs is in this repository:
+
+- `android/`: the Android app. A small Java shell around a WebView, plus the code that talks to YouTube and YouTube Music from the phone (`gt-native.js`, `gt-music.js`) and the slop check (`gt-judge.js`, `gt-slopscore.js`).
+- `app/`: the app's pages, scripts and styles.
+- `catalog/`: the tools that check creators and build the genres. Its [README](catalog/README.md) explains every slop rule.
+- `site/`: the website.
+- `gt-verdicts.json`: the list of checked creators the app refreshes once a day.
+
+The code here is copied from the development copy once a day.
+
+### Build it
+
+You need Android Studio (or JDK 17 and the Android SDK), Python 3 and a shell.
+
+```
+cd android
+sh sync-assets.sh
+./gradlew assembleDebug
+```
+
+The APK lands in `android/app/build/outputs/apk/debug/`. It is signed with your own key, so Android won't install it over the official app.
 
 ## License
 
-Free to use and to share unchanged. See [LICENSE.md](LICENSE.md).
+Genretube is free and open source under the [GNU General Public License v3.0](LICENSE). You can use it, read it, change it and share it. If you share a changed version, you must share its source code under the same licence.
+
+The licence doesn't cover the name Genretube or its icon. A changed version must use a different name and icon.
+
+Labels such as "Likely slop" are automated opinions based on public numbers and text, not statements of fact about any creator. The app always shows the reasons.
 
 Not affiliated with YouTube or Google. YouTube is a trademark of Google LLC. Videos, thumbnails and channel names belong to their creators.
