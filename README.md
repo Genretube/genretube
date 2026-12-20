@@ -2,22 +2,25 @@
 
 <h1 align="center">Genretube</h1>
 
-<p align="center"><b>YouTube, without the slop.</b><br>
+<p align="center"><b>YouTube and YouTube Music, without the slop.</b><br>
 Follow what you're into, not an algorithm.</p>
 
 <p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
 
 <p align="center">
-<img src="images/app-home.webp" width="250" alt="Home">&nbsp;
-<img src="images/app-genres.webp" width="250" alt="Genres">&nbsp;
-<img src="images/app-history.webp" width="250" alt="The History genre">
+<img src="images/app-home.webp" width="200" alt="Home">&nbsp;
+<img src="images/app-genres.webp" width="200" alt="Genres">&nbsp;
+<img src="images/music-np.webp" width="200" alt="Music: Now Playing">&nbsp;
+<img src="images/music-lyrics.webp" width="200" alt="Music: lyrics in time">
 </p>
 
 ## YouTube is drowning in slop
 
 You open YouTube for one good video and get a wall of thumbnails with red arrows and shocked faces. Many of them come from content farms: faceless channels that pump out the same video every day with an AI voice and a recycled script. The rest of the screen is Shorts, built to keep your thumb moving, not to show you anything. An hour later you've watched forty clips and can't remember one.
 
-The good creators are still there. The historians, the engineers, the essayists, the people who spend months on a single video. YouTube just stopped putting them in front of you.
+Music is no better. Search for a song and half the results are slowed and reverb edits, 8D versions, AI covers and two-hour jukeboxes, re-uploaded by someone who didn't make any of it.
+
+The good creators are still there. The historians, the engineers, the essayists, the people who spend months on a single video, and the artists whose real recordings are buried under the copies. YouTube just stopped putting them in front of you.
 
 ## Genretube makes it worth watching again
 
@@ -27,6 +30,7 @@ Genretube is a different way into YouTube. Every creator is checked before they 
 - **Over 1,400 creators and close to 30,000 videos to start with,** all checked for slop. That's only the head start: as you browse, Genretube keeps finding new creators on YouTube and runs the same check on each one before they show up in your genres.
 - **Long videos first.** Home is built around videos worth sitting down for. Shorts stay in their own corner, with a limit you choose.
 - **Follow genres, not just people.** Pick History and you get the best of history on YouTube, including creators you've never heard of.
+- **Music too.** Tap the note at the top and Genretube turns into a music app, with YouTube Music's songs, albums and artists and none of the re-uploads.
 
 Less scrolling, more watching. It's built to give you your attention span back.
 
@@ -34,6 +38,12 @@ Less scrolling, more watching. It's built to give you your attention span back.
 
 ### The slop check
 Every creator is checked before they show up. The check reads their recent uploads and looks for the signs: AI-made voices and scripts, YouTube's own "Made with AI" labels, content farms, re-uploads, clickbait titles and channels made to farm kids' views. Good signs, like viewers of that genre actually liking the videos, take points off. Too many points and the channel is left out. Nothing is hidden quietly: a channel that doesn't pass is marked "Likely slop", always with the reasons.
+
+### Music
+YouTube Music without the copies. Search, albums, artists, radio and a Now Playing screen that takes its colours from the album art. Slowed, 8D, AI covers and jukebox re-uploads are left out of search, albums and radio, and one line tells you how many were left out if you want to see them. Lyrics follow the song, with an English line under songs in other languages. Switch any song to its official video and back, right where you were. Your plays stay on your phone, or go to ListenBrainz or your YouTube Music history if you turn it on.
+
+### Downloads
+Download videos in up to 4K, with their captions and chapters, and songs or whole albums with their lyrics. They play with no connection, and a download that stops picks up where it left off.
 
 ### Paths
 Watching a video about the early Middle Ages? Paths lays out what comes before and after it: the first cities, 19th-century Europe, the Cold War. It works through time, from beginner to advanced, or across places, so one good video turns into a whole evening of learning instead of a random next click.
@@ -61,6 +71,7 @@ Share a code with a friend and watch the same video at the same time, each on yo
 Genretube takes the slop out, not the features. The things you already rely on work the way you expect.
 
 - Watch in up to 4K, with chapters, captions and playback speed
+- Download videos and songs to play offline
 - Picture-in-picture and background play, with the screen off
 - Live streams
 - Search with suggestions, across videos and channels
@@ -82,7 +93,7 @@ Genretube takes the slop out, not the features. The things you already rely on w
 
 ## Privacy
 
-There is no Genretube account and no tracking. Your history, genres and settings stay on your phone. The app talks to YouTube directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike and Wikipedia for the features above. Signing in to YouTube is optional and only used to bring your subscriptions over.
+There is no Genretube account and no tracking. Your history, genres, music library, downloads and settings stay on your phone. The app talks to YouTube and YouTube Music directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike, Wikipedia and LRCLIB for the features above. Signing in to YouTube is optional. It brings your subscriptions over, and adds your plays to your YouTube Music history only if you turn that on. ListenBrainz is only used if you connect it.
 
 Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.html)
 
@@ -90,7 +101,7 @@ Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.
 
 1. On your Android phone (Android 7 or newer), tap **[Download for Android](https://github.com/Genretube/genretube/releases/latest/download/genretube.apk)**.
 2. Open the downloaded file. Android asks once to allow installs from your browser: allow it.
-3. Open Genretube and pick a few genres.
+3. Open Genretube and pick a few genres. Music is the note at the top.
 
 Genretube isn't on the Play Store, so Play Protect may show a warning the first time. New versions arrive inside the app: you get a note, tap it, and Android installs the update.
 
