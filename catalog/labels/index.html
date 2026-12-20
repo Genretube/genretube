@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slop list</title>
+<style>
+:root{--bg:#0f0f0f;--s1:#1c1c1c;--s2:#272727;--ink:#f1f1f1;--mute:#aaa;--faint:#717171;--bad:#ff4e45;--ok:#3ea6ff;--un:#f2c94c;--f:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 var(--f);overflow-x:clip}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 16px 10px;border-bottom:1px solid var(--s2)}
+h1{font-size:18px;margin:0 0 4px;font-weight:500}
+.sub{color:var(--mute);font-size:12px;margin:0 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--s2);color:var(--ink);border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips button:focus-visible,.lab button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.state{margin-left:auto;color:var(--faint);font-size:12px;align-self:center}
+main{max-width:980px;margin:0 auto;padding:8px 16px 80px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px;border-radius:12px;margin:6px 0;background:var(--s1)}
+.r.cur{outline:2px solid #555}
+.nm{font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.nm:hover{text-decoration:underline}
+.meta{color:var(--faint);font-size:12px}
+.meta b{font-weight:500;color:var(--mute)}
+.meta .rej{color:var(--bad)}
+ul{margin:6px 0 0;padding:0 0 0 16px;color:var(--mute);font-size:13px}
+li{margin:1px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine{font-size:12px;color:var(--mute);margin-top:6px}
+.lab{display:flex;gap:6px;align-items:flex-start}
+.lab button{border:0;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer;background:var(--s2);color:var(--mute)}
+.lab button.sug{box-shadow:inset 0 0 0 1px #555}
+.lab button.on[data-v=S]{background:var(--bad);color:#fff}
+.lab button.on[data-v=G]{background:var(--ok);color:#000}
+.lab button.on[data-v=U]{background:var(--un);color:#000}
+.tag{display:inline-block;border-radius:4px;padding:0 5px;font-size:11px;margin-left:6px;vertical-align:1px}
+.tag.S{background:#4a1d1b;color:#ffb4ae}.tag.G{background:#13314a;color:#a8d6ff}.tag.U{background:#4a3d12;color:#ffe7a0}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+@media (max-width:640px){.r{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Slop list</h1>
+  <p class="sub">My guess is outlined. Tap Slop, Real or Unsure to set yours; it saves by itself. Keys: J and K move, S G U set, Enter opens the channel.</p>
+  <div class="chips" id="chips"></div>
+</header>
+<main id="list"><p class="empty">Loading…</p></main>
+<script>
+const NAMES={S:'Slop',G:'Real',U:'Unsure'};
+let rows=[],filt='dis',cur=0,saveT=0;
+const appSlop=r=>r.verdict==='rejected';
+const lab=r=>r.yours||r.mine;
+const F={
+  dis:{t:'Disagrees with the app',f:r=>r.verdict&&(lab(r)==='S')!==appSlop(r)&&lab(r)!=='U'},
+  todo:{t:'Not reviewed',f:r=>!r.yours},
+  S:{t:'Slop',f:r=>lab(r)==='S'},
+  U:{t:'Unsure',f:r=>lab(r)==='U'},
+  G:{t:'Real',f:r=>lab(r)==='G'},
+  all:{t:'All',f:()=>true},
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chURL=id=>'https://www.youtube.com/'+(id.startsWith('@')?id:'channel/'+id);
+function chips(){
+  const n=rows.filter(r=>r.yours).length;
+  document.getElementById('chips').innerHTML=Object.entries(F).map(([k,v])=>
+    `<button aria-pressed="${k===filt}" data-f="${k}">${v.t} ${rows.filter(v.f).length}</button>`).join('')+
+    `<span class="state" id="st">${n} of ${rows.length} reviewed</span>`;
+}
+function draw(){
+  chips();
+  const vis=rows.filter(F[filt].f);
+  cur=Math.min(cur,Math.max(vis.length-1,0));
+  document.getElementById('list').innerHTML=vis.length?vis.map((r,i)=>`
+  <article class="r${i===cur?' cur':''}" data-id="${esc(r.id)}">
+    <div>
+      <a class="nm" href="${chURL(r.id)}" target="_blank" rel="noopener">${esc(r.name)}</a>
+      <div class="meta">${r.verdict?`App: <b class="${appSlop(r)?'rej':''}">${appSlop(r)?'rejected':'passed'}</b>`:'Catalog handle'}${r.bad?` &nbsp; ${esc(r.bad)}`:''}</div>
+      ${r.titles&&r.titles.length?`<ul>${r.titles.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+      <div class="mine">My guess <span class="tag ${r.mine}">${NAMES[r.mine]}</span> ${esc(r.why)}</div>
+    </div>
+    <div class="lab">${['S','G','U'].map(v=>`<button data-v="${v}" class="${r.yours===v?'on':''}${r.mine===v?' sug':''}">${NAMES[v]}</button>`).join('')}</div>
+  </article>`).join(''):'<p class="empty">Nothing here.</p>';
+}
+function set(id,v){
+  const r=rows.find(x=>x.id===id); if(!r)return;
+  r.yours=r.yours===v?'':v;
+  draw(); save();
+}
+function save(){
+  clearTimeout(saveT);
+  document.getElementById('st').textContent='Saving…';
+  saveT=setTimeout(async()=>{
+    try{
+      const o={}; rows.forEach(r=>o[r.id]=r.yours||'');
+      const j=await (await fetch('/slop-labels/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})).json();
+      document.getElementById('st').textContent=j.ok?`${j.reviewed} of ${rows.length} reviewed, saved`:'Not saved: '+j.error;
+    }catch(e){document.getElementById('st').textContent='Not saved: is the server running?'}
+  },300);
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'); if(f){filt=f.dataset.f;cur=0;draw();return}
+  const b=e.target.closest('.lab button'); if(b){cur=[...document.querySelectorAll('.r')].indexOf(b.closest('.r'));set(b.closest('.r').dataset.id,b.dataset.v)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const els=[...document.querySelectorAll('.r')]; if(!els.length)return;
+  const k=e.key.toLowerCase();
+  if(k==='j'||k==='k'){cur=Math.max(0,Math.min(els.length-1,cur+(k==='j'?1:-1)));els.forEach((x,i)=>x.classList.toggle('cur',i===cur));els[cur].scrollIntoView({block:'center'});e.preventDefault()}
+  else if('sgu'.includes(k)&&k.length===1){const id=els[cur].dataset.id;const keep=filt;set(id,k.toUpperCase());if(keep==='todo'||keep==='dis')draw()}
+  else if(k==='enter'){window.open(els[cur].querySelector('.nm').href,'_blank','noopener')}
+});
+fetch('/slop-labels/labels.json').then(r=>r.json()).then(j=>{rows=j;draw()});
+</script>
+</body>
+</html>

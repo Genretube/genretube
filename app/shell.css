@@ -1,0 +1,83 @@
+/* One look for every page: Home's top bar, tab bar, column width, heading sizes and scrollbar.
+   Copied from Home's app.css (the approved page). Scoped to #gtbar / #gttb so page styles can't leak in or out. */
+html.gt-shell { scrollbar-color: #2a2a2a #000; }
+html.gt-shell { --bar: 48px; --m: 20px; }
+@media (max-width: 720px) { html.gt-shell { --bar: 41px; --m: 14px; } }
+
+/* the page's own bars stay in the page (their show/hide rules still apply) but are never seen */
+html.gt-shell header.top, html.gt-shell nav.tabbar { position: absolute !important; left: -9999px !important; top: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* Home's column: 1240px wide with 20px (14px on phones) margins */
+html.gt-shell .col { max-width: calc(1240px + 2 * var(--m)); padding-inline: var(--m); }
+
+/* Home's section headings */
+html.gt-shell .sh h2 { font-size: 18px; line-height: 23px; }
+html.gt-shell .sh p, html.gt-shell .sh .t p { font-size: 12.5px; line-height: 17px; }
+@media (max-width: 720px) { html.gt-shell .sh h2 { font-size: 17px; line-height: 22px; } }
+
+#gtbar { --g-ground: #000; --g-surface: #111; --g-raised: #2a2a2a; --g-text: #fff; --g-muted: #b4b4b4; --g-faint: #949494; --g-col: 1240px; --g-m: 20px; --g-bar: 48px;
+  position: sticky; top: 0; z-index: 50; background: var(--g-ground); border-bottom: 1px solid transparent; font: 400 12px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--g-text); -webkit-font-smoothing: antialiased; }
+#gtbar[hidden], #gttb[hidden] { display: none !important; }
+#gtbar *, #gttb * { box-sizing: border-box; }
+#gtbar a, #gttb a { color: inherit; text-decoration: none; }
+#gtbar .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#gtbar .in { width: min(var(--g-col), calc(100% - 2 * var(--g-m))); margin-inline: auto; height: var(--g-bar); display: flex; align-items: center; gap: 27px; }
+#gtbar svg.i, #gttb svg.i { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+#gtbar .wm { display: flex; align-items: center; gap: 8px; font: 600 15px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.02em; flex: 0 0 auto; }
+#gtbar .wm svg { width: 24px; height: 24px; }
+#gtbar .nav { display: flex; gap: 20px; }
+#gtbar .nav a { font: 600 12px/17px "Inter", system-ui, sans-serif; color: #bbb; padding: 15px 0; transition: color .15s; }
+#gtbar .nav a:hover, #gtbar .nav a[aria-current="page"] { color: #fff; }
+#gtbar .srch { margin-left: auto; display: flex; align-items: center; gap: 7px; height: 31px; width: 289px; padding: 0 7px 0 10px; border-radius: 849px; background: var(--g-surface); color: var(--g-faint); transition: background .15s, box-shadow .15s; }
+#gtbar .srch label { display: flex; align-items: center; gap: 7px; flex: 1 1 0%; min-width: 0; height: 100%; }
+#gtbar .srch input { flex: 1 1 0%; min-width: 0; background: none; border: 0; color: var(--g-text); font: inherit; outline: none; }
+#gtbar .srch:focus-within { box-shadow: 0 0 0 1px #3a3a3a; }
+#gtbar .srch kbd { font: 500 11px/15px "Inter", system-ui, sans-serif; color: var(--g-muted); background: var(--g-raised); border-radius: 5px; padding: 0 6px; }
+#gtbar .me { width: 27px; height: 27px; border-radius: 50%; background: var(--g-raised); display: grid; place-items: center; color: var(--g-muted); flex: 0 0 auto; }
+#gtbar .me svg.i { width: 15px; height: 15px; }
+#gtbar .ib { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; transition: background .15s; }
+#gtbar .mob { display: none; }
+#gttb { display: none; }
+@media (max-width: 1100px) { #gtbar .srch { width: 204px; } }
+@media (max-width: 1000px) and (min-width: 721px) {
+  #gtbar .in { gap: 17px; } #gtbar .nav { gap: 15px; }
+  #gtbar .srch { width: auto; flex: 1 1 119px; min-width: 102px; max-width: 255px; } #gtbar .srch kbd { display: none; } }
+@media (max-width: 720px) {
+  #gtbar { --g-m: 14px; --g-bar: 41px; }
+  #gtbar .in { gap: 7px; }
+  #gtbar .nav, #gtbar .srch, #gtbar .me { display: none; }
+  #gtbar .mob { display: flex; margin-left: auto; gap: 0; margin-right: -7px; }
+  #gtbar .mob .mav span { width: 27px; height: 27px; border-radius: 50%; background: var(--g-raised); display: grid; place-items: center; color: #d6d6d6; }
+  #gtbar .mob .mav svg.i { width: 15px; height: 15px; }
+  #gtbar .mob .mav[aria-current="page"] span { background: #fff; color: #000; }
+  #gttb { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #000; border-top: 1px solid #1a1a1a; height: calc(51px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); font-family: "Inter", system-ui, sans-serif; }
+  #gttb a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5px; font: 500 11px/14px "Inter", system-ui, sans-serif; color: #949494; }
+  #gttb a[aria-current="page"] { color: #fff; }
+  #gttb svg.i { width: 20px; height: 20px; }
+}
+@media (hover: hover) { #gtbar .ib:hover { background: #1c1c1c; } #gtbar .srch:hover { background: #1a1a1a; } }
+
+/* Watch's player seek bar is also called .bar: its rules (18.5px / 15.5px tall, flex, pointer) must not reach this bar */
+#gtbar.bar { left: auto; right: auto; bottom: auto; height: auto; display: block; align-items: normal; touch-action: auto; cursor: auto; transition: none; opacity: 1; flex-shrink: 0; }
+.st-g { scroll-margin-top: calc(var(--bar) + 20px); }
+
+/* label for channels on the reviewed list that are not blocked: a warning, or state media (gt-store.js gtFlagHTML) */
+.gtflag{display:flex;gap:10px;align-items:baseline;margin:12px 0 0;padding:10px 12px;border:1px solid #2a2a2a;border-radius:12px;background:#111;font:400 13px/18px Inter,system-ui,sans-serif;color:#b4b4b4;text-align:left}
+.gtflag b{flex:none;font-weight:600;color:#e8b04a}
+.gtflag.st b{color:#fff}
+.gtflag a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+
+/* bigger places to tap, same look: an invisible margin around small controls brings them near 44px
+   (the slop mark, the Up next menu, chips and the seek bar) */
+.cvd,.mo,.chip{position:relative}
+.cvd::after,.mo::after{content:'';position:absolute;inset:-10px}
+.chip::after{content:'';position:absolute;inset:-8px -2px}
+#bar::after{content:'';position:absolute;left:0;right:0;top:-12px;bottom:-6px}
+
+/* Video | Music: the same switch Music has, so either side is one tap from the other */
+.vmp{display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;height:30px;padding:3px;border-radius:99px;background:#1c1c1f;margin-right:8px;font-size:12.5px;font-weight:600;letter-spacing:-.01em;position:relative;align-self:center}
+.vmp::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:#fff;transition:transform .4s cubic-bezier(.34,1.32,.5,1)}
+.vmp span{position:relative;z-index:1;height:24px;padding:0 11px;display:grid;place-items:center;color:rgba(235,235,245,.62);transition:color .3s}
+.vmp span.on{color:#000}
+.vmp.go::before{transform:translateX(100%)}
+.vmp.go span.on{color:rgba(235,235,245,.62)}.vmp.go span:last-child{color:#000}

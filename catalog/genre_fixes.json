@@ -1,0 +1,1702 @@
+{
+ "UCW39zufHfsuGgpLviKh297Q": {
+  "name": "DW Documentary",
+  "to": "docs/world",
+  "was": "history/modern"
+ },
+ "UCc-N24Y5OA0gqbjBwe1ttfA": {
+  "name": "Weird History",
+  "to": "history/modern",
+  "was": "history/folklore"
+ },
+ "UCxQbYGpbdrh-b2ND-AfIybg": {
+  "name": "Maker's Muse",
+  "to": "engineering/workshop",
+  "was": "computing/ai"
+ },
+ "UCTev4RNBiu6lqtx8z1e87fQ": {
+  "name": "acapellascience",
+  "to": "science/physics",
+  "was": "comedy/sketches"
+ },
+ "UC3KjiZVaQwNB1w6F4DTvJ6g": {
+  "name": "STUCUBE",
+  "to": "sports/stories",
+  "was": "sports/analysis"
+ },
+ "UCgFvT6pUq9HLOvKBYERzXSQ": {
+  "name": "Davie504",
+  "to": "music/gear",
+  "was": "comedy/sketches"
+ },
+ "UCAzKFALPuF_EPe-AEI0WFFw": {
+  "name": "TwoSetViolin",
+  "to": "music/performance",
+  "was": "outdoors/travel"
+ },
+ "UCVkgJKL07bSQ1b54Pnz186Q": {
+  "name": "Bork",
+  "to": "science/biology",
+  "was": "essays/design-essays"
+ },
+ "UCPtiXdv7RoU8IkrJeNY73qw": {
+  "name": "Dominic Noble",
+  "to": "essays/film",
+  "was": "history/medieval"
+ },
+ "UCKNmTQLBSTWetB7pMyvQaNQ": {
+  "name": "Evil Pinely",
+  "to": "essays/internet",
+  "was": "computing/ai"
+ },
+ "UCx0L2ZdYfiq-tsAXb8IXpQg": {
+  "name": "Just Write",
+  "to": "essays/film",
+  "was": "history/medieval"
+ },
+ "UCSwwoUNvQWgZDC8a_O6Qs_A": {
+  "name": "Kaz Rowe",
+  "to": "history/folklore",
+  "was": "history/medieval"
+ },
+ "UCxFWzKZa74SyAqpJyVlG5Ew": {
+  "name": "Kat Blaque",
+  "to": "essays/internet",
+  "was": "ideas/philosophy"
+ },
+ "UCUCo_G9HneFK4Luncw6v-Bw": {
+  "name": "Shank Mods",
+  "to": "engineering/electronics",
+  "was": "essays/film"
+ },
+ "UCMEeDOfBauUM6-gDQn4b4Ig": {
+  "name": "Software Should Work",
+  "to": "computing/design",
+  "was": "music/theory"
+ },
+ "UCVMu_hv7V77PGt0tGF46nNw": {
+  "name": "Marcin Plaza",
+  "to": "engineering/electronics",
+  "was": "engineering/workshop"
+ },
+ "UCgOv-bHeFHnbZE_2fs6YTdQ": {
+  "name": "Hsinchuen Lin",
+  "to": "engineering/workshop",
+  "was": "computing/lectures"
+ },
+ "UCjqCOLOIp8HKkBxBuiQFTdw": {
+  "name": "Ingleton Pottery",
+  "to": "engineering/workshop",
+  "was": "music/performance"
+ },
+ "UC9RM-iSvTu1uPJb8X5yp3EQ": {
+  "name": "Wendover Productions",
+  "to": "docs/world",
+  "was": "history/military"
+ },
+ "UCuCkxoKLYO_EQ2GeFtbM_bw": {
+  "name": "Half as Interesting",
+  "to": "docs/world",
+  "was": "science/physics"
+ },
+ "UCBa659QWEk1AI4Tg--mrJ2A": {
+  "name": "Tom Scott",
+  "to": "engineering/infrastructure",
+  "was": "engineering/energy"
+ },
+ "UCqmugCqELzhIMNYnsjScXXw": {
+  "name": "Vsauce2",
+  "to": "science/maths",
+  "was": "docs/people"
+ },
+ "UCbCq5Y0WPGimG2jNXhoQxGw": {
+  "name": "Atomic Frontier",
+  "to": "science/physics",
+  "was": "essays/internet"
+ },
+ "UC2C_jShtL725hvbm1arSV9w": {
+  "name": "CGP Grey",
+  "to": "essays/design-essays",
+  "was": "essays/film"
+ },
+ "UCUK0HBIBWgM2c4vsPhkYY4w": {
+  "name": "The Slow Mo Guys",
+  "to": "science/physics",
+  "was": "games/challenges"
+ },
+ "UCtwKon9qMt5YLVgQt1tvJKg": {
+  "name": "Objectivity",
+  "to": "history/tech-history",
+  "was": "engineering/energy"
+ },
+ "UCIWEHR8n8GiLMWY8v7IP0Gg": {
+  "name": "Mikasacus",
+  "to": "comedy/sketches",
+  "was": "essays/music"
+ },
+ "UCjDn0r-Jxfmh-HR4id885yw": {
+  "name": "Thomas Schwenke",
+  "to": "science/biology",
+  "was": "engineering/machines"
+ },
+ "UC-7nELDbJEPF3muAzSeT74g": {
+  "name": "Disrupt",
+  "to": "essays/mystery",
+  "was": "docs/society"
+ },
+ "UCiN4rF5XL_fKYOZkGKtdaMQ": {
+  "name": "BookingHunterTV",
+  "to": "outdoors/travel",
+  "was": "ideas/economics"
+ },
+ "UCEOXxzW2vU0P-0THehuIIeg": {
+  "name": "Captain Disillusion",
+  "to": "essays/internet",
+  "was": "essays/music"
+ },
+ "UCMLgHbpJ8qYqj3CkdbvC0Ww": {
+  "name": "Fran Blanche",
+  "to": "engineering/electronics",
+  "was": "engineering/energy"
+ },
+ "UCM86hA7E1y3vOJuzdqCXh1Q": {
+  "name": "Mark Novak",
+  "to": "engineering/workshop",
+  "was": "outdoors/travel"
+ },
+ "UCl2mFZoRqjw_ELax4Yisf6w": {
+  "name": "Louis Rossmann",
+  "to": "computing/systems",
+  "was": "computing/ai"
+ },
+ "UCVS89U86PwqzNkK2qYNbk5A": {
+  "name": "Allen Pan",
+  "to": "engineering/workshop",
+  "was": "history/military"
+ },
+ "UC8XjmAEDVZSCQjI150cb4QA": {
+  "name": "Knowing Better",
+  "to": "history/modern",
+  "was": "food/world-food"
+ },
+ "UCHu2KNu6TtJ0p4hpSW7Yv7Q": {
+  "name": "Jazza",
+  "to": "engineering/workshop",
+  "was": "essays/film"
+ },
+ "UCR6LasBpceuYUhuLToKBzvQ": {
+  "name": "Solar Sands",
+  "to": "essays/internet",
+  "was": "engineering/machines"
+ },
+ "UCePDFpCr78_qmVtpoB1Axaw": {
+  "name": "Great Art Explained",
+  "to": "history/europe",
+  "was": "history/ancient"
+ },
+ "UCTH6s1SMIQicvyd8OLBYMtQ": {
+  "name": "4096",
+  "to": "reject",
+  "was": "science/biology"
+ },
+ "UC2buJRIGgvkpMpaaCyaIqGA": {
+  "name": "KamSandwich",
+  "to": "games/game-design",
+  "was": "music/performance"
+ },
+ "UCztkgeXgMW_kIEa1wE1AecA": {
+  "name": "Ominous Nebula",
+  "to": "reject",
+  "was": "games/challenges"
+ },
+ "UCWIfzAYHyNSyHmT2AO-54yg": {
+  "name": "pwnisher",
+  "to": "essays/film",
+  "was": "history/folklore"
+ },
+ "UCwbRile4jo-LcW_PQwmMdBw": {
+  "name": "Captain KRB",
+  "to": "essays/internet",
+  "was": "computing/systems"
+ },
+ "UCAtLDMGoQd3Rn3FZFmYAnHQ": {
+  "name": "Madkings",
+  "to": "reject",
+  "was": "outdoors/wild"
+ },
+ "UCa8W2_uf81Ew6gYuw0VPSeA": {
+  "name": "Juxtopposed",
+  "to": "computing/design",
+  "was": "games/challenges"
+ },
+ "UCf4iKXL_SJQ5d0qsKkboRRQ": {
+  "name": "RMTransit",
+  "to": "engineering/infrastructure",
+  "was": "engineering/workshop"
+ },
+ "UCJJ-tQyRaMQWE-BpYvN2mzQ": {
+  "name": "Kento Bento Fan",
+  "to": "docs/society",
+  "was": "engineering/energy"
+ },
+ "UCBNA43Ppw3sCUbq-x2SvP8g": {
+  "name": "Georgia Dow",
+  "to": "ideas/psychology",
+  "was": "science/chemistry"
+ },
+ "UCpFsfsGv1tNwsEnBlXbXGfg": {
+  "name": "Equilibrium FX",
+  "to": "science/maths",
+  "was": "games/challenges"
+ },
+ "UCBwjfpGceh7dmtU5pNWeD1w": {
+  "name": "AdditionaLily Alexandre",
+  "to": "essays/internet",
+  "was": "ideas/economics"
+ },
+ "UCN1Dg0gd31dxNfQez6yPB7Q": {
+  "name": "Stephanie Sammann",
+  "to": "science/biology",
+  "was": "outdoors/sea"
+ },
+ "UCIPfjC8FVLdul4-35JekB1g": {
+  "name": "ABSTRACT",
+  "to": "essays/mystery",
+  "was": "outdoors/wild"
+ },
+ "UCKMnl27hDMKvch--noWe5CA": {
+  "name": "Cogito",
+  "to": "docs/world",
+  "was": "history/military"
+ },
+ "UCQkd05iAYed2-LOmhjzDG6g": {
+  "name": "LowSpecGamer",
+  "to": "history/tech-history",
+  "was": "computing/chips"
+ },
+ "UCyhOl6uRlxryALlT5yifldw": {
+  "name": "J.J. McCullough",
+  "to": "docs/world",
+  "was": "essays/internet"
+ },
+ "UCHEnZhUKjZSLYs3jJ0raKZA": {
+  "name": "Another Roof",
+  "to": "science/maths",
+  "was": "science/physics"
+ },
+ "UClNikN9BUpb0K7xNB33VihQ": {
+  "name": "Make art not content.",
+  "to": "essays/internet",
+  "was": "history/folklore"
+ },
+ "UC6WYZrzBuNQnz_2F4EqjhDQ": {
+  "name": "James Popsys",
+  "to": "essays/design-essays",
+  "was": "history/folklore"
+ },
+ "UC4jnH5awmTtipD226USVkVQ": {
+  "name": "wrong trousers",
+  "to": "essays/design-essays",
+  "was": "essays/film"
+ },
+ "UCSHtaUm-FjUps090S7crO4Q": {
+  "name": "Bernadette Banner",
+  "to": "history/europe",
+  "was": "history/military"
+ },
+ "UCU5O8FCtOTI4BWhfHF2LHJw": {
+  "name": "Liam Thompson",
+  "to": "comedy/sketches",
+  "was": "outdoors/travel"
+ },
+ "UCAtYkwdhJ5o32z7gS-ef5vg": {
+  "name": "TommyNFG",
+  "to": "essays/internet",
+  "was": "computing/ai"
+ },
+ "UCQMs3sM1JaVr_4mP2yCg6AA": {
+  "name": "a bit late",
+  "to": "history/folklore",
+  "was": "engineering/infrastructure"
+ },
+ "UC5E_q3-du7mrDZIyETFZ_Xw": {
+  "name": "acollieralso",
+  "to": "ideas/craft",
+  "was": "engineering/workshop"
+ },
+ "UCTzI0MzwEEImh4BOUUGGhKg": {
+  "name": "Alexis Dahl",
+  "to": "outdoors/travel",
+  "was": "engineering/infrastructure"
+ },
+ "UCrCTC5_t-HaVJ025DbYITiw": {
+  "name": "Alice Cappelle",
+  "to": "essays/media",
+  "was": "history/military"
+ },
+ "UCDW13ycIiHcl4QVN-YwVy0w": {
+  "name": "Astro Pro",
+  "to": "docs/society",
+  "was": "ideas/psychology"
+ },
+ "UCOpHnp46ORZwdrpoXuhzYMg": {
+  "name": "Beyond the Screenplay",
+  "to": "essays/film",
+  "was": "history/medieval"
+ },
+ "UC6BvLmElb0jmDaZrkcrkkyA": {
+  "name": "Brew Markets",
+  "to": "ideas/economics",
+  "was": "computing/ai"
+ },
+ "UCROQqK3_z79JuTetNP3pIXQ": {
+  "name": "Captain Midnight",
+  "to": "essays/film",
+  "was": "history/modern"
+ },
+ "UCfgtNfWCtsLKutY-BHzIb9Q": {
+  "name": "CityNerd",
+  "to": "engineering/infrastructure",
+  "was": "engineering/workshop"
+ },
+ "UCJzc7TiJ2nnuyJkUpOZ8RKA": {
+  "name": "Conversations With Joe",
+  "to": "science/physics",
+  "was": "engineering/energy"
+ },
+ "UCNwJDNN4ib8zqp5Apcj4I9w": {
+  "name": "Dave Wiskus",
+  "to": "essays/internet",
+  "was": "engineering/machines"
+ },
+ "UCgi2u-lGY-2i2ubLsUr6FbQ": {
+  "name": "F.D Signifier",
+  "to": "essays/media",
+  "was": "docs/world"
+ },
+ "UCWFkHS5sxINqWeW5t6_bymQ": {
+  "name": "Bright Trip",
+  "to": "outdoors/travel",
+  "was": "engineering/infrastructure"
+ },
+ "UCInOR_Jhe-MH-IDSJ2BSOVA": {
+  "name": "Signified B Sides",
+  "to": "essays/media",
+  "was": "computing/lectures"
+ },
+ "UCyx5MmYymoZ_5q7tz6lvn7Q": {
+  "name": "Grand Test Auto",
+  "to": "reject",
+  "was": "engineering/machines"
+ },
+ "UCjgpFI5dU-D1-kh9H1muoxQ": {
+  "name": "Hacksmith Industries",
+  "to": "engineering/workshop",
+  "was": "games/challenges"
+ },
+ "UC2Kyj04yISmHr1V-UlJz4eg": {
+  "name": "Jared Henderson",
+  "to": "ideas/philosophy",
+  "was": "history/military"
+ },
+ "UCWZjWqQ1gt5dakhUuzRVZbA": {
+  "name": "Jeffiot",
+  "to": "games/game-design",
+  "was": "essays/mystery"
+ },
+ "UCxkM67T_Iele-mRVUiBkRqg": {
+  "name": "Jet Lag: The Game",
+  "to": "outdoors/travel",
+  "was": "engineering/machines"
+ },
+ "UCeDKIj0G5XbultKOQnacu_w": {
+  "name": "José",
+  "to": "essays/media",
+  "was": "computing/lectures"
+ },
+ "UCg6P323bLV4zMSWFqFhvWMg": {
+  "name": "Lab Muffin Beauty Science",
+  "to": "science/chemistry",
+  "was": "history/folklore"
+ },
+ "UC7pBv8EE3FtDZEF3HtnbFjA": {
+  "name": "Ladyknightthebrave",
+  "to": "essays/film",
+  "was": "essays/mystery"
+ },
+ "UCDT-KKAV1iTIoD1j7AZKkYw": {
+  "name": "Leo Vader",
+  "to": "comedy/sketches",
+  "was": "essays/film"
+ },
+ "UChBD4NpITiW2CzIz5GwppDA": {
+  "name": "Maggie Mae Fish",
+  "to": "essays/film",
+  "was": "essays/mystery"
+ },
+ "UCUEmaeh13ai1ivT5wzz5Lhg": {
+  "name": "Maxinomics",
+  "to": "ideas/economics",
+  "was": "docs/world"
+ },
+ "UCEHp_b02I0GvTYCBPX_0w1g": {
+  "name": "Mariana Vieira",
+  "to": "ideas/psychology",
+  "was": "ideas/craft"
+ },
+ "UCqit4NtRDfdEHKX_zgmAwrg": {
+  "name": "Morning Brew",
+  "to": "ideas/economics",
+  "was": "engineering/machines"
+ },
+ "UCVE-Dvzz_kpVTKPah6cSlCw": {
+  "name": "NotesByNiba",
+  "to": "reject",
+  "was": "essays/internet"
+ },
+ "UCR0O-1cvuPNxDosvSDLpWHg": {
+  "name": "PantslessPajamas",
+  "to": "essays/internet",
+  "was": "ideas/economics"
+ },
+ "UC5Axef4J11DIu17y2RKVqNQ": {
+  "name": "The Present Past",
+  "to": "docs/world",
+  "was": "essays/film"
+ },
+ "UC4a9LfdavRlVMaSSWFdIciA": {
+  "name": "RobWords",
+  "to": "ideas/craft",
+  "was": "science/biology"
+ },
+ "UCV4MuJHfEXNMjrjwcd4tHEA": {
+  "name": "Slow News Day",
+  "to": "docs/world",
+  "was": "engineering/machines"
+ },
+ "UCkTnIE2RohNA1eV4v-nov7A": {
+  "name": "Taran Van Hemert 2",
+  "to": "reject",
+  "was": "outdoors/travel"
+ },
+ "UCtZO3K2p8mqFwiKWb9k7fXA": {
+  "name": "TechAltar",
+  "to": "computing/chips",
+  "was": "docs/world"
+ },
+ "UCW5-NTCwRphUL_9RpY2Sbtw": {
+  "name": "That's Absurd Please Elabo",
+  "to": "science/biology",
+  "was": "computing/ai"
+ },
+ "UCd_WBvzBg1UbHE8j8MIL5Ng": {
+  "name": "Thomas Frank Explains",
+  "to": "computing/design",
+  "was": "computing/lectures"
+ },
+ "UCldWHorkNMxl-LyGZKrrWFQ": {
+  "name": "Tiana Michele",
+  "to": "reject",
+  "was": "essays/film"
+ },
+ "UCEVRlkXYhvrtfdqRNvydl3w": {
+  "name": "TLDR Business",
+  "to": "ideas/economics",
+  "was": "computing/ai"
+ },
+ "UCxt2r57cLastdmrReiQJkEg": {
+  "name": "Tom Nicholas",
+  "to": "essays/media",
+  "was": "docs/world"
+ },
+ "UCaffuWQ2mLfRevosyKoz87Q": {
+  "name": "Zach Highley",
+  "to": "ideas/psychology",
+  "was": "engineering/energy"
+ },
+ "UCyeWuyC3eSJgmOEyDCpZbPw": {
+  "name": "colsto",
+  "to": "computing/systems",
+  "was": "science/biology"
+ },
+ "UCcefcZRL2oaA_uBNeo5UOWg": {
+  "name": "Y Combinator",
+  "to": "computing/ai",
+  "was": "engineering/workshop"
+ },
+ "UCTD7VWPkRliCUEIdYb7GQGA": {
+  "name": "Dr.Semiconductor",
+  "to": "engineering/electronics",
+  "was": "computing/lectures"
+ },
+ "UCGa_jV6kAHC_OES_i9SVY_g": {
+  "name": "Mike Turitzin",
+  "to": "games/gamedev",
+  "was": "engineering/workshop"
+ },
+ "UCIECT3oBEgNfjKa8NoDgr8A": {
+  "name": "Grow Now! Games",
+  "to": "games/gamedev",
+  "was": "science/physics"
+ },
+ "UCehBVAPy-bxmnbNARF-_tvA": {
+  "name": "More Perfect Union",
+  "to": "docs/society",
+  "was": "computing/ai"
+ },
+ "UCHDr4RtxwA1KqKGwxgdK4Vg": {
+  "name": "Computer History Museum",
+  "to": "history/tech-history",
+  "was": "computing/ai"
+ },
+ "UCSWMraguMlNanVQgseTTr_Q": {
+  "name": "f4mi",
+  "to": "games/retro",
+  "was": "essays/music"
+ },
+ "UCCwUTfKeDj4p9uTNrn9U6Sw": {
+  "name": "BBC Archive",
+  "to": "history/modern",
+  "was": "essays/film"
+ },
+ "UC_x5XG1OV2P6uZZ5FSM9Ttw": {
+  "name": "Google for Developers",
+  "to": "computing/ai",
+  "was": "engineering/workshop"
+ },
+ "UCCKpicnIwBP3VPxBAZWDeNA": {
+  "name": "Money & Macro",
+  "to": "ideas/economics",
+  "was": "docs/world"
+ },
+ "UCoNRSwYHJdy-yV1b82ZdHfQ": {
+  "name": "SethEverman",
+  "to": "comedy/sketches",
+  "was": "essays/internet"
+ },
+ "UCBLBaTZqjr8-VEjXBnz7tOA": {
+  "name": "Macro Room",
+  "to": "docs/world",
+  "was": "history/military"
+ },
+ "UCsooa4yRKGN_zEE8iknghZA": {
+  "name": "TED-Ed",
+  "to": "science/biology",
+  "was": "history/ancient"
+ },
+ "UCq6aw03lNILzV96UvEAASfQ": {
+  "name": "bill wurtz",
+  "to": "comedy/sketches",
+  "was": "engineering/machines"
+ },
+ "UCm9K6rby98W8JigLoZOh6FQ": {
+  "name": "LockPickingLawyer",
+  "to": "engineering/workshop",
+  "was": "computing/systems"
+ },
+ "UC20U2rjFhakOCOlvJn0MAGg": {
+  "name": "EdwardCurrent",
+  "to": "comedy/sketches",
+  "was": "engineering/workshop"
+ },
+ "UCnxrdFPXJMeHru_b4Q_vTPQ": {
+  "name": "Simply Explained",
+  "to": "computing/systems",
+  "was": "engineering/electronics"
+ },
+ "UCSgcRcQ2s6x0geXm1QyFDCA": {
+  "name": "Robin Baumgarten",
+  "to": "games/gamedev",
+  "was": "science/physics"
+ },
+ "UCnmgSO_4g6QcRzy0yFeglyA": {
+  "name": "Grand Illusions",
+  "to": "science/physics",
+  "was": "computing/ai"
+ },
+ "UCYbru-MPO1xjes4FVn61JUQ": {
+  "name": "Shawn Woods",
+  "to": "engineering/workshop",
+  "was": "engineering/energy"
+ },
+ "UCt_t6FwNsqr3WWoL6dFqG9w": {
+  "name": "BrainCraft",
+  "to": "ideas/psychology",
+  "was": "science/biology"
+ },
+ "UCpJmBQ8iNHXeQ7jQWDyGe3A": {
+  "name": "Life Noggin",
+  "to": "science/biology",
+  "was": "essays/music"
+ },
+ "UC18ju52OET36bdewLRHzPdQ": {
+  "name": "brutalmoose",
+  "to": "games/retro",
+  "was": "computing/chips"
+ },
+ "UC_slDWTPHflhuZqbGc8u4yA": {
+  "name": "RAINBOLT",
+  "to": "games/challenges",
+  "was": "essays/internet"
+ },
+ "UCash6vxr1eNi5r_JsihPD_g": {
+  "name": "Ro Mooknee",
+  "to": "essays/media",
+  "was": "essays/film"
+ },
+ "UCFqxoOyLFpBzKw9CXAGnvQg": {
+  "name": "Proof News",
+  "to": "docs/society",
+  "was": "computing/systems"
+ },
+ "UCd0ZD4iCXRXf18p3cA7EQfg": {
+  "name": "Taran Van Hemert",
+  "to": "ideas/craft",
+  "was": "engineering/workshop"
+ },
+ "UCcEJ4pFtySbU-vJeOWNs7tA": {
+  "name": "Rootkid",
+  "to": "engineering/electronics",
+  "was": "computing/ai"
+ },
+ "UCDsVC_ewpcEW_AQcO-H-RDQ": {
+  "name": "Jane Street",
+  "to": "computing/lectures",
+  "was": "computing/ai"
+ },
+ "UCgBVkKoOAr3ajSdFFLp13_A": {
+  "name": "KRAZAM",
+  "to": "comedy/sketches",
+  "was": "computing/design"
+ },
+ "UCJl-HGGwLCeixHGhsqWF0xw": {
+  "name": "PolyMatter — Macau: The St",
+  "to": "reject",
+  "was": "docs/world"
+ },
+ "UCBJycsmduvYEL83R_U4JriQ": {
+  "name": "Marques Brownlee",
+  "to": "computing/chips",
+  "was": "engineering/electronics"
+ },
+ "UCi5iiEyLwSLvlqnMi02u5gQ": {
+  "name": "Caitlin Doughty",
+  "to": "docs/society",
+  "was": "history/military"
+ },
+ "UCbbQalJ4OaC0oQ0AqRaOJ9g": {
+  "name": "Map Men",
+  "to": "docs/world",
+  "was": "history/ancient"
+ },
+ "UCuCuEKq1xuRA0dFQj1qg9-Q": {
+  "name": "Knowledgia",
+  "to": "history/europe",
+  "was": "history/ancient"
+ },
+ "UCr_Q-bPpcw5fJ-Oow1BW1NQ": {
+  "name": "Kraut",
+  "to": "history/modern",
+  "was": "history/ancient"
+ },
+ "UCmYesELO6axBrCuSpf7S9DQ": {
+  "name": "Mr. Beat",
+  "to": "history/modern",
+  "was": "history/ancient"
+ },
+ "UCT6Y5JJPKe_JDMivpKgVXew": {
+  "name": "Fall of Civilizations",
+  "to": "history/ancient",
+  "was": "history/modern"
+ },
+ "UClnDI2sdehVm1zm_LmUHsjQ": {
+  "name": "Biographics",
+  "to": "docs/people",
+  "was": "history/military"
+ },
+ "UCGBpxWJr9FNOcFYA5GkKrMg": {
+  "name": "Boiler Room",
+  "to": "music/performance",
+  "was": "comedy/sketches"
+ },
+ "UCiGm_E4ZwYSHV3bcW1pnSeQ": {
+  "name": "Billie Eilish",
+  "to": "reject",
+  "was": "computing/chips"
+ },
+ "UCtXKDgv1AVoG88PLl8nGXmw": {
+  "name": "Google TechTalks",
+  "to": "computing/ai",
+  "was": "computing/design"
+ },
+ "UCMOqf8ab-42UUQIdVoKwjlQ": {
+  "name": "Practical Engineering",
+  "to": "engineering/infrastructure",
+  "was": "engineering/energy"
+ },
+ "UCLXo7UDZvByw2ixzpQCufnA": {
+  "name": "Vox",
+  "to": "docs/society",
+  "was": "essays/design-essays"
+ },
+ "UC2PA-AKmVpU6NKCGtZq_rKQ": {
+  "name": "Philosophy Tube",
+  "to": "ideas/philosophy",
+  "was": "essays/media"
+ },
+ "UCHnyfMqiRRG1u-2MsSQLbXA": {
+  "name": "Veritasium",
+  "to": "science/physics",
+  "was": "science/maths"
+ },
+ "UCil2G-oUNzJ7Bzfv11kDjNQ": {
+  "name": "UChicago Social Sciences",
+  "to": "docs/society",
+  "was": "ideas/craft"
+ },
+ "UCP7jMXSY2xbc3KCAE0MHQ-A": {
+  "name": "Google DeepMind",
+  "to": "computing/ai",
+  "was": "docs/people"
+ },
+ "UCivA7_KLKWo43tFcCkFvydw": {
+  "name": "Applied Science",
+  "to": "engineering/workshop",
+  "was": "engineering/energy"
+ },
+ "UC3CBOpT2-NRvoc2ecFMDCsA": {
+  "name": "Crime Pays But Botany Doesn't",
+  "to": "plants/garden",
+  "was": "science/biology"
+ },
+ "UCR1IuLEqb6UEA_zQ81kwXfg": {
+  "name": "Real Engineering",
+  "to": "engineering/machines",
+  "was": "engineering/energy"
+ },
+ "UC2bkHVIDjXS7sgrgjFtzOXQ": {
+  "name": "engineerguy",
+  "to": "engineering/machines",
+  "was": "engineering/workshop"
+ },
+ "UCP3Ge131YXD3IqGU-NOO1kw": {
+  "name": "Fraser Valley Rose Farm",
+  "to": "plants/garden",
+  "was": "science/biology"
+ },
+ "UCgb_TbreMgfDdLKkr4yYJHw": {
+  "name": "Andrew Millison",
+  "to": "plants/garden",
+  "was": "science/biology"
+ },
+ "UCz1oFxMrgrQ82-276UCOU9w": {
+  "name": "Atlas Pro",
+  "to": "science/earth",
+  "was": "science/biology"
+ },
+ "UCxCNSO9DtGeYKQsrjkkGajg": {
+  "name": "InsecthausTV (Insecthaus)",
+  "to": "reject",
+  "was": "science/biology"
+ },
+ "UCRRr_xrOm66qaigIbwFLvbQ": {
+  "name": "Simon Clark",
+  "to": "science/earth",
+  "was": "science/biology"
+ },
+ "UCLGSpxD0XXHnbXtDJJqMqDw": {
+  "name": "yukikawae",
+  "to": "reject",
+  "was": "plants/garden"
+ },
+ "UCrv269YwJzuZL3dH5PCgxUw": {
+  "name": "CodeParade",
+  "to": "science/maths",
+  "was": "computing/ai"
+ },
+ "UCtJPeNYnAXhB1-_h8xbIX_Q": {
+  "name": "Nemean",
+  "to": "science/maths",
+  "was": "computing/languages"
+ },
+ "UCYbK_tjZ2OrIZFBvU6CCMiA": {
+  "name": "Brackeys",
+  "to": "games/gamedev",
+  "was": "computing/languages"
+ },
+ "UC0vBXGSyV14uvJ4hECDOl0Q": {
+  "name": "Techquickie",
+  "to": "computing/chips",
+  "was": "computing/ai"
+ },
+ "UCXuqSBlHAE6Xw-yeJA0Tunw": {
+  "name": "Linus Tech Tips",
+  "to": "computing/chips",
+  "was": "computing/ai"
+ },
+ "UCN_W7nXN89m874fhE6VZ2aw": {
+  "name": "Ari Pxl",
+  "to": "computing/design",
+  "was": "computing/languages"
+ },
+ "UCYJdpnjuSWVOLgGT9fIzL0g": {
+  "name": "Jelle's Marble Runs",
+  "to": "sports/stories",
+  "was": "comedy/sketches"
+ },
+ "UCA0g3liRXdpqyhxiQiE55tA": {
+  "name": "MinuteFood",
+  "to": "food/food-science",
+  "was": "food/recipes"
+ },
+ "UCZ9jWH_8tJ-Nmaj8dSQdEYA": {
+  "name": "Stefan Milo",
+  "to": "history/ancient",
+  "was": "science/earth"
+ },
+ "UCmJf6_W7W-Q7rTd5skVEgqA": {
+  "name": "NORTH 02",
+  "to": "history/ancient",
+  "was": "science/earth"
+ },
+ "UCXAS_Ekkq0iFJ9dSUIkcAkw": {
+  "name": "The Efficient Engineer",
+  "to": "engineering/machines",
+  "was": "engineering/infrastructure"
+ },
+ "UCtQ3NfmlxDDWyhfxxgOsJhA": {
+  "name": "Frost",
+  "to": "games/challenges",
+  "was": "games/speedrun"
+ },
+ "UCE1jXbVAGJQEORz9nZqb5bQ": {
+  "name": "Ahoy",
+  "to": "games/retro",
+  "was": "games/speedrun"
+ },
+ "UCmp5y07YIV6i2jPX4x82hVQ": {
+  "name": "Hollow",
+  "to": "games/challenges",
+  "was": "games/speedrun"
+ },
+ "UCsvn_Po0SmunchJYOWpOxMg": {
+  "name": "videogamedunkey",
+  "to": "games/game-design",
+  "was": "games/retro"
+ },
+ "UCSbdMXOI_3HGiFviLZO6kNA": {
+  "name": "ThrillSeeker",
+  "to": "games/retro",
+  "was": "games/gamedev"
+ },
+ "UC6nSFpj9HTCZ5t-N3Rm3-HA": {
+  "name": "Vsauce",
+  "to": "ideas/psychology",
+  "was": "science/biology"
+ },
+ "UCbsfyGlrjrKQC0gbzK0-EiA": {
+  "name": "Jared Owen",
+  "to": "engineering/machines",
+  "was": "science/physics"
+ },
+ "UCHKRfxkMTqiiv4pF99qGKIw": {
+  "name": "Geographics",
+  "to": "docs/world",
+  "was": "history/military"
+ },
+ "UCFtc3XdXgLFwhlDajMGK69w": {
+  "name": "NightHawkInLight",
+  "to": "engineering/workshop",
+  "was": "science/biology"
+ },
+ "UCVzt0Ltq6VNKRqRMrry3OIA": {
+  "name": "Extra Credits",
+  "to": "games/game-design",
+  "was": "history/folklore"
+ },
+ "UCPKgIhTC3BdkAwMw6s-GEug": {
+  "name": "TheDooo",
+  "to": "games/challenges",
+  "was": "music/gear"
+ },
+ "UC59ZRYCHev_IqjUhremZ8Tg": {
+  "name": "Harry Mack",
+  "to": "music/performance",
+  "was": "music/theory"
+ },
+ "UCXBcDYUr89ImtOLYaHPiiPg": {
+  "name": "Marcus Veltri",
+  "to": "music/performance",
+  "was": "music/gear"
+ },
+ "UCsIg9WMfxjZZvwROleiVsQg": {
+  "name": "STEEZYASFUCK",
+  "to": "reject",
+  "was": "music/theory"
+ },
+ "UCi7l9chXMljpUft67vw78qw": {
+  "name": "Sideways",
+  "to": "essays/music",
+  "was": "music/performance"
+ },
+ "UCJZTjBlrnDHYmf0F-eYXA3Q": {
+  "name": "Self Sufficient Me",
+  "to": "plants/garden",
+  "was": "outdoors/travel"
+ },
+ "UCcbf8wnyVJl631LAmAbo7nw": {
+  "name": "Learn Your Land",
+  "to": "docs/nature",
+  "was": "outdoors/travel"
+ },
+ "UCoKF8ITU_1A6UrHrdEnwWjw": {
+  "name": "Yellow Elanor",
+  "to": "outdoors/wild",
+  "was": "outdoors/travel"
+ },
+ "UCwecv2Kqfg9bkiG3md4L09Q": {
+  "name": "Bound For Nowhere",
+  "to": "outdoors/travel",
+  "was": "outdoors/wild"
+ },
+ "UC7E8-0Ou69hwScPW1_fQApA": {
+  "name": "Sam Zeloof",
+  "to": "computing/chips",
+  "was": "engineering/energy"
+ },
+ "UCu6mSoMNzHQiBIOCkHUa2Aw": {
+  "name": "Cody'sLab",
+  "to": "science/chemistry",
+  "was": "engineering/infrastructure"
+ },
+ "UC06E4Y_-ybJgBUMtXx8uNNw": {
+  "name": "TheBackyardScientist",
+  "to": "engineering/workshop",
+  "was": "engineering/energy"
+ },
+ "UC26YLK0OEbLB3TCYxGh8xVQ": {
+  "name": "Huygens Optics",
+  "to": "science/physics",
+  "was": "engineering/energy"
+ },
+ "UCzWQYUVCpZqtN93H8RR44Qw": {
+  "name": "Seeker",
+  "to": "science/biology",
+  "was": "science/physics"
+ },
+ "UCQMyhrt92_8XM0KgZH6VnRg": {
+  "name": "Company Man",
+  "to": "ideas/economics",
+  "was": "essays/internet"
+ },
+ "UCGRB1ZjIqAiaGwt-XLq9CnA": {
+  "name": "Sciencium",
+  "to": "science/physics",
+  "was": "science/biology"
+ },
+ "UCtGG8ucQgEJPeUPhJZ4M4jA": {
+  "name": "Rare Earth",
+  "to": "history/ancient",
+  "was": "history/military"
+ },
+ "UCiczXOhGpvoQGhOL16EZiTg": {
+  "name": "CNC Kitchen",
+  "to": "engineering/workshop",
+  "was": "engineering/electronics"
+ },
+ "UCtYKe7-XbaDjpUwcU5x0bLg": {
+  "name": "neo",
+  "to": "docs/society",
+  "was": "essays/internet"
+ },
+ "UCGaVdbSav8xWuFWTadK6loA": {
+  "name": "vlogbrothers",
+  "to": "ideas/philosophy",
+  "was": "science/biology"
+ },
+ "UCxcnsr1R5Ge_fbTu5ajt8DQ": {
+  "name": "Bob Ross",
+  "to": "engineering/workshop",
+  "was": "ideas/philosophy"
+ },
+ "UC5PrkGgI_cIaSStOyRmLAKA": {
+  "name": "One Bite Pizza Reviews",
+  "to": "food/world-food",
+  "was": "food/recipes"
+ },
+ "UCvVsD2hFZRgKNH7x5Q1wwug": {
+  "name": "Chris Young",
+  "to": "food/food-science",
+  "was": "food/recipes"
+ },
+ "UC_CyR8Aqfl45kzFIDeMr-CQ": {
+  "name": "Alex Moukala Tutorials",
+  "to": "music/theory",
+  "was": "essays/music"
+ },
+ "UCSCoziKHqjqbox3Fv3Pb4BA": {
+  "name": "theScore esports",
+  "to": "sports/stories",
+  "was": "games/game-design"
+ },
+ "UCnSFwk_mZPnUuh0m7Z6T-4g": {
+  "name": "Matt Baume",
+  "to": "essays/film",
+  "was": "essays/internet"
+ },
+ "UCTWKe1zATFV6d0o6oLS9sgw": {
+  "name": "Extremities",
+  "to": "docs/society",
+  "was": "ideas/philosophy"
+ },
+ "UC_bOoi0e3L3SJ1xx5TZWHPw": {
+  "name": "Heimler's History",
+  "to": "history/modern",
+  "was": "history/ancient"
+ },
+ "UC2kSoX8NIDuZa1t5NIPwoqw": {
+  "name": "Ironic Sans",
+  "to": "essays/internet",
+  "was": "outdoors/travel"
+ },
+ "UCm22FAXZMw1BaWeFszZxUKw": {
+  "name": "Kitboga",
+  "to": "computing/systems",
+  "was": "computing/ai"
+ },
+ "UCEeL4jELzooI7cyrouQzoJg": {
+  "name": "Little Joel",
+  "to": "essays/internet",
+  "was": "outdoors/travel"
+ },
+ "UCcabW7890RKJzL968QWEykA": {
+  "name": "CS50",
+  "to": "computing/lectures",
+  "was": "computing/languages"
+ },
+ "UClHVl2N3jPEbkNJVx-ItQIQ": {
+  "name": "HealthyGamerGG",
+  "to": "ideas/psychology",
+  "was": "ideas/philosophy"
+ },
+ "UCZXW8E1__d5tZb-wLFOt8TQ": {
+  "name": "Bog",
+  "to": "essays/internet",
+  "was": "computing/chips"
+ },
+ "UCEHXNknwbsRu73QsakWIdzQ": {
+  "name": "The8BitDrummer",
+  "to": "music/performance",
+  "was": "essays/music"
+ },
+ "UCG29FnXZm4F5U8xpqs1cs1Q": {
+  "name": "Empire Files",
+  "to": "docs/world",
+  "was": "essays/film"
+ },
+ "UCyuAKnN3g2fZ7_R9irgEUZQ": {
+  "name": "William C. Fox",
+  "to": "ideas/philosophy",
+  "was": "history/military"
+ },
+ "UC_OttpBEWWzSUlZbk5qmhSA": {
+  "name": "Mia Mulder",
+  "to": "essays/internet",
+  "was": "outdoors/travel"
+ },
+ "UCu-NRUdNtfcjdGA5Abt3JUw": {
+  "name": "Mr. Sujano",
+  "to": "games/retro",
+  "was": "computing/chips"
+ },
+ "UCct9aR7HC79Cv2g-9oDOTLw": {
+  "name": "ReligionForBreakfast",
+  "to": "history/ancient",
+  "was": "outdoors/travel"
+ },
+ "UCqNpjt_UcMPgm_9gphZgHYA": {
+  "name": "münecat",
+  "to": "essays/internet",
+  "was": "outdoors/travel"
+ },
+ "UCtiec4EBNN3iiNgXHgykm9A": {
+  "name": "Legal Mindset",
+  "to": "docs/society",
+  "was": "ideas/economics"
+ },
+ "UCC-UOdK8-mIjxBQm_ot1T-Q": {
+  "name": "Cracking The Cryptic",
+  "to": "games/challenges",
+  "was": "ideas/philosophy"
+ },
+ "UCNS2RmWszAW2fM9BiEwe4mw": {
+  "name": "VeryBadSCAV",
+  "to": "games/challenges",
+  "was": "ideas/philosophy"
+ },
+ "UCibTRXCGW9o16HjUODtvTVQ": {
+  "name": "Sarah Renae Clark",
+  "to": "essays/design-essays",
+  "was": "music/performance"
+ },
+ "UCs6KfncB4OV6Vug4o_bzijg": {
+  "name": "Techlore",
+  "to": "computing/systems",
+  "was": "computing/ai"
+ },
+ "UCUpjp-0_A6HvE7xHjS6uxFQ": {
+  "name": "Sole Collector",
+  "to": "reject",
+  "was": "games/challenges"
+ },
+ "UCG9fr-NSOwaE65w092RO_AA": {
+  "name": "Lady Emily",
+  "to": "essays/film",
+  "was": "outdoors/travel"
+ },
+ "UCOuddH5GyBXp-_tv_ASdp_A": {
+  "name": "Nick Robinson (Babylonian)",
+  "to": "essays/internet",
+  "was": "computing/chips"
+ },
+ "UCa_aLyHBN8zuisUpHDjmBbw": {
+  "name": "elliotisacoolguy",
+  "to": "essays/design-essays",
+  "was": "essays/film"
+ },
+ "UCij1VEjDb88RCbqsvZ1gqaw": {
+  "name": "Side Of Burritos",
+  "to": "computing/systems",
+  "was": "computing/languages"
+ },
+ "UCvoKIJfodk4IhNAAjrBfx-g": {
+  "name": "Kel Lauren",
+  "to": "essays/design-essays",
+  "was": "essays/music"
+ },
+ "UCaMvBnfp-3Uia5OYd3JYK3A": {
+  "name": "Field Notes Brand",
+  "to": "reject",
+  "was": "science/physics"
+ },
+ "UCIjIavVA7pz7X9zgbafTjTA": {
+  "name": "ToadBup",
+  "to": "essays/mystery",
+  "was": "games/game-design"
+ },
+ "UC-ufRLYrXxrIEApGn9VG5pQ": {
+  "name": "Reject Convenience",
+  "to": "computing/systems",
+  "was": "computing/ai"
+ },
+ "UC8xib1EjaAbsstncxXSUNZg": {
+  "name": "Official World of Dance",
+  "to": "music/performance",
+  "was": "comedy/sketches"
+ },
+ "UC18YhnNvyrU2kTwCyj9p5ag": {
+  "name": "KingK",
+  "to": "games/game-design",
+  "was": "games/challenges"
+ },
+ "UCOs_jEnQF2ePJzjJTgRtunA": {
+  "name": "Draw Curiosity",
+  "to": "science/biology",
+  "was": "science/physics"
+ },
+ "UCHu6yK2Ht1J7lfvYBXv0OsQ": {
+  "name": "Lily Alexandre",
+  "to": "essays/internet",
+  "was": "outdoors/travel"
+ },
+ "UCa9SFDMtuC-db88NmvFpe7A": {
+  "name": "10 cents",
+  "to": "reject",
+  "was": "ideas/philosophy"
+ },
+ "UClQVvXqYz7hyFNtvechntbA": {
+  "name": "Les ShowRunners",
+  "to": "essays/film",
+  "was": "games/retro"
+ },
+ "UCgtaW8lRcPqVnxiOSMWSLVg": {
+  "name": "Live Streaming Pros",
+  "to": "reject",
+  "was": "computing/chips"
+ },
+ "UCV3ZLRmleP2gKXtTEp53w4w": {
+  "name": "RunnerBoi",
+  "to": "sports/stories",
+  "was": "sports/analysis"
+ },
+ "UC5gI4wshlCozPRgYaBIHREQ": {
+  "name": "msbeautyphile",
+  "to": "reject",
+  "was": "science/physics"
+ },
+ "UCUG9w-kUDyIenbVnldsa6ug": {
+  "name": "misteramazing",
+  "to": "essays/internet",
+  "was": "outdoors/travel"
+ },
+ "UCQeDjGVRTWAApRmP_xFWaRA": {
+  "name": "Not David",
+  "to": "science/maths",
+  "was": "science/biology"
+ },
+ "UCnoIjdOZF4tTA7M7C4Nt4-w": {
+  "name": "Technicality",
+  "to": "science/biology",
+  "was": "science/physics"
+ },
+ "UCBXTxncVtds8665CahVVFpg": {
+  "name": "Chaos Corp",
+  "to": "reject",
+  "was": "comedy/sketches"
+ },
+ "UCNSsNByP4GiEFNS-RIPHW7w": {
+  "name": "The Nando Cut",
+  "to": "essays/film",
+  "was": "ideas/philosophy"
+ },
+ "UCUq7Rxqkba4pgpKc7J5zdCg": {
+  "name": "ECHOZERO",
+  "to": "history/military",
+  "was": "engineering/infrastructure"
+ },
+ "UC60sV1b2e_EQRDnueRxgiIQ": {
+  "name": "Soup Emporium",
+  "to": "essays/internet",
+  "was": "games/challenges"
+ },
+ "UCgVQuiB8KDoNoEDRwreZ7jA": {
+  "name": "chillysu",
+  "to": "games/retro",
+  "was": "essays/internet"
+ },
+ "UCCODtTcd5M1JavPCOr_Uydg": {
+  "name": "Extra Credits",
+  "to": "history/military",
+  "was": "games/speedrun"
+ },
+ "UCnmlAM-7-2J4YdSM4LOt2_Q": {
+  "name": "abitfrank",
+  "to": "essays/film",
+  "was": "essays/mystery"
+ },
+ "UC3xZYc4SZUGfRERIvDRGqDQ": {
+  "name": "Skip the Tutorial",
+  "to": "games/game-design",
+  "was": "games/challenges"
+ },
+ "UCujp04Tj3lK2K8uPK3qydgg": {
+  "name": "PokerBoom",
+  "to": "sports/stories",
+  "was": "sports/analysis"
+ },
+ "UC3ltptWa0xfrDweghW94Acg": {
+  "name": "Karl Jobst",
+  "to": "games/speedrun",
+  "was": "games/game-design"
+ },
+ "UCBpY6F-BYLVlXCN96tXtPig": {
+  "name": "100th Coin",
+  "to": "games/speedrun",
+  "was": "games/game-design"
+ },
+ "UC6I9iYfcBQTCsiGpR3kV1Uw": {
+  "name": "Abyssoft",
+  "to": "games/speedrun",
+  "was": "games/game-design"
+ },
+ "UCjNErCQgCndSOl6t33m1-nQ": {
+  "name": "hazel",
+  "to": "essays/internet",
+  "was": "games/game-design"
+ },
+ "UCZBdaKw97n3P9qWeP6rs_7g": {
+  "name": "planet clue",
+  "to": "games/retro",
+  "was": "games/game-design"
+ },
+ "UCnEd9PbzAKmRnDYyi0CDEmw": {
+  "name": "Sean Seanson",
+  "to": "games/retro",
+  "was": "games/game-design"
+ },
+ "UCm6GSA5OROHcIBNkXkH53zQ": {
+  "name": "tomatoanus",
+  "to": "games/speedrun",
+  "was": "games/game-design"
+ },
+ "UCUQo7nzH1sXVpzL92VesANw": {
+  "name": "DIY Perks",
+  "to": "engineering/electronics",
+  "was": "computing/chips"
+ },
+ "UC4CsqctrGOn4NTz09sAhXwQ": {
+  "name": "Macho Nacho Productions",
+  "to": "games/retro",
+  "was": "computing/chips"
+ },
+ "UCjFaPUcJU1vwk193mnW_w1w": {
+  "name": "Modern Vintage Gamer",
+  "to": "games/retro",
+  "was": "computing/chips"
+ },
+ "UC_ML5xP23TOWKUcc-oAE_Eg": {
+  "name": "Hussein Nasser",
+  "to": "computing/systems",
+  "was": "computing/ai"
+ },
+ "UCLx053rWZxCiYWsBETgdKrQ": {
+  "name": "LGR",
+  "to": "games/retro",
+  "was": "computing/languages"
+ },
+ "UCSuHzQ3GrHSzoBbwrIq3LLA": {
+  "name": "Naomi Brockwell TV",
+  "to": "computing/systems",
+  "was": "computing/languages"
+ },
+ "UCjWhpxUc0R1yQTK360nZNqw": {
+  "name": "Sajid",
+  "to": "computing/design",
+  "was": "computing/languages"
+ },
+ "UCxaaULLk6UCnRl5VKRc7G0A": {
+  "name": "No Text To Speech",
+  "to": "essays/internet",
+  "was": "computing/systems"
+ },
+ "UCSPLhwvj0gBufjDRzSQb3GQ": {
+  "name": "BobbyBroccoli",
+  "to": "docs/society",
+  "was": "essays/film"
+ },
+ "UCczAxLCL79gHXKYaEc9k-ZQ": {
+  "name": "IMPERIAL",
+  "to": "history/modern",
+  "was": "essays/internet"
+ },
+ "UCRbhmD56b-0cwLw73UAK2Yg": {
+  "name": "Flatlife",
+  "to": "history/tech-history",
+  "was": "science/biology"
+ },
+ "UCnZeeKO8qVdtkrA4-uKhtTw": {
+  "name": "Animagraffs",
+  "to": "engineering/machines",
+  "was": "engineering/infrastructure"
+ },
+ "UCQnMw9GGDS3xO6fN5oae-4w": {
+  "name": "Know Art",
+  "to": "engineering/machines",
+  "was": "ideas/philosophy"
+ },
+ "UC6TY36Ys_J6UPKd75TpRuUw": {
+  "name": "MegaBuilds",
+  "to": "engineering/infrastructure",
+  "was": "engineering/workshop"
+ },
+ "UCvZe6ZCbF9xgbbbdkiodPKQ": {
+  "name": "Baumgartner Restoration",
+  "to": "engineering/workshop",
+  "was": "ideas/philosophy"
+ },
+ "UCdgUN8rX3SEb9L7FDub3I6A": {
+  "name": "Design Theory",
+  "to": "essays/design-essays",
+  "was": "ideas/philosophy"
+ },
+ "UCpJU5mN3mv6VJCDb-1k7PAA": {
+  "name": "pikat",
+  "to": "ideas/craft",
+  "was": "ideas/philosophy"
+ },
+ "UCpa-Zb0ZcQjTCPP1Dx_1M8Q": {
+  "name": "LegalEagle",
+  "to": "docs/society",
+  "was": "ideas/economics"
+ },
+ "UCYwVxWpjeKFWwu8TML-Te9A": {
+  "name": "JCS - Criminal Psychology",
+  "to": "ideas/psychology",
+  "was": "ideas/economics"
+ },
+ "UC0_CTubjGeDth7X0bxUTBTA": {
+  "name": "Atun-Shei Films",
+  "to": "history/military",
+  "was": "history/ancient"
+ },
+ "UC5Ghe5TBQGYIOANuiNW4hDQ": {
+  "name": "Garys Economics",
+  "to": "ideas/economics",
+  "was": "docs/world"
+ },
+ "UCOT2iLov0V7Re7ku_3UBtcQ": {
+  "name": "Hank Green",
+  "to": "science/biology",
+  "was": "docs/world"
+ },
+ "UCxBZdHCyNAfI1AUo0bdw5jA": {
+  "name": "imshawn getoffmylawn",
+  "to": "ideas/craft",
+  "was": "outdoors/travel"
+ },
+ "UCo_qOsi_-M5cNgNvMB6vPuw": {
+  "name": "Japanalysis",
+  "to": "docs/society",
+  "was": "outdoors/travel"
+ },
+ "UC_s-lNUAIWateazelbIX60Q": {
+  "name": "klaize",
+  "to": "docs/society",
+  "was": "outdoors/travel"
+ },
+ "UCDPzRkrUN4aBlIKgBe9GOVA": {
+  "name": "NihonJohn",
+  "to": "reject",
+  "was": "outdoors/travel"
+ },
+ "UCDoJIpPvtEwFvfNXsZvCqKw": {
+  "name": "Xander Budnick",
+  "to": "outdoors/wild",
+  "was": "outdoors/travel"
+ },
+ "UCfpCQ89W9wjkHc8J_6eTbBg": {
+  "name": "Outdoor Boys",
+  "to": "outdoors/wild",
+  "was": "outdoors/travel"
+ },
+ "UCqSz_KlrE8_IDht7tWsQ-RA": {
+  "name": "Xiran Jay Zhao",
+  "to": "essays/film",
+  "was": "outdoors/travel"
+ },
+ "UCG8Ek6j9-NW15qrCgJZdErA": {
+  "name": "Alex",
+  "to": "reject",
+  "was": "food/recipes"
+ },
+ "UCDFwzav9y6jSFwZDr5EPHuA": {
+  "name": "Harrison Webb",
+  "to": "food/world-food",
+  "was": "food/recipes"
+ },
+ "UC0NBsFubVfkZNnj37i-8dBA": {
+  "name": "Gary Eats",
+  "to": "food/world-food",
+  "was": "food/recipes"
+ },
+ "UCsP7Bpw36J666Fct5M8u-ZA": {
+  "name": "How To Cook That",
+  "to": "food/food-science",
+  "was": "food/recipes"
+ },
+ "UCHlyAg6cE1n8nHdAAmar0zg": {
+  "name": "Only Scrans",
+  "to": "food/world-food",
+  "was": "food/recipes"
+ },
+ "UC2I6Et1JkidnnbWgJFiMeHA": {
+  "name": "Steve1989MREInfo",
+  "to": "history/food-history",
+  "was": "food/recipes"
+ },
+ "UCc2ujf1IwvhGv0co1FzkDkQ": {
+  "name": "hydn",
+  "to": "sports/stories",
+  "was": "sports/analysis"
+ },
+ "UCgpICCtqy5eJa1o2AvdSM5Q": {
+  "name": "Vicarious Voyager",
+  "to": "outdoors/travel",
+  "was": "engineering/machines"
+ },
+ "UCBNG0osIBAprVcZZ3ic84vw": {
+  "name": "Jim Browning",
+  "to": "computing/systems",
+  "was": "ideas/philosophy"
+ },
+ "UCnbtlei4RJMHWSUq4LKn_SQ": {
+  "name": "Alex's Corner",
+  "to": "reject",
+  "was": "ideas/philosophy"
+ },
+ "UC5k3Kc0avyDJ2nG9Kxm9JmQ": {
+  "name": "Bright Sun Films",
+  "to": "docs/society",
+  "was": "ideas/philosophy"
+ },
+ "UCvjJzc-UcTv2P5LR6NGP2lg": {
+  "name": "DownieLive",
+  "to": "outdoors/travel",
+  "was": "ideas/philosophy"
+ },
+ "UCxddeIv7GdHNcVPZI9JvGXQ": {
+  "name": "eurothug4000",
+  "to": "games/game-design",
+  "was": "games/gamedev"
+ },
+ "UCx6FUi5hHm78HPslucrVAcA": {
+  "name": "Glidus",
+  "to": "essays/film",
+  "was": "essays/music"
+ },
+ "UC_-hYjoNe4PJNFa9iZ4lraA": {
+  "name": "Good Work",
+  "to": "ideas/economics",
+  "was": "ideas/philosophy"
+ },
+ "UCP5bYRGZUJMG93AVoMekz9g": {
+  "name": "Imaginary Ambition",
+  "to": "music/gear",
+  "was": "music/theory"
+ },
+ "UChBcQ24GbjS5xCXm3K4e8-A": {
+  "name": "IDENTITEAZE",
+  "to": "essays/media",
+  "was": "ideas/philosophy"
+ },
+ "UC1H1NWNTG2Xi3pt85ykVSHA": {
+  "name": "Jordan Harrod",
+  "to": "computing/ai",
+  "was": "ideas/philosophy"
+ },
+ "UCLOwKVD0bYHxaDZxXkK4piw": {
+  "name": "Kento Bento",
+  "to": "docs/society",
+  "was": "food/world-food"
+ },
+ "UCG1h-Wqjtwz7uUANw6gazRw": {
+  "name": "Lindsay Ellis",
+  "to": "essays/film",
+  "was": "ideas/philosophy"
+ },
+ "UCc29zhqaTJCkrYHty64_JUQ": {
+  "name": "MarcButEvil",
+  "to": "essays/music",
+  "was": "music/theory"
+ },
+ "UCfeppgcy70ERp4gQrsYijsg": {
+  "name": "Middle 8",
+  "to": "essays/music",
+  "was": "music/theory"
+ },
+ "UCQyp3CBrBSfIynoDosN3c7g": {
+  "name": "MOBOX Graphics",
+  "to": "games/gamedev",
+  "was": "ideas/philosophy"
+ },
+ "UCSOpcUkE-is7u7c4AkLgqTw": {
+  "name": "MrMobile [Michael Fisher]",
+  "to": "computing/chips",
+  "was": "science/physics"
+ },
+ "UC5lYMhQxYsgZTjQ4kDyOzOA": {
+  "name": "MyWildBackyard",
+  "to": "science/biology",
+  "was": "science/earth"
+ },
+ "UCJGeBpBh9_Q0B_EKPmj14Pg": {
+  "name": "Morning Brew Daily",
+  "to": "ideas/economics",
+  "was": "computing/ai"
+ },
+ "UC8_YhCUr_HRsLAtSddGeFcw": {
+  "name": "The Octopus Lady",
+  "to": "science/biology",
+  "was": "science/earth"
+ },
+ "UCMjzTY20zHupaR3vr33S5gg": {
+  "name": "Paul Karyakos",
+  "to": "food/recipes",
+  "was": "food/world-food"
+ },
+ "UCZB6V9fUov0Mx_us3MWWILg": {
+  "name": "People Make Games",
+  "to": "games/game-design",
+  "was": "games/speedrun"
+ },
+ "UCXkNod_JcH7PleOjwK_8rYQ": {
+  "name": "Polyphonic",
+  "to": "essays/music",
+  "was": "music/theory"
+ },
+ "UC1rFmaGLYr0Ve_Y_soxZNWQ": {
+  "name": "Quinn's Ideas",
+  "to": "essays/film",
+  "was": "science/physics"
+ },
+ "UCWOMnhhX5stGUVrvwPnq2Cw": {
+  "name": "RAZ",
+  "to": "docs/nature",
+  "was": "games/speedrun"
+ },
+ "UCLBHPoY3NugnZYURxln3fKQ": {
+  "name": "Rene Ritchie",
+  "to": "computing/chips",
+  "was": "computing/ai"
+ },
+ "UCgQ7Amr6fvCJyVlCwEi1bLw": {
+  "name": "Spectacles",
+  "to": "essays/media",
+  "was": "history/ancient"
+ },
+ "UCxTdWpLJurbGlFMWOwXWG_A": {
+  "name": "Step Back",
+  "to": "docs/world",
+  "was": "ideas/philosophy"
+ },
+ "UCqK0ukwGsTDh7sHih1OmLJA": {
+  "name": "StevenBridges",
+  "to": "games/challenges",
+  "was": "ideas/philosophy"
+ },
+ "UCWqr2tH3dPshNhPjV5h1xRw": {
+  "name": "Super Bunnyhop",
+  "to": "games/game-design",
+  "was": "games/speedrun"
+ },
+ "UCQ9HvHH-KRYHI5ynj2kbLwQ": {
+  "name": "TheAMaazing",
+  "to": "reject",
+  "was": "ideas/philosophy"
+ },
+ "UCaTSjmqzOO-P8HmtVW3t7sA": {
+  "name": "Todd in the Shadows",
+  "to": "essays/music",
+  "was": "music/gear"
+ },
+ "UC8aGE10t6QrcdRMpgorwkAA": {
+  "name": "Woman Carrying Man",
+  "to": "essays/internet",
+  "was": "ideas/philosophy"
+ },
+ "UC9zbLaqReIdoFfzdUbh13Nw": {
+  "name": "Ruby on Rails",
+  "to": "computing/languages",
+  "was": "computing/ai"
+ },
+ "UCs_tLP3AiwYKwdUHpltJPuA": {
+  "name": "GOTO Conferences",
+  "to": "computing/design",
+  "was": "computing/ai"
+ },
+ "UCp_5PO66faM4dBFbFFBdPSQ": {
+  "name": "bitluni",
+  "to": "engineering/electronics",
+  "was": "engineering/energy"
+ },
+ "UCTmY9729LPgxTPRfJFsNv7w": {
+  "name": "mehranshargh",
+  "to": "docs/people",
+  "was": "computing/lectures"
+ },
+ "UCxUZjZaLPsHPlp8AtkSBZiA": {
+  "name": "Topos Institute",
+  "to": "science/maths",
+  "was": "science/physics"
+ }
+}

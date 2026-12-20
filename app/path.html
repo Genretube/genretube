@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Path · genretube</title>
+
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+/* the path page: the approved mock (mocks/paths, round 2) at the Watch page's density */
+:root{
+  --bg:#000;--s1:#111;--s2:#1f1f1f;--s3:#2c2c2c;--line:rgba(255,255,255,.09);
+  --ink:#f1f1f1;--mute:#aaa;--faint:#7a7a7a;--acc:#3ea6ff;--red:#ff3b3b;
+  --m:13.5px;--ease:cubic-bezier(.16,1,.3,1);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--ink);font:13px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;color-scheme:dark;scrollbar-color:#3a3a3a transparent}
+:focus{outline:0}
+:focus-visible{outline:1.5px solid var(--acc);outline-offset:1.5px;border-radius:8px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;-webkit-user-select:none;user-select:none}
+img{display:block;max-width:100%}
+svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 13px;border-radius:99px;background:var(--s2);font-size:13px;font-weight:600;white-space:nowrap;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:16px;height:16px}
+.btn.w{background:#f1f1f1;color:#0f0f0f}
+.btn.ic{width:36px;padding:0}
+.btn.on{background:#f1f1f1;color:#0f0f0f}
+
+.pp-hero{position:relative;isolation:isolate}
+.pp-hero .bd{display:block;aspect-ratio:16/9;background:var(--s1) center/cover;position:relative}
+.pp-hero .bd:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,#000 100%)}
+.pp-hero .back{position:absolute;top:calc(8px + env(safe-area-inset-top));left:6px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pp-hero .tx{padding:0 var(--m);margin-top:-16px;position:relative}
+.pp-hero .k{font-size:11.5px;font-weight:600;color:var(--mute)}
+.pp-hero .k i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0}
+.pp-hero h1{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.025em;margin-top:3px}
+.pp-hero .s{font-size:12.5px;color:var(--mute);margin-top:5px}
+.pp-hero .row{display:flex;gap:7px;margin-top:14px}
+.pp-hero .row .w{flex:1;height:40px;font-size:14px}
+.pp-hero .row .btn:not(.w){height:40px}
+.pp-hero .row .ic{width:40px}
+
+.ruler{padding:16px var(--m) 0}
+.ruler .bar{position:relative;height:24px}
+.ruler .ln{position:absolute;left:0;right:0;top:11px;height:2px;background:var(--s3);border-radius:2px}
+.ruler .dn{position:absolute;left:0;top:11px;height:2px;background:var(--red);border-radius:2px}
+.ruler .pt{position:absolute;top:8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#5a5a5a}
+.ruler .pt.w{background:var(--red)}
+.ruler .pt.here{width:13px;height:13px;margin-left:-6.5px;top:5.5px;background:#fff;box-shadow:0 0 0 3px #000;z-index:1}
+.ruler .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);font-weight:600}
+
+.sec{margin-top:20px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px;padding:0 var(--m) 8px}
+.sh h2{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.sh p{font-size:12px;color:var(--mute)}
+
+.rows{display:grid;gap:2px;padding:6px 0 0}
+.r{display:grid;grid-template-columns:52px 136px minmax(0,1fr);gap:0 9px;padding:5px var(--m) 5px 6px}
+.rows.wide .r{grid-template-columns:60px 128px minmax(0,1fr)}
+.th{display:block;position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--s2)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .d{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.8);font-size:10.5px;font-weight:600;padding:1px 4px;border-radius:4px}
+.th .w{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.3)}
+.th .w i{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.r .tx{min-width:0}
+.r .tp{font-size:11px;font-weight:600;color:var(--mute);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r h4{font-size:13px;line-height:17px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r p{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:15px}
+.yr{position:relative;align-self:stretch;font-size:11px;font-weight:700;color:#fff;text-align:right;padding-right:11px;padding-top:2px;white-space:nowrap}
+.rows.wide .yr{white-space:normal;line-height:13px}
+.yr:after{content:"";position:absolute;right:0;top:0;bottom:-7px;width:1px;background:var(--s3)}
+.yr:before{content:"";position:absolute;right:-3px;top:5px;width:7px;height:7px;border-radius:50%;background:#fff;z-index:1}
+.r.done .yr:before{background:var(--red)}
+.r.here{background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,0))}
+.r.here .yr{color:var(--red)}
+.r.here .yr:before{background:var(--red);box-shadow:0 0 0 4px rgba(255,59,59,.25)}
+.r.dim h4{color:#cfcfcf}
+
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:9px;overflow-x:auto;scrollbar-width:none;padding-inline:var(--m);scroll-snap-type:x mandatory;scroll-padding-inline:var(--m)}
+.rail::-webkit-scrollbar{display:none}
+.card{scroll-snap-align:start;min-width:0}
+.card .th{border-radius:11px}
+.card .tp{font-size:11px;font-weight:600;color:var(--mute);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card h4{font-size:13.5px;line-height:18px;font-weight:600;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card p{font-size:11.5px;color:var(--mute);margin-top:3px}
+
+.wait{padding:30vh var(--m) 0;text-align:center;color:var(--mute)}
+.wait b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.wait .st{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:12px}
+.wait .st span{opacity:.4}.wait .st span.on{opacity:1;color:var(--ink)}.wait .st span.ok{opacity:.8}
+.wait a{display:inline-block;margin-top:18px;color:var(--acc);font-weight:600}
+.snack{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f1f1f1;color:#0f0f0f;font-weight:600;padding:10px 16px;border-radius:10px;z-index:9;white-space:nowrap}
+.foot{height:calc(28px + env(safe-area-inset-bottom))}
+
+@media (hover:hover){.r:hover h4,.card:hover h4{color:#fff}.r:hover{background:rgba(255,255,255,.035)}}
+@media (min-width:600px){.rail{grid-auto-columns:300px}}
+@media (min-width:900px){
+  :root{--m:24px}
+  .pp{max-width:1100px;margin:0 auto}
+  .pp-hero .bd{aspect-ratio:auto;height:min(46vh,460px);border-radius:0 0 16px 16px}
+  .pp-hero .tx{margin-top:-60px}
+  .pp-hero h1{font-size:36px;line-height:40px}
+  .pp-hero .row{max-width:480px}
+  .r{grid-template-columns:64px 168px minmax(0,1fr);gap:0 12px}
+  .rows.wide .r{grid-template-columns:76px 160px minmax(0,1fr)}
+  .r h4{font-size:14px;line-height:19px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="gt-store.js"></script><script src="paths.js"></script>
+<script>
+'use strict';
+/* The path page: the whole path for one video. Read from this device's store (paths.js);
+   if it isn't there yet it's built here, with the catalog (gt-data.js) loaded first. */
+(function () {
+  const P = window.GT_PATHS, VID = (new URLSearchParams(location.search).get('v') || '').trim(), app = document.getElementById('app');
+  const I = {
+    play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>', back: '<path d="m14.5 5-7 7 7 7"/>',
+    save: '<path d="M5 6h11M5 12h11M5 18h6M18 14v6M15 17h6"/>', saved: '<path d="M5 6h11M5 12h11M5 18h6M15 17l2.5 2.5L22 15"/>',
+    shuf: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.2M17 7h3M13 10c1-1.6 2-3 4-3M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  };
+  const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const img = (id, q) => `https://i.ytimg.com/vi/${id}/${q || 'mqdefault'}.jpg`;
+  const fv = n => !n ? '' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
+  const fd = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, z = n => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(x)}` : `${m}:${z(x)}`; };
+  const tot = l => { const s = l.reduce((a, e) => a + (+e.v.dur || 0), 0), h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
+  const meta = v => [v.ch, fv(v.views) && fv(v.views) + ' views', v.src === 'youtube' ? 'from YouTube' : ''].filter(Boolean).map(esc).join(' · ');
+  const lib = () => { try { const o = JSON.parse(localStorage.getItem('gt.app.v1') || 'null'); return o && o.v === 2 ? o : null; } catch (e) { return null; } };
+  const doneSet = () => { const o = lib(), m = new Map(); ((o && o.hist) || []).forEach(h => m.set(h.id, Math.max(m.get(h.id) || 0, h.p || 0))); return m; };
+  const snack = t => { const s = document.createElement('div'); s.className = 'snack'; s.textContent = t; document.body.appendChild(s); setTimeout(() => s.remove(), 2200); };
+  const watchUrl = (id, list) => 'watch.html?v=' + id + (list ? '&list=' + encodeURIComponent(list) : '&path=' + VID);
+
+  let p = null;
+  const back = () => { if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) history.back(); else location.href = 'watch.html?v=' + VID; };
+
+  // the banner: the most-watched step whose title names the subject (catalog first), else the video you watched
+  function art() {
+    const mw = (p.main.toLowerCase().match(/[a-z0-9À-ɏ]{3,}/g) || []), named = v => mw.some(w => (v.t || '').toLowerCase().includes(w));
+    const vs = [...p.next, ...p.deep, ...p.before].map(e => e.v).filter(named).sort((a, b) => (b.src === 'catalog') - (a.src === 'catalog') || (b.views || 0) - (a.views || 0));
+    return (vs[0] || p.v).id;
+  }
+  // the order "Play the path" plays: the line, then (on a timeline) the deeper side
+  function order() {
+    const seen = new Set(), out = [];
+    [...P.line(p), ...(p.axis === 'time' ? p.deep : [])].forEach(e => { if (!seen.has(e.v.id)) { seen.add(e.v.id); out.push(e); } });
+    return out;
+  }
+  function genre() {
+    const g = (typeof PD !== "undefined" && PD) && PD.genres.find(x => x.id === p.g);
+    return g ? `<i style="background:${esc(g.c)}"></i>Path · ${esc(g.n)}` : 'Path';
+  }
+
+  function row(e, lab, dn) {
+    const pr = dn.get(e.v.id) || 0, done = pr >= .9;
+    const top = e.here ? (done ? 'You watched this' : 'Where you started') : e.topic;
+    return `<a class="r${e.here ? ' here' : ''}${done ? ' done' : ''}${!e.here && p.axis === 'time' && e.year != null && p.year != null && e.year < p.year ? ' dim' : ''}" href="${watchUrl(e.v.id)}">`
+      + `<span class="yr num">${esc(lab)}</span>`
+      + `<span class="th"><img src="${img(e.v.id)}" alt="" loading="lazy"><span class="d num">${fd(e.v.dur)}</span>${pr > .02 ? `<span class="w"><i style="width:${Math.min(100, pr * 100).toFixed(0)}%"></i></span>` : ''}</span>`
+      + `<span class="tx"><span class="tp">${esc(top)}</span><h4>${esc(e.v.t)}</h4><p>${meta(e.v)}</p></span></a>`;
+  }
+  const card = (e, top) => `<a class="card" href="${watchUrl(e.v.id)}"><span class="th"><img src="${img(e.v.id)}" alt="" loading="lazy"><span class="d num">${fd(e.v.dur)}</span></span>`
+    + `<p class="tp">${esc(top || e.topic)}</p><h4>${esc(e.v.t)}</h4><p>${meta(e.v)}</p></a>`;
+
+  function draw() {
+    const dn = doneSet(), L = P.line(p), list = order(), A = P.AX[p.axis], a = art();
+    document.title = 'Path: ' + p.main + ' · genretube';
+    let last = null;
+    const rows = L.map(e => { const lab = e.tag !== last ? e.tag : ''; last = e.tag; return row(e, lab, dn); }).join('');
+    // a ruler for a timeline: where you are between the first step and the last
+    let ruler = '';
+    const dated = L.filter(e => e.year != null);
+    if (p.axis === 'time' && dated.length > 2 && p.year != null) {
+      const lo = dated[0].year, hi = dated[dated.length - 1].year, x = y => ((y - lo) / ((hi - lo) || 1) * 100).toFixed(1);
+      ruler = `<div class="ruler" aria-hidden="true"><div class="bar"><span class="ln"></span><span class="dn" style="width:${x(p.year)}%"></span>`
+        + dated.filter((e, i) => !i || e.year !== dated[i - 1].year || e.here).map(e => `<span class="pt${e.here ? ' here' : e.year < p.year ? ' w' : ''}" style="left:${x(e.year)}%"></span>`).join('')
+        + `</div><div class="ends num"><span>${esc(P.fmt(lo))}</span><span>${esc(P.fmt(hi))}</span></div></div>`;
+    }
+    const left = list.filter(e => (dn.get(e.v.id) || 0) < .9).length;
+    const saved = !!((lib() || {}).pls || []).find(x => x.path === VID);
+    app.innerHTML = `<div class="pp">
+      <section class="pp-hero"><span class="bd" style="background-image:url(${img(a, 'maxresdefault')}),url(${img(a, 'hqdefault')})"></span>
+        <button class="back" data-back aria-label="Back">${ic('back')}</button>
+        <div class="tx"><p class="k">${genre()}</p><h1>${esc(p.main)}</h1>
+          <p class="s num">${p.span ? esc(p.span) + ' · ' : ''}${list.length} video${list.length === 1 ? '' : 's'} · ${tot(list)}${left < list.length ? ` · ${list.length - left} watched` : ''}</p>
+          <div class="row"><button class="btn w" data-play>${ic('play')}${left < list.length && left ? 'Keep going' : 'Play the path'}</button>
+            <button class="btn ic" data-shuf aria-label="Shuffle">${ic('shuf')}</button>
+            <button class="btn${saved ? ' on' : ''}" data-save>${ic(saved ? 'saved' : 'save')}${saved ? 'Saved' : 'Save'}</button></div></div></section>
+      ${ruler}
+      <section class="sec"><div class="sh"><h2>${esc(A[1])}</h2><p>${esc(A[2])}</p></div><div class="rows${p.axis !== 'time' ? ' wide' : ''}">${rows}</div></section>
+      ${p.axis === 'time' && p.deep.length ? `<section class="sec"><div class="sh"><h2>Go deeper</h2><p>The niche side</p></div><div class="rail">${p.deep.map(e => card(e)).join('')}</div></section>` : ''}
+      ${(p.takes || []).length ? `<section class="sec"><div class="sh"><h2>Other takes</h2><p>Same subject, different creators</p></div><div class="rail">${p.takes.map(v => card({ v }, 'Same subject, another creator')).join('')}</div></section>` : ''}
+      <div class="foot"></div></div>`;
+  }
+
+  // play the path as a queue the Watch page already knows (a session list), from the first step not watched
+  function play(shuffle) {
+    const dn = doneSet(), ids = order().map(e => e.v.id), list = 'path-' + VID;
+    try { sessionStorage.setItem('gt.q.' + list, JSON.stringify({ n: 'Path: ' + p.main, v: ids })); } catch (e) { /* full */ }
+    const first = shuffle ? ids[Math.floor(Math.random() * ids.length)] : (ids.find(id => (dn.get(id) || 0) < .9) || ids[0]);
+    location.href = watchUrl(first, list) + (shuffle ? '&order=shuf' : '');
+  }
+  // keep it: a playlist in You, outside videos remembered so the playlist can show them
+  function save() {
+    let o = lib(); if (!o) { snack('Open Home once first'); return; }
+    o.pls = o.pls || []; o.vx = o.vx || {};
+    const i = o.pls.findIndex(x => x.path === VID);
+    if (i >= 0) { o.pls.splice(i, 1); snack('Removed from your playlists'); }
+    else {
+      const es = order();
+      es.forEach(e => { if (e.v.src === 'youtube' && !o.vx[e.v.id]) o.vx[e.v.id] = { id: e.v.id, t: e.v.t, cid: e.v.cid, ch: e.v.ch, av: '', dur: e.v.dur, views: e.v.views, pub: '', g: p.g, s: '' }; });
+      o.pls.push({ id: 'p' + Date.now().toString(36), n: p.main, v: es.map(e => e.v.id), path: VID });
+      snack('Saved as a playlist');
+    }
+    try { localStorage.setItem('gt.app.v1', JSON.stringify(o)); } catch (e) { snack('Storage is full'); }
+    draw();
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-back]')) { back(); return; }
+    if (!p) return;
+    if (e.target.closest('[data-play]')) play(false);
+    else if (e.target.closest('[data-shuf]')) play(true);
+    else if (e.target.closest('[data-save]')) save();
+  });
+  // back from a step: progress may have changed
+  addEventListener('pageshow', ev => { if (ev.persisted && p) draw(); });
+
+  function loadData() {
+    return (typeof PD !== "undefined" && PD) ? Promise.resolve() : new Promise(res => { const s = document.createElement('script'); s.src = 'gt-data.js'; s.onload = s.onerror = () => res(); document.body.appendChild(s); });
+  }
+  function wait(stage, msg) {
+    const S = [['subject', 'Subject'], ['neighbours', 'Neighbours'], ['facts', 'Dates and places'], ['videos', 'Videos']], at = S.findIndex(s => s[0] === stage);
+    app.innerHTML = `<div class="wait"><b>${esc(msg || 'Building this path')}</b>${msg ? '' : 'Takes about a minute, once.'}`
+      + (msg ? '' : `<div class="st">${S.map((s, i) => `<span class="${i === at ? 'on' : i < at ? 'ok' : ''}">${s[1]}</span>`).join('')}</div>`)
+      + `<div><a href="watch.html?v=${esc(VID)}">Back to the video</a></div></div>`;
+  }
+
+  if (!/^[\w-]{11}$/.test(VID)) { wait('', 'No video given'); return; }
+  const have = P.get(VID);
+  if (have && have.main) { p = have; draw(); loadData().then(draw); return; }
+  if (have && !have.main) { wait('', 'This video has no path'); return; }
+  wait('subject');
+  loadData().then(() => {
+    const o = lib(), x = o && o.vx && o.vx[VID];
+    const v0 = x ? { t: x.t, ch: x.ch, cid: x.cid, g: x.g, s: x.s, views: x.views, dur: typeof x.dur === 'number' ? x.dur : 0 } : null;
+    return P.build(VID, v0, s => wait(s));
+  }).then(x => { if (x) { p = x; draw(); } else wait('', 'This video has no path'); });
+})();
+</script>
+</body>
+</html>

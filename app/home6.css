@@ -1,0 +1,162 @@
+/* Round 6 · Home, one system. Loaded after app.css. */
+:root { --col: 1240px; }
+
+/* ---- shelf header: title, a one-line note under it, arrows on the right ---- */
+.h6 .sec { margin-top: 36px; }
+.h6 .sh { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 16px; row-gap: 2px; align-items: end; margin-bottom: 12px; min-height: 0; }
+.h6 .sh h2 { grid-column: 1; grid-row: 1; font: 600 18px/24px var(--font); letter-spacing: -.015em; }
+.h6 .sh p { grid-column: 1; grid-row: 2; font-size: 12.5px; line-height: 17px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: auto; order: 0; }
+.h6 .sh .end { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin: 0; }
+.h6 .sh .end.wide { width: auto; }
+.h6 .sh .end .btn.icon { width: 30px; height: 30px; }
+
+/* ---- the card on Home: no genre line, no ranks, same type everywhere ---- */
+.h6 .vc .gl { display: none; }
+.h6 .vm.ya { grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; padding-top: 9px; }
+.h6 .vm.ya .cav .av { width: 30px; height: 30px; }
+.h6 .vm h3, .h6 .vm.ya h3 { font: 600 13.5px/18px var(--font); letter-spacing: -.005em; }
+.h6 .vm p { font-size: 12px; line-height: 16px; margin-top: 2px; }
+.h6 .vm p.why { color: #d8d8d8; -webkit-line-clamp: 1; font-size: 12px; margin-top: 3px; }
+.h6 .vc .th { border-radius: 10px; }
+
+/* every shelf is four across on a laptop, three on a small one */
+.h6 .row, .h6 .row.five { grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); }
+.h6 .row.five .vm.ya { grid-template-columns: 30px minmax(0, 1fr); }
+.h6 .row.five .vm.ya .cav { display: block; }
+
+/* "How long have you got?": the same cards in a grid of four */
+.h6 .picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px var(--gap); }
+.h6 #picks .cnt { margin-top: 14px; color: var(--faint); font-size: 12px; }
+.h6 .chips.scroll .chip { height: 30px; padding: 0 12px; font-size: 12.5px; }
+
+/* channel tiles */
+.h6 .row.cht6r { grid-auto-columns: calc((100% - 6 * var(--gap)) / 7); }
+.cht6 { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 10px 14px; border-radius: 14px; background: #0e0e0e; border: 1px solid #1b1b1b; min-width: 0; }
+.cht6a { display: block; border-radius: 50%; }
+.cht6 .av { width: 76px !important; height: 76px !important; font-size: 26px; border-radius: 50%; overflow: hidden; }
+.cht6 .av img { width: 100%; height: 100%; object-fit: cover; }
+.cht6 h3 { margin-top: 10px; font: 600 13px/17px var(--font); display: flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; }
+.cht6 h3 a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cht6 h3 svg { flex: none; width: 13px; height: 13px; }
+.cht6 p { font-size: 11.5px; line-height: 15px; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cht6 .why6 { display: flex; align-items: center; justify-content: center; gap: 3px; color: var(--muted); }
+.cht6 .why6 svg.i { width: 12px; height: 12px; color: #4ade80; }
+.cht6 .btn { margin-top: 10px; height: 28px; padding: 0 14px; font-size: 12px; }
+
+/* series and made-for-you tiles: four across, same title size as cards */
+.h6 .plg { gap: 22px var(--gap); }
+.h6 .plt h3 { font: 600 13.5px/18px var(--font); }
+.h6 .plt p { font-size: 12px; }
+
+/* made-for-you covers: four stills in an exact 16:9 frame */
+.plt.mfy .th.mos { aspect-ratio: 16 / 9; grid-template-rows: repeat(2, minmax(0, 1fr)); overflow: hidden; }
+.plt.mfy .th.mos img { min-height: 0; aspect-ratio: auto; transform: none !important; }
+.h6 .row .plt { padding-top: 5px; }
+
+/* genres */
+.h6 .gt .b h3 { font-size: 15px; }
+
+/* watch page: the name never collapses under Follow */
+.chrow .nm { flex: 0 1 auto; min-width: 120px; max-width: 260px; }
+.chrow .nm b a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.chrow .nm span { white-space: nowrap; display: block; }
+.chrow .av { cursor: pointer; }
+
+@media (max-width: 1100px) {
+  .h6 .row, .h6 .row.five { grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); }
+  .h6 .picks, .h6 .plg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .h6 .row.cht6r { grid-auto-columns: calc((100% - 4 * var(--gap)) / 5); }
+}
+
+/* ---------------- phone ---------------- */
+@media (max-width: 720px) {
+  .h6 .sec { margin-top: 28px; }
+  .h6 .sh { margin-bottom: 10px; }
+  .h6 .sh h2 { font-size: 17px; line-height: 22px; }
+  .h6 .sh .end .btn.icon { display: none; }
+  .h6 .sh:has(.chips) { grid-template-columns: 1fr; }
+  .h6 .sh .end.wide { grid-column: 1; grid-row: 3; margin: 8px calc(-1 * var(--m)) 0; padding-inline: var(--m); overflow-x: auto; scrollbar-width: none; }
+
+  /* rails: YouTube-grade mobile card with creator avatar, snap scroll, and larger touch targets */
+  .h6 .row, .h6 .row.five { grid-auto-columns: 82%; gap: 12px; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scroll-padding-inline: var(--m); scroll-snap-type: x proximity; }
+  .h6 .row > .vc { scroll-snap-align: start; transition: transform .12s ease; }
+  .h6 .row > .vc:active, .h6 .picks .vc:active { transform: scale(.985); }
+  .h6 .row .vm.ya, .h6 .row.five .vm.ya { grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; padding-top: 9px; }
+  .h6 .row .vm.ya .cav, .h6 .row.five .vm.ya .cav { display: block; }
+  .h6 .row .vm.ya .cav .av, .h6 .row.five .vm.ya .cav .av { width: 32px; height: 32px; }
+  .h6 .row .vm h3 { font-size: 14px; line-height: 19px; }
+  .h6 .row .vm p { font-size: 12px; }
+  .h6 .km, .h6 .km2 { min-width: 36px; min-height: 36px; }
+
+  /* picks: compact rows, thumbnail left */
+  .h6 .picks { grid-template-columns: 1fr; gap: 14px; }
+  .h6 .picks .vc { display: grid; grid-template-columns: 44% minmax(0, 1fr); gap: 12px; align-items: start; }
+  .h6 .picks .vm.ya { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+  .h6 .picks .vm.ya .cav { display: none; }
+  .h6 .picks .vm h3 { font-size: 13.5px; line-height: 18px; }
+  .h6 .picks .vm p { font-size: 11.5px; line-height: 15px; }
+  .h6 .picks .vm p.why { order: 9; }
+  .h6 .picks .km { top: -2px; }
+
+  /* channel tiles: about two and a half on screen */
+  .h6 .row.cht6r { grid-auto-columns: 38%; }
+  .cht6 { padding: 14px 8px 12px; }
+  .cht6 .av { width: 64px !important; height: 64px !important; }
+
+  /* series, made for you, genres: sideways rails like everything else */
+  .h6 .plg { grid-template-columns: none; grid-auto-columns: 62%; gap: 12px; }
+  .h6 .plt h3 { font-size: 14px; line-height: 19px; }
+  .h6 .gts { gap: 10px; }
+
+  .chrow .nm { max-width: none; flex: 1; }
+}
+
+/* ---------- genre page on a phone: picture banner, sticky sub-genres, swipeable starters ---------- */
+.more6 { display: none; }
+@media (max-width: 720px) {
+  .ghead { background: var(--ground); }
+  .ghead .art { display: block; position: relative; width: 100%; height: 200px; object-fit: cover; }
+  .ghead::after { display: block; inset: 0 0 auto 0; height: 201px; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 45%, var(--ground) 100%); }
+  .ghead .in { padding: 0 0 6px; margin-top: -58px; }
+  .ghead .back { position: absolute; top: -130px; left: 0; z-index: 3; padding: 6px 12px 6px 8px; border-radius: 99px; background: rgba(0,0,0,.55); backdrop-filter: blur(10px); font-size: 13px; }
+  .ghead .txt { margin-top: 0; max-width: none; }
+  .ghead h1 { font: 700 30px/34px var(--font); letter-spacing: -.025em; }
+  .ghead .d { font-size: 13px; line-height: 18px; margin-top: 6px; color: rgba(255,255,255,.72); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ghead .st { font-size: 12px; margin-top: 6px; color: rgba(255,255,255,.6); }
+  .ghead .bt { margin-top: 12px; }
+  .ghead .bt .btn { flex: 0 0 auto; height: 34px; padding: 0 16px; font-size: 13px; }
+  .ghead .bt .btn[data-fake] { width: 34px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .ghead .bt .btn[data-fake] svg { width: 17px; height: 17px; }
+
+  /* sub-genres stay under the bar while you scroll */
+  .ghead ~ .col > .sec:first-child { margin-top: 10px !important; }
+  .ghead ~ .col .chips.scroll:first-child { position: sticky; top: var(--bar); z-index: 30; background: var(--ground); padding-block: 8px; gap: 6px; }
+  .ghead ~ .col .chips.scroll:first-child .chip { height: 30px; font-size: 12.5px; padding: 0 12px; }
+
+  .ghead ~ .col .sec { margin-top: 26px; }
+  .ghead ~ .col .sh h2 { font-size: 17px; line-height: 22px; }
+  .ghead ~ .col .sh p { font-size: 12px; }
+
+  /* start here: three big cards you swipe through */
+  .ghead ~ .col .grid.three { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scroll-padding-inline: var(--m); }
+  .ghead ~ .col .grid.three::-webkit-scrollbar { display: none; }
+  .ghead ~ .col .grid.three .vc { display: block; scroll-snap-align: start; }
+  .ghead ~ .col .grid.three .vm { padding-top: 10px; }
+  .ghead ~ .col .grid.three .vm h3 { font-size: 15px; line-height: 20px; }
+  .ghead ~ .col .grid.three .vm p { font-size: 12px; line-height: 16px; }
+
+  /* rails a little wider, without the avatar column */
+  .ghead ~ .col .row { grid-auto-columns: 74%; gap: 12px; }
+  .ghead ~ .col .row .vm.ya { grid-template-columns: minmax(0, 1fr); padding-top: 8px; }
+  .ghead ~ .col .row .vm.ya .cav { display: none; }
+
+  /* essentials and creators: first few, then "show all" */
+  .ghead ~ .col .grid.ingenre:not(.three):not(.open) > :nth-child(n+5),
+  .ghead ~ .col .crl:not(.open) > :nth-child(n+6) { display: none; }
+  .more6 { display: flex; width: 100%; justify-content: center; margin-top: 12px; height: 38px; }
+  .open + .more6 { display: none; }
+  .ghead ~ .col .sh .btn[data-dlg="addcr"] { height: 32px; padding: 0 12px; font-size: 12.5px; }
+}
+
+/* speed: shelves below the screen skip layout and paint until they come near */
+.sec{content-visibility:auto;contain-intrinsic-size:auto 340px;overflow-clip-margin:64px}

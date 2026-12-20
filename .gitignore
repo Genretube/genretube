@@ -1,0 +1,39 @@
+# backups and leftovers
+backup-*/
+*.bak*
+*.pre-*
+*.tmp
+__pycache__/
+*.pyc
+
+# caches: re-fetched on demand (YouTube pages, transcripts, checks)
+app/cache/
+catalog/cache/*
+!catalog/cache/channel-meta.json
+!catalog/cache/approx_dates.json
+
+# build outputs: only the catalog the server reads is kept
+catalog/out/*
+!catalog/out/catalog.json
+
+# daily creator job: thumbnails and run output stay local (decisions and the log are kept)
+catalog/grow/thumbs/
+catalog/grow/runs.log
+catalog/grow/*.tmp
+
+# design tool working folders
+.impeccable/
+.taste-skill/
+
+# Android app: build outputs and the copied web app (android/sync-assets.sh makes them)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+*.pre-scroll
+
+# release signing: never commit the keystore or its passwords
+android/keystore.properties
+*.jks
+*.keystore
