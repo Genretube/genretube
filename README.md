@@ -68,7 +68,7 @@ They sit inside Music, next to your songs. Podcasts come from YouTube Music: pic
 ### Widgets
 Player, Cover, Now playing, Live lyrics and Turntable for your home screen. Each one takes its colours from the album art, and Live lyrics lights up the line being sung, word by word.
 
-<p align="center"><img src="images/widgets.webp" width="560" alt="genretube widgets on a home screen: Live lyrics, Player, Now playing and Cover"></p>
+<p align="center"><img src="images/home-widgets.webp" width="560" alt="genretube widgets on a home screen: Live lyrics, Player, Now playing and Cover"></p>
 
 ### Downloads
 Download videos in up to 4K, with their captions and chapters, and songs or whole albums with their lyrics. They play with no connection, and a download that stops picks up where it left off.
