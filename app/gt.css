@@ -825,3 +825,22 @@ h1,h2,h3{text-wrap:balance}
 .my-tile.my-art:after{background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,0) 32%,rgba(0,0,0,0) 40%,color-mix(in srgb,var(--gc) 55%,#000) 76%,color-mix(in srgb,var(--gc) 35%,#000))}
 .my-tile img.my-in{animation:myImgIn .5s var(--ease) both}
 @keyframes myImgIn{from{opacity:0}}
+/* add a genre to yours, or take it out, right from its tile (GitHub #35) */
+.gt-tile .gt-add{position:absolute;right:7px;bottom:7px;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;transition:transform .2s var(--ease),background .2s,color .2s}
+.gt-tile .gt-add[aria-pressed=true]{background:#fff;color:#000;box-shadow:none}
+.gt-tile .gt-add svg{width:15px;height:15px;stroke-width:2.4}
+.gt-tile .gt-add:active{transform:scale(.86)}
+.gt-tile:has(.gt-add) .tx{right:42px}
+/* long press on a genre you made: the cross that deletes it (GitHub #33) */
+.my-tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.my-tile.my-xon{transform:scale(.96);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.my-x{position:absolute;top:7px;left:7px;z-index:3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.45);animation:myXIn .26s cubic-bezier(.2,.8,.2,1) both}
+.my-x svg{width:15px;height:15px;stroke-width:2.6}
+.my-x:active{transform:scale(.88)}
+@keyframes myXIn{from{transform:scale(.4);opacity:0}}
+/* no cut titles or names anywhere (GitHub #36, like #18 and #23): they wrap in full */
+:is(.vm h3,.vr2 h3,.hrow h3,.pl-r h3,.said h3,.ymt h3,.yc-r h3,.sr-sh b,.hm-rc>b,.shd h3,.chd h2,.mrow .h,.sr-ch b,.yc-ch b,.lk b,.my-r .t b,.my-or .t b,.my-bar .t b,.ca .nm,.my-pn){-webkit-line-clamp:unset!important;line-clamp:unset!important;display:block;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.ca .nm,.my-pn{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.ca{width:74px;align-self:start}.ca .nm{font-size:10.5px;line-height:13px;padding-inline:0;letter-spacing:-.01em}
+/* see vui.css: a 1fr column grows to fit its widest item (#47.4) */
+@media (max-width:720px){:is(.rows,.gts,.gwrap,.mlist,.mgl,.grid,.list)>*{min-width:0}}

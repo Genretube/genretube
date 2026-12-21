@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cover's little disc: one turn every 6 s, run by the home screen itself (the flipper shows the other copy each turn) -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="0" android:toDegrees="360" android:pivotX="50%" android:pivotY="50%"
+    android:duration="6000" android:interpolator="@android:anim/linear_interpolator"/>

@@ -16,19 +16,45 @@
   const rank = (x, k, i, n, right) => `<div class="row press tg-rk${M.cur() && M.cur().id === x.id ? ' now' : ''}" data-play data-id="${esc(x.id)}" data-k="${k}" data-i="${i}"><em class="no">${n}</em><img src="${esc(M.art(x))}" alt="" loading="lazy"><div class="tx"><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(M.an(x))}</div></div>${right || ''}</div>`;
 
   /* ================= Charts ================= */
-  const CC = [['ZZ', 'Global'], ['IN', 'India'], ['US', 'United States'], ['GB', 'United Kingdom'], ['KR', 'South Korea'], ['JP', 'Japan'], ['BR', 'Brazil'], ['DE', 'Germany'], ['FR', 'France'], ['MX', 'Mexico'], ['ID', 'Indonesia'], ['CA', 'Canada'], ['AU', 'Australia'], ['ES', 'Spain'], ['IT', 'Italy'], ['NG', 'Nigeria'], ['ZA', 'South Africa'], ['PH', 'Philippines'], ['TR', 'Turkey']];
-  const ccNow = () => { const s = M.SET.cc; if (s && CC.some(c => c[0] === s)) return s; const r = ((navigator.language || '').split('-')[1] || '').toUpperCase(); return CC.some(c => c[0] === r) ? r : 'ZZ'; };
+  const CC0 = [['ZZ', 'Global'], ['IN', 'India'], ['US', 'United States'], ['GB', 'United Kingdom'], ['KR', 'South Korea'], ['JP', 'Japan'], ['BR', 'Brazil'], ['DE', 'Germany'], ['FR', 'France'], ['MX', 'Mexico'], ['ID', 'Indonesia'], ['CA', 'Canada'], ['AU', 'Australia'], ['ES', 'Spain'], ['IT', 'Italy'], ['NG', 'Nigeria'], ['ZA', 'South Africa'], ['PH', 'Philippines'], ['TR', 'Turkey']];
+  // the countries come from YouTube Music's own chart menu (kept on the phone); order: Global, here, the big ones, then A to Z
+  const BIG = ['IN', 'US', 'GB', 'KR', 'JP', 'BR', 'DE', 'FR', 'MX', 'CA', 'AU', 'ID', 'ES', 'IT'];
+  const ccHere = () => ((navigator.language || '').split('-')[1] || '').toUpperCase();
+  let CC = CC0;
+  function ccOrder(l) {
+    const here = l.some(c => c[0] === ccHere()) ? ccHere() : 'IN', pri = ['ZZ', here, ...BIG.filter(x => x !== here)];
+    const by = new Map(l.map(c => [c[0], c]));
+    return [...pri.filter(x => by.has(x)).map(x => by.get(x)), ...l.filter(c => !pri.includes(c[0])).sort((a, b) => a[1].localeCompare(b[1]))];
+  }
+  try { const s = JSON.parse(localStorage.getItem('gt.music.ccs') || 'null'); if (Array.isArray(s) && s.length > 20) CC = s; } catch (e) { /* the built-in list */ }
+  CC = ccOrder(CC);
+  const ccNow = () => { const s = M.SET.cc; if (s && CC.some(c => c[0] === s)) return s; const r = ccHere(); return CC.some(c => c[0] === r) ? r : 'ZZ'; };
+  const ccChips = cc => CC.map(([k, n]) => `<button class="chip${k === cc ? ' on' : ''}" data-tg="cc" data-v="${k}">${esc(n)}</button>`).join('');
+  function ccSheet() {
+    const cc = ccNow();
+    M.sheet(`<h3>Charts for</h3><input class="inp" id="tgccq" type="search" placeholder="Search ${CC.length} countries" autocomplete="off" spellcheck="false">
+      <div class="tg-ccl" data-nopull>${CC.map(([k, n]) => `<button class="tg-ccr${k === cc ? ' on' : ''}" data-tg="cc" data-v="${k}" data-n="${esc(n.toLowerCase())}"><span>${esc(n)}</span>${k === cc ? ic('check') : ''}</button>`).join('')}</div>`);
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'tgccq') return;
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.tg-ccr').forEach(b => { b.hidden = !!q && !b.dataset.n.split(/[\s-]+/).some(w => w.startsWith(q)) && !b.dataset.n.startsWith(q); });
+  });
   let chartAll = false;
   async function pCharts(tok, main) {
     const cc = ccNow(), name = (CC.find(c => c[0] === cc) || [, 'Global'])[1];
-    main.innerHTML = `${back}${M.head('Charts')}
+    main.innerHTML = `${back}${M.head('Charts', '', `<button class="ib2 press tg-ccb" data-tg="ccpick" aria-label="Find a country">${ic('search')}</button>`)}
       <p class="sub" style="margin-top:6px">Top songs and the artists rising fastest, from YouTube Music. Updated every week.</p>
-      <div class="chips tg-cc" style="margin-top:16px">${CC.map(([k, n]) => `<button class="chip${k === cc ? ' on' : ''}" data-tg="cc" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="chips tg-cc" style="margin-top:16px">${ccChips(cc)}</div>
       <div id="tgch">${M.skel(2)}</div>`;
     const sc = $('.tg-cc .chip.on'); if (sc) sc.scrollIntoView({ inline: 'center', block: 'nearest' });
     let d;
     try { d = await j('/api/m/charts?c=' + cc); } catch (e) { if (M.live(tok)) $('#tgch').innerHTML = M.errBox('The charts could not load. Check your connection.', 'reload'); return; }
     if (!M.live(tok)) return;
+    if ((d.countries || []).length > 20 && JSON.stringify(d.countries) !== localStorage.getItem('gt.music.ccs')) {
+      try { localStorage.setItem('gt.music.ccs', JSON.stringify(d.countries)); } catch (e) { /* full */ }
+      CC = ccOrder(d.countries); const ch = $('.tg-cc'); if (ch) { const x = ch.scrollLeft; ch.innerHTML = ccChips(cc); ch.scrollLeft = x; }
+    }
     const songs = (d.songs || []).filter(M.playable), k = M.keep(songs, 'Charts · ' + name, { seq: true });
     const show = chartAll ? songs : songs.slice(0, 20), lead = songs[0];
     $('#tgch').innerHTML = !songs.length && !(d.artists || []).length ? `<div class="empty"><b>No chart for ${esc(name)} this week</b>YouTube Music has none to show. Try another country.</div>` : `
@@ -380,7 +406,10 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tg]'); if (!b) return;
     const k = b.dataset.tg; e.preventDefault();
-    if (k === 'cc') { M.SET.cc = b.dataset.v; M.saveSet(); chartAll = false; M.render(); }
+    // a submit button (Read it, Join, Send) still sends its form: preventDefault above stopped it (GitHub #46, item 47)
+    if (b.type === 'submit' && b.form) { if (b.form.requestSubmit) b.form.requestSubmit(); else b.form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); return; }
+    if (k === 'cc') { if (b.closest('#sheet')) M.closeSheet(); M.SET.cc = b.dataset.v; M.saveSet(); chartAll = false; M.render(); }
+    else if (k === 'ccpick') ccSheet();
     else if (k === 'chall') { chartAll = !chartAll; M.render(); }
     else if (k === 'fix') fixSheet(+b.dataset.i);
     else if (k === 'pick') { const r = IMP && IMP.rows[+b.dataset.i]; if (r) { r.pick = +b.dataset.c; r.st = r.pick < 0 ? 'none' : 'fixed'; M.closeSheet(); paintImport(); } }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player (4x4): painted by WgDraw as one picture (the home screen ignores an app's fonts and can't blur). w_l1 / w_l2 are the
+     parts that change on their own (the time, the line being sung), w_spin Cover's turning disc, t_0..t_7 the buttons. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/wg_prev_glass" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/w_l1" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/w_l2" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+    <ViewFlipper android:id="@+id/w_spin" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:autoStart="true" android:flipInterval="6000" android:inAnimation="@anim/wg_spin_slow">
+        <ImageView android:id="@+id/w_spin_a" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <ImageView android:id="@+id/w_spin_b" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:importantForAccessibility="no"/>
+    </ViewFlipper>
+    <FrameLayout android:id="@+id/t_0" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_1" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_2" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_3" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_4" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_5" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_6" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_7" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+</FrameLayout>

@@ -109,3 +109,5 @@
 
 // Video | Music: the white half slides over, then Music opens
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.vmp'); if (!a || e.defaultPrevented) return; e.preventDefault(); a.classList.add('go'); setTimeout(() => { location.href = 'music.html'; }, 220); });
+// pull a bottom sheet down to close it (sheet-pull.js), on every Video page
+(function () { if (document.querySelector('script[src="sheet-pull.js"]')) return; const s = document.createElement('script'); s.src = 'sheet-pull.js'; s.defer = true; document.head.appendChild(s); })();

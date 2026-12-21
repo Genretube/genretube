@@ -45,9 +45,8 @@ public class SignInActivity extends Activity {
         if (done) return;
         done = true;
         tick.removeCallbacksAndMessages(null);
-        CookieManager.getInstance().flush();
-        setResult(RESULT_OK);
-        finish();
+        // a moment more on YouTube's page: it is still setting the rest of its cookies when the first one appears
+        tick.postDelayed(() -> { CookieManager.getInstance().flush(); setResult(RESULT_OK); finish(); }, 1500);
     }
 
     // checked every second, not only when a page finishes: some of Google's last pages never finish loading

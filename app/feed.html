@@ -118,7 +118,11 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:720px){
-  .fd{grid-template-columns:1fr;gap:22px;margin-inline:calc(-1*var(--m))}
+  /* minmax(0,1fr): a plain 1fr column grows to fit its widest item, so one long unbroken word (a Short titled
+     "#booktube#booktok...") pushed every card past the right edge (#47.4) */
+  .fd{grid-template-columns:minmax(0,1fr);gap:22px;margin-inline:calc(-1*var(--m))}
+  .fd>*{min-width:0}
+  .fd :is(h3,p,.sc span,.sc small){overflow-wrap:anywhere}
   .vc .th{border-radius:0}
   .vc .vm{padding:10px var(--m) 0}
   .srow{padding-inline:var(--m)}

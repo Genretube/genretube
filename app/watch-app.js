@@ -171,7 +171,7 @@ function heatPath(){const h=W.heat,n=h.length;if(!n)return '';return `M0,40 L0,$
 function playerHTML(){
   return `<div class="pw" id="pw"><div class="amb" id="amb" style="background-image:url('${FR[0]}')"></div>
   <div class="player idle show" id="pl" tabindex="0" role="region" aria-label="Video player">
-    <img class="fr" id="fr" src="${FR[0]}" alt="" onerror="this.onerror=null;this.src=FRB"><div class="vbox" id="vbox"></div>
+    <img class="fr" id="fr" src="${FR[0]}" alt="" style="background:#000 url('${FRB}') center/cover no-repeat" onload="this.style.background=''" onerror="this.onerror=null;this.src=FRB"><div class="vbox" id="vbox"></div>
     <div class="gtdim" id="gtdim"></div>
     <div class="lsn" id="lsn" hidden></div>
     <div class="ccb" id="ccb" hidden><span id="cct"></span></div>
@@ -186,7 +186,6 @@ function playerHTML(){
         ${W.heat&&W.heat.length?`<button class="pill" data-k="peak" title="Jump to most replayed">${I('peak')}<span>Peak</span></button>`:''}
         <button class="pill" data-panel="chapters" aria-pressed="false"${W.hasCh?'':' hidden'}>${I('chap')}<span>Chapters</span></button>
         <button class="pill" data-panel="read" aria-pressed="false">${I('book')}<span>Read</span></button>
-        <button class="pill" data-panel="transcript" aria-pressed="false">${I('trn')}<span>Transcript</span></button>
         <button class="pb ph" data-k="lock" aria-label="Lock screen">${I('lock')}</button>
         <button class="pb ph" data-k="cc" aria-label="Captions" aria-pressed="false">${I('cc')}</button>
         <button class="pb ph" data-k="set" aria-label="Settings">${I('gear')}</button>
@@ -299,7 +298,9 @@ function urow(id){
   const v=VD[id],c=CR[v.cid]||{};
   return `<div class="ur"><a class="th" href="#" data-v="${id}" aria-label="${esc(v.t)}"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="d">${esc(v.dur)}</span></a><a class="ut" href="#" data-v="${id}"><h3>${esc(v.t)}</h3><span class="mt">${esc(v.ch)}${c.verified?VER:''}<br>${[v.views?fN(v.views)+' views':'',agoV(v)].filter(Boolean).join(' · ')}</span></a><button class="mo" data-vm="${id}" aria-label="More actions">${I('more')}</button></div>`;
 }
-const unIds=()=>(NX[ST.chip]||[]).filter(id=>VD[id]&&id!==W.id&&!ST.hid.has(id)&&!ST.hidCh.has(VD[id].cid));
+// a video whose title came back blank (only invisible characters) would show as an empty row: left out
+const blankT=t=>!String(t||'').replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'');
+const unIds=()=>(NX[ST.chip]||[]).filter(id=>VD[id]&&!blankT(VD[id].t)&&id!==W.id&&!ST.hid.has(id)&&!ST.hidCh.has(VD[id].cid));
 function unList(){const ids=unIds();return ids.length?ids.map(urow).join(''):`<p class="emp">Nothing left here. Try another filter.</p>`;}
 function upNextHTML(){
   return `<section class="un" id="un" aria-label="Up next"><div class="unh"><h2>Up next</h2><span class="sp"></span><span class="apl" id="apl">Autoplay</span><button class="tgb" role="switch" aria-checked="${ST.autoplay}" aria-labelledby="apl" data-autoplay><span class="tg"></span></button></div>
@@ -490,7 +491,7 @@ function dlSheet(a){
 }
 function moreSheet(a){
   $('#sheet').dataset.kind='more';
-  const hid=wide()?ACTS.filter((x,i)=>{const b=$(`#acts [data-fit="${i+1}"]`);return b&&b.hidden;}):[];
+  const hid=ACTS.filter((x,i)=>{const b=$(`#acts [data-fit="${i+1}"]`);return b&&b.hidden;});
   const xs=hid.concat(ACTX).map(([at,ic,l])=>`<button class="it" ${at}>${I(ic)}<span class="tx">${at==='data-listen'&&ST.listen?'Stop listening':l}${l==='Notes'&&ST.notes.length?`<small>${ST.notes.length} in this video</small>`:''}${at==='data-listen'&&!ST.listen?'<small>Sound only, saves data and battery</small>':''}</span></button>`).join('');
   openSheet(`<div class="sg0">${xs}${window.GTNative&&GTNative.share&&ST.t>5?`<button class="it" data-sharet>${I('share')}<span class="tx">Share from ${clock(ST.t)}</span></button>`:''}</div>
   <div class="sg"><button class="it" data-panel="together">${I('people')}<span class="tx">Watch together</span></button><button class="it" data-panel="transcript">${I('trn')}<span class="tx">Open transcript</span></button><button class="it" data-panel="chapters">${I('chap')}<span class="tx">All chapters</span></button></div>
@@ -518,7 +519,12 @@ function render(){
   SEGS=$$('#trk .seg').map(el=>({el,pl:el.querySelector('.pl'),f:-1}));
   paintThumbs(document);bindPlayer();
   $('#unc').addEventListener('scroll',unArrows,{passive:true});
+  unWatch();
 }
+/* Up next keeps going: a marker after the list asks for more as it nears the screen (playlists and Genre TV keep their order) */
+let unIO=null;
+function unGrow(){const k=ST.chip,l=$('#unl'),s=$('#unend');if(!l||!s||!window.gtUnMore||/^(Playlist|Genre TV): /.test(k))return;const cur=NX[k]||(NX[k]=[]);const add=gtUnMore(cur.concat([W.id]),20);if(!add.length)return;cur.push(...add);const e=l.querySelector('.emp');if(e)e.remove();l.insertAdjacentHTML('beforeend',add.map(urow).join(''));unIO.unobserve(s);unIO.observe(s);}
+function unWatch(){const l=$('#unl');if(!l||!('IntersectionObserver' in window))return;let s=$('#unend');if(!s){s=document.createElement('div');s.id='unend';s.style.height='1px';l.after(s);}if(!unIO)unIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))unGrow();},{rootMargin:'0px 0px 1500px 0px'});unIO.disconnect();unIO.observe(s);}
 function paintThumbs(root){$$('[data-sbt]',root).forEach(el=>sbFrame(el,+el.dataset.sbt+4));}
 function sbFrame(el,t){
   const sb=W.sb;let acc=0;if(!sb||!sb.frags||!sb.frags.length)return;
@@ -527,7 +533,11 @@ function sbFrame(el,t){
       el.style.backgroundImage=`url("${f.url}")`;el.style.backgroundSize=`${cols*100}% ${rows*100}%`;el.style.backgroundPosition=`${c/(cols-1)*100}% ${rows>1?r/(rows-1)*100:0}%`;return;}
     acc+=f.d;}
 }
-function fitActs(){const row=$('#acts');if(!row)return;const its=$$('[data-fit]',row);its.forEach(x=>x.hidden=false);if(!wide())return;const gap=parseFloat(getComputedStyle(row).columnGap)||0;const need=()=>{const k=[...row.children].filter(x=>!x.hidden);return k.reduce((a,x)=>a+x.offsetWidth,0)+gap*(k.length-1);};for(let i=its.length-1;i>=0&&need()>row.clientWidth;i--)its[i].hidden=true;}
+// every action stays on the row (Raman: never move Share or the others into ⋯). They fit a 341px phone with counts like
+// "79K | 659"; when longer counts don't fit, the row scrolls sideways under ⋯, which stays pinned at the right end
+// over a soft fade (.ovf). The counts arrive after the row is drawn, so this runs again whenever the row changes (#47.12)
+function wireFit(row){row.__fit=1;let q=0;const again=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitActs();});};const ro=new ResizeObserver(again);const obs=()=>[...row.children].forEach(c=>{if(!c.__ro){c.__ro=1;ro.observe(c);}});obs();new MutationObserver(()=>{obs();again();}).observe(row,{childList:true,subtree:true,characterData:true});}
+function fitActs(){const row=$('#acts');if(!row||!row.clientWidth)return;if(!row.__fit)wireFit(row);$$('[data-fit][hidden]',row).forEach(x=>x.hidden=false);row.classList.toggle('ovf',row.scrollWidth>row.clientWidth+1);}
 function unArrows(){const s=$('#unc'),w=$('#chw');if(!s||!w)return;w.classList.toggle('s0',s.scrollLeft<4);w.classList.toggle('s1',s.scrollLeft+s.clientWidth>=s.scrollWidth-4);}
 function measure(){if(!PL||ST.fs)return;const h=PL.getBoundingClientRect().height;if(h)document.documentElement.style.setProperty('--ph',h+'px');fitActs();unArrows();}
 
@@ -592,7 +602,12 @@ function onEnd(){
   if(ST.autoplay&&ST.sleep!==-1){endT=setInterval(()=>{n--;if(n<=0){clearInterval(endT);endT=null;draw();openVideo(id);return;}draw();},1000);}
   draw();pe.hidden=false;
 }
-function openVideo(id){if(!id)return;window.__gtNav=true;saveProg();const u='watch.html?v='+id+(WT.code?'&room='+WT.code+(WT.host?'&host=1':''):'');const go=()=>location.replace(u);if(WT.host&&WT.conns.length){WT.conns.forEach(c=>c.open&&c.send({k:'st',id,t:0,p:true,r:ST.rate,sent:Date.now()}));setTimeout(go,250);}else go();}
+// the next video's page as it will first look (black, its picture where the player goes) covers this one at once: while
+// the app swaps pages, the page behind the mini player went black first and left the mini player and the page's glow
+// showing for a moment (#47.7)
+function openCover(id){if(innerWidth>=1024||!/^[\w-]{11}$/.test(id||'')||document.querySelector('.wcover'))return;const c=document.createElement('div');c.className='wcover';c.setAttribute('aria-hidden','true');c.innerHTML='<div class="wload"><div class="wload-p" style="background:url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg) center/cover no-repeat,url(https://i.ytimg.com/vi/'+id+'/hq720.jpg) center/cover no-repeat #111"></div><div class="wload-l"></div><div class="wload-l s"></div></div>';document.body.appendChild(c);setTimeout(()=>c.remove(),8000);}
+addEventListener('pageshow',e=>{if(e.persisted)document.querySelectorAll('.wcover').forEach(c=>c.remove());});
+function openVideo(id){if(!id)return;window.__gtNav=true;saveProg();openCover(id);const u='watch.html?v='+id+(WT.code?'&room='+WT.code+(WT.host?'&host=1':''):'');const go=()=>location.replace(u);if(WT.host&&WT.conns.length){WT.conns.forEach(c=>c.open&&c.send({k:'st',id,t:0,p:true,r:ST.rate,sent:Date.now()}));setTimeout(go,250);}else go();}
 function seek(t){
   ST.t=clamp(t,0,D);if(E)E.seek(ST.t);SBSEG.forEach(s=>{if(ST.t<s.a-.5)s.done=0});wtSend();
   if(ST.ended&&ST.t<D-.5){ST.ended=false;clearInterval(endT);endT=null;$('#pend').hidden=true;}
@@ -673,10 +688,19 @@ function addNote(){const ta=$('#ntx'),x=(ta&&ta.value||'').trim();if(!x){if(ta)t
 function miniHTML(){return `<div class="mv" data-mexp><img src="${lastFr||FR[0]}" alt=""><i class="mpb"><i style="transform:scaleX(${ST.t/D})"></i></i></div><div class="mtx" data-mexp><b>${esc(W.t)}</b><span>${esc(W.ch)}</span></div><button class="pb" data-k="play" aria-label="${ST.playing?'Pause':'Play'}">${I(ST.playing?'pause':'play')}</button><button class="pb" data-mclose aria-label="Close the player">${I('x')}</button>`;}
 function minimize(){
   if(ST.mini)return;if(ST.fs)setFS(false);
-  if(ST.panel){if(ST.panel==='read')rvUnwind();panelHist=false;ST.panel='';mountPanel();}
-  if(sheetOn)closeSheet(true);closePm();
+  // whatever closes here takes its Back steps with it: left behind, each one cost a Back press that did nothing, or
+  // reopened the reader over the page (GitHub #28)
+  let n=0;
+  if(sheetOn){closeSheet(true);n++;}
+  if(RV.mode==='deep')rvLeaveDeep();
+  n+=rvUnwind();
+  if(ST.panel){if(panelHist)n++;panelHist=false;ST.panel='';mountPanel();}
+  if(n&&!window.__gtNav){skipPop++;history.go(-n);}
+  closePm();
   ST.mini=true;const b=$('#behind');preBehind();
-  b.hidden=false;const m=$('#mini');m.innerHTML=miniHTML();m.hidden=false;document.body.classList.add('minimized');if(E&&!ST.listen)E.mount($('#mini .mv'));
+  b.hidden=false;const m=$('#mini');m.innerHTML=miniHTML();m.hidden=false;document.body.classList.add('minimized');
+  // the page behind now owns the status bar strip: Home's colour, black anywhere else (liquid.js, #47.9)
+  setTimeout(()=>{try{if(window.gtTopTint)window.gtTopTint();}catch(e){}},0);if(E&&!ST.listen)E.mount($('#mini .mv'));
   $$('.mini [data-k=play]').forEach(x=>x.dataset.ic=ST.playing?'pause':'play');
 }
 // the page behind the mini player is loaded quietly while the video plays, so shrinking it is instant (it used to
@@ -692,7 +716,7 @@ const BF={loads:0,closedLen:0};
 function closeInPlace(){setPlaying(false);saveProg();ST.closed=true;BF.closedLen=history.length;BF.loads0=BF.loads;
   $('#mini').hidden=true;document.body.classList.add('wclosed');try{if(E)E.pause();if('mediaSession' in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';}}catch(e){}
   try{document.title=$('#bf').contentDocument.title||document.title;}catch(e){}}
-function expand(){if(!ST.mini)return;if(ST.closed){ST.closed=false;document.body.classList.remove('wclosed');}ST.mini=false;setTimeout(mountVideo,0);$('#behind').hidden=true;$('#mini').hidden=true;document.body.classList.remove('minimized');if(!atWatch){if(!window.GTNative&&!(history.state&&history.state.w))history.pushState({w:1},'');atWatch=true;}requestAnimationFrame(measure);}
+function expand(){if(!ST.mini)return;if(ST.closed){ST.closed=false;document.body.classList.remove('wclosed');}ST.mini=false;setTimeout(mountVideo,0);$('#behind').hidden=true;$('#mini').hidden=true;try{if(window.gtTopTint)window.gtTopTint();}catch(e){}document.body.classList.remove('minimized');if(!atWatch){if(!window.GTNative&&!(history.state&&history.state.w))history.pushState({w:1},'');atWatch=true;}requestAnimationFrame(measure);}
 
 /* ---------- player input: tap, double tap, hold for 2×, drag to seek ---------- */
 let down=null,holdT=null,held=false,lastTap=null,tapT=null,lastClick=0,dragging=false;
@@ -823,7 +847,7 @@ document.addEventListener('click',e=>{
   if('follow' in d){ST.follow='home';$('#folw').innerHTML=folBtn();snack(`Following ${W.ch}`,()=>{ST.follow='';$('#folw').innerHTML=folBtn();});return;}
   if('chan' in d){const cid=d.chan||W.cid;if(!cid)return;saveProg();goBehind('index.html#c/'+cid);return;}
   if('genre' in d){saveProg();goBehind('index.html#g/'+W.g+(W.s&&SUB?'/'+W.s:''));return;}
-  if(d.chip){ST.chip=d.chip;$$('#unc .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.chip===ST.chip));$('#unl').innerHTML=unList();const c=$('#unc'),r=t.getBoundingClientRect(),cr=c.getBoundingClientRect();if(r.left<cr.left||r.right>cr.right)c.scrollBy({left:r.left-cr.left-40,behavior:'smooth'});return;}
+  if(d.chip){ST.chip=d.chip;$$('#unc .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.chip===ST.chip));$('#unl').innerHTML=unList();unWatch();const c=$('#unc'),r=t.getBoundingClientRect(),cr=c.getBoundingClientRect();if(r.left<cr.left||r.right>cr.right)c.scrollBy({left:r.left-cr.left-40,behavior:'smooth'});return;}
   if(d.csa){const c=$('#unc');c.scrollBy({left:(+d.csa)*c.clientWidth*.7,behavior:'smooth'});return;}
   if('autoplay' in d){ST.autoplay=!ST.autoplay;syncAuto();say(ST.autoplay?'Autoplay on':'Autoplay off');return;}
   if(d.v){if(sheetOn)closeSheet(true);openVideo(d.v);return;}
@@ -968,7 +992,16 @@ window.GT_BACK=()=>{
     try{if(w&&w.GT_BACK&&w.GT_BACK())return true;}catch(e){}
     if(history.length>BF.closedLen||BF.loads>BF.loads0)return false;
     if(history.length>2){history.go(-2);return true;}return false;}
-  if(sheetOn||RV.hist.length||(ST.panel&&panelHist)){history.back();return true;}if(ST.panel){closePanel();return true;}if(ST.fs){setFS(false);return true;}if(!ST.mini){atWatch=false;minimize();return true;}return false;};
+  if(sheetOn||RV.hist.length||(ST.panel&&panelHist)){history.back();return true;}if(ST.panel){closePanel();return true;}if(ST.fs){setFS(false);return true;}if(!ST.mini){atWatch=false;minimize();return true;}
+  // the mini player over the page this video came from, and nothing open on it: Back leaves the two together, to the
+  // page before (the app used to load that same page again under a fade, and one more Back was needed to leave).
+  // Pages opened under the player go back one by one first, as before.
+  try{const w=$('#bf').contentWindow;if(w.GT_BACK&&w.GT_BACK())return true;}catch(e){}
+  try{const w=$('#bf').contentWindow,L=w.location,u=L.pathname.split('/').pop()+L.search+L.hash,s=backTo();
+    const same=u===s||(!s.includes('#')&&u.split('#')[0]===s);
+    const open=(w.history.state&&Object.keys(w.history.state).length)||w.document.querySelector('.sheet.on,.scrim.on,dialog[open]');
+    if(same&&!open)return 'skip:'+s;}catch(e){}
+  return false;};
 requestAnimationFrame(()=>{measure();requestAnimationFrame(tick);});
 (function startPlayback(){
   const h=SH.hist.find(x=>x.id===W.id),at=T0||(SH.set.resume!==0&&h&&h.p<.95&&h.t>20?h.t-2:0);

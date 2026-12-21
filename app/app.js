@@ -108,7 +108,9 @@ function syncMine() {
   PROG = S.p.prog;
   HISTORY = S.p.hist.map(h => h[0]).filter((id, i, a) => a.indexOf(id) === i && vid(id));
   FINISHED = Object.keys(PROG).filter(id => PROG[id] >= .95);
-  CONT = HISTORY.filter(id => PROG[id] > .02 && PROG[id] < .95).slice(0, 12).map(id => [id, PROG[id]]);
+  // started: 2% in, or at least 15 seconds of it (2% of an hour-long video is 72 seconds, so a short look at one fell out)
+  const begun = id => PROG[id] > .02 || (PROG[id] > 0 && PROG[id] * secs((vid(id) || {}).dur || '0') >= 15);
+  CONT = HISTORY.filter(id => begun(id) && PROG[id] < .95).slice(0, 12).map(id => [id, PROG[id]]);
 }
 const mixW = gid => ({ '-1': .5, 0: 1, 1: 2 })[S.p.mix[gid] || 0];
 // the owner can put a creator into more genres and sub-genres, or take them out; their videos follow them.

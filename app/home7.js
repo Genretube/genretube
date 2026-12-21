@@ -157,7 +157,7 @@
     // following or unfollowing a genre or creator draws the carousel again (it kept the last visit's picks)
     const tk = [...S.follow].sort().join(',') + '|' + S.creators.size + '|h2';   // h2: the mixed carousel
     if (HS.tk !== tk) { HS.hero = []; HS.tk = tk; heroSeed = null; }
-    if (heroSeed === HS.s && PICKS.length) return;
+    if (heroSeed === HS.s && PICKS.length && !PICKS.some(p => CONT.some(c => c[0] === p[0]))) return;
     heroSeed = HS.s;
     let ids = (HS.hero || []).filter(id => { const v = vid(id); return v && ok(v) && !S.p.disliked.includes(id) && (S.p.prog[id] || 0) < .9 && !CONT.some(c => c[0] === id); });
     if (ids.length < 3) {

@@ -91,3 +91,15 @@
 .fsuc .th{border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .fsuc b{margin-top:8px;font-size:13px;line-height:17px;font-weight:650;min-height:34px;letter-spacing:-.005em}
 .fsuc>span{margin-top:3px;font-size:11.5px;color:rgba(255,255,255,.6)}
+/* every card the same width (a meta line that couldn't wrap used to stretch its card, and the panel grew up the
+   screen); nothing cut, the panel sits low, and the row starts clear of the camera cutout */
+.fsup{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));background:linear-gradient(180deg,transparent,rgba(0,0,0,.7) 45%)}
+.fsuh{margin-bottom:8px}
+.fsur{align-items:flex-start;margin-left:calc(-16px - env(safe-area-inset-left));padding-left:calc(16px + env(safe-area-inset-left));scroll-padding-inline:calc(16px + env(safe-area-inset-left))}
+.fsuc{flex:0 0 216px;width:216px;min-width:0}
+.fsuc b{margin-top:7px;font-size:12.5px;line-height:16px;min-height:32px}
+.fsuc>span{margin-top:2px;font-size:11px;line-height:14px}
+.fsuc b{display:block;-webkit-line-clamp:unset;overflow:visible}
+.fsuc>span{white-space:normal;overflow:visible;text-overflow:clip}
+.fsuh{margin-bottom:6px;height:30px}.fsuh .pb{width:30px;height:30px}.fsuh .pb svg{width:18px;height:18px}
+.fsucw{margin-bottom:10px}

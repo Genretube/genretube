@@ -12,6 +12,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
@@ -22,16 +23,28 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
+import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
+import android.graphics.Typeface;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.text.style.ForegroundColorSpan;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -47,37 +60,39 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * genretube Music on the home screen: five widgets drawn with RemoteViews (Now playing, Turntable, Live lyrics, Glass,
- * Obsidian). The Music page tells us what plays through GTNative.widget / widgetLyrics; the position comes from the
- * N.progress reports the lock screen already gets. Everything here runs on one background thread ("gt-widgets"), so
- * state needs no locks.
+ * genretube Music on the home screen, drawn with RemoteViews. Four widgets, every colour taken from the cover:
+ * Lyrics (frosted, word by word), Full size (frosted, everything), Small square (the cover edge to edge) and Small wide
+ * (one card in the cover's colour). The old Turntable stays for anyone who placed one, but isn't offered any more.
+ * The Music page tells us what plays through GTNative.widget / widgetLyrics; the position comes from the N.progress
+ * reports the lock screen already gets. Everything here runs on one background thread ("gt-widgets"), so state needs
+ * no locks.
  *
- * Battery: nothing here polls. The turntable turns inside the home screen's own drawing (a rotate animation on a
- * ViewFlipper, see widget_tt_play.xml): that costs the home screen a frame per refresh, but only while music plays and
- * the home screen is on view (it stops when another app is open, the screen is off, or Battery Saver is on). Obsidian's clock is a Chronometer the home screen ticks itself. While music
- * plays and the screen is on, we send one small update per lyric line (only with a Live lyrics widget placed) and one
- * progress update every 5 seconds (only with Now playing or Obsidian placed). Screen off: nothing at all.
+ * Battery: nothing here polls. While music plays and the screen is on, we send one small update per lyric line and one
+ * per word (only with a Lyrics widget placed), and the progress bar every 5 seconds (only with Full size or Small square
+ * placed). The times tick in the home screen's own Chronometers. Screen off: nothing at all.
  */
 public class Widgets {
     static final String TAG = "gt-widgets";
     static final String ACT = "app.genretube.WIDGET_ACT";
     /** an Intent extra for MainActivity: what a widget asked for while the app wasn't running */
     static final String EXTRA = "gt_wact";
+    /** NP: Small wide, LY: Lyrics, GLASS: Full size, OBS: Small square (the class names stay so placed widgets keep working) */
     static final int NP = 0, TT = 1, LY = 2, GLASS = 3, OBS = 4;
     static final Class<?>[] CLS = {Np.class, Turntable.class, Lyrics.class, Glass.class, Obsidian.class};
-    static final String[] ACTS = {"open", "toggle", "next", "prev", "play"};
+    static final String[] ACTS = {"open", "toggle", "next", "prev", "play", "like", "shuf", "rep"};
 
-    // ---------- the five providers ----------
+    // ---------- the providers ----------
     public static class Base extends AppWidgetProvider {
         int kind() { return NP; }
         @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
             final Context a = c.getApplicationContext(); final int k = kind();
-            later(goAsync(), () -> { load(a); idsAt = 0; for (int id : ids) push(a, m, k, id); schedule(a); });
+            later(goAsync(), () -> { load(a); idsAt = 0; for (int id : ids) push(a, m, k, id); schedule(a); MainActivity l = MainActivity.live; if (l != null) l.widgetResend(); });
         }
         @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) {
             final Context a = c.getApplicationContext(); final int k = kind();
@@ -116,8 +131,8 @@ public class Widgets {
 
     // ---------- what plays ----------
     static boolean loaded;
-    static String id = "", t = "", a = "", al = "", artUrl = "";
-    static boolean playing;
+    static String id = "", t = "", a = "", al = "", artUrl = "", ctx = "", shareTx = "";
+    static boolean playing, liked, shuf, rep;
     static long posMs, posAt, durMs;
     static float rate = 1f;
     static String[] qT = {}, qA = {}, qArt = {};
@@ -126,8 +141,8 @@ public class Widgets {
     static final String[] qHave = {"", "", ""};
     static String lyId = ""; static long[] lyMs = {}; static String[] lyTx = {};
     static boolean lyGot;              // the page answered for this song (lines or none)
-    static int lyShown = -3, lySlot = 0;
-    static long progAt;
+    static int lyShown = -3, lyLit = -1;
+    static long timesAt, lyAt;
     static final Map<String, Bitmap> drawn = new HashMap<>();   // bitmaps made from the current art, by kind and size
     static Bitmap logo;
 
@@ -146,7 +161,7 @@ public class Widgets {
                 parse(j);
                 prefs(ac).edit().putString("np", j.toString()).apply();
             } catch (Exception e) { Log.w(TAG, "bad payload", e); return; }
-            fetchAll(ac);
+            if (any(ac)) fetchAll(ac);
             renderAll(ac);
             schedule(ac);
         });
@@ -179,7 +194,7 @@ public class Widgets {
             boolean changed = playing != isPlaying;
             playing = isPlaying;
             if (changed) renderAll(ac);
-            else if (Math.abs(was - now) > 1500 && ids(ac, OBS).length > 0) renderKind(ac, OBS);   // a seek: Obsidian's clock jumps
+            else if (Math.abs(was - now) > 1500) { renderKind(ac, OBS); renderKind(ac, GLASS); }   // a seek: the clocks jump
             schedule(ac);
         });
     }
@@ -204,8 +219,13 @@ public class Widgets {
     static void act(Context c, String act) {
         MainActivity live = MainActivity.live;
         if (live != null) {
-            if ("toggle".equals(act) && !id.isEmpty()) run(() -> {   // show it at once; the page confirms a moment later
-                posMs = pos(); posAt = SystemClock.elapsedRealtime(); playing = !playing; renderAll(c); schedule(c);
+            // show it at once; the page confirms a moment later
+            if (!id.isEmpty() && ("toggle".equals(act) || "like".equals(act) || "shuf".equals(act) || "rep".equals(act))) run(() -> {
+                if ("toggle".equals(act)) { posMs = pos(); posAt = SystemClock.elapsedRealtime(); playing = !playing; }
+                else if ("like".equals(act)) liked = !liked;
+                else if ("shuf".equals(act)) shuf = !shuf;
+                else rep = !rep;
+                renderAll(c); schedule(c);
             });
             live.widgetAct(act);
             return;
@@ -223,8 +243,10 @@ public class Widgets {
 
     static void parse(JSONObject j) {
         String nid = j.optString("id", "");
-        if (!nid.equals(id)) { lyShown = -3; }
+        if (!nid.equals(id)) { lyShown = -3; lyLit = -1; }
         id = nid; t = j.optString("t", ""); a = j.optString("a", ""); al = j.optString("al", "");
+        ctx = j.optString("ctx", ""); shareTx = j.optString("sh", "");
+        liked = j.optBoolean("lk", false); shuf = j.optBoolean("sf", false); rep = j.optBoolean("rp", false);
         String nu = j.optString("art", "");
         if (!nu.equals(artUrl)) { artUrl = nu; art = null; artHave = ""; drawn.clear(); }
         playing = j.optBoolean("playing", false);
@@ -254,7 +276,7 @@ public class Widgets {
         final long[] m0 = ms; Arrays.sort(ord, (x, y) -> Long.compare(m0[x], m0[y]));
         lyMs = new long[k]; lyTx = new String[k];
         for (int i = 0; i < k; i++) { lyMs[i] = ms[ord[i]]; lyTx[i] = tx[ord[i]]; }
-        lyGot = true;
+        lyGot = true; wsLine = -1;
     }
 
     static String base(String s) { return s != null && s.length() == 12 && s.endsWith("v") ? s.substring(0, 11) : s == null ? "" : s; }
@@ -274,19 +296,32 @@ public class Widgets {
         fetchAll(c);
         // the screen: no lyric or progress updates while it is off
         try {
-            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON); f.addAction(Intent.ACTION_SCREEN_OFF);
+            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON); f.addAction(Intent.ACTION_SCREEN_OFF); f.addAction(Intent.ACTION_USER_PRESENT);
             f.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
             BroadcastReceiver r = new BroadcastReceiver() {
                 @Override public void onReceive(Context x, Intent i) {
                     run(() -> {
                         if (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED.equals(i.getAction())) { renderKind(c, TT); return; }
-                        if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { lyShown = -3; progAt = 0; }
+                        if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { lyShown = -3; lyLit = -1; timesAt = 0; }
                         schedule(c);
                     });
                 }
             };
-            if (android.os.Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED); else c.registerReceiver(r, f);
+            if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED); else c.registerReceiver(r, f);
         } catch (Exception e) { Log.w(TAG, "screen receiver", e); }
+        // headphones in or out: Small wide shows where it plays
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            am.registerAudioDeviceCallback(new AudioDeviceCallback() {
+                @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { route(c); }
+                @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { route(c); }
+            }, h());
+        } catch (Exception e) { Log.w(TAG, "audio devices", e); }
+    }
+    static int phonesWas = -1;
+    static void route(Context c) {
+        int now = phones(c) ? 1 : 0;
+        if (now != phonesWas) { phonesWas = now; renderKind(c, NP); }
     }
 
     static int[][] idsCache = new int[CLS.length][];
@@ -307,8 +342,8 @@ public class Widgets {
     /** pictures from the disk cache at once; the rest are fetched and drawn when they come */
     static void fetchAll(Context c) {
         if (!artUrl.isEmpty() && !artUrl.equals(artHave)) {
-            Bitmap b = cached(c, artUrl, 400);
-            if (b != null) { art = b; artHave = artUrl; drawn.clear(); } else fetch(c, artUrl, 400, -1);
+            Bitmap b = cached(c, artUrl, 480);
+            if (b != null) { art = b; artHave = artUrl; drawn.clear(); } else fetch(c, artUrl, 480, -1);
         }
         for (int i = 0; i < 3; i++) {
             String u = i < qArt.length ? qArt[i] : "";
@@ -334,7 +369,6 @@ public class Widgets {
                 } else {
                     if (slot >= qArt.length || !u.equals(qArt[slot])) return;
                     qBm[slot] = bm; qHave[slot] = u;
-                    if (ids(c, NP).length > 0) renderKind(c, NP);
                 }
             });
         });
@@ -425,9 +459,10 @@ public class Widgets {
         return logo;
     }
 
-    /** the cover with rounded corners, size px square; radius as a share of the side */
-    static Bitmap rounded(Context c, Bitmap src, int size, float radius, String key) {
-        String k = "r" + key + size + "/" + radius;
+    /** the cover with rounded corners, size px square; radius as a share of the side (0.5: a circle). ring: a thin light edge */
+    static Bitmap rounded(Context c, Bitmap src, int size, float radius, String key) { return rounded(c, src, size, radius, key, 0); }
+    static Bitmap rounded(Context c, Bitmap src, int size, float radius, String key, int ring) {
+        String k = "r" + key + size + "/" + radius + "/" + ring;
         Bitmap have = drawn.get(k); if (have != null) return have;
         if (src == null) src = logo(c);
         Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -438,50 +473,23 @@ public class Widgets {
         Matrix m = new Matrix(); m.setScale(sc, sc); m.postTranslate(-(src.getWidth() * sc - size) / 2f, -(src.getHeight() * sc - size) / 2f);
         sh.setLocalMatrix(m); p.setShader(sh);
         cv.drawRoundRect(new RectF(0, 0, size, size), size * radius, size * radius, p);
+        if (ring != 0) {
+            Paint r = new Paint(Paint.ANTI_ALIAS_FLAG); r.setStyle(Paint.Style.STROKE); float w = Math.max(1f, size / 22f);
+            r.setStrokeWidth(w); r.setColor(ring);
+            cv.drawRoundRect(new RectF(w / 2, w / 2, size - w / 2, size - w / 2), size * radius, size * radius, r);
+        }
         drawn.put(k, b);
         return b;
     }
 
-    /** a blur of the cover filling the widget, like the board's filter:blur(30px) saturate(1.6) under a dark veil;
-     *  drawn at half size with the widget's rounded corners (24dp) */
-    static Bitmap ambient(Context c, int w, int h, float sat, float bright, int veil, String key) {
-        float dens = c.getResources().getDisplayMetrics().density;
-        int ow = Math.max(16, Math.min(560, w / 2)), oh = Math.max(16, Math.round((float) ow * h / Math.max(1, w)));
-        String k = "a" + key + ow + "x" + oh;
-        Bitmap have = drawn.get(k); if (have != null) return have;
-        int sw = 40, sh = Math.max(8, Math.round(40f * h / Math.max(1, w)));
-        Bitmap small = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
-        Canvas cs = new Canvas(small);
-        Paint fp = new Paint(Paint.FILTER_BITMAP_FLAG);
-        if (art != null) {
-            // centre-cropped and enlarged 1.4x, like the board's transform:scale(1.4)
-            float s = Math.max((float) sw / art.getWidth(), (float) sh / art.getHeight()) * 1.4f;
-            Matrix m = new Matrix(); m.setScale(s, s); m.postTranslate((sw - art.getWidth() * s) / 2f, (sh - art.getHeight() * s) / 2f);
-            cs.drawBitmap(art, m, fp);
-        } else {
-            // nothing playing: the deep violet of the board's "Listen together" card
-            Paint g = new Paint(); g.setShader(new LinearGradient(0, 0, sw, sh, 0xFF1A1033, 0xFF0B0B0D, Shader.TileMode.CLAMP));
-            cs.drawRect(0, 0, sw, sh, g);
-        }
-        blur(small, 3); blur(small, 3); blur(small, 3);
-        // a middle step makes the enlarging smooth (no bilinear seams)
-        int mw = Math.max(sw, ow / 3), mh = Math.max(sh, oh / 3);
-        Bitmap mid = Bitmap.createScaledBitmap(small, mw, mh, true);
-        blur(mid, 2);
-        Bitmap out = Bitmap.createBitmap(ow, oh, Bitmap.Config.ARGB_8888);
-        Canvas co = new Canvas(out);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float r = 24 * dens * ow / (float) w;
-        co.drawRoundRect(new RectF(0, 0, ow, oh), r, r, p);
-        p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
-        p.setFilterBitmap(true);
-        ColorMatrix cm = new ColorMatrix(); cm.setSaturation(sat);
-        ColorMatrix br = new ColorMatrix(); br.setScale(bright, bright, bright, 1); cm.postConcat(br);
-        p.setColorFilter(new ColorMatrixColorFilter(cm));
-        co.drawBitmap(mid, null, new Rect(0, 0, ow, oh), p);
-        if (veil != 0) co.drawColor(veil, PorterDuff.Mode.SRC_ATOP);
-        drawn.put(k, out);
-        return out;
+    /** the corners cut away (before Android 12 the home screen doesn't clip a widget to its outline) */
+    static void corners(Bitmap b, float r) {
+        Canvas cv = new Canvas(b);
+        Path p = new Path(); p.setFillType(Path.FillType.EVEN_ODD);
+        p.addRect(-2, -2, b.getWidth() + 2, b.getHeight() + 2, Path.Direction.CW);
+        p.addRoundRect(new RectF(0, 0, b.getWidth(), b.getHeight()), r, r, Path.Direction.CW);
+        Paint x = new Paint(Paint.ANTI_ALIAS_FLAG); x.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+        cv.drawPath(p, x);
     }
 
     /** box blur in place (three runs of it look like a Gaussian) */
@@ -510,27 +518,292 @@ public class Widgets {
     }
     static int idx(int line, int i, int w, boolean horiz) { return horiz ? line * w + i : i * w + line; }
 
+    // ---------- colours from the cover ----------
+    /** V vibrant, DK dark, MU muted, LT the lyrics glass, LB its edge */
+    static final int V = 0, DK = 1, MU = 2, LT = 3, LB = 4;
+    static Bitmap palFor; static int[] palC;
+    static int[] pal() { if (palC == null || palFor != art) { palC = palette(art); palFor = art; } return palC; }
+    static Bitmap ghFor; static int ghC;
+    /** the next song's dark colour, for the card behind Full size */
+    static int ghostDark() {
+        Bitmap q = qBm[0];
+        if (q == null) return 0xFF1C1C1E;
+        if (q != ghFor) { ghC = palette(q)[DK]; ghFor = q; }
+        return ghC;
+    }
+
+    /** the cover's strongest hue (most saturated, mid-light pixels win; a grey cover keeps its average), then the
+     *  colours the widgets use, made from that hue at set lightness so white text always reads */
+    static int[] palette(Bitmap src) {
+        if (src == null) return new int[]{0xFF6E6E73, 0xFF1C1C1E, 0xFF3A3A3C, 0xFF8E8E93, 0xFF7C7C80};
+        Bitmap s = Bitmap.createScaledBitmap(src, 40, 40, true);
+        int[] px = new int[1600]; s.getPixels(px, 0, 40, 0, 0, 40, 40);
+        float[] w = new float[36], r = new float[36], g = new float[36], b = new float[36], hsl = new float[3];
+        float ar = 0, ag = 0, ab = 0, tot = 0;
+        for (int p : px) {
+            int R = (p >> 16) & 255, G = (p >> 8) & 255, B = p & 255;
+            ar += R; ag += G; ab += B;
+            toHsl(R, G, B, hsl);
+            if (hsl[1] < .15f || hsl[2] < .12f || hsl[2] > .88f) continue;
+            float k = hsl[1] * (1 - Math.abs(hsl[2] - .5f) * 1.4f);
+            int bin = Math.min(35, (int) (hsl[0] / 10f));
+            w[bin] += k; r[bin] += R * k; g[bin] += G * k; b[bin] += B * k; tot += k;
+        }
+        int baseC;
+        if (tot < 1600 * .04f) baseC = Color.rgb((int) (ar / 1600), (int) (ag / 1600), (int) (ab / 1600));
+        else {
+            int best = 0; float bw = -1;
+            for (int i = 0; i < 36; i++) { float x = w[(i + 35) % 36] + w[i] + w[(i + 1) % 36]; if (x > bw) { bw = x; best = i; } }
+            float sw = 0, sr = 0, sg = 0, sb = 0;
+            for (int j = -1; j <= 1; j++) { int i = (best + j + 36) % 36; sw += w[i]; sr += r[i]; sg += g[i]; sb += b[i]; }
+            baseC = Color.rgb(Math.round(sr / sw), Math.round(sg / sw), Math.round(sb / sw));
+        }
+        toHsl(Color.red(baseC), Color.green(baseC), Color.blue(baseC), hsl);
+        float h = hsl[0], sat = hsl[1], l = hsl[2];
+        // a black-and-white cover keeps grey glass: only a cover with real colour is pushed to a soft, clear colour
+        float ls = sat < .12f ? sat : Math.max(.32f, Math.min(.72f, sat));
+        return new int[]{
+            fromHsl(h, Math.min(.8f, sat), Math.max(.4f, Math.min(.6f, l))),
+            fromHsl(h, Math.min(.7f, sat * .9f), .2f),
+            fromHsl(h, Math.min(.6f, sat * .75f), .34f),
+            fromHsl(h, ls, .64f),
+            fromHsl(h, ls, .55f)};
+    }
+    static void toHsl(int R, int G, int B, float[] o) {
+        float r = R / 255f, g = G / 255f, b = B / 255f, mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b)), l = (mx + mn) / 2, h = 0, s = 0;
+        if (mx != mn) {
+            float d = mx - mn; s = l > .5f ? d / (2 - mx - mn) : d / (mx + mn);
+            h = mx == r ? (g - b) / d + (g < b ? 6 : 0) : mx == g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60;
+        }
+        o[0] = h; o[1] = s; o[2] = l;
+    }
+    static int fromHsl(float h, float s, float l) {
+        float c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60f) % 2 - 1)), m = l - c / 2, r, g, b;
+        if (h < 60) { r = c; g = x; b = 0; } else if (h < 120) { r = x; g = c; b = 0; } else if (h < 180) { r = 0; g = c; b = x; }
+        else if (h < 240) { r = 0; g = x; b = c; } else if (h < 300) { r = x; g = 0; b = c; } else { r = c; g = 0; b = x; }
+        return Color.rgb(Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255));
+    }
+    static int alpha(int c, int a) { return (c & 0x00FFFFFF) | (a << 24); }
+
+    // ---------- the widgets' pictures ----------
+    static float dens(Context c) { return c.getResources().getDisplayMetrics().density; }
+
+    static Bitmap wLogo;
+    /** the app's logo in white, for the badge on Full size */
+    static Bitmap whiteLogo(Context c) {
+        if (wLogo != null) return wLogo;
+        int S = Math.max(16, Math.round(14 * dens(c)));
+        Bitmap b = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        ColorMatrix cm = new ColorMatrix(); cm.setSaturation(0);
+        ColorMatrix br = new ColorMatrix(); br.setScale(2.2f, 2.2f, 2.2f, .9f); cm.postConcat(br);
+        p.setColorFilter(new ColorMatrixColorFilter(cm));
+        Canvas cv = new Canvas(b);
+        Path clip = new Path(); clip.addRoundRect(new RectF(0, 0, S, S), S * 4 / 14f, S * 4 / 14f, Path.Direction.CW); cv.clipPath(clip);
+        cv.drawBitmap(logo(c), null, new Rect(0, 0, S, S), p);
+        return wLogo = b;
+    }
+
+    // ---------- type ----------
+    static final Map<Integer, Typeface> FONTS = new HashMap<>();
+    static Typeface font(Context c, int res) {
+        Typeface f = FONTS.get(res);
+        if (f == null) {
+            try { f = Build.VERSION.SDK_INT >= 26 ? c.getResources().getFont(res) : Typeface.DEFAULT; } catch (Exception e) { f = Typeface.DEFAULT; }
+            FONTS.put(res, f);
+        }
+        return f;
+    }
+    /** a paint for measuring and drawing: size in dp */
+    static TextPaint tp(Context c, int res, float sizeDp, float ls) {
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG); p.setTypeface(font(c, res)); p.setTextSize(sizeDp * dens(c)); p.setLetterSpacing(ls);
+        return p;
+    }
+    static StaticLayout layout(CharSequence s, TextPaint p, int widthPx, float mult) {
+        return StaticLayout.Builder.obtain(s, 0, s.length(), p, Math.max(1, widthPx)).setLineSpacing(0, mult).setIncludePad(false).build();
+    }
+    static String up(String s) { return s.toUpperCase(Locale.getDefault()); }
+    // ---------- drawing the widgets ----------
+    static void renderAll(Context c) { for (int k = 0; k < CLS.length; k++) renderKind(c, k); }
+    static void renderKind(Context c, int kind) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (int wid : ids(c, kind)) push(c, m, kind, wid);
+    }
+    static boolean lite;
+    static void push(Context c, AppWidgetManager m, int kind, int wid) {
+        try { m.updateAppWidget(wid, build(c, m, kind, wid)); }
+        catch (Throwable e) {
+            // some home screens refuse large pictures: smaller ones first, then without the cover rather than stay on the placeholder
+            Log.w(TAG, "update " + kind, e);
+            if (!lite) { lite = true; drawn.clear(); try { m.updateAppWidget(wid, build(c, m, kind, wid)); return; } catch (Throwable e1) { Log.w(TAG, "update lite " + kind, e1); } }
+            Bitmap keep = art; art = null; drawn.clear();
+            try { m.updateAppWidget(wid, build(c, m, kind, wid)); } catch (Throwable e2) { Log.w(TAG, "update plain " + kind, e2); }
+            finally { art = keep; drawn.clear(); }
+        }
+    }
+
+    static PendingIntent open(Context c, String act, int code) {
+        Intent i = new Intent(c, MainActivity.class).setAction("app.genretube.W_" + act).putExtra(EXTRA, act)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 400 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+    /** a button: tells the running app, without opening it; with the app closed it opens it to do the same */
+    static PendingIntent btn(Context c, String act) {
+        int code = Arrays.asList(ACTS).indexOf(act);
+        boolean none = id.isEmpty();
+        if (none && !"open".equals(act)) act = "toggle".equals(act) || "play".equals(act) ? "play" : "open";
+        if (MainActivity.live == null || "open".equals(act) || none)
+            return open(c, act, code);
+        Intent i = new Intent(c, Act.class).setAction(ACT).putExtra("a", act);
+        return PendingIntent.getBroadcast(c, 300 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+    /** Share: the phone's share sheet with the song's name and link, straight from the home screen */
+    static PendingIntent share(Context c) {
+        Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareTx);
+        Intent ch = Intent.createChooser(s, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, 450, ch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** the widget's size on the home screen, in px (portrait: the narrowest width and the tallest height it gets) */
+    static int[] sizePx(Context c, AppWidgetManager m, int wid, int kind) {
+        float d = dens(c) * (lite ? .7f : 1f);
+        int wDp = 0, hDp = 0;
+        try { Bundle o = m.getAppWidgetOptions(wid); wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH); hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT); } catch (Exception e) { /* none */ }
+        if (wDp <= 0) wDp = kind == OBS || kind == TT ? 150 : 320;
+        if (hDp <= 0) hDp = kind == OBS || kind == TT ? 150 : kind == NP ? 160 : 340;
+        return new int[]{Math.max(32, Math.round(wDp * d)), Math.max(32, Math.round(hDp * d))};
+    }
+
+    /** headphones (wired, Bluetooth or USB) are where it plays */
+    static boolean phones(Context c) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            for (AudioDeviceInfo i : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                int k = i.getType();
+                if (k == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || k == AudioDeviceInfo.TYPE_WIRED_HEADSET || k == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                    || k == AudioDeviceInfo.TYPE_USB_HEADSET || (Build.VERSION.SDK_INT >= 31 && k == AudioDeviceInfo.TYPE_BLE_HEADSET)) return true;
+            }
+        } catch (Exception e) { /* the phone */ }
+        return false;
+    }
+
+    /** the painted widgets, by widget id: where the time and the lyric lines go when they change */
+    static final Map<Integer, WgDraw.Out> outs = new HashMap<>();
+    static final int[] T = {R.id.t_0, R.id.t_1, R.id.t_2, R.id.t_3, R.id.t_4, R.id.t_5, R.id.t_6, R.id.t_7};
+    static int layoutOf(int kind) {
+        return kind == NP ? R.layout.widget_wide : kind == LY ? R.layout.widget_lyrics : kind == GLASS ? R.layout.widget_full : R.layout.widget_sq;
+    }
+    /** a view laid over the picture at r (px); Android 12 and later */
+    static void place(RemoteViews rv, int view, RectF r) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        rv.setViewVisibility(view, View.VISIBLE);
+        rv.setViewLayoutMargin(view, RemoteViews.MARGIN_LEFT, r.left, TypedValue.COMPLEX_UNIT_PX);
+        rv.setViewLayoutMargin(view, RemoteViews.MARGIN_TOP, r.top, TypedValue.COMPLEX_UNIT_PX);
+        rv.setViewLayoutWidth(view, Math.max(1, r.width()), TypedValue.COMPLEX_UNIT_PX);
+        rv.setViewLayoutHeight(view, Math.max(1, r.height()), TypedValue.COMPLEX_UNIT_PX);
+    }
+
+    static RemoteViews build(Context c, AppWidgetManager m, int kind, int wid) {
+        if (kind == TT) return turntable(c, m, wid);
+        int[] sz = sizePx(c, m, wid, kind);
+        WgDraw.Out o = kind == NP ? WgDraw.wide(c, sz[0], sz[1]) : kind == LY ? WgDraw.lyrics(c, sz[0], sz[1])
+            : kind == GLASS ? WgDraw.player(c, sz[0], sz[1]) : WgDraw.cover(c, sz[0], sz[1]);
+        o.W = sz[0]; o.H = sz[1];
+        outs.put(wid, o);
+        RemoteViews rv = new RemoteViews(c.getPackageName(), layoutOf(kind));
+        rv.setImageViewBitmap(R.id.w_bg, o.bg);
+        rv.setOnClickPendingIntent(R.id.w_root, btn(c, "open"));
+        boolean none = id.isEmpty(), lay = WgDraw.layered();
+        String desc = none ? "Nothing playing. Open Music" : t + ", " + a;
+        for (WgDraw.Hit h : o.hits) if ("open".equals(h.act)) { desc = h.desc; break; }
+        rv.setContentDescription(R.id.w_root, desc);
+        // the buttons: invisible, over the ones drawn in the picture
+        int n = 0;
+        if (lay) for (WgDraw.Hit h : o.hits) {
+            if ("open".equals(h.act) || n >= T.length) continue;
+            place(rv, T[n], h.r);
+            rv.setOnClickPendingIntent(T[n], "share".equals(h.act) ? share(c) : btn(c, h.act));
+            rv.setContentDescription(T[n], h.desc);
+            n++;
+        }
+        for (; n < T.length; n++) rv.setViewVisibility(T[n], View.GONE);
+        // what changes on its own: the time (Player, Cover), the line being sung (Lyrics)
+        rv.setViewVisibility(R.id.w_l1, View.GONE); rv.setViewVisibility(R.id.w_l2, View.GONE);
+        if (lay && (kind == GLASS || kind == OBS) && o.l1 != null) {
+            rv.setImageViewBitmap(R.id.w_l1, kind == GLASS ? WgDraw.playerStrip(c, o) : WgDraw.coverStrip(c, o));
+            place(rv, R.id.w_l1, o.l1);
+            timesAt = SystemClock.elapsedRealtime();
+        }
+        if (kind == LY) {
+            long p = pos();
+            int i = lineAt(p), lit = litAt(i, p);
+            if (lay) lyApply(c, rv, o, i, lit, true);
+            lyShown = i; lyLit = lit; lyAt = SystemClock.elapsedRealtime();
+        }
+        // Cover's little disc turns while the song plays (not with Battery Saver on)
+        if (lay && kind == OBS && o.spin != null && o.spinBm != null && playing && !none && !saver(c)) {
+            rv.setImageViewBitmap(R.id.w_spin_a, o.spinBm); rv.setImageViewBitmap(R.id.w_spin_b, o.spinBm);
+            place(rv, R.id.w_spin, o.spin);
+        } else rv.setViewVisibility(R.id.w_spin, View.GONE);
+        return rv;
+    }
+
+    /** the old Turntable, for anyone who placed one (it isn't offered any more) */
+    static RemoteViews turntable(Context c, AppWidgetManager m, int wid) {
+        String pkg = c.getPackageName();
+        boolean none = id.isEmpty(), on = playing && !none;
+        String title = none ? "Nothing playing" : t, artist = none ? "genretube Music" : a;
+        int[] sz = sizePx(c, m, wid, TT);
+        int S = Math.max(64, Math.min(420, Math.min(sz[0], sz[1])));
+        Bitmap rec = record(c, S);
+        RemoteViews rv;
+        if (on && !saver(c)) {
+            rv = new RemoteViews(pkg, R.layout.widget_tt_play);
+            // the same picture twice: the ViewFlipper turns one copy a full circle, then the other
+            rv.setImageViewBitmap(R.id.tt_rec_a, rec);
+            rv.setImageViewBitmap(R.id.tt_rec_b, rec);
+        } else {
+            rv = new RemoteViews(pkg, R.layout.widget_tt);
+            rv.setImageViewBitmap(R.id.tt_rec, rec);
+        }
+        rv.setImageViewBitmap(R.id.tt_over, overlay(S, on));
+        playIcon(rv, R.id.w_play_i, R.id.w_play, R.drawable.wg_ic_play, R.drawable.wg_ic_pause);
+        rv.setOnClickPendingIntent(R.id.w_root, btn(c, "toggle"));
+        rv.setOnClickPendingIntent(R.id.w_play, btn(c, "toggle"));
+        rv.setContentDescription(R.id.w_root, none ? "Turntable. Nothing playing" : title + ", " + artist + (playing ? ". Tap to pause" : ". Tap to play"));
+        return rv;
+    }
+
+    /** Battery Saver on: the record stands still (the turning is the one thing here that draws every frame) */
+    static boolean saver(Context c) {
+        try { return ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isPowerSaveMode(); } catch (Exception e) { return false; }
+    }
+
+    static void playIcon(RemoteViews rv, int icon, int target, int playRes, int pauseRes) {
+        boolean on = playing && !id.isEmpty();
+        rv.setImageViewResource(icon, on ? pauseRes : playRes);
+        rv.setContentDescription(target, on ? "Pause" : "Play");
+    }
+
     /** the record: grooves, a faint rim and the cover as its label (with the spindle hole). It is what turns. */
     static Bitmap record(Context c, int S) {
         String k = "rec" + S;
         Bitmap have = drawn.get(k); if (have != null) return have;
         Bitmap b = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        float cx = S / 2f, R = S / 2f - 1, u = S / 160f;   // u: one CSS px of the board's 160px widget
+        float cx = S / 2f, R = S / 2f - 1, u = S / 160f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0xFF0A0A0A); cv.drawCircle(cx, cx, R, p);
         float labR = R * 0.34f;
         p.setStyle(Paint.Style.STROKE);
-        // grooves: the board's repeating-radial-gradient (#0a0a0a 0-1.2px, #161616 1.4-2.4px), with a few wider gaps between songs
         p.setStrokeWidth(Math.max(1f, 1.0f * u));
         int n = 0;
         for (float rr = labR + 6 * u; rr < R - 2 * u; rr += 2.4f * u, n++) {
             p.setColor(n % 17 == 8 ? 0xFF050505 : 0xFF161616);
             cv.drawCircle(cx, cx, rr, p);
         }
-        p.setStrokeWidth(Math.max(1f, u)); p.setColor(0x0FFFFFFF); cv.drawCircle(cx, cx, R - u / 2, p);   // inset 0 0 0 1px rgba(255,255,255,.06)
+        p.setStrokeWidth(Math.max(1f, u)); p.setColor(0x0FFFFFFF); cv.drawCircle(cx, cx, R - u / 2, p);
         p.setStyle(Paint.Style.FILL);
-        // the label: the cover, a 3px dark ring round it
         p.setColor(0xFF0B0B0B); cv.drawCircle(cx, cx, labR + 3 * u, p);
         Bitmap src = art != null ? art : logo(c);
         Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -539,7 +812,6 @@ public class Widgets {
         Matrix m = new Matrix(); m.setScale(s, s); m.postTranslate(cx - src.getWidth() * s / 2, cx - src.getHeight() * s / 2);
         sh.setLocalMatrix(m); lp.setShader(sh);
         cv.drawCircle(cx, cx, labR, lp);
-        // spindle hole: 9px, black with a #333 ring
         p.setColor(0xFF000000); cv.drawCircle(cx, cx, 4.5f * u, p);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(0xFF333333); cv.drawCircle(cx, cx, 4.5f * u, p);
         drawn.put(k, b);
@@ -553,7 +825,6 @@ public class Widgets {
         Bitmap b = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         float cx = S / 2f, R = S / 2f - 1, labR = R * 0.34f + 3 * S / 160f;
-        // sheen: the board's conic-gradient(from 30deg, transparent 0 10%, rgba(255,255,255,.12) 14%, transparent 20% 55%, .09 60%, transparent 66%)
         SweepGradient sg = new SweepGradient(cx, cx,
             new int[]{0, 0, 0x1FFFFFFF, 0, 0, 0x17FFFFFF, 0, 0},
             new float[]{0f, .10f, .14f, .20f, .55f, .60f, .66f, 1f});
@@ -562,7 +833,6 @@ public class Widgets {
         Path ring = new Path(); ring.setFillType(Path.FillType.EVEN_ODD);
         ring.addCircle(cx, cx, R, Path.Direction.CW); ring.addCircle(cx, cx, labR, Path.Direction.CW);
         cv.drawPath(ring, p);
-        // tonearm, after the board's .arm SVG: pivot top right, a bent arm, the headshell on the grooves
         float px = 0.88f * S, py = 0.10f * S;
         Paint a = new Paint(Paint.ANTI_ALIAS_FLAG);
         a.setShadowLayer(0.02f * S, 0, 0.012f * S, 0x99000000);
@@ -585,148 +855,8 @@ public class Widgets {
         return b;
     }
 
-    // ---------- drawing the widgets ----------
-    static void renderAll(Context c) { for (int k = 0; k < CLS.length; k++) renderKind(c, k); }
-    static void renderKind(Context c, int kind) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        for (int wid : ids(c, kind)) push(c, m, kind, wid);
-    }
-    static void push(Context c, AppWidgetManager m, int kind, int wid) {
-        try { m.updateAppWidget(wid, build(c, m, kind, wid)); }
-        catch (Exception e) { Log.w(TAG, "update " + kind, e); }
-    }
-
-    static PendingIntent open(Context c, String act, int code) {
-        Intent i = new Intent(c, MainActivity.class).setAction("app.genretube.W_" + act).putExtra(EXTRA, act)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(c, 400 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-    /** a button: tells the running app, without opening it; with the app closed it opens it to do the same */
-    static PendingIntent btn(Context c, String act) {
-        int code = Arrays.asList(ACTS).indexOf(act);
-        boolean none = id.isEmpty();
-        if (none && !"open".equals(act)) act = "toggle".equals(act) || "play".equals(act) ? "play" : "open";
-        if (MainActivity.live == null || "open".equals(act) || none)
-            return open(c, act, code);
-        Intent i = new Intent(c, Act.class).setAction(ACT).putExtra("a", act);
-        return PendingIntent.getBroadcast(c, 300 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
-    static int[] sizePx(Context c, AppWidgetManager m, int wid, int kind) {
-        float d = c.getResources().getDisplayMetrics().density;
-        int wDp = 0, hDp = 0;
-        try { Bundle o = m.getAppWidgetOptions(wid); wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH); hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT); } catch (Exception e) { /* none */ }
-        boolean wide = kind == NP || kind == LY;
-        if (wDp <= 0) wDp = wide ? 330 : 160;
-        if (hDp <= 0) hDp = 160;
-        return new int[]{Math.round(wDp * d), Math.round(hDp * d)};
-    }
-
-    static String fmt(long ms) { long s = ms / 1000; return s >= 3600 ? String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60); }
-    static int prog() { return durMs > 0 ? (int) Math.min(1000, pos() * 1000 / durMs) : 0; }
-
-    static RemoteViews build(Context c, AppWidgetManager m, int kind, int wid) {
-        String pkg = c.getPackageName();
-        boolean none = id.isEmpty();
-        String title = none ? "Nothing playing" : t, artist = none ? "genretube Music" : a;
-        int[] sz = sizePx(c, m, wid, kind);
-        float d = c.getResources().getDisplayMetrics().density;
-        RemoteViews rv;
-        switch (kind) {
-            case NP: {
-                rv = new RemoteViews(pkg, R.layout.widget_np);
-                rv.setImageViewBitmap(R.id.w_bg, ambient(c, sz[0], sz[1], 1.6f, 1f, 0x59000000, "np"));
-                rv.setImageViewBitmap(R.id.w_cover, rounded(c, art, Math.min(400, Math.round(132 * d)), 14 / 132f, "np"));
-                rv.setTextViewText(R.id.w_eyebrow, none || playing ? "Now playing" : "Paused");
-                rv.setTextViewText(R.id.w_title, title);
-                rv.setTextViewText(R.id.w_artist, artist);
-                rv.setProgressBar(R.id.w_prog, 1000, prog(), false);
-                playIcon(rv, R.id.w_play_i, R.id.w_play);
-                int[] qv = {R.id.w_q1, R.id.w_q2};
-                for (int i = 0; i < 2; i++) {
-                    Bitmap q = i < qArt.length ? qBm[i] : null;
-                    if (q == null) rv.setViewVisibility(qv[i], View.GONE);
-                    else { rv.setViewVisibility(qv[i], View.VISIBLE); rv.setImageViewBitmap(qv[i], rounded(c, q, Math.round(22 * d), 5 / 22f, "q" + i + qHave[i].hashCode())); }
-                }
-                rv.setOnClickPendingIntent(R.id.w_root, btn(c, "open"));
-                rv.setOnClickPendingIntent(R.id.w_play, btn(c, "toggle"));
-                rv.setOnClickPendingIntent(R.id.w_next, btn(c, "next"));
-                rv.setOnClickPendingIntent(R.id.w_prev, btn(c, "prev"));
-                rv.setContentDescription(R.id.w_root, none ? "Nothing playing. Open Music" : title + ", " + artist);
-                return rv;
-            }
-            case TT: {
-                int S = Math.max(64, Math.min(420, Math.min(sz[0], sz[1])));
-                Bitmap rec = record(c, S);
-                if (playing && !none && !saver(c)) {
-                    rv = new RemoteViews(pkg, R.layout.widget_tt_play);
-                    // the same picture twice: the ViewFlipper turns one copy a full circle, then the other
-                    rv.setImageViewBitmap(R.id.tt_rec_a, rec);
-                    rv.setImageViewBitmap(R.id.tt_rec_b, rec);
-                } else {
-                    rv = new RemoteViews(pkg, R.layout.widget_tt);
-                    rv.setImageViewBitmap(R.id.tt_rec, rec);
-                }
-                rv.setImageViewBitmap(R.id.tt_over, overlay(S, playing && !none));
-                playIcon(rv, R.id.w_play_i, R.id.w_play);
-                rv.setOnClickPendingIntent(R.id.w_root, btn(c, "toggle"));
-                rv.setOnClickPendingIntent(R.id.w_play, btn(c, "toggle"));
-                rv.setContentDescription(R.id.w_root, none ? "Turntable. Nothing playing" : title + ", " + artist + (playing ? ". Tap to pause" : ". Tap to play"));
-                return rv;
-            }
-            case LY: {
-                rv = new RemoteViews(pkg, R.layout.widget_lyrics);
-                rv.setImageViewBitmap(R.id.w_bg, ambient(c, sz[0], sz[1], 1.7f, 0.6f, 0, "ly"));
-                rv.setImageViewBitmap(R.id.w_cover, rounded(c, art, Math.round(18 * d), 4 / 18f, "ly"));
-                rv.setTextViewText(R.id.w_title, none ? "genretube Music" : t + (a.isEmpty() ? "" : " · " + a));
-                int i = lineAt(pos());
-                lines(rv, 0, i); lines(rv, 1, i);   // both copies: right whichever one the home screen shows
-                lyShown = i;
-                rv.setOnClickPendingIntent(R.id.w_root, btn(c, "open"));
-                return rv;
-            }
-            case GLASS: {
-                rv = new RemoteViews(pkg, R.layout.widget_glass);
-                rv.setImageViewBitmap(R.id.w_cover, rounded(c, art, Math.round(62 * d), 12 / 62f, "gl"));
-                rv.setTextViewText(R.id.w_title, title);
-                rv.setTextViewText(R.id.w_artist, artist);
-                playIcon(rv, R.id.w_play_i, R.id.w_play_i);
-                rv.setOnClickPendingIntent(R.id.w_root, btn(c, "open"));
-                rv.setOnClickPendingIntent(R.id.w_play_i, btn(c, "toggle"));
-                rv.setOnClickPendingIntent(R.id.w_next, btn(c, "next"));
-                rv.setOnClickPendingIntent(R.id.w_prev, btn(c, "prev"));
-                return rv;
-            }
-            default: {
-                rv = new RemoteViews(pkg, R.layout.widget_obsidian);
-                rv.setTextViewText(R.id.w_eyebrow, none ? "● READY" : playing ? "● PLAYING" : "● PAUSED");
-                rv.setTextColor(R.id.w_eyebrow, playing && !none ? 0xFFE52A20 : 0x8CFFFFFF);
-                rv.setImageViewBitmap(R.id.w_cover, rounded(c, art, Math.round(28 * d), 6 / 28f, "ob"));
-                rv.setTextViewText(R.id.w_title, title);
-                rv.setTextViewText(R.id.w_artist, artist + (durMs > 0 && !none ? " · " + fmt(durMs) : ""));
-                rv.setChronometer(R.id.w_time, SystemClock.elapsedRealtime() - (none ? 0 : pos()), null, playing && !none);
-                rv.setProgressBar(R.id.w_prog, 1000, prog(), false);
-                playIcon(rv, R.id.w_play_i, R.id.w_play_i);
-                rv.setOnClickPendingIntent(R.id.w_root, btn(c, "open"));
-                rv.setOnClickPendingIntent(R.id.w_play_i, btn(c, "toggle"));
-                return rv;
-            }
-        }
-    }
-
-    /** Battery Saver on: the record stands still (the turning is the one thing here that draws every frame) */
-    static boolean saver(Context c) {
-        try { return ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isPowerSaveMode(); } catch (Exception e) { return false; }
-    }
-
-    static void playIcon(RemoteViews rv, int icon, int target) {
-        boolean on = playing && !id.isEmpty();
-        rv.setImageViewResource(icon, on ? R.drawable.wg_ic_pause : R.drawable.wg_ic_play);
-        rv.setContentDescription(target, on ? "Pause" : "Play");
-    }
-
     // ---------- lyrics ----------
-    /** the line being sung at ms: -1 before the first one */
+    /** the line being sung at ms: -1 before the first one, -9 without timed lyrics */
     static int lineAt(long ms) {
         if (!lyricsHere() || lyMs.length == 0) return -9;
         int lo = 0, hi = lyMs.length - 1, r = -1;
@@ -734,64 +864,122 @@ public class Widgets {
         return r;
     }
     static final String GAP = "• • •";
-    static void lines(RemoteViews rv, int slot, int i) {
-        int p = slot == 0 ? R.id.ly_p0 : R.id.ly_p1, cu = slot == 0 ? R.id.ly_c0 : R.id.ly_c1, n = slot == 0 ? R.id.ly_n0 : R.id.ly_n1;
-        String sp, sc, sn;
-        if (id.isEmpty()) { sp = ""; sc = "Nothing playing"; sn = "Lyrics show here, line by line"; }
-        else if (i == -9) { sp = ""; sc = t; sn = lyricsHere() ? "No timed lyrics for this song" : ""; }
-        else if (i < 0) { sp = ""; sc = GAP; sn = lyTx.length > 0 ? lyTx[0] : ""; }
-        else {
-            sp = i > 0 ? lyTx[i - 1] : ""; sc = lyTx[i].isEmpty() ? GAP : lyTx[i]; sn = i + 1 < lyTx.length ? lyTx[i + 1] : "";
-        }
-        rv.setTextViewText(p, sp); rv.setTextViewText(cu, sc); rv.setTextViewText(n, sn);
+
+    /** when each word of line i starts. Lyrics are timed per line, so the words are spread over the time it takes to
+     *  sing them (by their length; never longer than the gap to the next line, nor slower than a slow singer) */
+    static int wsLine = -1; static long[] ws = {};
+    static long[] words(int i) {
+        if (i == wsLine) return ws;
+        String s = lyTx[i].trim();
+        String[] w = s.isEmpty() ? new String[0] : s.split("\\s+");
+        long st = lyMs[i], nx = i + 1 < lyMs.length ? lyMs[i + 1] : st + 4000;
+        int chars = 0; for (String x : w) chars += x.length();
+        long dur = Math.max(300, Math.min((long) ((nx - st) * .85), 700 + chars * 75L));
+        long[] r = new long[w.length]; int acc = 0;
+        for (int k = 0; k < w.length; k++) { r[k] = st + dur * acc / Math.max(1, chars); acc += w[k].length(); }
+        wsLine = i; ws = r;
+        return r;
+    }
+    static int litAt(int i, long p) {
+        if (i < 0 || i >= lyTx.length || lyTx[i].isEmpty()) return 0;
+        int n = 0; for (long x : words(i)) if (x <= p) n++;
+        return n;
+    }
+    /** the line being sung (and, when the line changes, the next one) into the views over Lyrics' picture */
+    static void lyApply(Context c, RemoteViews rv, WgDraw.Out o, int i, int lit, boolean line) {
+        WgDraw.LyPair p = WgDraw.lyPair(c, o, o.W, o.H, i, lit, line);
+        rv.setImageViewBitmap(R.id.w_l1, p.cur); place(rv, R.id.w_l1, p.curR);
+        if (!line) return;
+        if (p.next != null) { rv.setImageViewBitmap(R.id.w_l2, p.next); place(rv, R.id.w_l2, p.nextR); }
+        else rv.setViewVisibility(R.id.w_l2, View.GONE);
     }
 
-    /** the next line: written into the copy that isn't showing, then the flipper slides it in */
-    static void pushLine(Context c, int i) {
+    /** a new line, or more words of it lit: only the line's picture is sent (the next line too when the line changes).
+     *  Before Android 12 nothing can be placed over the picture, so the whole picture goes, once per line. */
+    static void pushLy(Context c, int i, int lit, boolean line) {
         int[] ids = ids(c, LY);
+        lyShown = i; lyLit = lit; lyAt = SystemClock.elapsedRealtime();
         if (ids.length == 0) return;
-        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_lyrics);
-        lySlot = 1 - lySlot;
-        lines(rv, lySlot, i);
-        rv.setDisplayedChild(R.id.ly_flip, lySlot);
-        try { AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(ids, rv); } catch (Exception e) { Log.w(TAG, "line", e); }
-        lyShown = i;
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (int wid : ids) {
+            WgDraw.Out o = outs.get(wid);
+            if (o == null || !WgDraw.layered()) { if (line || o == null) push(c, m, LY, wid); continue; }
+            RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_lyrics);
+            lyApply(c, rv, o, i, lit, line);
+            try { m.partiallyUpdateAppWidget(wid, rv); } catch (Exception e) { Log.w(TAG, "lyrics", e); }
+        }
     }
 
-    static void pushProgress(Context c) {
+    /** Player's and Cover's time and bar: a small picture each second (every 5 s, the whole widget, before Android 12) */
+    static void pushTimes(Context c) {
+        timesAt = SystemClock.elapsedRealtime();
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int p = prog();
-        for (int k : new int[]{NP, OBS}) {
-            int[] ids = ids(c, k);
-            if (ids.length == 0) continue;
-            RemoteViews rv = new RemoteViews(c.getPackageName(), k == NP ? R.layout.widget_np : R.layout.widget_obsidian);
-            rv.setProgressBar(R.id.w_prog, 1000, p, false);
-            try { m.partiallyUpdateAppWidget(ids, rv); } catch (Exception e) { Log.w(TAG, "progress", e); }
+        for (int kind : new int[]{GLASS, OBS}) for (int wid : ids(c, kind)) {
+            WgDraw.Out o = outs.get(wid);
+            if (o == null || !WgDraw.layered()) { push(c, m, kind, wid); continue; }
+            if (o.l1 == null) continue;
+            RemoteViews rv = new RemoteViews(c.getPackageName(), layoutOf(kind));
+            rv.setImageViewBitmap(R.id.w_l1, kind == GLASS ? WgDraw.playerStrip(c, o) : WgDraw.coverStrip(c, o));
+            try { m.partiallyUpdateAppWidget(wid, rv); } catch (Exception e) { Log.w(TAG, "time", e); }
         }
-        progAt = SystemClock.elapsedRealtime();
+    }
+
+    // ---------- the status-bar island ----------
+    /** the line being sung goes where the phone shows what plays (the island, the notification shade), only while the
+     *  phone is unlocked and the song plays; the lock screen and a paused song keep the artist (Raman, GitHub #48) */
+    static final boolean ISLAND = true;
+    static void island(Context c, int i) {
+        MainActivity l = MainActivity.live;
+        if (l == null) return;
+        String tx = null;
+        if (ISLAND && playing && lyricsHere() && i >= 0 && i < lyTx.length && !lyTx[i].isEmpty() && unlocked(c)) tx = lyTx[i];
+        l.islandLine(tx);
+    }
+    static boolean unlocked(Context c) {
+        try {
+            if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) return false;
+            android.app.KeyguardManager k = (android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
+            return k == null || !k.isKeyguardLocked();
+        } catch (Exception e) { return false; }
     }
 
     static final Runnable TICK = () -> { Context c = Widgets.appCtx; if (c != null) schedule(c); };
     static Context appCtx;
 
-    /** while music plays with the screen on: the next lyric line exactly when it starts, and the progress every 5 s */
+    /** while music plays with the screen on: the next lyric line and the next word when they start (at most four
+     *  pictures a second, so fast verses don't flood the home screen), and the time each second */
     static void schedule(Context c) {
         appCtx = c.getApplicationContext();
         Handler hh = h();
         hh.removeCallbacks(TICK);
         boolean screen = true;
         try { screen = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive(); } catch (Exception e) { /* assume on */ }
-        if (!screen || id.isEmpty()) return;
+        if (!screen || id.isEmpty()) { island(c, -9); return; }
         long now = SystemClock.elapsedRealtime(), p = pos(), wait = Long.MAX_VALUE;
-        if (ids(c, LY).length > 0 && lyricsHere() && lyMs.length > 0) {
-            int i = lineAt(p);
-            if (i != lyShown) pushLine(c, i);
-            if (playing && i + 1 < lyMs.length) wait = Math.max(40, (long) ((lyMs[i + 1] - p) / rate) + 30);
-        }
-        if (playing && durMs > 0 && (ids(c, NP).length > 0 || ids(c, OBS).length > 0)) {
-            if (now - progAt >= 4900) pushProgress(c);
-            wait = Math.min(wait, Math.max(100, 5000 - (SystemClock.elapsedRealtime() - progAt)));
+        boolean lyW = ids(c, LY).length > 0, lay = WgDraw.layered();
+        if ((lyW || ISLAND) && lyricsHere() && lyMs.length > 0) {
+            int i = lineAt(p), lit = litAt(i, p);
+            if (i != lyShown) { if (lyW) pushLy(c, i, lit, true); else { lyShown = i; lyLit = lit; } }
+            else if (lyW && lay && lit != lyLit) {
+                long since = now - lyAt;
+                if (since >= 250) pushLy(c, i, lit, false); else wait = Math.min(wait, 250 - since);
+            }
+            island(c, i);
+            if (playing) {
+                if (i + 1 < lyMs.length) wait = Math.min(wait, Math.max(40, (long) ((lyMs[i + 1] - p) / rate) + 30));
+                if (lyW && lay && i >= 0 && !lyTx[i].isEmpty()) {
+                    long[] w = words(i);
+                    if (lyLit < w.length) wait = Math.min(wait, Math.max(60, (long) ((w[Math.max(0, lyLit)] - p) / rate) + 15));
+                }
+            }
+        } else island(c, -9);
+        if (playing && (ids(c, GLASS).length > 0 || ids(c, OBS).length > 0)) {
+            long step = lay ? 1000 : 5000;
+            if (SystemClock.elapsedRealtime() - timesAt >= step - 80) pushTimes(c);
+            long next = lay ? (long) ((1000 - pos() % 1000) / rate) + 25 : step - (SystemClock.elapsedRealtime() - timesAt);
+            wait = Math.min(wait, Math.max(100, next));
         }
         if (playing && wait != Long.MAX_VALUE) hh.postDelayed(TICK, wait);
     }
+
 }

@@ -112,7 +112,8 @@
   [data-pv=watch] .wbar{margin-top:14px}
   [data-pv=watch] .cr{gap:10px}
   [data-pv=watch] .cr .av{width:38px;height:38px;box-shadow:0 0 0 1px var(--pv-hair)}
-  [data-pv=watch] .cnm b{font:650 14.5px/19px var(--font);letter-spacing:-.01em}
+  [data-pv=watch] .cnm b{font:650 14.5px/19px var(--font);letter-spacing:-.01em;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  [data-pv=watch] .cnm{align-items:center;column-gap:7px;flex-wrap:wrap}
   [data-pv=watch] .cnm>span{color:var(--pv-l3);font-size:12px}
 
   /* the buttons: pills, frosted over the glow, a spring when pressed */
@@ -153,6 +154,11 @@
   [data-pv=watch] .th .d{border-radius:5px;padding:2px 5px;background:rgba(0,0,0,.72)}
   [data-pv=watch] .ur h3{font:600 13.5px/18px var(--font);letter-spacing:-.008em}
   [data-pv=watch] .ur .mt{font-size:12px;line-height:16px;color:var(--pv-l2);margin-top:4px}
+  /* #47.5: the title, channel and "views · age" run all the way to the right edge. The ⋮ sits in the top corner
+     over room the title keeps free, not in a column of its own, which left about a tenth of every row empty */
+  [data-pv=watch] .ur{position:relative;grid-template-columns:148px minmax(0,1fr)}
+  [data-pv=watch] .ur .mo{position:absolute;top:-6px;right:-10px;margin:0;width:32px;height:32px}
+  [data-pv=watch] .ur h3{padding-right:18px}
 
   /* the floating mini player: rounder, deeper shadow */
   [data-pv=watch] .mini.g-mini{border-radius:14px;box-shadow:0 22px 50px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.1)}
@@ -274,4 +280,74 @@ html[data-pv=following] .sh h2{font:750 21px/26px var(--font);letter-spacing:-.0
   [data-pv=home] .h6 .hs .cap{flex:1;display:flex}
   [data-pv=home] .h6 .hs .cap>div{flex:1}
   [data-pv=home] .h6 .hs .bt{margin-top:auto;padding-top:18px}
+}
+/* a rail with a single card: the card takes the full width, lined up with the hero and the tab bar (82% left a gap on the right) */
+@media (max-width:720px){[data-pv=home] .h6 .row:has(> :only-child){grid-auto-columns:100%}}
+
+/* ---------- 1.56: Home top. No label over the pick; a shorter carousel; the pick's colour runs from the very top
+   (the status bar strip takes it natively) down behind a clear bar, which blurs only once you scroll.
+   The old glow was the picture blurred 64px at 130% width: the heaviest thing on Home while scrolling. ---------- */
+@property --gtt{syntax:'<color>';inherits:true;initial-value:#000}
+html,body{overflow-x:clip}
+.tvt .pl{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.7)!important}
+.th,.vc .th,.tvt{background-color:#161618}
+@media (max-width:720px){
+  /* .45s, the same as the status bar strip's own fade, so the two change colour together */
+  [data-pv=home] .h6 .hero{transition:--gtt .45s ease-in-out}
+  /* it starts above the page top: --bar is 41px but the bar is 42px tall, and that 1px left a black line right under
+     the status bar strip, 3.5 device pixels on the phone: the crease (#47.2) */
+  [data-pv=home] .h6 .hero::before{left:0;right:0;top:calc(-1 * var(--bar, 42px) - 12px);height:calc(100% + var(--bar, 42px) + 52px);filter:none;
+    background:linear-gradient(180deg,var(--gtt) 0%,var(--gtt) 56px,color-mix(in srgb,var(--gtt) 78%,#000) 30%,color-mix(in srgb,var(--gtt) 34%,#000) 64%,#000 100%);
+    -webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity .45s ease}
+  [data-pv=home] .h6 .hero.pv-lit::before{opacity:1}
+  /* once you scroll the bar is solid black, like the strip above it (vui.js sendTint): no seam between them (#47.2) */
+  [data-pv=home] header.bar{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none;
+    transition:transform .38s cubic-bezier(.16,1,.3,1),opacity .28s ease,background-color .35s ease}
+  html.gt-top[data-pv=home] header.bar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  [data-pv=home] .h6 .hs .pwhy{display:none!important}
+  [data-pv=home] .h6 .hs .art{margin-top:4px}
+  [data-pv=home] .h6 .hs .cap{margin-top:12px}
+  [data-pv=home] .h6 .hs h2{font-size:25px;line-height:29px}
+  [data-pv=home] .h6 .hs h2.t2{font-size:22px;line-height:26px}
+  [data-pv=home] .h6 .hs h2.t3{font-size:19px;line-height:23.5px}
+  [data-pv=home] .h6 .hs .ml{margin-top:6px;gap:2px 7px}
+  [data-pv=home] .h6 .hs .bt{padding-top:12px}
+  [data-pv=home] .h6 .hs .bt .btn.lg{height:42px}
+  /* the dots sit on the bottom edge of the picture, not on a line of their own */
+  [data-pv=home] .h6 .hpager{position:absolute;left:0;right:0;bottom:auto;height:auto;width:auto;max-width:none;top:calc(4px + (100vw - 32px) * 9 / 16 - 22px);margin:0;padding:0;z-index:3;pointer-events:none;align-items:flex-start}
+  [data-pv=home] .h6 .hpager .dots{pointer-events:auto;padding:4px 8px;border-radius:20px;background:rgba(0,0,0,.32)}
+  /* #47.1: no page dots on phones; you swipe the carousel */
+  [data-pv=home] .h6 .hpager{display:none!important}
+  /* #47.3 (option B): the title block rests on Play/Save; a one-line title leaves its spare room between the picture
+     and the title, not above the buttons */
+  [data-pv=home] .h6 .hs .cap>div>h2{margin-top:auto}
+  [data-pv=home] .h6 .hs .bt{margin-top:0}
+  [data-pv=home] .h6 .hero + .sec,[data-pv=home] .h6 .hero ~ .sec:first-of-type{margin-top:24px}
+}
+
+/* ---------- 1.56: no cut titles anywhere. Titles, the "why" lines and card meta wrap in full instead of ending in "…" ---------- */
+[data-pv] :is(h2,h3,h4,.why,.vm p,.sc span,.ur .t,.ur b,.urt,.cht6 b){-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important;white-space:normal!important;overflow:visible!important;max-height:none!important}
+/* the Shorts row's "N of N left to watch today" stays on one line; "Hide Shorts" gives way first */
+[data-pv=feed] .srow .sh .cnt{white-space:nowrap;flex:none}
+[data-pv=feed] .srow .sh h2{flex:none}
+[data-pv=feed] .srow .sh .shx{margin-left:auto;white-space:nowrap;min-width:0}
+[data-pv=feed] .vm .avl{flex:none;display:block;border-radius:50%}
+[data-pv=feed] .vm .chl{color:inherit;text-decoration:none}
+/* a plain 1fr column grows to fit its widest item, so one long unbroken word pushed a whole list past the screen
+   edge; with min-width:0 every row keeps the column's width and the long word wraps instead (#47.4) */
+@media (max-width:720px){:is(.grid,.list,.gts,.ygrid,.picks,.rows,.fd,.un,.unl,.srw,.siml)>*{min-width:0}}
+/* #47.6: what scrolls up under the player (the Up next chips) fades out just below its edge, so a few pixels of a
+   white chip never show as a sliver under the progress bar; z-index -1 keeps it under the progress knob */
+@media (max-width:1023.98px){[data-pv=watch] .pw:not(.fs)::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(#000 35%,rgba(0,0,0,0));pointer-events:none;z-index:-1}}
+/* #47.12: every action stays on the row; nothing moves into the ⋯ sheet. Tighter sizes fit "79K | 659", Save, Read,
+   Share and ⋯ on a 341px phone; longer counts let the row scroll sideways, with ⋯ pinned at the right over a fade */
+@media (max-width:1023.98px){
+  [data-pv=watch] .acts{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;gap:3px;padding-right:8px}
+  [data-pv=watch] .acts::-webkit-scrollbar{display:none}
+  [data-pv=watch] .acts .btn{padding:0 7px;gap:3px}
+  [data-pv=watch] .acts .lk button{padding:0 6px 0 8px;gap:3px}
+  [data-pv=watch] .acts .lk button+button{padding:0 8px 0 6px}
+  [data-pv=watch] .acts .btn.ic{width:33px;padding:0}
+  [data-pv=watch] .acts [data-more]{position:sticky;right:0;z-index:2;flex:none;margin-left:auto;background:#1a1a1a}
+  [data-pv=watch] .acts.ovf [data-more]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),-18px 0 14px -6px #000}
 }

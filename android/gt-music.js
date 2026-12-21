@@ -85,7 +85,34 @@
       meta(g(v, 'longBylineText', 'runs'), o);
       return o;
     }
-    const items = list => (list || []).map(it => it.musicResponsiveListItemRenderer ? fromList(it.musicResponsiveListItemRenderer)
+    // a podcast episode: the show it's from, when it came out, how long it runs, a line about it
+    const durS = s => { let n = 0; const h = /(\d+)\s*hr/.exec(s), m = /(\d+)\s*min/.exec(s), x = /(\d+)\s*sec/.exec(s); if (h) n += h[1] * 3600; if (m) n += m[1] * 60; if (x) n += +x[1]; return n; };
+    function fromMulti(v) {   // musicMultiRowListItemRenderer
+      const w = g(v, 'onTap', 'watchEndpoint') || find(v.overlay, 'watchEndpoint') || {};
+      if (!w.videoId) return null;
+      const o = { id: w.videoId, t: txt(v.title), th: thumb(v.thumbnail), kind: 'episode', a: [] };
+      const st = g(v, 'secondTitle', 'runs', 0) || {}, sid = g(st, 'navigationEndpoint', 'browseEndpoint', 'browseId') || '';
+      if (st.text) { o.sh = { n: st.text, id: sid }; o.a = [{ n: st.text, id: '' }]; }
+      for (const r of g(v, 'subtitle', 'runs') || []) { const t = (r.text || '').trim(); if (!t || SEP.test(t)) continue; if (/ views?$/.test(t)) o.plays = t; else o.ago = t; }
+      o.d = durS(txt(g(v, 'playbackProgress', 'musicPlaybackProgressRenderer', 'durationText')));
+      // the description without its links and sponsor lines: what the episode is about
+      const ds = txt(v.description).split(/\n+/).filter(l => !/https?:\/\/|www\.|@\w|\b(sponsor|promo|coupon|use code|discount|subscribe|follow (us|me)|download|checkout|check out|link in|affiliate|timestamps?|disclaimer)\b/i.test(l) && /\p{L}{3}/u.test(l) && !/^\s*(\d{1,2}:)?\d{1,2}:\d\d/.test(l)).join(' ').replace(/[-=_*~]{3,}/g, ' ').replace(/\s+/g, ' ').trim();
+      if (ds) o.desc = ds.slice(0, 400);
+      return o;
+    }
+    function epList(v) {   // an episode in search results (musicResponsiveListItemRenderer)
+      const w = find(v.overlay, 'watchEndpoint') || {}; if (!w.videoId) return null;
+      const cols = (v.flexColumns || []).map(c => g(c, 'musicResponsiveListItemFlexColumnRenderer', 'text') || {});
+      const o = { id: w.videoId, t: txt(cols[0]), th: thumb(v.thumbnail), kind: 'episode', a: [] };
+      for (const r of g(cols[1], 'runs') || []) {
+        const t = (r.text || '').trim(); if (!t || SEP.test(t)) continue;
+        const b = g(r, 'navigationEndpoint', 'browseEndpoint', 'browseId') || '';
+        if (/^MPSP/.test(b)) { o.sh = { n: t, id: b }; o.a = [{ n: t, id: '' }]; } else if (!o.ago) o.ago = t;
+      }
+      return o;
+    }
+    const items = list => (list || []).map(it => it.musicResponsiveListItemRenderer ? (find(it.musicResponsiveListItemRenderer.overlay, 'musicVideoType') === 'MUSIC_VIDEO_TYPE_PODCAST_EPISODE' ? epList(it.musicResponsiveListItemRenderer) : fromList(it.musicResponsiveListItemRenderer))
+      : it.musicMultiRowListItemRenderer ? fromMulti(it.musicMultiRowListItemRenderer)
       : it.musicTwoRowItemRenderer ? fromTwoRow(it.musicTwoRowItemRenderer)
         : it.playlistPanelVideoRenderer ? fromPanel(it.playlistPanelVideoRenderer)
           : it.playlistPanelVideoWrapperRenderer ? wrapped(it.playlistPanelVideoWrapperRenderer) : null).filter(x => x && x.t);
@@ -169,7 +196,35 @@
       }
       return { title: txt(g(d, 'header', 'musicHeaderRenderer', 'title')), shelves: out };
     }
-    const FILTER = { songs: 'EgWKAQIIAWoSEAUQCRAOEAMQChAEEBUQEBAR', videos: 'EgWKAQIQAWoSEAUQCRAOEAMQChAEEBUQEBAR', albums: 'EgWKAQIYAWoSEAUQCRAOEAMQChAEEBUQEBAR', artists: 'EgWKAQIgAWoSEAUQCRAOEAMQChAEEBUQEBAR', playlists: 'EgeKAQQoADgBahIQBRAJEA4QAxAKEAQQFRAQEBE%3D' };
+    const FILTER = { songs: 'EgWKAQIIAWoSEAUQCRAOEAMQChAEEBUQEBAR', videos: 'EgWKAQIQAWoSEAUQCRAOEAMQChAEEBUQEBAR', albums: 'EgWKAQIYAWoSEAUQCRAOEAMQChAEEBUQEBAR', artists: 'EgWKAQIgAWoSEAUQCRAOEAMQChAEEBUQEBAR', playlists: 'EgeKAQQoADgBahIQBRAJEA4QAxAKEAQQFRAQEBE%3D', cplaylists: 'EgeKAQQoAEABahIQBRAJEA4QAxAKEAQQFRAQEBE%3D' };
+    // Playlists: YouTube Music's own and the community's, together. Each keeps its own next page (two tokens, space apart).
+    // Only playlists about the search stay: most of its words in the title or the maker's name. The artist's own come first.
+    const STOPW = new Set(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'for', 'by', 'with', 'my', 'songs', 'song', 'music', 'playlist', 'best', 'mix']);
+    const qWords = s => fold(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^\p{L}\p{N}]+/u).filter(w => w && !STOPW.has(w));
+    async function plSearch(q, cont) {
+      const [ta, tb] = cont ? cont.split(' ') : ['', ''];
+      const one = (f, t) => cont && !t ? Promise.resolve(null) : search(q, f, t).catch(() => null);
+      const [A, B] = await Promise.all([one('playlists', ta), one('cplaylists', tb)]);
+      const qw = qWords(q), qf = qw.join(' ');
+      const score = x => {
+        const by = (x.a || []).map(a => a.n).join(' '), tw = new Set(qWords(x.t + ' ' + by));
+        const hit = qw.filter(w => tw.has(w) || [...tw].some(t => t.length > 4 && w.length > 4 && (t.startsWith(w) || w.startsWith(t)))).length;
+        return { hit, own: qf && qWords(by).join(' ') === qf ? 1 : 0 };
+      };
+      // ringtones, karaoke, lessons, AI covers and re-upload mixes stay out, unless that's what was searched for
+      const junk = t => { const m = fold(t).match(/\b(ringtones?|karaoke|lessons?|tutorials?|chords|ai covers?|ai songs?|ai version|whatsapp|status|slowed|reverb|8d|nightcore|sped up|bass boost(ed)?|dj mix|mashups?)\b/); return m && !fold(q).includes(m[0]); };
+      const views = x => { const m = /([\d.]+)\s*([KMB]?)\s+(views|plays)/i.exec(x.plays || ''); return m ? +m[1] * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0; };
+      const need = Math.max(1, Math.ceil(qw.length / 2)), seen = new Set(), out = [];
+      [...((A && A.playlists) || []).map(x => Object.assign(x, { yt: 1 })), ...((B && B.playlists) || [])].forEach((x, i) => {
+        if (!x.bid || seen.has(x.bid)) return; seen.add(x.bid);
+        if (junk(x.t + ' ' + (x.a || []).map(a => a.n).join(' '))) return;
+        const s = score(x); if (qw.length && s.hit < need && !s.own) return;
+        out.push(Object.assign(x, { _s: s.own * 100 + s.hit * 10 + (x.yt ? (s.hit === qw.length ? 12 : 4) : 0) + Math.log10(1 + views(x)) - i / 100 }));
+      });
+      out.sort((a, b) => b._s - a._s); out.forEach(x => { delete x._s; delete x.yt; });
+      const nx = [(A && A.next) || '', (B && B.next) || ''];
+      return { top: null, songs: [], videos: [], albums: [], artists: [], playlists: out, gone: [...((A && A.gone) || []), ...((B && B.gone) || [])], next: nx.some(Boolean) ? nx.join(' ') : '' };
+    }
     async function search(q, f, cont) {
       const body = cont ? { continuation: cont } : { query: q };
       if (!cont && FILTER[f]) body.params = decodeURIComponent(FILTER[f]);
@@ -218,6 +273,7 @@
       tracks.forEach((x, i) => { x.n = i + 1; if (!x.a || !x.a.length) x.a = o.a; if (!x.th) x.th = o.th; if (!x.al && o.kind === 'album') x.al = { n: o.t, id: bid }; });
       const c = clean(tracks);
       o.tracks = c.keep; o.gone = c.gone;
+      if (/^audiobook$/i.test(o.type)) { o.book = true; o.count = o.count.replace(/\bsongs?\b/, m => m === 'song' ? 'chapter' : 'chapters'); o.tracks.forEach(x => { x.kind = 'episode'; x.a = o.a && o.a.length ? o.a : [{ n: o.t, id: '' }]; }); }
       o.list = find(h, 'playlistId') || find(d, 'audioPlaylistId') || '';
       o.more = shelvesOf(secs2.filter(s => s.musicCarouselShelfRenderer)).shelves;
       return o;
@@ -251,20 +307,37 @@
 
     // ---------- lyrics: LRCLIB (timed), else YouTube Music's own (untimed); English and Latin letters under them ----------
     const LRC = /^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/;
-    async function lrclib(t, a, al, d) {
+    const LRH = { 'User-Agent': 'genretube (https://github.com/Genretube/genretube)' };
+    async function lrGet(t, a, al, d) {   // the exact song
       const q = new URLSearchParams({ track_name: t, artist_name: a }); if (al) q.set('album_name', al); if (d) q.set('duration', String(Math.round(d)));
-      const H = { 'User-Agent': 'genretube (https://github.com/Genretube/genretube)' };
-      let r = await http('GET', 'https://lrclib.net/api/get?' + q, H);
-      if (r.status !== 200) {   // no exact match: search, then take the closest length
-        const s = await http('GET', 'https://lrclib.net/api/search?' + new URLSearchParams({ track_name: t, artist_name: a }), H);
-        if (s.status !== 200) return null;
-        const l = JSON.parse(s.text).filter(x => x.syncedLyrics || x.plainLyrics);
-        if (!l.length) return null;
-        l.sort((x, y) => Math.abs((x.duration || 0) - d) - Math.abs((y.duration || 0) - d));
-        if (d && Math.abs((l[0].duration || 0) - d) > 6) return null;
-        return l[0];
+      const r = await http('GET', 'https://lrclib.net/api/get?' + q, LRH);
+      return r.status === 200 ? JSON.parse(r.text) : null;
+    }
+    async function lrFind(t, a, d) {   // a search, then the closest length
+      const s = await http('GET', 'https://lrclib.net/api/search?' + new URLSearchParams({ track_name: t, artist_name: a }), LRH);
+      if (s.status !== 200) return null;
+      const l = JSON.parse(s.text).filter(x => x.syncedLyrics || x.plainLyrics);
+      if (!l.length) return null;
+      l.sort((x, y) => Math.abs((x.duration || 0) - d) - Math.abs((y.duration || 0) - d));
+      if (d && Math.abs((l[0].duration || 0) - d) > 6) return null;
+      return l.find(x => x.syncedLyrics && Math.abs((x.duration || 0) - d) <= 6) || l[0];
+    }
+    async function lrclib(t, a, al, d) { return (await lrGet(t, a, al, d).catch(() => null)) || lrFind(t, a, d); }
+    // search by lyrics: YouTube Music already finds a song from a line of it; this finds that line in the song's words
+    const lwords = s => fold(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    async function lyrMatch(q, t, a, d) {
+      const l = await lrclib(t, a, '', d).catch(() => null);
+      const text = l && (l.plainLyrics || (l.syncedLyrics || '').replace(/^\[[^\]]*\]\s?/gm, ''));
+      if (!text) return {};
+      const qw = [...new Set(lwords(q))]; if (qw.length < 3) return {};
+      const rows = text.split('\n').map(x => x.trim()).filter(Boolean);
+      let best = { s: 0 };
+      for (let i = 0; i < rows.length; i++) for (const n of [1, 2]) {
+        const seg = rows.slice(i, i + n); if (seg.length < n) continue;
+        const w = new Set(lwords(seg.join(' '))), s = qw.filter(x => w.has(x)).length / qw.length;
+        if (s > best.s + .001) best = { s, line: seg.join(' / ') };
       }
-      return JSON.parse(r.text);
+      return best.s >= .7 ? { line: best.line } : {};
     }
     async function ytLyrics(bid) {
       if (!bid) return null;
@@ -293,11 +366,12 @@
     }
     const LATIN = /^[\p{Script=Latin}\p{N}\p{P}\p{Z}\p{S}]*$/u;
     // the words, cached a day; the English is asked for apart, so a refused translation is tried again next time
-    async function lyrics(vid, t, a, al, d, bid) {
-      const L = await cached(['mlyr', vid], 24 * H, () => words(t, a, al, d, bid));
-      if (!L.lines || !L.gloss) return L;
+    // w: the words only, at once; the page asks again for the English and Latin letters, which take longer
+    async function lyrics(vid, t, a, al, d, bid, w) {
+      const L = await cached(['mlyr', vid, bid ? 1 : 0], 30 * 24 * H, () => words(t, a, al, d, bid));
+      if (w || !L.lines || !L.gloss) return L;
       try {
-        const g2 = await cached(['mgloss', vid], 24 * H, () => gloss(L.lines.map(l => l[1] || '.')));
+        const g2 = await cached(['mgloss', vid], 30 * 24 * H, () => gloss(L.lines.map(l => l[1] || '.')));
         if (g2.lang && g2.lang !== 'en') {
           const rom = L.lines.some(l => l[1] && !LATIN.test(l[1]));
           return Object.assign({}, L, { lang: g2.lang, lines: L.lines.map((l, i) => [l[0], l[1], rom ? g2.rom[i] || '' : '', l[1] ? g2.en[i] || '' : '']) });
@@ -307,8 +381,12 @@
     }
     async function words(t, a, al, d, bid) {
       let src = '', lines = [], synced = false;
+      // every source at the same time; the first good timed one wins (LRCLIB exact, LRCLIB search), then words without times
+      const pG = lrGet(t, a, al, d).catch(() => null), pS = lrFind(t, a, d).catch(() => null), pY = ytLyrics(bid).catch(() => null);
       try {
-        const l = await lrclib(t, a, al, d);
+        const g0 = await pG;
+        let l = g0 && (g0.instrumental || g0.syncedLyrics) ? g0 : null;
+        if (!l) { const s0 = await pS; l = s0 && s0.syncedLyrics ? s0 : g0 && g0.plainLyrics ? g0 : s0; }
         if (l && l.instrumental) return { instrumental: true, src: 'LRCLIB' };
         if (l && l.syncedLyrics) {
           synced = true; src = 'LRCLIB';
@@ -316,7 +394,7 @@
         } else if (l && l.plainLyrics) { src = 'LRCLIB'; lines = l.plainLyrics.split('\n').map(x => [null, x.trim()]); }
       } catch (e) { /* LRCLIB down: YouTube Music's own below */ }
       if (!lines.length) {
-        const y = await ytLyrics(bid).catch(() => null);
+        const y = await pY;
         if (y && y.plain) { src = y.src || 'YouTube Music'; lines = y.plain.split('\n').map(x => [null, x.trim()]); }
       }
       if (!lines.length) return { none: true };
@@ -409,13 +487,28 @@
         if (S.prev && songs.length) songs.forEach(x => { const p = S.prev.r[x.id]; x.move = p == null ? 'new' : p > x.rank ? 'up' : p < x.rank ? 'down' : 'same'; if (p != null) x.was = p; });
         localStorage.setItem(K, JSON.stringify(S));
       } catch (e) { /* no storage: no movement */ }
-      return { country: cc, list: top ? top.t : '', listId: top ? top.bid : '', songs, artists, lists };
+      // every country YouTube Music has charts for, from its own country menu (the code sits inside each option's key)
+      const countries = [], seenC = new Set();
+      for (const it of all(d, 'musicMultiSelectMenuItemRenderer')) {
+        let m = null; try { m = /country_menu_\d*([A-Z]{2})/.exec(atob(decodeURIComponent(it.formItemEntityKey || ''))); } catch (e) { /* not a country */ }
+        if (m && !seenC.has(m[1])) { seenC.add(m[1]); countries.push([m[1], txt(it.title)]); }
+      }
+      return { country: cc, list: top ? top.t : '', listId: top ? top.bid : '', songs, artists, lists, countries };
     }
 
     // ---------- Spotify: a public playlist or album, read from its embed page (no Spotify account) ----------
     async function spotify(u) {
-      const m = /(playlist|album)[/:]([A-Za-z0-9]{22})/.exec(u || '');
+      const ID = /(playlist|album)(?:[/:]|%2F|%3A)([A-Za-z0-9]{22})/i;
+      let m = ID.exec(u || '');
+      // the Spotify app shares short links (spotify.link/…, spotify.app.link/…): open one and find where it points
+      const sh = !m && /https?:\/\/[\w.-]*(?:spotify\.link|spotify\.app\.link|spoti\.fi)\/[^\s"'<>]+/i.exec(u || '');
+      if (sh) {
+        const r0 = await http('GET', sh[0], { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', 'Accept-Language': 'en' });
+        m = ID.exec(r0.text || '');
+        if (!m) throw new Error('That Spotify link does not lead to a playlist or album');
+      }
       if (!m) throw new Error('That is not a Spotify playlist or album link');
+      m = [m[0], m[1].toLowerCase(), m[2]];
       const r = await http('GET', `https://open.spotify.com/embed/${m[1]}/${m[2]}`, { 'User-Agent': UA, 'Accept-Language': 'en' });
       if (!r.status || r.status >= 400) throw new Error(r.status === 404 ? 'Spotify has no public ' + m[1] + ' at that link' : 'Spotify said ' + r.status);
       const j = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(r.text);
@@ -463,6 +556,114 @@
       const d = await ytm('browse/edit_playlist', { playlistId: pid.replace(/^VL/, ''), actions: it.map(x => ({ action: 'ACTION_REMOVE_VIDEO', removedVideoId: x.id, setVideoId: x.sv })) }, '', true);
       return { ok: d.status === 'STATUS_SUCCEEDED' };
     }
+    // ---------- podcasts: YouTube Music's shows and episodes ----------
+    // new albums, singles and music videos (YouTube Music's New releases), here and in the US. Most are by artists you
+    // don't play: the page keeps only the ones by artists you play or are close to
+    async function newrel(k) {
+      const bid = k === 'videos' ? 'FEmusic_new_releases_videos' : 'FEmusic_new_releases_albums';
+      const one = gl => ytm('browse', { browseId: bid }, gl).then(d => clean(items((find(d, 'gridRenderer') || {}).items)).keep).catch(() => []);
+      const L = [].concat(...await Promise.all([one(''), GL === 'US' ? [] : one('US')]));
+      const seen = new Set();
+      return { items: L.filter(x => { const key = x.bid || x.id; if (!key || seen.has(key)) return false; seen.add(key); return true; }) };
+    }
+    async function pods() {
+      const d = await ytm('browse', { browseId: 'FEmusic_non_music_audio' });
+      const sl = g(d, 'contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer');
+      return { shelves: shelvesOf(sl && sl.contents).shelves };
+    }
+    async function show(bid, cont) {
+      if (cont) {
+        const d = await ytm('browse', { continuation: cont });
+        const s = g(d, 'continuationContents', 'musicShelfContinuation') || {};
+        return { eps: items(s.contents), next: find(s.continuations, 'continuation') || '' };
+      }
+      const d = await ytm('browse', { browseId: bid });
+      const t = g(d, 'contents', 'twoColumnBrowseResultsRenderer') || {};
+      const h = find(t.tabs, 'musicResponsiveHeaderRenderer') || {};
+      const s = g(t, 'secondaryContents', 'sectionListRenderer', 'contents', 0, 'musicShelfRenderer') || {};
+      const by = g(h, 'straplineTextOne', 'runs', 0) || {};
+      return { bid, t: txt(h.title), by: by.text || '', th: thumb(h.thumbnail), eps: items(s.contents), next: find(s.continuations, 'continuation') || '' };
+    }
+    const PFIL = { shows: 'EgWKAQJQAWoQEBEQEBADEAQQBRAJEAoQFQ%3D%3D', eps: 'EgWKAQJIAWoQEBEQEBADEAQQBRAJEAoQFQ%3D%3D' };
+    async function psearch(q, showsOnly) {
+      const one = async p => items(all(await ytm('search', { query: q, params: decodeURIComponent(p) }), 'musicShelfRenderer').flatMap(s => s.contents || []));
+      const [shows, eps] = await Promise.all([one(PFIL.shows).catch(() => []), showsOnly ? [] : one(PFIL.eps).catch(() => [])]);
+      return { shows: shows.filter(x => x.kind === 'podcast' && x.bid), eps: eps.filter(x => x.kind === 'episode') };
+    }
+
+    // ---------- radio: live stations from every country (radio-browser.info, a free directory kept by listeners) ----------
+    // Only stations that stream over https and not in pieces (HLS): the app never opens a plain-http connection.
+    const RB = ['https://de1.api.radio-browser.info', 'https://fi1.api.radio-browser.info', 'https://de2.api.radio-browser.info'];
+    async function rb(path) {
+      let err;
+      for (const b of RB) {
+        try { const r = await http('GET', b + path, { 'User-Agent': 'genretube' }); if (r.status === 200) return JSON.parse(r.text); err = new Error('Radio directory said ' + r.status); }
+        catch (e) { err = e; }
+      }
+      throw err;
+    }
+    let DN = null;
+    const cname = c => { try { DN = DN || new Intl.DisplayNames(['en'], { type: 'region' }); return DN.of(c) || ''; } catch (e) { return ''; } };
+    const cap = t => t.replace(/(^|[\s-])\p{Ll}/gu, m => m.toUpperCase());
+    const station = s => ({
+      id: 'r:' + s.stationuuid, kind: 'radio', t: s.name.replace(/\s+/g, ' ').trim(), url: s.url_resolved, th: /^https:/.test(s.favicon || '') ? s.favicon : '',
+      a: [{ n: [s.state, /^[A-Z]{2}$/.test(s.countrycode || '') ? cname(s.countrycode) : s.country].filter(Boolean).join(', ') || 'Radio', id: '' }], cc: s.countrycode || '', home: /^https:/.test(s.homepage || '') ? s.homepage : '',
+      ln: [...(s.tags || '').split(',').map(x => x.trim()).filter(x => x && x.length < 22 && !/^\d+$/.test(x)).slice(0, 2).map(cap), s.codec && s.bitrate ? s.codec + ' ' + s.bitrate : ''].filter(Boolean).join(' · ')
+    });
+    async function stations(qs) {
+      const p = new URLSearchParams({ hidebroken: 'true', is_https: 'true', order: 'clickcount', reverse: 'true', limit: '60', offset: String(+qs.get('o') || 0) });
+      for (const [k, v] of [['cc', 'countrycode'], ['tag', 'tag'], ['q', 'name']]) if (qs.get(k)) p.set(v, qs.get(k));
+      const l = await rb('/json/stations/search?' + p), seen = new Set();
+      const st = l.filter(s => { const n = (s.name || '').trim().toLowerCase(); if (!n || s.hls || !/^https:/.test(s.url_resolved || '') || seen.has(n)) return false; seen.add(n); return true; }).map(station);
+      return { st, more: l.length === 60 };
+    }
+    async function rcountries() {
+      const l = await rb('/json/countries?hidebroken=true');
+      return l.filter(c => /^[A-Z]{2}$/.test(c.iso_3166_1) && c.stationcount >= 3).map(c => [c.iso_3166_1, c.name, c.stationcount]);
+    }
+
+    // ---------- audiobooks: LibriVox recordings (public-domain books read by volunteers), kept and served by archive.org ----------
+    const unhtml = s => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').trim();
+    const IA = 'https://archive.org';
+    const LANG = { eng: 'English', hin: 'Hindi', ger: 'German', deu: 'German', fre: 'French', fra: 'French', spa: 'Spanish', ita: 'Italian', por: 'Portuguese', rus: 'Russian', jpn: 'Japanese', chi: 'Chinese', zho: 'Chinese', dut: 'Dutch', nld: 'Dutch', ben: 'Bengali', tam: 'Tamil', urd: 'Urdu', san: 'Sanskrit' };
+    async function iaGet(url) { const r = await http('GET', url, { 'User-Agent': UA }); if (r.status !== 200) throw new Error('archive.org said ' + r.status); return JSON.parse(r.text); }
+    // a search by title or author, most listened first; with no words, the most listened of all
+    // the genres and languages the Audiobooks page offers (LibriVox's own subjects and archive.org language codes)
+    const BGEN = { mystery: 'mystery', scifi: 'science fiction', horror: 'horror', romance: 'romance', adventure: 'adventure', poetry: 'poetry', stories: 'short stories', philosophy: 'philosophy', history: 'history', lives: 'biography', humour: 'humor', children: 'children', fairy: 'fairy tales', war: 'war', religion: 'religion', money: 'economics', selfhelp: 'self-help' };
+    const BLANG = { india: 'hin OR ben OR tam OR tel OR urd OR mar OR san OR guj OR kan OR mal OR pan', deu: 'deu OR ger', spa: 'spa', fre: 'fre OR fra', nld: 'nld OR dut', por: 'por', ita: 'ita', rus: 'rus', jpn: 'jpn' };
+    async function books(q, gq, lq, page) {
+      q = q.replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim();
+      const qq = 'collection:librivoxaudio AND mediatype:audio' + (q ? ` AND (title:(${q}) OR creator:(${q}))` : '') + (gq ? ` AND subject:("${BGEN[gq]}")` : '') + (lq ? ` AND language:(${BLANG[lq]})` : '');
+      const d = await iaGet(`${IA}/advancedsearch.php?q=${encodeURIComponent(qq)}&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=${q ? 40 : 36}&page=${page || 1}&output=json`);
+      const seen = new Set(), out = [];
+      for (const b of (d.response || {}).docs || []) {
+        const t = String([].concat(b.title || '')[0]).replace(/\s*\((version|dramatic reading|abridged)[^)]*\)/gi, '').trim(), by = [].concat(b.creator || []).join(', ');
+        const key = (t + '|' + by).toLowerCase(); if (!t || seen.has(key)) continue; seen.add(key);
+        out.push({ ia: b.identifier, t, by });
+      }
+      return out;
+    }
+    const iaLen = s => /:/.test(String(s || '')) ? secs(String(s)) : Math.round(+s || 0);
+    async function book(ia) {
+      const d = await iaGet(`${IA}/metadata/${encodeURIComponent(ia)}`);
+      const m = d.metadata || {}; if (!d.files || !d.files.length) throw new Error('No such book');
+      // the 64 kbps files (light on data), named like the full-quality ones that carry the chapter titles
+      let fs = d.files.filter(f => f.format === '64Kbps MP3');
+      if (!fs.length) fs = d.files.filter(f => /MP3/.test(f.format || ''));
+      fs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const full = new Map(d.files.filter(f => f.format === 'VBR MP3').map(f => [f.name.replace(/\.mp3$/i, ''), f]));
+      const secs_ = fs.map((f, i) => {
+        const v = full.get(f.name.replace(/_64kb\.mp3$/i, '')) || {};
+        const t = unhtml(f.title || v.title || f.name.replace(/\.mp3$/i, '').replace(/_/g, ' '));
+        return { id: `lv:${ia}:${i + 1}`, kind: 'chapter', t: t.replace(/^\d+\s*[-–.:]\s*(?=\S)/, '') || t, url: `${IA}/download/${encodeURIComponent(ia)}/${f.name.split('/').map(encodeURIComponent).join('/')}`, d: iaLen(f.length || v.length), n: i + 1 };
+      });
+      const lang = [].concat(m.language || [])[0] || '';
+      return {
+        ia, t: unhtml([].concat(m.title || ia)[0]).replace(/\s*\((version|dramatic reading)[^)]*\)/gi, ''), by: [].concat(m.creator || []).join(', '), d: secs_.reduce((s, x) => s + x.d, 0),
+        lang: LANG[lang.toLowerCase()] || lang, desc: unhtml(m.description).replace(/^[^\n]*LibriVox recording of[^\n]*\n*/i, '').replace(/\n{3,}/g, '\n\n').trim(), secs: secs_
+      };
+    }
+
     const H = 3600;
     async function route(path, qs) {
       let m;
@@ -472,13 +673,24 @@
       if (path === '/api/m/mood') return cached(['mmood', qs.get('p'), tag], 6 * H, () => mood(qs.get('p') || ''));
       if (path === '/api/m/categories') return cached(['mcats'], 24 * H, categories);
       if (path === '/api/m/category') return cached(['mcat', qs.get('b'), qs.get('p'), tag], 6 * H, () => category(qs.get('b') || '', qs.get('p') || ''));
-      if (path === '/api/m/search') { const q = (qs.get('q') || '').trim(); if (!q && !qs.get('c')) return { songs: [], videos: [], albums: [], artists: [], playlists: [], gone: [] }; return cached(['msearch', q, qs.get('f') || '', qs.get('c') || '', tag], H, () => search(q, qs.get('f') || '', qs.get('c') || '')); }
+      if (path === '/api/m/search') { const q = (qs.get('q') || '').trim(), f = qs.get('f') || ''; if (!q && !qs.get('c')) return { songs: [], videos: [], albums: [], artists: [], playlists: [], gone: [] }; return cached(['msearch', q, f, qs.get('c') || '', tag], H, () => f === 'playlists' ? plSearch(q, qs.get('c') || '') : search(q, f, qs.get('c') || '')); }
+      if (path === '/api/m/lyrmatch') return cached(['mlym', qs.get('q'), qs.get('t'), qs.get('a')], 24 * H, () => lyrMatch(qs.get('q') || '', qs.get('t') || '', qs.get('a') || '', +qs.get('d') || 0));
+      if (path === '/api/m/pods') return cached(['mpods', GL], 6 * H, pods);
+      if ((m = /^\/api\/m\/show\/(MPSP[\w-]+)$/.exec(path))) return cached(['mshow', m[1], qs.get('c') || ''], H, () => show(m[1], qs.get('c') || ''));
+      // s=1: shows only, one request, kept 6 h (Listen Now's "Shows for you" looks up the listener's interests with it)
+      if (path === '/api/m/psearch') return qs.get('s') === '1' ? cached(['mpshows', qs.get('q')], 6 * H, () => psearch((qs.get('q') || '').trim(), true)) : cached(['mpsearch', qs.get('q')], H, () => psearch((qs.get('q') || '').trim()));
+      if (path === '/api/m/stations') return cached(['mrad', qs.get('cc'), qs.get('tag'), qs.get('q'), qs.get('o')], 6 * H, () => stations(qs));
+      if (path === '/api/m/rcountries') return cached(['mrcc'], 7 * 24 * H, rcountries);
+      if (path === '/api/m/rclick') { const u = qs.get('u') || ''; if (/^[\w-]{36}$/.test(u)) rb('/json/url/' + u).catch(() => { }); return { ok: true }; }
+      if (path === '/api/m/book') { const ia = qs.get('id') || ''; if (!/^[\w.-]{3,100}$/.test(ia)) throw new Error('No such book'); return cached(['mbook', ia], 7 * 24 * H, () => book(ia)); }
+      if (path === '/api/m/books') { const gq = (qs.get('g') || '').toLowerCase(), lq = (qs.get('l') || '').toLowerCase(), pg = Math.max(1, Math.min(50, +qs.get('page') || 1)); if (gq && !BGEN[gq]) throw new Error('No such genre'); if (lq && !BLANG[lq]) throw new Error('No such language'); return cached(['mbooks', qs.get('q') || '', gq, lq, pg], 24 * H, () => books(qs.get('q') || '', gq, lq, pg)); }
+      if (path === '/api/m/newrel') { const k = qs.get('k') === 'videos' ? 'videos' : 'albums'; return cached(['mnewrel', k, GL, tag], 6 * H, () => newrel(k)); }
       if (path === '/api/m/suggest') return (qs.get('q') || '').trim() ? suggest(qs.get('q').trim()) : [];
       if ((m = /^\/api\/m\/album\/((MPREb_|VL|OLAK|PL|RD)[\w-]+)$/.exec(path))) return cached(['malbum', m[1], tag], 6 * H, () => album(m[1].startsWith('PL') || m[1].startsWith('OLAK') || m[1].startsWith('RD') ? 'VL' + m[1] : m[1]));
       if ((m = /^\/api\/m\/artist\/(UC[\w-]{22})$/.exec(path))) return cached(['martist', m[1], tag], 6 * H, () => artist(m[1]));
       if ((m = /^\/api\/m\/next\/([\w-]{11})$/.exec(path))) return cached(['mnext', m[1], qs.get('list') || '', qs.get('audio') || '', tag], H, () => next(m[1], qs.get('list') || '', qs.get('audio') === '1'));
       if (path === '/api/m/video') return cached(['mvid', qs.get('t'), qs.get('a'), qs.get('c')], 24 * H, () => videoOf(qs.get('t') || '', qs.get('a') || '', +qs.get('d') || 0, /^UC[\w-]{22}$/.test(qs.get('c') || '') ? qs.get('c') : ''));
-      if ((m = /^\/api\/m\/lyrics\/([\w-]{11})$/.exec(path))) return lyrics(m[1], qs.get('t') || '', qs.get('a') || '', qs.get('al') || '', +qs.get('d') || 0, qs.get('b') || '');
+      if ((m = /^\/api\/m\/lyrics\/([\w-]{11})$/.exec(path))) return lyrics(m[1], qs.get('t') || '', qs.get('a') || '', qs.get('al') || '', +qs.get('d') || 0, qs.get('b') || '', qs.get('w') === '1');
       if ((m = /^\/api\/m\/history\/([\w-]{11})$/.exec(path))) return history(m[1]);
       if (path === '/api/m/charts') { const cc = /^[A-Z]{2}$/.test(qs.get('c') || '') ? qs.get('c') : 'ZZ'; return cached(['mcharts', cc, tag], 6 * H, () => charts(cc)); }
       if (path === '/api/m/spotify') return spotify(qs.get('u') || '');

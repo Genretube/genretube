@@ -118,9 +118,40 @@ const GTEngine = (() => {
         h.loadSource(u); h.attachMedia(el);
       } else el.src = u;
     }
+    // a live stream: YouTube's HLS copy (picture and sound together) in the one <video>, kept near the live edge
+    loadLive() {
+      // hls.js is on the page only for the computer version: the phone fetches it the first time a live stream plays
+      if (!window.Hls && !this.hlsWait) {
+        this.hlsWait = true;
+        const sc = document.createElement('script'); sc.src = 'vendor/hls.min.js';
+        sc.onload = () => { this.hlsWait = false; if (!this.dead) { this.loadLive(); if (this.want) this.play(); } };
+        sc.onerror = () => { this.hlsWait = false; this.emit('error', new Error('live player missing')); };
+        document.head.appendChild(sc); return;
+      }
+      if (this.hlsWait) return;
+      this.killDash();
+      if (this.a) { this.a.pause(); this.a.removeAttribute('src'); this.a = null; }
+      this.split = false; this.useHls = true; this.q = null;
+      const v = this.v, u = this.src.live;
+      if (window.Hls && Hls.isSupported()) {
+        const h = this.hV = new Hls({ liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 10, maxBufferLength: 30, backBufferLength: 30, enableWorker: true, capLevelToPlayerSize: true });
+        let tries = 0;
+        h.on(Hls.Events.ERROR, (_, d) => {
+          if (!d.fatal || this.dead || this.hV !== h) return;
+          if (d.type === Hls.ErrorTypes.NETWORK_ERROR && tries++ < 5) setTimeout(() => { if (this.hV === h) h.startLoad(); }, 800 * tries);
+          else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && tries++ < 5) h.recoverMediaError();
+          else this.emit('error', new Error('live ' + d.details));
+        });
+        h.on(Hls.Events.LEVEL_SWITCHED, (_, d) => { const l = h.levels[d.level]; if (l && l.height && this.q !== l.height) { this.q = l.height; this.emit('quality', l.height); } });
+        h.loadSource(u); h.attachMedia(v);
+      } else v.src = u;
+      v.muted = P.muted;
+      this.applyVol(); this.applyRate();
+    }
     killHls() { for (const k of ['hA', 'hV']) if (this[k]) { try { this[k].destroy(); } catch (_) { /* gone */ } this[k] = null; } }
     load(at) {
       this.killHls();
+      if (this.src.live) { this.loadLive(); return; }
       if (this.dashOK()) { this.loadDash(at); return; }
       this.killDash();
       // Shaka lets go of the <video> asynchronously and clears its source when done: set ours only after that

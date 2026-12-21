@@ -54,6 +54,28 @@ public class MainActivity extends Activity {
 
     WebView wv;
     FrameLayout root;
+    final TopTint tint = new TopTint();
+    // the window's background: black, except the band behind the status bar, which can take the page's top colour
+    final class TopTint extends android.graphics.drawable.Drawable {
+        final android.graphics.Paint p = new android.graphics.Paint();
+        int cur = Color.BLACK; android.animation.ValueAnimator an;
+        void to(int c, boolean smooth) {
+            if (an != null) an.cancel();
+            if (!smooth || c == cur) { cur = c; invalidateSelf(); return; }
+            an = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), cur, c);
+            an.setDuration(450);
+            an.addUpdateListener(a -> { cur = (int) a.getAnimatedValue(); invalidateSelf(); });
+            an.start();
+        }
+        @Override public void draw(android.graphics.Canvas cv) {
+            cv.drawColor(Color.BLACK);
+            int top = root != null ? root.getPaddingTop() : 0;
+            if (top > 0 && cur != Color.BLACK) { p.setColor(cur); cv.drawRect(0, 0, getBounds().width(), top, p); }
+        }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
+    }
     /** the running app, for the home-screen widgets' buttons (Widgets.Act) */
     static volatile MainActivity live;
     View custom;
@@ -77,7 +99,7 @@ public class MainActivity extends Activity {
         live = this;
         initSession();
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackground(tint);
         // Chromium pauses a video the moment its page is hidden (screen off, app in the background). While a video plays,
         // or sits paused with its controls on the lock screen, the page is told it is still on screen, so the sound goes
         // on and the lock-screen buttons reach a page that can act on them. With nothing playing it hides as usual.
@@ -135,6 +157,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
                 super.onPageStarted(v, url, icon);
+                tint.to(Color.BLACK, false);   // a new page starts with a plain black status bar until it asks for a colour
                 // leaving the watch page: nothing plays any more, so the screen may sleep again
                 if (url == null || !url.contains("watch.html")) { getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); sessionState(false, false); PlaybackService.playing = false; PlaybackService.stop(MainActivity.this); }
                 Widgets.stopped(MainActivity.this);   // the Music page (re)loads or is left: its song stopped
@@ -155,6 +178,11 @@ public class MainActivity extends Activity {
                 String host = u.getHost() == null ? "" : u.getHost();
                 // every YouTube media file goes through media(): YouTube throttles the open-ended download a <video> asks for
                 // (about 135 KB/s, slower than the picture plays), but bounded pieces come at full speed (4 MB/s and more)
+                // a live stream's playlists and pieces are small whole files: straight through, no splitting into ranges
+                if (host.endsWith(".googlevideo.com") && "GET".equals(req.getMethod()) && (host.startsWith("manifest.") || u.getPath() != null && u.getPath().contains("/source/yt_live_broadcast/"))) {
+                    try { return plain(u.toString()); }
+                    catch (Exception e) { return json(502, "{\"error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}"); }
+                }
                 if (host.endsWith(".googlevideo.com") && "GET".equals(req.getMethod())) {
                     // on failure answer with an error the player can react to; returning null would let the WebView
                     // fetch the file itself, on the throttled path (about 135 KB/s)
@@ -165,6 +193,7 @@ public class MainActivity extends Activity {
                 String path = u.getPath() == null ? "/" : u.getPath();
                 try {
                     if (path.equals("/api/media")) return media(u.getQueryParameter("u"), req.getRequestHeaders());
+                    if (path.equals("/api/stream")) return stream(u.getQueryParameter("u"), req.getRequestHeaders());
                     if (path.startsWith("/__http/")) return relay(path.substring(8));
                     if (path.startsWith("/dl/")) return DlService.serve(MainActivity.this, path, req.getRequestHeaders());
                     if (path.startsWith("/api/")) return json(404, "{\"error\":\"not available in the phone app\"}");
@@ -352,11 +381,20 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** a widget was just added: the Music page sends what's playing and its words again (GitHub #46, item 57) */
+    void widgetResend() {
+        runOnUiThread(() -> {
+            if (wv == null) return;
+            String u = wv.getUrl();
+            if (u != null && (u.contains("/music.html") || u.contains("/watch.html"))) wv.evaluateJavascript("(function f(w){try{if(w.gtWidgetResend){w.gtWidgetResend();return 1}var l=w.document.querySelectorAll('iframe');for(var i=0;i<l.length;i++)if(l[i].contentWindow&&f(l[i].contentWindow))return 1}catch(e){}return 0})(window)", null);
+        });
+    }
+
     /** waits (up to 6 s) for the Music page to be ready, then does it. "open" opens the full Now Playing screen. */
     static String widgetJs(String a) {
-        return "(function(a){var n=0;(function f(){var M=window.GT_MUSIC;if(!M||!document.body){if(++n<40)setTimeout(f,150);return}"
-            + "try{if(a==='open'){if(!document.body.classList.contains('npo')){M.act('open');setTimeout(function(){if(!document.body.classList.contains('npo')){var e=document.querySelector('[data-a=\"open\"]');e&&e.click()}},60)}}"
-            + "else if(window.GT_PIPACT)GT_PIPACT(a);else M.act(a)}catch(e){}})()})(" + JSONObject.quote(a) + ")";
+        return "(function(a){var n=0;(function f(){var W=window;if(!W.GT_MUSIC){try{var b=document.getElementById('bf');if(b&&b.contentWindow&&b.contentWindow.GT_MUSIC)W=b.contentWindow}catch(e){}}var M=W.GT_MUSIC,B=W.document&&W.document.body;if(!M||!B){if(++n<40)setTimeout(f,150);return}"
+            + "try{if(a==='open'){if(!B.classList.contains('npo')){M.act('open');setTimeout(function(){if(!B.classList.contains('npo')){var e=W.document.querySelector('[data-a=\"open\"]');e&&e.click()}},60)}}"
+            + "else if(W===window&&window.GT_PIPACT)GT_PIPACT(a);else M.act(a)}catch(e){}})()})(" + JSONObject.quote(a) + ")";
     }
 
     // ---------- buttons in the picture-in-picture window: back 10 s, play or pause, forward 10 s ----------
@@ -457,14 +495,35 @@ public class MainActivity extends Activity {
     volatile android.media.MediaMetadata.Builder npMb;
     volatile long npDur = 0, npPos = 0, npAt = 0;
     volatile float npSpeed = 1f;
+    /** the line being sung, shown in place of the artist while the phone is unlocked (Widgets.island); null = the artist */
+    volatile String islandTx = null;
+    void islandLine(String line) {
+        if (line == null ? islandTx == null : line.equals(islandTx)) return;
+        islandTx = line;
+        pushMeta(npMb);
+    }
+    void pushMeta(final android.media.MediaMetadata.Builder mb) {
+        final android.media.session.MediaSession m = msess;
+        if (m == null || mb == null) return;
+        runOnUiThread(() -> {
+            try {
+                android.media.MediaMetadata md = mb.build();
+                String ly = islandTx;
+                if (ly != null) md = new android.media.MediaMetadata.Builder(md).putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, ly)
+                    .putString(android.media.MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, ly).build();
+                m.setMetadata(md);
+            } catch (Exception e) { /* released */ }
+        });
+    }
     void nowPlaying(String t, String ch, String thumb) {
+        islandTx = null;
         PlaybackService.title = t == null ? "" : t; PlaybackService.artist = ch == null ? "" : ch;
         final android.media.session.MediaSession m = msess;
         final android.media.MediaMetadata.Builder mb = new android.media.MediaMetadata.Builder()
             .putString(android.media.MediaMetadata.METADATA_KEY_TITLE, PlaybackService.title)
             .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, PlaybackService.artist);
         npMb = mb; npDur = 0; npPos = 0; npAt = android.os.SystemClock.elapsedRealtime();
-        runOnUiThread(() -> { try { if (m != null) m.setMetadata(mb.build()); } catch (Exception e) { } PlaybackService.update(this); });
+        pushMeta(mb); runOnUiThread(() -> PlaybackService.update(this));
         if (thumb == null || !(thumb.startsWith("https://i.ytimg.com/") || thumb.startsWith("https://lh3.googleusercontent.com/") || thumb.startsWith("https://yt3.googleusercontent.com/")) || thumb.equals(npThumb)) return;
         npThumb = thumb; PlaybackService.art = null;
         DL.execute(() -> {
@@ -477,7 +536,7 @@ public class MainActivity extends Activity {
                 PlaybackService.art = bm;
                 mb.putBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART, bm);
                 if (npDur > 0) mb.putLong(android.media.MediaMetadata.METADATA_KEY_DURATION, npDur);
-                runOnUiThread(() -> { try { if (m != null) m.setMetadata(mb.build()); } catch (Exception e) { } PlaybackService.update(this); });
+                pushMeta(mb); runOnUiThread(() -> PlaybackService.update(this));
             } catch (Exception e) { /* no picture: title and channel still show */ }
         });
     }
@@ -576,7 +635,16 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == REQ_SIGNIN) {
-            final String js = "window.GT_SIGNIN&&GT_SIGNIN(" + (SignInActivity.signedIn() ? "true" : "false") + ")";
+            // signed in: every answer kept from before (fetched signed out) is dropped, then the page starts over
+            final boolean ok = SignInActivity.signedIn();
+            final String js = ok
+                // with the mini player on, the page you signed in from (Settings) lives in a frame behind the video: only that
+                // frame starts over, so the video keeps playing small instead of reloading full size
+                ? "(()=>{try{Object.keys(sessionStorage).filter(k=>k.startsWith('gtn:')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}"
+                  + "const fr=[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentWindow}catch(e){return null}}).filter(w=>{try{return w&&w.location.origin===location.origin}catch(e){return false}});"
+                  + "const w=fr.find(x=>x.GT_SIGNIN)||(window.GT_SIGNIN?window:null);"
+                  + "if(w)w.GT_SIGNIN(true);else if(fr.length)fr.forEach(x=>x.location.reload());else location.reload()})()"
+                : "(()=>{const fr=[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentWindow}catch(e){return null}});const w=fr.find(x=>{try{return x&&x.GT_SIGNIN}catch(e){return false}})||window;w.GT_SIGNIN&&w.GT_SIGNIN(false)})()";
             wv.evaluateJavascript(js, null);
             return;
         }
@@ -592,18 +660,32 @@ public class MainActivity extends Activity {
         if (custom != null) { wv.getWebChromeClient(); wv.evaluateJavascript("document.exitFullscreen&&document.fullscreenElement&&document.exitFullscreen()", null); return; }
         // the page decides first (close a sheet or panel, shrink the player into the mini player): WebView's own Back
         // skips history entries a page added without a tap, so the pages cannot rely on popstate for this
-        wv.evaluateJavascript("(function(){try{return window.GT_BACK&&GT_BACK()?1:0}catch(e){return 0}})()", v -> {
+        wv.evaluateJavascript("(function(){try{var r=window.GT_BACK&&GT_BACK();return typeof r==='string'?r:r?1:0}catch(e){return 0}})()", v -> {
             if ("1".equals(v)) return;
+            // the mini player over the page this video was opened from, nothing opened under it since: Back leaves the
+            // video and that page together (it used to load the same page again under a fade, and the next Back
+            // was needed to really leave)
+            String skip = v != null && v.startsWith("\"skip:") && v.endsWith("\"") ? v.substring(6, v.length() - 1) : null;
             // a video opened from another (from Feed under the mini player, say) replaces the old one's page, but the
             // pages browsed under the old player stay in history as that page: Back loaded the old video again, like a
             // website. Back skips every Watch entry of another video, to the page before them.
             WebBackForwardList h = wv.copyBackForwardList();
             int i = h.getCurrentIndex(), k = i - 1;
             String cv = h.getCurrentItem() == null ? null : vidOf(h.getCurrentItem().getUrl());
-            while (k >= 0) { String u = vidOf(h.getItemAtIndex(k).getUrl()); if (u == null || u.equals(cv)) break; k--; }
+            while (k >= 0) { String u = vidOf(h.getItemAtIndex(k).getUrl()); if (u == null || (skip == null && u.equals(cv))) break; k--; }
+            if (skip != null && k >= 0 && samePage(h.getItemAtIndex(k).getUrl(), skip)) k--;
             if (k >= 0) wv.goBackOrForward(k - i);
             else MainActivity.super.onBackPressed();
         });
+    }
+    // a history entry showing the page that sits under the mini player ("feed.html", "index.html#genres"); a page
+    // that was opened without a #part still counts as the same when its own router added one
+    static boolean samePage(String url, String page) {
+        if (url == null || page == null || !url.startsWith(BASE)) return false;
+        String p = url.substring(BASE.length());
+        if (p.equals(page)) return true;
+        int a = p.indexOf('#'), b = page.indexOf('#');
+        return b < 0 && a >= 0 && p.substring(0, a).equals(page);
     }
     // the video of a Watch page's address ("" for one without), null for any other page
     static String vidOf(String url) {
@@ -659,7 +741,7 @@ public class MainActivity extends Activity {
             String tag = "<meta http-equiv=\"Content-Security-Policy\" content=\"" + CSP + "\">"
                 + "<script src=\"/gt-slopmodel.js\"></script><script src=\"/gt-slopscore.js\"></script><script src=\"/gt-judge.js\"></script><script src=\"/gt-music.js\"></script><script src=\"/gt-native.js\"></script>";
             html = i >= 0 ? html.substring(0, i + 6) + tag + html.substring(i + 6) : tag + html;
-            if (uiScale > 1.01f) html = html.replace("width=device-width, initial-scale=1", "width=" + vpWidth());
+            if (uiScale > 1.01f) html = html.replace("width=device-width, initial-scale=1", vpMeta());
             return new WebResourceResponse("text/html", "utf-8", 200, "OK", h, new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
         }
         return new WebResourceResponse(mime(path), "utf-8", 200, "OK", h, new ByteArrayInputStream(body));
@@ -667,6 +749,8 @@ public class MainActivity extends Activity {
 
     static volatile float uiScale = 1.06f;
     /** The layout width a page gets, in CSS px, for the screen as it is turned right now. */
+    /** The page's size held fixed: without the scale pinned, turning the phone kept the old scale (2.4x in landscape, then 0.5x back upright) */
+    String vpMeta() { String k = String.format(java.util.Locale.US, "%.2f", Math.max(1f, uiScale)); return "width=" + vpWidth() + ", initial-scale=" + k + ", minimum-scale=" + k + ", maximum-scale=" + k; }
     int vpWidth() { android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); return Math.round(dm.widthPixels / dm.density / Math.max(1f, uiScale)); }
 
     static final String CSP = "script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
@@ -786,6 +870,54 @@ public class MainActivity extends Activity {
         @Override public int available() { return buf == null || buf == EOF ? 0 : buf.length - at; }
         @Override public void close() { closed = true; if (job != null) job.cancel(true); if (first != null) first.disconnect(); q.clear(); }
     }
+    WebResourceResponse plain(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(12000); c.setReadTimeout(20000);
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15");
+        int code = c.getResponseCode();
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "no-store");
+        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        String type = c.getContentType() == null ? "application/octet-stream" : c.getContentType().split(";")[0].trim();
+        return new WebResourceResponse(type, null, code, code >= 400 ? "Error" : "OK", h, in == null ? new ByteArrayInputStream(new byte[0]) : in);
+    }
+
+    // a radio station or an audiobook chapter, straight from its own server (Music, GitHub #46): the player needs the
+    // CORS header for the sound engine, and the station's own server never sends it. https only, redirects included.
+    WebResourceResponse stream(String url, Map<String, String> reqH) throws IOException {
+        if (url == null || !url.startsWith("https://")) return json(400, "{}");
+        String rg = null;
+        for (Map.Entry<String, String> e : reqH.entrySet()) if (e.getKey().equalsIgnoreCase("Range")) rg = e.getValue();
+        HttpURLConnection c = null;
+        for (int hop = 0; hop < 6; hop++) {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(12000); c.setReadTimeout(30000);
+            c.setRequestProperty("User-Agent", "genretube");
+            c.setRequestProperty("Icy-MetaData", "0");
+            if (rg != null) c.setRequestProperty("Range", rg);
+            int code = c.getResponseCode();
+            if (code < 300 || code >= 400) break;
+            String loc = c.getHeaderField("Location");
+            c.disconnect();
+            if (loc == null) return json(502, "{}");
+            url = new URL(new URL(url), loc).toString();
+            if (!url.startsWith("https://")) return json(400, "{}");
+        }
+        int code = c.getResponseCode();
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Access-Control-Expose-Headers", "Content-Range, Content-Length, Accept-Ranges");
+        h.put("Cache-Control", "no-store");
+        for (String k : new String[]{"Content-Range", "Accept-Ranges"}) { String v = c.getHeaderField(k); if (v != null) h.put(k, v); }
+        String type = c.getContentType() == null ? "audio/mpeg" : c.getContentType().split(";")[0].trim().toLowerCase(java.util.Locale.ROOT);
+        if (type.equals("audio/aacp") || type.equals("audio/x-aac")) type = "audio/aac";
+        else if (!type.startsWith("audio/") && !type.startsWith("image/") && !type.equals("application/ogg")) type = "audio/mpeg";   // octet-stream, text/plain from some stations
+        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        return new WebResourceResponse(type, null, code, code >= 400 ? "Error" : code == 206 ? "Partial Content" : "OK", h, in == null ? new ByteArrayInputStream(new byte[0]) : in);
+    }
+
     WebResourceResponse media(String url, Map<String, String> reqH) throws IOException {
         if (url == null || !url.startsWith("https://")) return json(400, "{}");
         String rg = null;
@@ -1260,7 +1392,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void widgetLyrics(String json) { Widgets.onLyrics(MainActivity.this, json); }
         @JavascriptInterface
-        public boolean widgetsOn() { return Widgets.any(getApplicationContext()); }
+        public boolean widgetsOn() { return Widgets.ISLAND || Widgets.any(getApplicationContext()); }
+        // the strip behind the status bar takes the colour at the top of the page (#rrggbb), so the page runs to the very top
+        @JavascriptInterface
+        public void topTint(String hex) {
+            int c; try { c = Color.parseColor(hex); } catch (Exception e) { return; }
+            runOnUiThread(() -> tint.to(c, true));
+        }
 
         @JavascriptInterface
         public void progress(double at, double len, float speed, boolean isPlaying, boolean music) {
@@ -1270,8 +1408,7 @@ public class MainActivity extends Activity {
             final android.media.MediaMetadata.Builder mb = npMb;
             if (d > 0 && d != npDur && mb != null) {
                 npDur = d; mb.putLong(android.media.MediaMetadata.METADATA_KEY_DURATION, d);
-                final android.media.session.MediaSession m = msess;
-                runOnUiThread(() -> { try { if (m != null) m.setMetadata(mb.build()); } catch (Exception e) { } });
+                pushMeta(mb);
             }
             sessionState(isPlaying, isPlaying || hasVideo || PlaybackService.inst != null);
             if (music) Widgets.onProgress(MainActivity.this, at, len, speed, isPlaying);

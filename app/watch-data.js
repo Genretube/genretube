@@ -46,7 +46,8 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   const box = document.getElementById('app');
   const fail = msg => { const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); box.innerHTML = `<div class="wfail"><h1>This video didn’t load</h1><p>${e(msg)}</p><p><a href="#" onclick="location.reload();return false">Try again</a> · <a href="home.html">Back to genretube</a></p></div>`; };
   if (!/^[\w-]{11}$/.test(VID0)) { fail('The link has no video in it.'); return; }
-  box.innerHTML = '<div class="wload"><div class="wload-p"></div><div class="wload-l"></div><div class="wload-l s"></div></div>';
+  // keep the page's own placeholder: it already shows the video's picture (rebuilding it here dropped the picture, #47.7)
+  if (!box.querySelector('.wload')) box.innerHTML = '<div class="wload"><div class="wload-p" style="background:url(https://i.ytimg.com/vi/' + VID0 + '/hqdefault.jpg) center/cover no-repeat,url(https://i.ytimg.com/vi/' + VID0 + '/hq720.jpg) center/cover no-repeat #111"></div><div class="wload-l"></div><div class="wload-l s"></div></div>';
   const j = u => fetch(u).then(r => r.json()).then(x => { if (x && x.error) throw new Error(x.error); return x; });
   // catalog lookups
   const CHI = {}; PD.ch.forEach((c, i) => CHI[c.id] = i);
@@ -122,7 +123,8 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   const gv = {}; (Array.isArray(rel) ? rel : []).forEach(x => { const gg = (x.check && x.check.verdict === 'passed' && x.check.g) || (CV[x.id] && PD.ch[CV[x.id][2]].g); if (gg && GEN[gg]) gv[gg] = (gv[gg] || 0) + 1; });
   const relG = Object.keys(gv).sort((a, b) => gv[b] - gv[a])[0];
 
-  const g = c0 ? c0.g : chk && GEN[chk.g] ? chk.g : (cat && PD.ch[cat[2]].g) || relG || PD.genres[0].id;
+  const ug = SH && SH.cg && SH.cg[src.channel_id];
+  const g = ug && GEN[ug] ? ug : c0 ? c0.g : chk && GEN[chk.g] ? chk.g : (cat && PD.ch[cat[2]].g) || relG || PD.genres[0].id;
   const s = (cat && cat[6]) || (c0 && c0.s) || (chk && GEN[chk.g] && chk.s) || '';
   const up = m.upload_date || src.upload_date;
   const chapters = (m.chapters || src.chapters || []).map(c => [Math.round(c.start || 0), c.title || '']).filter(c => c[1]);
@@ -207,7 +209,22 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   // a mix, not one channel: at most 3 from this video's creator (they have their own "More from" tab) and 2 from any
   // other channel. YouTube's related list for some creators is almost all their own videos.
   const mixCh = ids => { const per = new Map(), out = [], rest = []; for (const id of ids) { const v = VD[id], c = v ? v.cid || v.ch : id, n = per.get(c) || 0; if (n >= (c === W.cid || (v && v.ch === W.ch) ? 3 : 2)) { rest.push(id); continue; } per.set(c, n + 1); out.push(id); } return { out, rest }; };
-  const fyMake = rIds => { const base = [...new Set([...rIds.slice(0, 12), ...topical, ...rIds.slice(12), ...take(byNew(sameCh)).slice(0, 4)])]; let { out } = mixCh(base); if (out.length < 12) out = mixCh([...new Set([...out, ...fyFill])]).out; return out.slice(0, 30); };
+  const fyMake = rIds => { const base = [...new Set([...rIds.slice(0, 12), ...topical, ...rIds.slice(12), ...take(byNew(sameCh)).slice(0, 4)])]; let { out } = mixCh(base); if (out.length < 30) out = mixCh([...new Set([...out, ...fyFill])]).out; if (out.length < 30) out = [...out, ...window.gtUnMore(out, 30 - out.length)]; return out.slice(0, 40); };
+  // Up next never just stops: near the end of any list (not a playlist) it grows from this sub-genre, then the genre,
+  // then the genres you follow, at most two videos per channel in each batch
+  let unPool = null;
+  window.gtUnMore = (have, n = 20) => {
+    if (!unPool) { const fg = new Set(SH.gfol || []), sh = l => byViews(l).slice(0, 500).sort(() => Math.random() - .5); const sS = new Set(inS); unPool = [...sh(inS), ...sh(inG.filter(r => !sS.has(r))), ...sh(all.filter(r => PD.ch[r[2]].g !== W.g && fg.has(PD.ch[r[2]].g)))]; }
+    const got = new Set(have), per = new Map(), out = [], st = typeof ST === 'object' && ST && ST.hid ? ST : null;
+    for (const r of unPool) {
+      if (out.length >= n) break;
+      const c = PD.ch[r[2]].id, k = per.get(c) || 0;
+      if (got.has(r[0]) || k >= 2 || (st && (st.hid.has(r[0]) || st.hidCh.has(c)))) continue;
+      const id = addV(r); if (!id) continue;
+      got.add(id); per.set(c, k + 1); out.push(id);
+    }
+    return out;
+  };
   const sameChIds = (() => {
     const ids = take(byNew(sameCh));
     const have = new Set(ids);

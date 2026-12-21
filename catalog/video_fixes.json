@@ -1,0 +1,6 @@
+{
+  "_about": "Per-video corrections, applied by export_app.py after genre_fixes.json: a channel that makes two kinds of video keeps its genre, and the videos whose title matches move. title is a case-insensitive regex.",
+  "rules": [
+    {"ch": "UCMjTcpv56G_W0FRIdPHBn4A", "name": "Biblaridion", "title": "conlang|feature focus|phonolog|morpholog|grammar|writing system", "to": "learn/lang", "why": "constructed-language videos are about language, not animals (1.55 review)"}
+  ]
+}

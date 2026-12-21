@@ -33,16 +33,17 @@
   let pulled = false;   // a pull that started on a button is not a press of that button
   const showHud = txt => { const h = $('#gthud'); if (!h) return; h.textContent = txt; h.hidden = false; clearTimeout(hudT); hudT = setTimeout(() => { h.hidden = true; }, 900); };
   const fsupCards = () => {
-    const ids = (typeof unIds === 'function' ? unIds() : []).slice(0, 14);
-    return ids.length ? ids.map(id => { const v = VD[id]; if (!v) return ''; const vw = v.views && typeof fN === 'function' ? fN(v.views) + ' views · ' : ''; return `<a class="fsuc" href="#" data-v="${id}"><div class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><span class="d">${esc(v.dur)}</span></div><b>${esc(v.t)}</b><span>${esc(v.ch)} · ${vw}${typeof ago === 'function' ? ago(v.pub) : ''}</span></a>`; }).join('') : '<p style="font-size:12px;color:#ccc;padding:12px 0">Nothing left in this filter.</p>';
+    const ids = (typeof unIds === "function" ? unIds() : []).slice(0, 30);
+    return ids.length ? ids.map(id => { const v = VD[id]; if (!v) return ''; const vw = v.views && typeof fN === 'function' ? fN(v.views) + ' views · ' : ''; return `<a class="fsuc" href="#" data-v="${id}"><div class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><span class="d">${esc(v.dur)}</span></div><b>${esc(v.t)}</b><span>${esc(v.ch)}${vw ? ' · ' + vw.replace(' · ', '') : ''}</span></a>`; }).join('') : '<p style="font-size:12px;color:#ccc;padding:12px 0">Nothing left in this filter.</p>';
   };
   const fsupOpen = on => {
     const f = $('#fsup'); if (!f) return;
     if (!on) { f.hidden = true; return; }
     const chips = (typeof CHIPS !== 'undefined' && Array.isArray(CHIPS) ? CHIPS : []).map(([k, l]) => `<button class="chip" data-fschip="${esc(k)}" aria-pressed="${ST.chip === k}">${esc(l)}</button>`).join('');
     f.innerHTML = `<div class="fsuh"><b>Up next</b><button class="pb" data-fsupclose aria-label="Close">${I('x')}</button></div>${chips ? `<div class="fsucw">${chips}</div>` : ''}<div class="fsur" id="fsur">${fsupCards()}</div>`;
-    f.hidden = false; PL.classList.remove('show');
+    f.hidden = false; PL.classList.remove('show'); const fr = $('#fsur'); if (fr) fr.scrollLeft = 0;
   };
+  window.gtFsup = fsupOpen;
   let fsDown = null;
   document.addEventListener('pointerdown', e => { const f = e.target.closest && e.target.closest('#fsup'); if (f) fsDown = { x: e.clientX, y: e.clientY }; else fsDown = null; }, true);
   document.addEventListener('pointerup', e => {

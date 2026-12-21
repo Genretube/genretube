@@ -39,7 +39,9 @@ function pubFromAgo(a){const m=String(a||'').match(/(\d+)\s*(second|minute|hour|
 const INVIS=/[\u3164\u115F\u1160\u2800\uFFA0\u200B-\u200F\u2060\uFEFF]/g;const cleanName=t=>String(t||'').replace(INVIS,'').replace(/\s+/g,' ').trim();
 const fakeName=t=>{t=String(t||'');return t.replace(INVIS,'')!==t||/[._ ]verified\b|\u2714|\u2713/i.test(t)};
 const AVS0=(()=>{try{return JSON.parse(localStorage.getItem('gt.avs')||'{}')||{}}catch(e){return {}}})();   // channel pictures seen anywhere in the app
-function mkCh(o){if(CID[o.id])return CID[o.id];const c={id:o.id,n:cleanName(o.n||o.ch||o.name)||'Channel',h:o.h||o.handle||'',av:o.av||AVS0[o.id]||'',b:o.b||o.banner||'',su:o.su||o.subs||0,nv:o.nv||0,g:o.g&&G[o.g]?o.g:PD.genres[0].id,gg:o.g&&G[o.g]?o.g:'',s:o.s||'',vf:o.vf||o.verified?1:0,v:'u',r:[],d:o.d||o.desc||'',src:[],fol:0,unk:1};c.short=c.n;CID[c.id]=c;return c}
+// the genre you picked for a channel (ST.cg) always wins over the catalog and the server's guess
+function userG(id){try{const g=ST.cg&&ST.cg[id];return g&&G[g]?g:''}catch(e){return ''}}
+function mkCh(o){if(CID[o.id])return CID[o.id];const c={id:o.id,n:cleanName(o.n||o.ch||o.name)||'Channel',h:o.h||o.handle||'',av:o.av||AVS0[o.id]||'',b:o.b||o.banner||'',su:o.su||o.subs||0,nv:o.nv||0,g:userG(o.id)||(o.g&&G[o.g]?o.g:PD.genres[0].id),gg:o.g&&G[o.g]?o.g:'',s:o.s||'',vf:o.vf||o.verified?1:0,v:'u',r:[],d:o.d||o.desc||'',src:[],fol:0,unk:1};c.short=c.n;CID[c.id]=c;return c}
 function mkV(o){const at=o.at||atFromAgo(o.ago);if(VID[o.id]){const v=VID[o.id];if(at&&!v.at)v.at=at;if(o.av&&!v.c.av)v.c.av=o.av;if(o.views&&o.views>v.views)v.views=o.views;return v}const c=CID[o.cid]||mkCh({id:o.cid||'UCx'+o.id,n:o.ch,av:o.av,handle:o.handle,g:o.g,s:o.s});if(o.av&&!c.av)c.av=o.av;const v={id:o.id,t:o.t||'Video',c,dur:typeof o.dur==='string'?secsOf(o.dur):(o.dur||0),views:o.views||0,pub:o.pub||pubFromAgo(o.ago),s:o.s||c.s,gg:o.g&&G[o.g]?o.g:'',x:1};if(at)v.at=at;if(o.live)v.live=1;VID[v.id]=v;return v}
 function remember(v){if(v&&v.x)ST.vx[v.id]={id:v.id,t:v.t,cid:v.c.id,ch:v.c.n,av:v.c.av,dur:v.dur,views:v.views,pub:v.pub,g:v.c.g,s:v.s}}
 const dOf=h=>h.at?Math.max(0,Math.floor((Date.now()-h.at)/864e5)):(h.d||0);
@@ -106,6 +108,7 @@ const DQF={2160:1.94,1440:.97,1080:.39,720:.19,480:.11,audio:.02},dqName=q=>q===
 function thumb(v,big,extra=''){const p=prog(v.id);return `<a class="th" href="#" data-a="play" data-id="${v.id}" aria-label="Play ${esc(v.t)}"><img src="${img(v.id)}" alt="" loading="lazy" decoding="async">${v.live?'<span class="d lv">LIVE</span>':v.dur?`<span class="d">${clock(v.dur)}</span>`:''}${extra}${p?`<span class="pb"><i style="width:${Math.max(4,Math.round(p*100))}%"></i></span>`:''}</a>`}
 const SLOPTAG=`<span class="slt">${'__W__'}Likely slop</span>`;
 function card(v,o={}){
+  if (!String(v && v.t || '').replace(/[\s\u200b-\u200f\u2060\ufeff]/g, '')) return '';   // a blank title (invisible characters only) would be an empty card
   const c=v.c;
   const meta=o.noav?`${vw(v)}${agoV(v)}${o.note?' · '+o.note:''}`:`<a class="cn" href="#c/${c.id}">${cname(c)}</a><br>${o.g?gdot(c.g)+subName(c.g,v.s)+' · ':vw(v)}${agoV(v)}${o.note?' · '+o.note:''}`;
   return `<article class="vc${o.slop?' is-slop':''}">${thumb(v,1,(o.left&&prog(v.id)<1?`<span class="left">${hm(v.dur*(1-prog(v.id)))} left</span>`:'')+(o.slop?SLOPTAG.replace('__W__',I('warn')):''))}<div class="vm${o.noav?' na':''}">${o.noav?'':`<a class="avb" href="#c/${c.id}" aria-label="${esc(c.n)}">${avi(c,36)}</a>`}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${esc(v.t)}</h3></a><p class="mt">${meta}</p>${o.tag?'<p class="ps">'+o.tag+'</p>':''}${o.vd||''}</div><button class="mo" data-a="vm" data-id="${v.id}" aria-label="More for this video">${I('more')}</button></div></article>`;
@@ -193,7 +196,7 @@ function yshelf(t,l,more){return l.length?`<section class="yc-sh"><div class="yc
 function liveCh(c){if(!/^UC[\w-]{22}$/.test(c.id))return null;if(LIVE.ch[c.id])return LIVE.ch[c.id];const o=LIVE.ch[c.id]={st:'loading',next:{},sorts:{}};
   fetch('/api/channel/'+c.id).then(r=>r.json()).then(d=>{if(d.error)throw 0;
     Object.assign(c,{n:d.name||c.n,av:d.av||c.av,b:d.banner||c.b,su:d.subs||c.su,nv:d.nv||c.nv,vf:d.verified?1:c.vf,d:d.desc||c.d,h:d.handle||c.h});if(c.unk)c.short=c.n;
-    if(d.check&&c.v==='u'){c.v=d.check.verdict==='passed'?'p':'r';c.vd=d.check.verdict;if(d.check.g&&G[d.check.g]&&d.check.g_sure!==false){c.g=d.check.g;c.s=d.check.s||''}}
+    if(d.check&&c.v==='u'){c.v=d.check.verdict==='passed'?'p':'r';c.vd=d.check.verdict;if(d.check.g&&G[d.check.g]&&d.check.g_sure!==false&&!userG(c.id)){c.g=d.check.g;c.s=d.check.s||''}}
     o.url=d.url;o.links=d.links;o.new=lvids(d.videos,c);o.next.new=d.next;o.sorts=d.sorts||{};o.st='ok';crRefresh(c)}).catch(()=>{o.st='err';crRefresh(c)});
   return o}
 function simCh(c){if(!/^UC[\w-]{22}$/.test(c.id))return{st:'err',l:[]};if(LIVE.sim[c.id])return LIVE.sim[c.id];const o=LIVE.sim[c.id]={st:'loading',l:[]};
@@ -727,7 +730,7 @@ function filtSheet(){
 }
 
 /* ---------- genres ---------- */
-function tile(g){const f=ST.gfol.includes(g.id);return `<a class="gt-tile" href="#g/${g.id}" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="" loading="lazy">`:''}<span class="tx"><b>${g.n}</b><small>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos`:plural(g.subs.length,'sub-genre')}</small></span>${f?`<span class="ck" aria-label="In your genres">${I('check')}</span>`:''}</a>`}
+function tile(g){const f=ST.gfol.includes(g.id);return `<a class="gt-tile" href="#g/${g.id}" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="" loading="lazy">`:''}<span class="tx"><b>${g.n}</b><small>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos`:plural(g.subs.length,'sub-genre')}</small></span><button class="gt-add" data-a="gfol" data-id="${g.id}" aria-pressed="${f}" aria-label="${f?'Remove '+esc(g.n)+' from':'Add '+esc(g.n)+' to'} your genres">${I(f?'check':'plus')}</button></a>`}
 /* ---------- home ---------- */
 function homeTopics(){   // Wikipedia topics from the videos you watched most recently (built by the server, cached)
   const ids=ST.hist.filter(h=>h.p>=.25).slice(0,3).map(h=>h.id);LIVE.tp=LIVE.tp||{};
@@ -786,7 +789,7 @@ function pgGenre(gid){
   const f=ST.gfol.includes(gid);gfStart(gid);
   const cust=ST.custom.filter(x=>x.g===gid);
   const subsH=g.subs.map(s=>gSubSec(gid,s)).join('');
-  return `<section class="gn-hero" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="">`:''}<div class="gn-in"><a class="crumb" href="#genres">${I('chevL')}Genres</a><h1>${g.n}</h1><p>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos · `:''}${g.subs.length} sub-genres</p><a class="gn-q" href="#search" aria-label="Search in ${esc(g.n)}">${I('search')}<span>Search in ${esc(g.n)}</span></a><div class="acts"><a class="btn w gn-tv" href="watch.html?list=tv-${gid}">${I('play')}Genre TV</a>${f?`<button class="btn" data-a="gfol" data-id="${gid}">${I('check')}In your genres</button>`:`<button class="btn" data-a="gfol" data-id="${gid}">${I('plus')}Add to your genres</button>`}<button class="btn ic" data-a="share" aria-label="Share">${I('share')}</button></div></div></section>
+  return `<section class="gn-hero" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="">`:''}<div class="gn-in"><a class="crumb" href="#genres">${I('chevL')}Genres</a><h1>${g.n}</h1><p>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos · `:''}${g.subs.length} sub-genres</p><a class="gn-q" href="#search" aria-label="Search in ${esc(g.n)}">${I('search')}<span>Search in ${esc(g.n)}</span></a><div class="acts"><a class="btn w gn-tv" href="watch.html?list=tv-${gid}">${I('play')}Genre TV</a>${f?`<button class="btn" data-a="gfol" data-id="${gid}">${I('check')}In your genres</button>`:`<button class="btn" data-a="gfol" data-id="${gid}">${I('plus')}Add to your genres</button>`}</div></div></section>
   ${gChips(gid)}
   ${gNewSec(gid)}
   ${gCrSec(gid)}
@@ -958,7 +961,9 @@ const resetU=p=>{U=Object.assign(U,{hchip:p==='home'?(U.hchip||'all'):'all',hmor
 function openWatch(id,t,list,order){const v=VID[id];if(v)remember(v);save();
   if(window.parent!==window&&typeof parent.openVideo==='function'){parent.openVideo(id);return}   // inside the Watch page's mini-player background
   location.href='watch.html?v='+id+(t?'&t='+Math.floor(t):'')+(list?'&list='+encodeURIComponent(list)+(order?'&order='+order:''):'')}
-window.GT_SIGNIN=window.GT_SIGNIN||(ok=>{try{sessionStorage.removeItem('gt.feed.s')}catch(e){}re();if(ok)say('Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions');else say('Not signed in')});
+// signed in: the page starts over (what it fetched before was fetched signed out), then offers the subscriptions
+window.GT_SIGNIN=window.GT_SIGNIN||(ok=>{try{sessionStorage.removeItem('gt.feed.s')}catch(e){}if(ok){try{sessionStorage.setItem('gt.justin','1')}catch(e){}location.reload();return}re();say('Not signed in')});
+setTimeout(()=>{try{if(sessionStorage.getItem('gt.justin')){sessionStorage.removeItem('gt.justin');say('Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions')}}catch(e){}},600);
 const A={
   close(){closeSheet()},
   pend(){const f=PEND;PEND=null;closeThen(()=>{if(f)f()})},
@@ -1193,3 +1198,62 @@ wlPrune();stack.push(location.hash||'#you');route(true);setTimeout(wlAuto,3000);
 let W0=wide();addEventListener('resize',()=>{if(wide()!==W0){W0=wide();re()}});
 // settings: highlight the section in view (laptop)
 addEventListener('scroll',()=>{if(cur[0]!=='settings'||!wide())return;let on='';$$('.st-g').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.35)on=s.id.slice(3)});$$('.st-nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.st===on))},{passive:true});
+
+/* ---------- a channel's tabs: swipe the page sideways to the next tab (#47.14) ----------
+   Home / Videos / Shorts / Live / Playlists / Posts switch with a sideways swipe on the content, not only a tap. The
+   content follows the finger and the underline slides toward the tab you're heading to. Up-down scrolling stays the
+   browser's (touch-action: pan-y), and rows that scroll sideways on their own keep their own scroll. */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`@media (max-width:720px){#crb{touch-action:pan-y}.yc-tbs{position:relative}.yc-tbs.drag .tb:after{opacity:0}
+.yc-ind{position:absolute;bottom:0;left:0;height:1.5px;border-radius:1.5px;background:#fff;pointer-events:none;will-change:transform,width}}`;
+  document.head.appendChild(st);
+  const phone=matchMedia('(max-width:720px)');
+  // a row that scrolls sideways itself (a shelf, the sort chips): the swipe is its own
+  const ownX=el=>{for(let e=el;e&&e.id!=='crb';e=e.parentElement){const o=getComputedStyle(e).overflowX;if((o==='auto'||o==='scroll')&&e.scrollWidth>e.clientWidth+2)return true}return false};
+  let S=null,swallow=false;
+  const tabs=()=>{const b=$('.yc-tbs');return b?{bar:b,list:$$('.tb[data-a=ctab]',b)}:null};
+  const line=b=>{const a=getComputedStyle(b,'::after');const l=parseFloat(a.left)||0,r=parseFloat(a.right)||0;return{x:b.offsetLeft+l,w:b.offsetWidth-l-r}};
+  document.addEventListener('pointerdown',e=>{
+    swallow=false;
+    if(!phone.matches||e.pointerType!=='touch'||cur[0]!=='c')return;
+    const body=$('#crb');if(!body||!body.contains(e.target)||ownX(e.target))return;
+    const T=tabs();if(!T||T.list.length<2)return;
+    const i=T.list.findIndex(b=>b.getAttribute('aria-selected')==='true');if(i<0)return;
+    S={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,body,T,i,dx:0,on:false,w:body.clientWidth||innerWidth};
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!S||e.pointerId!==S.id)return;
+    const dx=e.clientX-S.x,dy=e.clientY-S.y;
+    if(!S.on){if(Math.abs(dx)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.3){S=null;return}
+      S.on=true;S.T.bar.classList.add('drag');S.ind=document.createElement('i');S.ind.className='yc-ind';S.T.bar.appendChild(S.ind);S.body.style.transition='none'}
+    const j=S.i+(dx<0?1:-1),has=j>=0&&j<S.T.list.length;
+    S.dx=has?dx:dx*.25;                       // no tab that way: it gives a little, then stops
+    S.body.style.transform=`translate3d(${S.dx}px,0,0)`;S.body.style.opacity=1-Math.min(.35,Math.abs(S.dx)/S.w*.5);
+    const a=line(S.T.list[S.i]),b=has?line(S.T.list[j]):a,p=Math.min(1,Math.abs(S.dx)/S.w);
+    S.ind.style.width=(a.w+(b.w-a.w)*p)+'px';S.ind.style.transform=`translate3d(${a.x+(b.x-a.x)*p}px,0,0)`;
+  },true);
+  const end=e=>{
+    if(!S||e.pointerId!==S.id)return;const s=S;S=null;if(!s.on)return;
+    swallow=true;
+    const v=s.dx/Math.max(1,performance.now()-s.t),j=s.i+(s.dx<0?1:-1),has=j>=0&&j<s.T.list.length;
+    const go=has&&e.type==='pointerup'&&(Math.abs(s.dx)>s.w*.22||(Math.abs(v)>.45&&Math.abs(s.dx)>40));
+    s.body.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';
+    if(!go){s.body.style.transform='';s.body.style.opacity='';s.ind.parentNode&&s.ind.parentNode.removeChild(s.ind);s.T.bar.classList.remove('drag');return}
+    const dir=s.dx<0?1:-1;
+    s.body.style.transform=`translate3d(${-dir*s.w*.6}px,0,0)`;s.body.style.opacity='.2';
+    const b=line(s.T.list[j]);s.ind.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),width .22s';s.ind.style.width=b.w+'px';s.ind.style.transform=`translate3d(${b.x}px,0,0)`;
+    setTimeout(()=>{
+      swallow=false;
+      s.T.list[j].click();                    // the tab's own action: the same as tapping it
+      const nb=$('#crb');if(!nb)return;
+      nb.style.transition='none';nb.style.transform=`translate3d(${dir*s.w*.35}px,0,0)`;nb.style.opacity='.2';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{nb.style.transition='transform .26s cubic-bezier(.2,.8,.2,1),opacity .26s';nb.style.transform='';nb.style.opacity=''}));
+      const nt=$('.yc-tbs .tb[aria-selected=true]');if(nt)nt.scrollIntoView({block:'nearest',inline:'nearest'});
+    },170);
+  };
+  document.addEventListener('pointerup',end,true);
+  document.addEventListener('pointercancel',end,true);
+  // the tap the browser may send at the end of a swipe opens nothing
+  document.addEventListener('click',e=>{if(swallow&&e.isTrusted){swallow=false;e.preventDefault();e.stopPropagation()}},true);
+})();

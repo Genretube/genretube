@@ -3,11 +3,11 @@
     <string name="wg_np">Now playing</string>
     <string name="wg_tt">Turntable</string>
     <string name="wg_ly">Live lyrics</string>
-    <string name="wg_glass">Glass</string>
-    <string name="wg_obs">Obsidian</string>
-    <string name="wg_np_d">The cover in its own colours, with the next songs.</string>
+    <string name="wg_glass">Player</string>
+    <string name="wg_obs">Cover</string>
+    <string name="wg_np_d">The song on a card in its cover\'s colour.</string>
     <string name="wg_tt_d">A record that turns while music plays. Tap it to pause.</string>
-    <string name="wg_ly_d">The line being sung, in time with the song.</string>
-    <string name="wg_glass_d">A clear panel that picks up your wallpaper.</string>
-    <string name="wg_obs_d">Pure black, for AMOLED screens.</string>
+    <string name="wg_ly_d">The line being sung, word by word, on glass in the cover\'s colour.</string>
+    <string name="wg_glass_d">Everything in one: controls, like, share, shuffle, repeat and what\'s next.</string>
+    <string name="wg_obs_d">The cover edge to edge, with the song and controls on top.</string>
 </resources>

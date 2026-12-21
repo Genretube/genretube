@@ -1,47 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live lyrics (4x2): the line being sung, big, between the one before and the one after, over a dark blur of the cover.
-     Two copies of the lines take turns in the ViewFlipper so each new line slides up and fades in. -->
+<!-- Lyrics (4x4): painted by WgDraw as one picture (the home screen ignores an app's fonts and can't blur). w_l1 / w_l2 are the
+     parts that change on their own (the time, the line being sung), w_spin Cover's turning disc, t_0..t_7 the buttons. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/w_bg" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:src="@drawable/wg_sample_amb" android:importantForAccessibility="no"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
-        android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="16dp" android:paddingBottom="14dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-            android:gravity="center_vertical">
-            <ImageView android:id="@+id/w_cover" android:layout_width="18dp" android:layout_height="18dp"
-                android:src="@drawable/wg_sample_cover_s" android:scaleType="centerCrop" android:importantForAccessibility="no"/>
-            <TextView android:id="@+id/w_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:layout_marginStart="8dp" android:text="Your song · genretube Music" android:textColor="#BFFFFFFF"
-                android:textSize="11sp" android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-        </LinearLayout>
-        <ViewFlipper android:id="@+id/ly_flip" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-            android:layout_marginTop="6dp" android:inAnimation="@anim/wg_line_in" android:outAnimation="@anim/wg_line_out"
-            android:animateFirstView="false">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="bottom">
-            <TextView android:id="@+id/ly_p0" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="The line before" android:textColor="#73FFFFFF" android:textSize="13sp" android:fontFamily="sans-serif"
-                android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-            <TextView android:id="@+id/ly_c0" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:text="The line being sung, in time" android:textColor="#FFFFFFFF" android:textSize="23sp"
-                android:fontFamily="sans-serif" android:textStyle="bold" android:letterSpacing="-0.02" android:lineSpacingMultiplier="0.95"
-                android:maxLines="2" android:ellipsize="end"/>
-            <TextView android:id="@+id/ly_n0" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:text="The line after" android:textColor="#59FFFFFF" android:textSize="13sp" android:fontFamily="sans-serif"
-                android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="bottom">
-            <TextView android:id="@+id/ly_p1" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="" android:textColor="#73FFFFFF" android:textSize="13sp" android:fontFamily="sans-serif"
-                android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-            <TextView android:id="@+id/ly_c1" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:text="" android:textColor="#FFFFFFFF" android:textSize="23sp"
-                android:fontFamily="sans-serif" android:textStyle="bold" android:letterSpacing="-0.02" android:lineSpacingMultiplier="0.95"
-                android:maxLines="2" android:ellipsize="end"/>
-            <TextView android:id="@+id/ly_n1" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:text="" android:textColor="#59FFFFFF" android:textSize="13sp" android:fontFamily="sans-serif"
-                android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-        </LinearLayout>
-        </ViewFlipper>
-    </LinearLayout>
+        android:scaleType="fitXY" android:src="@drawable/wg_prev_ly" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/w_l1" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/w_l2" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+    <ViewFlipper android:id="@+id/w_spin" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:autoStart="true" android:flipInterval="6000" android:inAnimation="@anim/wg_spin_slow">
+        <ImageView android:id="@+id/w_spin_a" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <ImageView android:id="@+id/w_spin_b" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:importantForAccessibility="no"/>
+    </ViewFlipper>
+    <FrameLayout android:id="@+id/t_0" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_1" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_2" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_3" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_4" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_5" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_6" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
+    <FrameLayout android:id="@+id/t_7" android:layout_width="1dp" android:layout_height="1dp" android:layout_gravity="top|start"
+        android:visibility="gone" android:background="@drawable/wg_hit"/>
 </FrameLayout>

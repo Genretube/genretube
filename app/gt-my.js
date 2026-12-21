@@ -47,7 +47,7 @@ function gfLive(gid,sid){const k=gid+'/'+sid;let o=LIVE.gf[k];
 function gfPump(){while(gfN<3&&GFQ.length){const[gid,sid]=GFQ.shift(),o=LIVE.gf[gid+'/'+sid];o.st='loading';gfN++;
   fetch(`/api/genrefeed?g=${encodeURIComponent(gid)}&s=${encodeURIComponent(sid)}`).then(r=>r.json()).then(d=>{
     o.l=((d&&d.videos)||[]).filter(x=>x.state==='ok'&&x.id&&x.cid&&!(x.dur>0&&x.dur<61)).map(x=>{const v=mkV({id:x.id,t:x.t,cid:x.cid,ch:x.ch,av:x.av,dur:x.dur,views:x.views,pub:(x.pub||'').slice(0,10)||PD.today,g:gid,s:x.s||sid});
-      const c=v.c;if(c.unk&&c.v==='u'){c.v='p';c.vd='passed';if(!c.gg){c.g=gid;c.s=x.s||sid}}v.s=v.s||sid;return v}).filter(v=>v.c.v==='p');o.pend=((d&&d.videos)||[]).some(x=>x.state==='checking');o.at=Date.now();o.st='ok';gfDone(gid,sid);
+      const c=v.c;if(c.unk&&c.v==='u'){c.v='p';c.vd='passed';if(!c.gg&&!userG(c.id)){c.g=gid;c.s=x.s||sid}}v.s=v.s||sid;return v}).filter(v=>v.c.v==='p');o.pend=((d&&d.videos)||[]).some(x=>x.state==='checking');o.at=Date.now();o.st='ok';gfDone(gid,sid);
     if(o.pend&&o.tries<4)setTimeout(()=>{if(cur[0]==='g'&&cur[1]===gid&&(!cur[2]||cur[2]===sid))gfLive(gid,sid)},15000)})
   .catch(()=>{o.st='err';gfDone(gid,sid)}).finally(()=>{gfN--;gfPump()})}}
 function gfDone(gid,sid){if(cur[0]!=='g'||cur[1]!==gid)return;
@@ -58,7 +58,7 @@ function gfDone(gid,sid){if(cur[0]!=='g'||cur[1]!==gid)return;
   const cr=$('#gfcr');if(cr){const t=document.createElement('div');t.innerHTML=gCrSec(gid);cr.replaceWith(t.firstElementChild)}}
 // creators found on this phone (searches, checks) that passed and fit one of our genres
 function discLoad(){if(discSt)return;discSt='loading';fetch('/api/discovered').then(r=>r.json()).then(l=>{(Array.isArray(l)?l:[]).forEach(d=>{if(!d||!/^UC[\w-]{22}$/.test(d.id||'')||!G[d.g])return;
-    const c=mkCh({id:d.id,n:d.name,g:d.g,s:d.s});if(!c.unk)return;if(c.v==='u'){c.v='p';c.vd='passed'}c.g=d.g;c.s=d.s||c.s;c.disc=1;
+    const c=mkCh({id:d.id,n:d.name,g:d.g,s:d.s});if(!c.unk)return;if(c.v==='u'){c.v='p';c.vd='passed'}if(!userG(c.id)){c.g=d.g;c.s=d.s||c.s}c.disc=1;
     // some checks keep no upload date: take the nearest dated neighbour (the list is newest first), never "today"
     const vl=(d.videos||[]).filter(x=>x.id&&!(x.dur>0&&x.dur<61)),pubs=vl.map(x=>x.pub);
     vl.forEach((x,i)=>{let p=x.pub;for(let j=i;!p&&j>=0;j--)p=pubs[j];for(let j=i;!p&&j<pubs.length;j++)p=pubs[j];if(!p)return;
@@ -92,6 +92,24 @@ function gfStart(gid,sid){discLoad();const g=G[gid];if(!g)return;
 function myArt(m){const vs=myVids(m.cs).slice(0,12);if(vs.length){const b=vs.reduce((x,y)=>(y.views||0)>(x.views||0)?y:x);if(m.art!==b.id){m.art=b.id;save()}}return m.art||''}
 function myTile(m,i){const cs=m.cs.map(id=>CID[id]).filter(Boolean),av=cs.slice(0,3),a=myArt(m);
   return `<a class="gt-tile my-tile${a?' my-art':''}" href="#my/${m.id}" style="--gc:${m.c};--i:${i}">${a?`<img src="${img(a)}" alt="" loading="lazy">`:''}<span class="my-avs">${av.map(c=>`<span>${avi(c,34)}</span>`).join('')}</span><span class="my-yours">Yours</span><span class="tx"><b>${esc(m.n)}</b><small>${plural(cs.length,'creator')}${m.subs.length?' · '+plural(m.subs.length,'sub-genre'):''}</small></span></a>`}
+/* long press on a genre you made: a cross shows on it, one tap deletes it, with Undo. Delete genre in its menu stays
+   (GitHub #33) */
+function myXOn(t){myXOff();const id=(t.getAttribute('href')||'').split('/')[1];if(!myG(id))return;t.classList.add('my-xon');t.insertAdjacentHTML('beforeend',`<button class="my-x" data-a="myx" data-id="${id}" aria-label="Delete this genre">${I('x')}</button>`)}
+function myXOff(){$$('.my-tile.my-xon').forEach(t=>{t.classList.remove('my-xon');const x=t.querySelector('.my-x');if(x)x.remove()})}
+(function(){let lt=0,ls=null,fired=false;const clear=()=>{clearTimeout(lt);ls=null};
+  const show=t=>{if(fired)return;fired=true;clearTimeout(lt);myXOn(t);try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}};
+  document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.my-tile');if(!t||e.target.closest('.my-x'))return;ls={x:e.clientX,y:e.clientY,t,at:Date.now()};fired=false;clearTimeout(lt);
+    lt=setTimeout(()=>{if(ls)show(ls.t)},450)},true);
+  document.addEventListener('pointermove',e=>{if(ls&&Math.hypot(e.clientX-ls.x,e.clientY-ls.y)>10)clear()},true);
+  // Android takes over a finger held on a link at about 400 ms (pointercancel) and fires contextmenu: that cleared
+  // the timer first, so the cross never showed on the phone (#47.13). An early cancel is a scroll; a late one is the hold
+  document.addEventListener('pointerup',clear,true);document.addEventListener('pointercancel',()=>{if(ls&&Date.now()-ls.at<300)clear()},true);
+  // the tap that ends a long press doesn't open the genre; any other tap puts the cross away
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.my-x');if(x)return;
+    if(fired&&e.target.closest&&e.target.closest('.my-tile')){e.preventDefault();e.stopPropagation();fired=false;return}
+    if($('.my-tile.my-xon')){e.preventDefault();e.stopPropagation();myXOff()}},true);
+  document.addEventListener('contextmenu',e=>{const t=e.target.closest&&e.target.closest('.my-tile');if(!t)return;e.preventDefault();show(t)},true);
+  addEventListener('hashchange',myXOff);addEventListener('scroll',()=>{clear();if($('.my-tile.my-xon'))myXOff()},{passive:true})})();
 function myGenresSec(){
   return sec('Made by you','Only you see these',`<div class="gt-grid my-grid">${ST.my.map(myTile).join('')}<button class="gt-tile my-new" data-a="mynew" style="--i:${ST.my.length}"><span class="my-plus">${I('plus')}</span><span class="tx"><b>New genre</b><small>Pick creators, like a playlist</small></span></button></div>`)}
 
@@ -108,7 +126,7 @@ function myNewState(){const b=$('#mygo');if(!b)return;const ok=U.myn.n.trim();b.
 /* ---------- the creator picker ---------- */
 let myPollT=0;
 function pgMyEdit(id){const t=myTgt(id);if(!t)return nope();
-  U.myq=U.myq||'';U.myNew=U.myNew||'';if(U.myFor!==id){U.myFor=id;U.myOff=0;U.my2=[]}
+  U.myq=U.myq||'';U.myNew=U.myNew||'';if(U.myFor!==id){U.myFor=id;U.myL=null;U.myWant=false;U.mySeen=new Set()}
   const sub=t.kind==='s',backTo=sub?`#g/${t.o.g}/${t.id}`:`#my/${t.id}`;
   return `<div class="my-ed" style="--gc:${t.c}"><div class="my-bar">${back(backTo)}<button class="t" data-a="myren" data-id="${id}"><small>${sub?`Your sub-genre in ${esc(G[t.o.g].n)}`:'Your genre'}</small><b>${esc(t.n)}</b></button><button class="btn w sm" data-a="mydone" data-id="${id}">Done</button></div>
   <div class="my-pk" id="mypk">${myPicked(t)}</div>
@@ -120,36 +138,57 @@ function myPicked(t){const cs=t.cs.map(id=>CID[id]).filter(Boolean),nw=U.myNew;U
   return `<div class="my-pkr">${cs.slice().reverse().map(c=>`<button class="my-p${nw===c.id?' in':''}" data-a="myrm" data-id="${c.id}" aria-label="Remove ${esc(c.n)}"><span class="my-pa">${avi(c,52)}<i>${I('x')}</i>${mySlop(c)?'<em></em>':''}</span><span class="my-pn">${esc(c.short)}</span></button>`).join('')}</div>`}
 function myRow(c,t,why,i){const on=t.cs.includes(c.id),sl=mySlop(c),place=!c.unk&&G[c.g]?(c.g===t.from&&subName(c.g,c.s)?subName(c.g,c.s):`${G[c.g].n}${subName(c.g,c.s)?' › '+subName(c.g,c.s):''}`):'';
   const meta=sl?`<span class="my-sl">Likely slop</span>${mySlopWhy(c)?' · '+esc(mySlopWhy(c)):''}`:[why,mySu(c),why?'':place].filter(Boolean).map(x=>x===why?x:esc(x)).join(' · ');
-  return `<div class="my-r" style="--i:${i}"><a href="#c/${c.id}" class="my-ra">${avi(c,40)}</a><div class="t"><b>${esc(c.n)}</b><small>${meta||'&nbsp;'}</small></div><button class="my-add" data-a="mytog" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?'Remove':'Add'} ${esc(c.n)}">${I('plus')}${I('check')}</button></div>`}
+  return `<div class="my-r" data-cid="${c.id}" style="--i:${i}"><a href="#c/${c.id}" class="my-ra">${avi(c,40)}</a><div class="t"><b>${esc(c.n)}</b><small>${meta||'&nbsp;'}</small></div><button class="my-add" data-a="mytog" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?'Remove':'Add'} ${esc(c.n)}">${I('plus')}${I('check')}</button></div>`}
 function myRes(t){const q=(U.myq||'').trim();
   if(q.length>=2){const ws=words(q).map(wre),loc=CHS.filter(c=>ws.every(r=>r.test(c.n))).sort((a,b)=>(b.v==='p')-(a.v==='p')||b.su-a.su).slice(0,4);
-    const o=csSearch(q),seen=new Set(loc.map(c=>c.id)),yt=o.l.map(x=>{const c=x.c,k=x.check;if(c.v==='u'&&k&&k.verdict){c.v=k.verdict==='passed'?'p':'r';c.vd=k.verdict;if(c.unk&&!c.gg&&k.g&&G[k.g]&&k.g_sure!==false){c.g=c.gg=k.g;c.s=k.s||''}}return c}).filter(c=>!seen.has(c.id)&&!ST.mut.includes(c.id));
+    const o=csSearch(q),seen=new Set(loc.map(c=>c.id)),yt=o.l.map(x=>{const c=x.c,k=x.check;if(c.v==='u'&&k&&k.verdict){c.v=k.verdict==='passed'?'p':'r';c.vd=k.verdict;if(c.unk&&!c.gg&&!userG(c.id)&&k.g&&G[k.g]&&k.g_sure!==false){c.g=c.gg=k.g;c.s=k.s||''}}return c}).filter(c=>!seen.has(c.id)&&!ST.mut.includes(c.id));
     const l=[...loc,...yt];if(o.st==='loading')myPoll();
     return l.length?`<div class="my-lst">${l.map((c,i)=>myRow(c,t,'',i)).join('')}</div>${o.st==='loading'?'<p class="my-wait"><i></i>Searching YouTube…</p>':''}`
       :o.st==='loading'?'<p class="my-wait"><i></i>Searching YouTube…</p>':`<p class="note" style="padding:14px 4px">No creators found for “${esc(q)}”.</p>`}
-  const s=mySugs(t);
-  return `<div class="my-sug"><div class="my-sh">${I('spark')}<b>${t.cs.length?'These might fit too':t.from&&G[t.from]?`Popular in ${esc(G[t.from].n)}`:'Start with a search'}</b>${t.cs.length?`<button data-a="myref">Refresh</button>`:''}</div>
-  ${s.l.length?`<div class="my-lst">${s.l.map(([c,why],i)=>myRow(c,t,why,i)).join('')}</div>`:''}${s.busy?'<p class="my-wait"><i></i>Finding creators like your picks…</p>':!s.l.length?`<p class="note" style="padding:4px 0 12px">${t.cs.length?'Nothing new to suggest. Try a search.':'Search for a creator you like and the suggestions start.'}</p>`:''}</div>`}
-// ranked by how many of your picks each one is like (YouTube's channels like this one), then our catalog's neighbours
-// ranked by how many of your picks each one is like (YouTube's channels like this one), then our catalog's neighbours.
-// Refresh moves through the whole ranked list and reaches further each time (channels like the suggestions too),
-// then starts again from the top: it never runs dry.
+  const s=myList(t);
+  return `<div class="my-sug"><div class="my-sh">${I('spark')}<b>${t.cs.length?'These might fit too':t.from&&G[t.from]?`Popular in ${esc(G[t.from].n)}`:'Start with a search'}</b>${t.cs.length?`<button data-a="myref">Refresh</button>`:''}</div>${s.wait?'<p class="my-wait"><i></i>Finding creators like your picks…</p>':''}
+  ${s.l.length?`<div class="my-lst">${s.l.map(([c,why],i)=>myRow(c,t,why,i)).join('')}</div>`:''}${!s.l.length&&!s.wait?`<p class="note" style="padding:4px 0 12px">${t.cs.length?'Nothing new to suggest. Try a search.':'Search for a creator you like and the suggestions start.'}</p>`:''}</div>`}
+// Suggestions for a genre you make: ranked by how many of your picks each one is like (YouTube's "channels like
+// this one"), then our catalog's creators in the same sub-genre as a pick. Only your real picks count: the old
+// "reach further" pool (channels like the suggestions) made "Like 3 of your picks" out of one pick and pulled in
+// creators nobody asked for (GitHub #31, #32). The list on screen stays put while lookups finish; it changes once,
+// when you press Refresh (or when your first pick's lookup is in), never every 0.7 s (#32).
 function mySugs(t){const picks=t.cs.map(id=>CID[id]).filter(Boolean),sc={},by={},no=new Set([...t.cs,...ST.mut]);let busy=false;
-  const add=(c,w,p)=>{if(!c||no.has(c.id)||c.id===p.id)return;sc[c.id]=(sc[c.id]||0)+w;(by[c.id]=by[c.id]||new Set()).add(p.short)};
+  // a pick's own side channels (its clips, its Top Videos, its Spanish dub) and YouTube's auto-made Topic channels
+  // aren't new creators
+  const side=(c,p)=>{const a=(c.n||'').toLowerCase(),b=(p.short||p.n||'').toLowerCase();return(b.length>3&&a.includes(b))||/ - topic$|\btop videos\b|\bclips\b|\bhighlights\b|\bfan ?page\b/i.test(c.n||'')};
+  const add=(c,w,p)=>{if(!c||no.has(c.id)||c.id===p.id||side(c,p))return;sc[c.id]=(sc[c.id]||0)+w;(by[c.id]=by[c.id]||new Set()).add(p.short)};
   const from=(p,w)=>{const o=simCh(p);if(o.st==='loading')busy=true;const n=o.l.length||1;o.l.forEach((c,i)=>add(c,w*(1+.4*(1-i/n)),p));
-    if(!p.unk&&G[p.g])PASS().filter(c=>c.g===p.g&&c.s===p.s).sort((a,b)=>b.su-a.su).slice(0,8).forEach(c=>add(c,.35*w,p))};
+    if(!p.unk&&G[p.g]&&p.s)PASS().filter(c=>c.g===p.g&&c.s===p.s).sort((a,b)=>b.su-a.su).slice(0,6).forEach(c=>add(c,.3*w,p))};
   picks.slice(-15).forEach(p=>from(p,1));
-  (U.my2||[]).map(id=>CID[id]).filter(c=>c&&!t.cs.includes(c.id)).forEach(c=>from(c,.45));
-  if(t.from&&G[t.from])PASS().filter(c=>c.g===t.from||inGx(c,t.from)).sort((a,b)=>b.su-a.su).slice(0,30).forEach((c,i)=>{if(no.has(c.id))return;sc[c.id]=(sc[c.id]||0)+(picks.length?.15:1)-i*.001;by[c.id]=by[c.id]||new Set()});
-  // checked and passed counts for a little, likely slop against; one of ours in the genre you started from, a little more
-  for(const id in sc){const c=CID[id];sc[id]*=c.v==='p'?1.2:c.v==='r'?.6:1;if(!c.unk&&t.from&&(c.g===t.from||inGx(c,t.from)))sc[id]+=.3}
-  const all=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]||(CID[b].su||0)-(CID[a].su||0)),N=14;
-  // each Refresh shows ones not shown yet first; when everything has been shown, it starts over
-  const seen=U.mySeen||(U.mySeen=new Set());if(!U.myOff)seen.clear();
-  let ids=all.filter(x=>!seen.has(x)).slice(0,N);if(ids.length<N)ids.push(...all.filter(x=>seen.has(x)&&!ids.includes(x)).slice(0,N-ids.length));
-  U.myShown=ids;
-  if(busy)myPoll();
-  return{busy,all,l:ids.map(id=>{const w=picks.length<2&&!(U.my2||[]).length?[]:[...by[id]];return[CID[id],!w.length?'':w.length===1?`Like ${esc(w[0])}`:w.length===2?`Like ${esc(w[0])} and ${esc(w[1])}`:`Like ${w.length} of your picks`]})}}
+  // no picks yet: the genre you started from, its most followed creators
+  if(!picks.length&&t.from&&G[t.from])PASS().filter(c=>c.g===t.from||inGx(c,t.from)).sort((a,b)=>b.su-a.su).slice(0,30).forEach((c,i)=>{if(no.has(c.id))return;sc[c.id]=1-i*.001;by[c.id]=by[c.id]||new Set()});
+  // checked and passed counts for a little, likely slop against
+  for(const id in sc){const c=CID[id];sc[id]*=c.v==='p'?1.2:c.v==='r'?.6:1;if(!c.unk&&t.from&&(c.g===t.from||inGx(c,t.from)))sc[id]+=.15}
+  const all=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]||(CID[b].su||0)-(CID[a].su||0));
+  const why=id=>{const w=[...(by[id]||[])];return !picks.length||!w.length?'':w.length===1?`Like ${esc(w[0])}`:w.length===2?`Like ${esc(w[0])} and ${esc(w[1])}`:`Like ${w.length} of your picks`};
+  return{busy,all,why,n:picks.length}}
+const MYN=14;
+// the list on screen is made again only on Refresh, when there is none yet, or when the first pick comes in; while
+// the lookups for that are still out (6 s at most) the old list stays and a line says so
+function myList(t){const s=mySugs(t),L=U.myL,mine=!!(L&&L.for===t.id);let wait=false;
+  if(!mine||U.myWant||(L.n===0&&s.n>0)){
+    if(s.busy&&Date.now()-(U.myWaitAt||(U.myWaitAt=Date.now()))<6000)wait=true;
+    else{const seen=U.mySeen||(U.mySeen=new Set());if(!U.myWant)seen.clear();
+      let ids=s.all.filter(x=>!seen.has(x)).slice(0,MYN);if(ids.length<MYN){seen.clear();ids.push(...s.all.filter(x=>!ids.includes(x)).slice(0,MYN-ids.length))}
+      U.myL={for:t.id,n:s.n,ids,why:Object.fromEntries(ids.map(id=>[id,s.why(id)]))};U.myWant=false;U.myWaitAt=0}}
+  if(wait)myPoll();
+  const l=U.myL&&U.myL.for===t.id?U.myL.ids.map(id=>[CID[id],U.myL.why[id]||'']).filter(x=>x[0]&&!ST.mut.includes(x[0].id)):[];
+  // a creator with no subscriber number (YouTube's "channels like this" leave it out): looked up, filled in place (#30)
+  l.forEach(([c])=>{if(c.unk&&!c.su&&/^UC[\w-]{22}$/.test(c.id))liveCh(c)});
+  return{wait,l,all:s.all}}
+function mySuFill(c){if(cur[0]!=='mye'||!c||!c.su||(U.myq||'').trim())return;const t=myTgt(cur[1]);if(!t)return;
+  const d=document.createElement('div');d.innerHTML=myRow(c,t,(U.myL&&U.myL.why[c.id])||'',0);const n=d.querySelector('small');
+  $$(`#myrs .my-r[data-cid="${c.id}"] small`).forEach(sm=>{if(n)sm.innerHTML=n.innerHTML});
+  // the rows on screen are the list as it stands: remember the filled-in version, so the next paint leaves them be
+  const L=U.myL,on=$$('#myrs .my-r').map(r=>r.dataset.cid).join();
+  if(L&&L.for===t.id&&!U.myWant&&!$('#myrs .my-wait')&&on===L.ids.filter(id=>CID[id]&&!ST.mut.includes(id)).join())mySig=myRes(t)}
+{const _cr=crRefresh;crRefresh=c=>{_cr(c);mySuFill(c)}}
 function myPoll(){if(myPollT)return;myPollT=setTimeout(()=>{myPollT=0;myPaint()},700)}
 // redraw only what changed, so typing and scrolling are never interrupted
 let mySig='',myPkSig='';
@@ -219,18 +258,16 @@ Object.assign(A,{
   mynext(){const m=U.myn;if(!m||!m.n.trim())return;let id;const cs=m.cid?[m.cid]:[];if(m.cid)myKeep(CID[m.cid]);
     if(m.kind==='s'){id=myNid('u');ST.custom.push({id,g:m.g,n:m.n.trim(),cs,w:''});if(!ST.sfol.includes(m.g+'/'+id))ST.sfol.push(m.g+'/'+id)}
     else{id=myNid('m');ST.my.push({id,n:m.n.trim(),c:m.c,cs,subs:[],from:m.from||'',home:1,at:Date.now()})}
-    save();U.myn=null;U.myq='';U.myOff=0;U.my2=[];closeThen(()=>go('#mye/'+id))},
+    save();U.myn=null;U.myq='';U.myL=null;closeThen(()=>go('#mye/'+id))},
   mytog(el,cid){const t=myTgt(cur[1]),c=CID[cid];if(!t||!c)return;const i=t.cs.indexOf(cid);
     if(i>=0){t.cs.splice(i,1);if(t.kind==='g')t.o.subs.forEach(s=>{s.cs=s.cs.filter(x=>x!==cid)});myForget(cid);U.myNew=''}
     else{t.cs.push(cid);myKeep(c);myCheck(c);U.myNew=cid;simCh(c)}
     save();myTogEl(cid,i<0);const p=$('#mypk');if(p){p.innerHTML=myPkSig=myPicked(t);const r=p.querySelector('.my-pkr');if(r)r.scrollLeft=0}
     if(!(U.myq||'').trim())setTimeout(()=>{if(cur[0]==='mye')myPaint()},450)},
   myrm(el,cid){const t=myTgt(cur[1]);if(!t)return;const b=el;b.classList.add('out');setTimeout(()=>{const i=t.cs.indexOf(cid);if(i<0)return;t.cs.splice(i,1);if(t.kind==='g')t.o.subs.forEach(s=>{s.cs=s.cs.filter(x=>x!==cid)});myForget(cid);U.myNew='';save();myTogEl(cid,false);myPaint()},180)},
-  myref(){const t=myTgt(cur[1]);if(!t)return;const s=mySugs(t);
-    // reach further: channels like the ones just shown join the pool
-    U.my2=[...new Set([...(U.my2||[]),...s.l.slice(0,5).map(([c])=>c.id)])].slice(-20);U.my2.forEach(id=>CID[id]&&simCh(CID[id]));
-    U.myOff=(U.myOff||0)+1;const seen=U.mySeen||(U.mySeen=new Set());(U.myShown||[]).forEach(x=>seen.add(x));if(s.all.every(x=>seen.has(x)))seen.clear();const r=$('#myrs');if(r)r.classList.add('my-fade');setTimeout(()=>{myPaint();if(r)r.classList.remove('my-fade')},160)},
-  mydone(el,id){const t=myTgt(id);if(!t)return;U.myq='';U.myOff=0;U.my2=[];
+  myref(){const t=myTgt(cur[1]);if(!t)return;
+    const seen=U.mySeen||(U.mySeen=new Set());(U.myL&&U.myL.for===t.id?U.myL.ids:[]).forEach(x=>seen.add(x));U.myWant=true;U.myWaitAt=0;const r=$('#myrs');if(r)r.classList.add('my-fade');setTimeout(()=>{myPaint();if(r)r.classList.remove('my-fade')},160)},
+  mydone(el,id){const t=myTgt(id);if(!t)return;U.myq='';U.myL=null;
     if(t.kind==='s'){go(`#g/${t.o.g}/${t.id}`);return}
     if(!t.cs.length){ST.my=ST.my.filter(x=>x.id!==id);save();go('#genres');say(`“${t.n}” needs a creator, so it wasn’t kept`);return}
     go('#my/'+id)},
@@ -239,6 +276,7 @@ Object.assign(A,{
   myhome(el,id){const m=myG(id);if(!m)return;m.home=m.home===0?1:0;save();const y=scrollY;route(false);scrollTo(0,y);say(m.home?'It’s on your Home':'Off your Home')},
   mymenu(el,id){const m=myG(id);if(m)openSheet(myMenuHTML(m),el)},
   mycol2(el,v){const[id,c]=v.split('|'),m=myG(id);if(!m)return;m.c=c;save();resheet(myMenuHTML(m));const h=$('.my-hero');if(h)h.style.setProperty('--gc',c)},
+  myx(el,id){const i=ST.my.findIndex(x=>x.id===id),m=ST.my[i];if(!m)return;ST.my.splice(i,1);save();const y=scrollY;re();scrollTo(0,y);say(`Deleted “${m.n}”`,()=>{ST.my.splice(i,0,m);save();const y2=scrollY;re();scrollTo(0,y2)})},
   mydel(el,id){const i=ST.my.findIndex(x=>x.id===id),m=ST.my[i];if(!m)return;closeThen(()=>confirmSheet(`Delete “${esc(m.n)}”?`,'Only your genre goes. The creators stay on YouTube and anywhere else you put them.','Delete',()=>{ST.my.splice(i,1);save();go('#genres');say(`Deleted “${m.n}”`,()=>{ST.my.splice(i,0,m);save();go('#my/'+m.id)})}))},
   mysubnew(el,id){const m=myG(id||cur[1]);if(!m)return;U.mySub={m:m.id,edit:''};openSheet(nameSheet('New sub-genre','','mysubdo','Inside '+esc(m.n)).replace('Playlist name','Name, like “Live sessions”'),null,'dlg')},
   mysubdo(){const m=myG(U.mySub&&U.mySub.m),i=$('#nm');if(!m||!i||!i.value.trim())return;const n=i.value.trim().slice(0,40);

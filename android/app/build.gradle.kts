@@ -22,8 +22,8 @@ android {
         applicationId = "app.genretube"
         minSdk = 24
         targetSdk = 35
-        versionCode = 55
-        versionName = "1.54"
+        versionCode = 57
+        versionName = "1.56"
     }
     signingConfigs {
         if (hasReleaseKey) create("release") {

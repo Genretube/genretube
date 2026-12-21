@@ -1,5 +1,6 @@
 'use strict';
-/* Shorts: works like YouTube's Shorts player. Swipe up for the next one; tap to pause, double tap to like, hold for 2x,
+/* Shorts: works like YouTube's Shorts player. Swipe up for the next one; tap to pause, double tap to like, hold an edge for 2x, hold the middle to see the
+   video alone,
    drag the bar to seek; Like, Dislike, Comments, Share and More on the right; the creator with Follow, the title (tap
    for the description) and, from genretube, one long video by the same creator at the bottom.
    Only from channels that passed the slop check (or that you follow), with the daily limit always in sight. At the
@@ -310,17 +311,26 @@
     } else if (b.dataset.a === 'desc') describe(s);
   });
 
-  // ---------- touch: tap pauses, double tap likes, hold is 2x, the bar seeks ----------
-  let tapT = 0, lastTap = 0, holdT = 0, held = false, scrub = null;
+  // ---------- touch: tap pauses, double tap likes, the bar seeks; hold an edge for 2x, hold the middle for the video
+  // alone (title, creator, buttons and bar fade away until you let go), #47.11 ----------
+  let tapT = 0, lastTap = 0, holdT = 0, held = false, holdKind = '', scrub = null;
   const playPause = s => { if (!E || s !== cur) return; if (E.want) { E.pause(); s.classList.add('paused'); } else { E.play(); s.classList.remove('paused'); } };
   feed.addEventListener('pointerdown', e => {
     const s = e.target.closest('.s'); if (!s || s !== cur || !E) return;
     if (e.target.closest('.pb')) { scrub = { s, id: e.pointerId }; s.classList.add('scrub'); seekTo(s, e.clientX); try { e.target.closest('.pb').setPointerCapture(e.pointerId); } catch (x) { /* old */ } return; }
     if (e.target.closest('button, a, .info, .rail')) return;
-    held = false; clearTimeout(holdT);
-    holdT = setTimeout(() => { if (!E || cur !== s) return; held = true; E.setRate(2); s.classList.add('fast'); }, 450);
+    held = false; holdKind = ''; clearTimeout(holdT);
+    const r = s.getBoundingClientRect(), fx = (e.clientX - r.left) / (r.width || 1), edge = fx < .28 || fx > .72;
+    holdT = setTimeout(() => {
+      if (!E || cur !== s) return; held = true; holdKind = edge ? 'fast' : 'clean';
+      if (edge) { E.setRate(2); s.classList.add('fast'); } else document.body.classList.add('clean');
+    }, 450);
   });
-  const endHold = () => { clearTimeout(holdT); if (held && E) { E.setRate(1); if (cur) cur.classList.remove('fast'); } };
+  const endHold = () => {
+    clearTimeout(holdT); if (!held) return;
+    if (holdKind === 'fast') { if (E) E.setRate(1); if (cur) cur.classList.remove('fast'); }
+    else if (holdKind === 'clean') document.body.classList.remove('clean');
+  };
   feed.addEventListener('pointermove', e => { if (scrub && e.pointerId === scrub.id) seekTo(scrub.s, e.clientX); else if (holdT && !held && Math.abs(e.movementY) > 2) clearTimeout(holdT); });
   feed.addEventListener('pointerup', e => {
     if (scrub && e.pointerId === scrub.id) { const s = scrub.s, k = scrub.k; scrub = null; s.classList.remove('scrub'); if (E && k != null) E.seek(k * (E.D || 0)); return; }

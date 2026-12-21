@@ -129,6 +129,22 @@ def apply_fixes(cat):
     return n
 
 
+def apply_video_fixes(cat):
+    """Per-video corrections from video_fixes.json: videos of one channel whose title matches move to another
+    genre/sub-genre (Biblaridion's conlang videos are Languages & learning, its alien biology stays in Science).
+    Runs after apply_fixes, which places every video inside its channel's genre again."""
+    p = HERE / 'video_fixes.json'
+    if not p.exists():
+        return 0
+    n = 0
+    for r in json.loads(p.read_text('utf-8')).get('rules', []):
+        rx, (g, s) = re.compile(r['title'], re.I), r['to'].split('/')
+        for v in cat['videos']:
+            if v['ch'] == r['ch'] and rx.search(v.get('t') or '') and (v.get('g'), v.get('s')) != (g, s):
+                v['g'], v['s'] = g, s; n += 1
+    return n
+
+
 SUB_ORDER = {'history': ['ancient', 'medieval', 'europe', 'modern', 'military', 'tech-history', 'folklore', 'food-history']}
 
 
@@ -143,7 +159,7 @@ def sub_list(g, dv):
 
 def main():
     cat = json.loads((HERE / 'out' / 'catalog.json').read_text('utf-8'))
-    if apply_grow(cat) + drop_members(cat) + apply_dates(cat) + apply_fixes(cat):
+    if apply_grow(cat) + drop_members(cat) + apply_dates(cat) + apply_fixes(cat) + apply_video_fixes(cat):
         (HERE / 'out' / 'catalog.json').write_text(json.dumps(cat, ensure_ascii=False), 'utf-8')
     ch_by = {c['id']: c for c in cat['channels']}
     gname = {g['id']: g['name'] for g in cat['genres']}

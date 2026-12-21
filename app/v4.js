@@ -85,6 +85,7 @@ crItem = function (n, o = {}) {   // eslint-disable-line no-global-assign
 // ---------- your taste: picks with a reason ----------
 const REASON = new Map();
 function progSum() { let s = 0; for (const k in S.p.prog) s += S.p.prog[k]; return Math.round(s * 100); }
+const LATE_G = new Set(['art', 'health', 'money', 'learn', 'home', 'cars', 'animals']);
 function tasteScore(v, T, recent) {
   const c = Math.max(-3, Math.min(4, T.ch.get(v.ch) || 0)), s = Math.max(-2, Math.min(3, T.sub.get(v.g + '/' + v.s) || 0));
   let rel = 0, from = null;
@@ -96,7 +97,9 @@ function tasteScore(v, T, recent) {
   const qual = typeof qualityScore === 'function' ? qualityScore(v) : 0;
   const fresh = v.pub ? 0.75 * Math.exp(-Math.max(0, daysAgo(v.pub)) / 45) : 0;
   const fatigue = typeof window.gtImpFatigue === 'function' ? window.gtImpFatigue(v) : 0;
-  const sc = 1.2 * c + 0.9 * s + .5 * rel + 1.1 * tTopic + 0.95 * sTopic + cw + qual
+  // the genres added later (weaker creators on average) stay close to none unless you follow or clearly watch one
+  const late = LATE_G.has(v.g) && !S.follow.has(v.g) && !S.creators.has(v.ch) && c < 1.5 && s < 1.5 ? 6 : 0;
+  const sc = 1.2 * c + 0.9 * s + .5 * rel + 1.1 * tTopic + 0.95 * sTopic + cw + qual - late
     + (S.creators.has(v.ch) ? 5.5 : 0) + (v.fromRecent ? 4.5 : 0) + (S.follow.has(v.g) ? 1.2 : -1) + (S.subs.has(v.s) ? 1 : 0)
     + v.sig * mixW(v.g) / 3 + fresh - fatigue - ((S.p.prog[v.id] || 0) > .02 ? 4 : 0);
   let why;
@@ -194,7 +197,7 @@ function lastFinished() {
 home = function () {   // eslint-disable-line no-global-assign
   const on = S.p.order.filter(k => !S.p.off.includes(k) && SHELVES[k]);
   SEEN = new Set(on.includes('hero') ? PICKS.map(p => p[0]) : []);
-  const cont = CONT.filter(([id]) => ok(vid(id)) && !SEEN.has(id));
+  const cont = CONT.filter(([id]) => ok(vid(id)));   // a started video always shows here; the carousel skips it instead
   if (on.includes('cont')) cont.forEach(([id]) => SEEN.add(id));
   const followed = GENRES.filter(g => S.follow.has(g.id));
   const take = (list, n, perCh = 1) => { const out = diversify(list.filter(v => !SEEN.has(v.id)), n, { perCh, perSub: 3, strict: true }); out.forEach(v => SEEN.add(v.id)); return out; };
@@ -218,7 +221,7 @@ home = function () {   // eslint-disable-line no-global-assign
       const liveRel = V.filter(v => v.relatedToId === w.id && v.id !== w.id && ok(v) && (S.p.prog[v.id] || 0) < .9 && !S.p.disliked.includes(v.id));
       const catRel = relatedTo(w, V.filter(v => v.id !== w.id && v.relatedToId !== w.id && ok(v) && !v.ext && (S.p.prog[v.id] || 0) < .9 && !S.p.disliked.includes(v.id))).slice(0, 200);
       const vs = take([...liveRel, ...catRel], 8);
-      return vs.length ? row(`Because you watched ${esc(w.t.length > 50 ? w.t.slice(0, 48) + '…' : w.t)}`, vs.map(v => card(v)).join(''), { sub: `Close to it in subject, from ${new Set(vs.map(v => v.ch)).size} different creators` }) : ''; },
+      return vs.length ? row(`Because you watched ${esc(w.t)}`, vs.map(v => card(v)).join(''), { sub: `Close to it in subject, from ${new Set(vs.map(v => v.ch)).size} different creators` }) : ''; },
     fcr: () => { if (!S.creators.size) return ''; const vs = take(V.filter(v => S.creators.has(v.ch) && ok(v) && v.pub && (S.p.prog[v.id] || 0) < .9).sort((a, b) => b.pub.localeCompare(a.pub)), 10);
       return vs.length ? row('From creators you follow', vs.map(v => card(v)).join(''), { href: '#following', sub: 'The newest from each, one per creator' }) : ''; },
     new: () => {

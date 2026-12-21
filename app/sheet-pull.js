@@ -1,0 +1,39 @@
+/* Every bottom sheet (Video pages and Music): when it is at its top, pulling down drags it with the finger; let go past a
+   quarter of its height, or with a quick flick, and it closes, otherwise it springs back. A list inside the sheet
+   that is scrolled down scrolls first; anchored menus and centred dialogs are left alone. (GitHub #46, item 55) */
+(function () {
+  if (window.__gtPull) return; window.__gtPull = 1;
+  const open = () => document.querySelector('#sheet.on, #menu.sheet:not([hidden]), #dlg.sheet:not([hidden]), body.sh-on > #sheet.sheet');
+  const scrolled = (t, sh) => { for (let e = t; e; e = e.parentElement) { if (e.scrollTop > 0) return true; if (e === sh) return false; } return false; };
+  let d = null;
+  addEventListener('touchstart', e => {
+    d = null; if (e.touches.length !== 1) return;
+    const sh = open(); if (!sh || !sh.contains(e.target) || sh.classList.contains('pop')) return;
+    const r = sh.getBoundingClientRect(); if (r.bottom < innerHeight - 4 || r.top < 0) return;
+    if (scrolled(e.target, sh) || e.target.closest('input, textarea, select, [type=range], .scroll-x, [data-nopull]')) return;
+    const y = e.touches[0].clientY;
+    d = { sh, x0: e.touches[0].clientX, y0: y, y: 0, ly: y, lt: performance.now(), v: 0, on: false, h: r.height };
+  }, { passive: true, capture: true });
+  addEventListener('touchmove', e => {
+    if (!d) return; const y = e.touches[0].clientY, dy = y - d.y0, now = performance.now();
+    if (!d.on) {
+      if (dy < -4 || Math.abs(e.touches[0].clientX - d.x0) > Math.max(10, dy)) { d = null; return; }
+      if (dy < 8) return;
+      d.on = true; d.tr = d.sh.style.transition; d.sh.style.transition = 'none'; d.sh.style.willChange = 'translate';
+    }
+    d.v = (y - d.ly) / Math.max(1, now - d.lt); d.ly = y; d.lt = now;
+    d.y = Math.max(0, dy - 8); d.sh.style.translate = `0 ${d.y}px`;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false, capture: true });
+  const end = () => {
+    if (!d) return; const x = d; d = null; if (!x.on) return;
+    x.sh.style.transition = 'translate .26s cubic-bezier(.2,.8,.2,1)';
+    const tidy = ms => setTimeout(() => { x.sh.style.transition = x.tr || ''; x.sh.style.translate = ''; x.sh.style.willChange = ''; }, ms);
+    if (x.y > x.h * .25 || (x.v > .5 && x.y > 24)) {
+      x.sh.style.translate = `0 ${x.h + 24}px`;
+      setTimeout(() => { const s = document.getElementById('scrim'); if (s) s.click(); tidy(380); }, 220);
+    } else { x.sh.style.translate = '0 0'; tidy(280); }
+  };
+  addEventListener('touchend', end, { passive: true, capture: true });
+  addEventListener('touchcancel', end, { passive: true, capture: true });
+})();

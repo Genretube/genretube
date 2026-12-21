@@ -183,6 +183,15 @@
       throw new Error(why);
     }
     const sd = d.streamingData || {}, vd_ = d.videoDetails || {};
+    // live now: YouTube's HLS copy is the way in (the separate files of a live stream are endless and have no index)
+    if (vd_.isLive || (vd_.isLiveContent && !vd_.lengthSeconds && sd.hlsManifestUrl)) {
+      if (!sd.hlsManifestUrl) return null;
+      const mf0 = g(d, 'microformat', 'playerMicroformatRenderer') || {};
+      return { mode: 'live', live: sd.hlsManifestUrl, isLive: true, hls: { video: [], audio: null }, qualities: [], audios: [], dash: null, muxed: null, captions: [], storyboard: null,
+        duration: null, title: vd_.title, language: null, description: (vd_.shortDescription || '').slice(0, 5000), channel_id: vd_.channelId, channel: vd_.author, chapters: [],
+        likes: null, views: parseInt(vd_.viewCount || 0, 10) || null, comments: null, tags: (vd_.keywords || []).slice(0, 15), heatmap: [], categories: mf0.category ? [mf0.category] : null,
+        upload_date: (mf0.uploadDate || mf0.publishDate || '').slice(0, 10).replace(/-/g, '') || null, fast: true };
+    }
     const fs = (sd.adaptiveFormats || []).filter(f => f.url);
     const auds = fs.filter(f => (f.mimeType || '').startsWith('audio'));
     const vids = fs.filter(f => (f.mimeType || '').startsWith('video') && f.height);
@@ -1153,9 +1162,13 @@
   // YouTube-sized pages: the narrower layout width set when the page loaded follows the phone when it turns
   // (landscape would otherwise blow the portrait width up to the whole wide screen)
   if (N.vpWidth && N.uiScale && +N.uiScale() > 1.01) {
-    const fitVp = () => { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const want = 'width=' + N.vpWidth() + ', viewport-fit=cover'; if (m.content !== want) m.content = want; };
-    addEventListener('orientationchange', () => { setTimeout(fitVp, 60); setTimeout(fitVp, 400); });
-    try { matchMedia('(orientation: portrait)').addEventListener('change', () => setTimeout(fitVp, 60)); } catch (e) { }
+    // the scale is pinned too (minimum = maximum): a width change alone left the old scale in place, 2.4x in landscape
+    const k = (Math.round(Math.max(1, +N.uiScale()) * 100) / 100).toFixed(2);
+    const fitVp = () => { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const want = 'width=' + N.vpWidth() + ', initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', viewport-fit=cover'; if (m.content !== want) m.content = want; };
+    fitVp();
+    let vpT = 0; const soon = () => { clearTimeout(vpT); vpT = setTimeout(fitVp, 80); setTimeout(fitVp, 450); };
+    addEventListener('orientationchange', soon); addEventListener('resize', soon);
+    try { matchMedia('(orientation: portrait)').addEventListener('change', soon); } catch (e) { }
   }
   // copying (transcripts, links) goes through Android's clipboard: the in-app browser's own one often says no
   if (N.copy) try {
@@ -1208,8 +1221,22 @@
   let lastRep = '', lastNP = '', lastPos = '';
   // where it is and how long it is, for the progress bar on the lock screen, the always-on display and watches.
   // Android moves the bar on by itself while it plays, so this is sent when something changes, and every 15 seconds.
+  // the Music page behind a minimised video (in watch.html's frame) gets this script too, but only the top page speaks
+  // to Android; so the top page looks behind it: music playing there is what plays, unless the top's own video plays
+  // (GitHub #48: with a paused video in the mini player, the song never reached the lock screen, island or widgets)
+  const kidMusic = () => {
+    for (const f of document.querySelectorAll('iframe')) {
+      try {
+        const w = f.contentWindow; if (!w || !w.GT_MUSIC) continue;
+        if ([...w.document.querySelectorAll('audio,video')].some(m => !m.dataset.nopip && !m.paused && !m.ended)) return w.GT_MUSIC;
+      } catch (e) { /* not ours */ }
+    }
+    return null;
+  };
+  const ownPlaying = () => [...document.querySelectorAll('video,audio')].some(m => !m.dataset.nopip && !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused);
   function where() {
-    try { const p = window.GT_MUSIC && window.GT_MUSIC.pos && window.GT_MUSIC.pos(); if (p) return p; } catch (e) { }
+    const GM = window.GT_MUSIC || (!ownPlaying() && kidMusic());
+    try { const p = GM && GM.pos && GM.pos(); if (p) return p; } catch (e) { }
     try { if (typeof E !== 'undefined' && E && typeof E.t === 'number') return { t: E.t, d: typeof D === 'number' ? D : 0, r: E.rate || 1 }; } catch (e) { }
     const v = mainVideo(); return v ? { t: v.currentTime || 0, d: v.duration || 0, r: v.playbackRate || 1 } : null;
   }
@@ -1217,11 +1244,12 @@
   function sendPos(force, isPlaying) {
     if (framed || !N.progress) return;
     const p = where(); if (!p) return;
-    if (isPlaying == null) isPlaying = [...document.querySelectorAll('video,audio')].some(m => !m.dataset.nopip && !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused);
-    const key = [isPlaying, Math.round(p.d || 0), p.r || 1, !!window.GT_MUSIC].join();
+    const kid = !window.GT_MUSIC && !ownPlaying() && kidMusic(), music = !!(window.GT_MUSIC || kid);
+    if (isPlaying == null) isPlaying = ownPlaying() || !!kid;
+    const key = [isPlaying, Math.round(p.d || 0), p.r || 1, music].join();
     if (!force && key === lastPos && Date.now() - posAt < 15000) return;
     lastPos = key; posAt = Date.now();
-    try { N.progress(p.t || 0, isFinite(p.d) ? p.d || 0 : 0, p.r || 1, isPlaying, !!window.GT_MUSIC); } catch (e) { }
+    try { N.progress(p.t || 0, isFinite(p.d) ? p.d || 0 : 0, p.r || 1, isPlaying, music); } catch (e) { }
   }
   // only the top page speaks for what plays: the page behind the mini player (an iframe, which gets this script too)
   // reported "nothing playing, no video" when it loaded, and Android, believing the last report, gave no picture-in-picture
@@ -1229,19 +1257,22 @@
   function report() {
     if (framed) return;
     const v = mainVideo();
-    const media = [...document.querySelectorAll('video,audio')].filter(m => !m.dataset.nopip);
-    const isPlaying = media.some(m => !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused);
-    const hasVideo = !!(v && v.videoWidth && !v.closest('[hidden]'));
+    const own = ownPlaying(), kid = !window.GT_MUSIC && !own ? kidMusic() : null, GM = window.GT_MUSIC || kid;
+    const isPlaying = own || !!kid;
+    // music playing behind a paused mini player: no video, so going home doesn't pop the paused video up
+    const hasVideo = !kid && !!(v && v.videoWidth && !v.closest('[hidden]'));
     const rep = [isPlaying, hasVideo, v ? v.videoWidth : 0, v ? v.videoHeight : 0, autoPipOn()].join();
     if (rep === lastRep) return;
     lastRep = rep;
     // the lock screen and the playing-now notification: which video this is (sent once per video, before its state)
-    try { const M = window.GT_MUSIC && window.GT_MUSIC.now(); if (N.nowPlaying && M && M.id !== lastNP && isPlaying) { lastNP = M.id; N.nowPlaying(M.t, M.a, M.th); } } catch (e) { }
-    try { if (N.nowPlaying && !window.GT_MUSIC && typeof W !== 'undefined' && W && W.id && W.id !== lastNP && isPlaying) { lastNP = W.id; N.nowPlaying(String(W.t || document.title || ''), String(W.ch || ''), `https://i.ytimg.com/vi/${W.id}/hqdefault.jpg`); } } catch (e) { }
+    try { const M = GM && GM.now(); if (N.nowPlaying && M && M.id !== lastNP && isPlaying) { lastNP = M.id; N.nowPlaying(M.t, M.a, M.th); } } catch (e) { }
+    try { if (N.nowPlaying && !GM && typeof W !== 'undefined' && W && W.id && W.id !== lastNP && isPlaying) { lastNP = W.id; N.nowPlaying(String(W.t || document.title || ''), String(W.ch || ''), `https://i.ytimg.com/vi/${W.id}/hqdefault.jpg`); } } catch (e) { }
     try { N.media(isPlaying, hasVideo, v ? v.videoWidth : 0, v ? v.videoHeight : 0, autoPipOn()); } catch (e) { }
     sendPos(true, isPlaying);
   }
   ['play', 'playing', 'pause', 'ended', 'loadedmetadata', 'emptied'].forEach(t => document.addEventListener(t, report, true));
+  if (!framed) window.GT_REPORT = () => { report(); sendPos(true); };
+  else ['play', 'pause', 'ended', 'seeked'].forEach(t => document.addEventListener(t, () => { try { window.top.GT_REPORT && window.top.GT_REPORT(); } catch (e) { } }, true));
   ['seeked', 'durationchange', 'ratechange'].forEach(t => document.addEventListener(t, () => sendPos(true), true));
   setInterval(() => { report(); sendPos(false); }, 2000);
   window.GT_PIPMODE = on => {

@@ -4,4 +4,4 @@
     android:description="@string/wg_tt_d"
     android:minWidth="110dp" android:minHeight="110dp" android:minResizeWidth="90dp" android:minResizeHeight="90dp"
     android:targetCellWidth="2" android:targetCellHeight="2"
-    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:updatePeriodMillis="0"/>
+    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:updatePeriodMillis="0" android:widgetFeatures="hide_from_picker"/>

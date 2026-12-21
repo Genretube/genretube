@@ -1,15 +1,22 @@
 /* Video pages, phone layout:
-   - the top bar slips away while you scroll and comes back as soon as you stop;
+   - the top bar slips away while you scroll down and comes back as soon as you stop or scroll up;
+   - the strip behind the status bar is black on every page but Home (Home sends its pick's colour, vui.js);
    - the tab bar has one glass pill that flows to the tab you tap: the leading edge runs ahead,
      the trailing edge catches up, and it squeezes a little on the way, like a drop of water. */
 (function () {
-  if (window.__liq || window.parent !== window) return; window.__liq = 1;
+  // runs in the page behind the mini player too (watch.html #bf): after any video that is the page you see, and
+  // skipping it there left the top bar fixed on Feed (#47.8) and Home's colour in the status bar strip (#47.9)
+  if (window.__liq) return; window.__liq = 1;
+  const PV = document.documentElement.dataset.pv || '';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = matchMedia('(max-width: 720px)');
   const st = document.createElement('style');
   st.textContent = `@media (max-width:720px){
-  header.bar{transition:transform .38s cubic-bezier(.16,1,.3,1),opacity .28s ease}
-  html.liq-scr header.bar{transform:translate3d(0,-110%,0);opacity:0;pointer-events:none}
+  header.bar,html #gtbar.bar{transition:transform .38s cubic-bezier(.16,1,.3,1)}
+  html.liq-scr header.bar,html.liq-scr #gtbar.bar{transform:translate3d(0,calc(-1 * var(--liq-hide,110%)),0);pointer-events:none}
+  html :is(#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar){transition:top .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),box-shadow .2s}
+  html.liq-scr :is(#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar):not(.liq-with){top:0}
+  html.liq-scr .liq-with{transform:translate3d(0,calc(-1 * var(--liq-hide)),0)!important;pointer-events:none}
   .liq a::before{display:none!important}
   .liq .liq-p{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:22px;pointer-events:none;z-index:0;
     background:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05);
@@ -17,14 +24,50 @@
   .liq a{position:relative;z-index:1}}`;
   document.head.appendChild(st);
 
-  /* ---------- top bar: away while scrolling, back when you stop ---------- */
-  let idle = 0;
+  /* ---------- top bar: away while you scroll down, back when you stop or scroll up ---------- */
+  // the top bar and the chip bar stuck right under it (the Feed's filters, a channel's tabs...) move as one piece:
+  // the same distance, the same timing (#47.8). A chip bar further down the page isn't touched.
+  const BARS = '#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar';
+  const vis = e => !e.hidden && e.getClientRects().length > 0;
+  let idle = 0, lastY = scrollY, withEl = null;
+  function pair() {
+    const H = document.documentElement, bar = [...document.querySelectorAll('#gtbar.bar,header.bar')].find(vis);
+    if (!bar) return;
+    const bb = bar.getBoundingClientRect();
+    let ch = null;
+    for (const e of document.querySelectorAll(BARS)) {
+      if (!vis(e) || getComputedStyle(e).position !== 'sticky') continue;
+      if (Math.abs(e.getBoundingClientRect().top - bb.bottom) <= 3) { ch = e; break; }
+    }
+    if (withEl && withEl !== ch) withEl.classList.remove('liq-with');
+    withEl = ch; if (ch) ch.classList.add('liq-with');
+    H.style.setProperty('--liq-hide', Math.ceil(bb.height + (ch ? ch.getBoundingClientRect().height : 0) + 2) + 'px');
+  }
   addEventListener('scroll', () => {
     if (!phone.matches) return;
-    const H = document.documentElement;
-    if (scrollY > 64) H.classList.add('liq-scr'); else H.classList.remove('liq-scr');
+    const H = document.documentElement, y = scrollY, d = y - lastY; lastY = y;
+    const on = H.classList.contains('liq-scr');
+    if (y <= 64 || d < -4) { if (on) H.classList.remove('liq-scr'); }
+    else if (d > 0 && !on) { pair(); H.classList.add('liq-scr'); }
     clearTimeout(idle); idle = setTimeout(() => H.classList.remove('liq-scr'), 260);
   }, { passive: true });
+
+  /* ---------- the strip behind the status bar ---------- */
+  // the app keeps the last colour it was sent, so every page but Home asks for black when it shows; a page in a
+  // hidden frame (behind a full-size video) stays quiet. On the Watch page the page behind the mini player speaks
+  // while it is the one you see.
+  const hiddenFrame = () => { try { return !!(window.frameElement && window.frameElement.closest('[hidden]')); } catch (e) { return false; } };
+  const blackTop = () => { if (hiddenFrame()) return; try { if (window.GTNative && GTNative.topTint) GTNative.topTint('#000000'); } catch (e) { /* older app */ } };
+  if (PV !== 'home') {
+    window.gtTopTint = () => {
+      const b = document.getElementById('behind'), f = document.getElementById('bf');
+      if (b && !b.hidden && f) { try { if (f.contentWindow && f.contentWindow.gtTopTint) return f.contentWindow.gtTopTint(); } catch (e) { /* not ours */ } }
+      blackTop();
+    };
+    window.gtTopTint();
+    addEventListener('pageshow', () => window.gtTopTint());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !window.frameElement) window.gtTopTint(); });
+  }
 
   /* ---------- the flowing tab pill ---------- */
   const shown = e => !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';

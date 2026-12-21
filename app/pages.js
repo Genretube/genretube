@@ -409,14 +409,36 @@ function aboutPage() {
 }
 
 // ---------- welcome (first run) ----------
+// the "Your YouTube" step: signed in or not (asked of the app), then the subscriptions
+async function wytFill() {
+  const box = document.getElementById('wyt'); if (!box) return;
+  let st = null; try { st = await fetch('/api/signedin').then(r => r.json()); } catch (e) { st = null; }
+  if (!document.getElementById('wyt')) return;
+  const job = (() => { try { return JSON.parse(localStorage.getItem('gt.subjob') || 'null'); } catch (e) { return null; } })();
+  if (!st || st.signedIn === undefined) { box.innerHTML = `<div class="srow"><span class="lt"><b>Sign-in works in the Android app</b><span>Skip this step here.</span></span></div>`; return; }
+  if (!st.signedIn) { box.innerHTML = `<button class="lrow" data-wsignin><span class="li">${I('ext')}</span><span class="lt"><b>Sign in with Google</b><span>Your Feed, minus the slop</span></span>${I('chevR')}</button>`; return; }
+  const n = job && job.ch ? job.ch.length : 0;
+  box.innerHTML = `<div class="srow"><span class="lt"><b>Signed in to YouTube</b><span>The Feed now starts from your recommendations.</span></span>${I('check')}</div>`
+    + (job && (job.state === 'checking' || job.state === 'ready' || job.state === 'done')
+      ? `<div class="srow"><span class="lt"><b>Checking your ${n} subscriptions</b><span>They're sorted into genres in the background. You'll get a note to pick which ones to follow.</span></span></div>`
+      : `<button class="lrow" data-wsubs><span class="li">${I('plus')}</span><span class="lt"><b>Bring my subscriptions</b><span>Each channel is checked for slop first. Nothing is followed until you choose.</span></span>${I('chevR')}</button>`);
+}
 function welcomePage(step) {
   const chosen = GENRES.filter(g => S.follow.has(g.id));
-  const steps = ['Genres', 'Sub-genres', 'How you watch'];
+  const steps = ['Genres', 'Your YouTube', 'Sub-genres', 'How you watch'];
   let body = '';
   if (step === 1) body = `<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
       <button class="lrow imp" data-wrestore style="margin-bottom:14px"><span class="li">${I('ext')}</span><span class="lt"><b>Had genretube before?</b><span>Restore the library you exported (follows, history, playlists)</span></span>${I('chevR')}</button>
       <div class="wgg">${GENRES.map(g => { const on = S.follow.has(g.id); return `<button class="wg" style="--g:${g.hue}" data-wpick="${g.id}" aria-pressed="${on}"><span class="gimg"><img src="${img(ART[g.id], true)}" alt="" loading="lazy"></span><span class="wn"><b>${g.name}</b><span class="num">${fmtN(g.count)} videos</span></span><span class="ck">${I(on ? 'check' : 'plus')}</span></button>`; }).join('')}</div>`;
-  else if (step === 2) body = `<h1>Narrow it down</h1><p class="lead">Sub-genres you follow come first in each genre. Skip this if you want everything.</p>
+  else if (step === 2) {
+    // optional: sign in and bring the subscriptions here, so the Feed's sign-in card is only for people who skipped this
+    try { localStorage.setItem('gt.wyt', '1'); } catch (e) { /* the Feed may still offer sign-in */ }
+    setTimeout(wytFill, 30);
+    body = `<h1>Bring your YouTube</h1><p class="lead">Optional. Sign in with Google and your Feed starts from your own YouTube recommendations, each one checked for slop. Your subscriptions can come along too, sorted into genres.</p>
+      <div class="panel wyt" id="wyt"><div class="srow"><span class="lt"><b>Checking…</b></span></div></div>
+      <p class="hint" style="margin-top:14px">Google's own page takes your password, and the session stays on this phone. You can do this later in Settings.</p>`;
+  }
+  else if (step === 3) body = `<h1>Narrow it down</h1><p class="lead">Sub-genres you follow come first in each genre. Skip this if you want everything.</p>
       ${chosen.map(g => `<section class="wsub"><h2>${gdot(g.id)}${g.name}</h2><div class="chips">${g.subs.map(([k, n, c]) => `<button class="chip" data-fsub="${k}" data-stay aria-pressed="${S.subs.has(k)}">${S.subs.has(k) ? I('check') : I('plus')}${n}<span class="n">${c}</span></button>`).join('')}</div></section>`).join('') || `<p class="hint">Go back and pick at least one genre.</p>`}`;
   else body = `<h1>How do you like to watch?</h1><p class="lead">Three choices that shape every page. All of them are in Settings later.</p>
       <div class="panel">${srow('How long do you usually have?', null, `<div class="chips">${LENS.map(([k, l]) => `<button class="chip" data-pref="defLen" data-val="${k}" aria-pressed="${S.p.defLen === k}">${l}</button>`).join('')}</div>`, { cls: 'wrap' })}
@@ -427,7 +449,7 @@ function welcomePage(step) {
   const can = step !== 1 || chosen.length > 0;
   return `<div class="welcome col"><div class="wtop"><a class="wm" href="#home">${MARK}<span>genretube</span></a><ol class="steps">${steps.map((s, i) => `<li${i + 1 === step ? ' aria-current="step"' : ''}${i + 1 < step ? ' class="done"' : ''}><span class="num">${i + 1}</span>${s}</li>`).join('')}</ol><a class="skipw" href="#home" data-wdone>Skip</a></div>
     <div class="wbody">${body}</div>
-    <div class="wfoot"><p class="num">${step === 1 ? `${chosen.length} picked` : `Step ${step} of 3`}</p><div class="bt">${step > 1 ? `<a class="btn g" href="#welcome/${step - 1}">Back</a>` : ''}${step < 3 ? `<a class="btn w${can ? '' : ' dis'}" href="#welcome/${step + 1}"${can ? '' : ' aria-disabled="true" tabindex="-1"'}>Next</a>` : `<a class="btn w" href="#home" data-wdone>Start watching</a>`}</div></div></div>`;
+    <div class="wfoot"><p class="num">${step === 1 ? `${chosen.length} picked` : `Step ${step} of ${steps.length}`}</p><div class="bt">${step > 1 ? `<a class="btn g" href="#welcome/${step - 1}">Back</a>` : ''}${step < steps.length ? `<a class="btn w${can ? '' : ' dis'}" href="#welcome/${step + 1}"${can ? '' : ' aria-disabled="true" tabindex="-1"'}>Next</a>` : `<a class="btn w" href="#home" data-wdone>Start watching</a>`}</div></div></div>`;
 }
 
 // ---------- genres page: the whole tree ----------
@@ -706,6 +728,9 @@ document.addEventListener('click', e => {
       r.readAsText(f); };
     i.click(); return; }
   if (d.wpick) { S.follow.has(d.wpick) ? S.follow.delete(d.wpick) : S.follow.add(d.wpick); save(); rerender(); return; }
+  if (d.wsignin !== undefined) { fetch('/api/signin').catch(() => {}); return; }
+  if (d.wsubs !== undefined) { t.closest('[data-wsubs]').outerHTML = `<div class="srow"><span class="lt"><b>Reading your subscriptions…</b></span></div>`;
+    fetch('/api/ytsubs/start').then(r => r.json()).then(r => { if (!r || r.state === 'error') snack((r && r.msg) || 'Couldn’t read them. Try again later in Settings.'); wytFill(); }).catch(() => { snack('Couldn’t read them. Try again later in Settings.'); wytFill(); }); return; }
   if (d.wdone !== undefined) { S.p.onboarded = true; window.__gtOnb = 1; save(); return; }
   if (d.newpl !== undefined) { const k = 'pl' + Date.now().toString(36); S.p.lists[k] = { name: 'New playlist', desc: '', ids: [] }; save(); location.hash = '#list/' + k; return; }
   if (d.copycoll) { const c = COLLECTIONS[d.copycoll]; S.p.lists[d.copycoll] = { name: c.name, desc: c.desc, ids: c.ids.slice() }; save(); snack(`Saved to your playlists`); return; }
