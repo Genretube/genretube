@@ -213,7 +213,7 @@ function hero() {
   const slides = PICKS.map(([id, blurb, label, why], i) => {
     const v = vid(id), g = genre(v.g), p = PROG[id];
     return `<article class="hs" aria-roledescription="slide" aria-label="${i + 1} of ${PICKS.length}"><img class="art" src="${art(id)}" alt="">
-      <div class="cap col"><div><h2>${v.t}</h2>
+      <div class="cap col"><div><h2${v.t.length > 72 ? ' class="t3"' : v.t.length > 44 ? ' class="t2"' : ''}>${v.t}</h2>
         <p class="ml"><span>${v.ch}</span><span class="num">${p ? left(v, p) : words(secs(v.dur))}</span><span class="gk">${gdot(v.g)}${g.name} › ${subName(v.g, v.s)}</span></p>
         <p class="blurb">${blurb}</p><p class="pwhy"><b>${label}</b>${why ? ' · ' + why[0].toUpperCase() + why.slice(1) : ''}</p>
         <div class="bt"><a class="btn w lg" href="#watch/${id}">${I('play', 1)}${p ? 'Resume' : 'Play'}</a>${saveBtn(id, 1)}<div class="dots sdots">${PICKS.map((_, j) => `<button data-h="${j}" aria-label="Show pick ${j + 1} of ${PICKS.length}"${j === i ? ' aria-current="true"' : ''}></button>`).join('')}</div></div></div></div></article>`;

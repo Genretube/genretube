@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turntable (2x2, round): the record with the cover as its label, the tonearm, and a white play button. Playing: the record turns. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ViewFlipper android:id="@+id/tt_flip" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:autoStart="true" android:flipInterval="1800" android:inAnimation="@anim/wg_spin">
+        <ImageView android:id="@+id/tt_rec_a" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitCenter" android:contentDescription="Pause"/>
+        <ImageView android:id="@+id/tt_rec_b" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitCenter" android:contentDescription="Pause"/>
+    </ViewFlipper>
+    <ImageView android:id="@+id/tt_over" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+    <FrameLayout android:id="@+id/w_play" android:layout_width="44dp" android:layout_height="44dp"
+        android:layout_gravity="bottom|end" android:layout_margin="4dp" android:background="@drawable/wg_btn_white"
+        android:elevation="6dp" android:contentDescription="Play or pause">
+        <ImageView android:id="@+id/w_play_i" android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center"
+            android:src="@drawable/wg_ic_pause" android:tint="#FF000000" android:importantForAccessibility="no"/>
+    </FrameLayout>
+</FrameLayout>

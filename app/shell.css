@@ -81,3 +81,18 @@ html.gt-shell .sh p, html.gt-shell .sh .t p { font-size: 12.5px; line-height: 17
 .vmp span.on{color:#000}
 .vmp.go::before{transform:translateX(100%)}
 .vmp.go span.on{color:rgba(235,235,245,.62)}.vmp.go span:last-child{color:#000}
+
+/* the tab bar floats: one glass bar over the page, like the Music side (vui.css has the rest of the Video look).
+   Pages with this bar keep room under their last row for it. */
+@media (max-width: 720px) {
+  #gttb { left: 14px; right: 14px; bottom: calc(8px + env(safe-area-inset-bottom)); height: 58px; padding: 0 4px; border-radius: 29px; border: 1px solid rgba(255,255,255,.12); border-top-color: rgba(255,255,255,.12);
+    background: rgba(24,24,27,.62); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 40px -14px rgba(0,0,0,.9); }
+  #gttb a { position: relative; gap: 3px; font: 650 10.5px/13px "Inter", system-ui, sans-serif; letter-spacing: .005em; color: rgba(245,245,247,.42); transition: color .3s; }
+  #gttb a::before { content: ""; position: absolute; inset: 6px 4px; border-radius: 22px; background: rgba(255,255,255,.1); opacity: 0; transform: scale(.7); transition: opacity .3s, transform .5s cubic-bezier(.34,1.56,.64,1); }
+  #gttb a[aria-current="page"] { color: #fff; }
+  #gttb a[aria-current="page"]::before { opacity: 1; transform: none; }
+  #gttb svg.i { position: relative; width: 23px; height: 23px; stroke-width: 1.8; transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+  #gttb a:active svg.i { transform: scale(.84); }
+  body:has(> #gttb:not([hidden])) { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { #gttb a::before, #gttb svg.i { transition: none; } }

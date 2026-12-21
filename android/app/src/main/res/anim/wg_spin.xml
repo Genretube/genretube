@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- one turn of the record: 33 1/3 rpm. The turntable's ViewFlipper shows a copy of the record each turn (flipInterval =
+     duration) and this runs in the home screen's own drawing, so the app sends nothing while it turns -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="0" android:toDegrees="360" android:pivotX="50%" android:pivotY="50%"
+    android:duration="1800" android:interpolator="@android:anim/linear_interpolator"/>

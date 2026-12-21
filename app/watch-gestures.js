@@ -181,7 +181,7 @@
   const KEY = 'gt.mini';
   const M = Object.assign({ w: .56, side: 'r', row: 'b' }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })());
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ w: M.w, side: M.side, row: M.row, fx: M.fx, fy: M.fy })); } catch (e) { /* full */ } };
-  const PAD = 10, TOPB = 60, BOTB = 66;   // room for the page's top bar and tab bar
+  const PAD = 10, TOPB = 60, BOTB = 80;   // room for the page's top bar and its floating tab bar
   const size = () => { const w = Math.round(Math.max(150, Math.min(innerWidth - 2 * PAD, innerWidth * M.w))); return { w, h: Math.round(w * 9 / 16) }; };
   // the mini player stays where it is let go (kept as a share of the free space, so it survives a rotation)
   const room = () => { const s = size(); return { x0: PAD, x1: Math.max(PAD, innerWidth - s.w - PAD), y0: TOPB, y1: Math.max(TOPB, innerHeight - s.h - BOTB) }; };

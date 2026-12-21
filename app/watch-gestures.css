@@ -85,3 +85,9 @@
 .g-close.on{opacity:1;transform:none}
 .g-close.arm{background:#f1f1f1;color:#0f0f0f;transform:scale(1.18)}
 .g-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* full-screen Up next: cards snap into place and line up (titles always take two lines, so every meta line sits level) */
+.fsur{scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px 4px;gap:12px}
+.fsuc{flex:0 0 200px;scroll-snap-align:start;gap:0}
+.fsuc .th{border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.fsuc b{margin-top:8px;font-size:13px;line-height:17px;font-weight:650;min-height:34px;letter-spacing:-.005em}
+.fsuc>span{margin-top:3px;font-size:11.5px;color:rgba(255,255,255,.6)}

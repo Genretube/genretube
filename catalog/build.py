@@ -573,6 +573,21 @@ KIDS_NAME = re.compile(r"\b(kids|kidz|kiddos?|toddlers?|preschool\w*|nursery|bab
 KIDS_TITLE = re.compile(r"\bfor (kids|kidz|children|toddlers|preschoolers|babies|little ones|kindergarten)\b|\bnursery rhymes?\b|\bkids'? songs?\b|\bblippi\b|\bcocomelon\b|\b(learn|learning) (colou?rs|abc|numbers|shapes)\b", re.I)
 
 
+MOVIE_TITLE = re.compile(r"\b(?:full|complete)\s+(?:(?:hd|4k|length|latest|new|hindi|tamil|telugu|malayalam|kannada|bengali|marathi|punjabi|english|dubbed|action|comedy|horror|romantic|thriller|south|indian|hollywood|bollywood)\s+){0,4}movies?\b(?!\s+(?:analysis|review|breakdown|essay|critique|commentary|reaction))|\bfull[- ]length\s+(?:movie|film)s?\b", re.I)
+MOVIE_DESC = re.compile(r"\bfull[- ]?(?:length\s+)?movies\b|\bfull\s+films\b", re.I)
+
+
+def movies_rule(titles, desc=''):
+    """A channel that uploads whole films is a film channel (often reuploads), not essays, lectures or how-tos."""
+    t = [x for x in titles or [] if x]
+    n = sum(1 for x in t if MOVIE_TITLE.search(x))
+    if t and n >= 3 and n / len(t) >= .25:
+        return ('fail', f'uploads full-length films: {n} of {len(t)} recent titles')
+    if MOVIE_DESC.search(desc or '') and n >= 1:
+        return ('fail', 'its description says it uploads full-length films')
+    return None
+
+
 def kids_rule(name, titles):
     if KIDS_NAME.search(name or ''):
         return ('fail', f'made for children ("{name}")')
@@ -588,6 +603,8 @@ def quick_flag(title, channel=''):
     t = title or ''
     if KIDS_NAME.search(channel or '') or KIDS_TITLE.search(t):
         return 'made for children'
+    if MOVIE_TITLE.search(t):
+        return 'a full-length film upload'
     if AI_TITLE.search(t):
         return 'AI-made "AI reveals" video'
     if FARM.search(t) or FARM_NAME.search(channel or '') and re.search(r'sleep|bedtime|relax', channel or '', re.I):
@@ -681,6 +698,10 @@ def verdict(rules, g=None, name=None, titles=None):
         kr = kids_rule(name, titles or [])
         if kr:
             rules['kids'] = {'status': kr[0], 'text': kr[1]}
+    if 'movies' not in rules and titles:           # and before the full-films rule
+        mr = movies_rule(titles)
+        if mr:
+            rules['movies'] = {'status': mr[0], 'text': mr[1]}
     if 'hooks' not in rules and titles:            # and before the farm-formula rule
         hk = slopscore.hooks_rule(titles[:30])
         if hk:
@@ -870,6 +891,9 @@ def judge(c, genre_median):
     kr = kids_rule(c.get('name'), titles)
     if kr:
         R['kids'] = kr
+    mr = movies_rule(titles, c.get('desc') or '')
+    if mr:
+        R['movies'] = mr
     if AI_NAME.search(c.get('name') or ''):
         about = sum(1 for t in titles if AI_TOPIC.search(t)) / max(1, len(titles)) if titles else 0
         if about < .3:

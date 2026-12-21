@@ -36,6 +36,35 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- YouTube video links: on Android 12+ the person turns these on in Settings, Open by default -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="youtube.com" />
+                <data android:host="www.youtube.com" />
+                <data android:host="m.youtube.com" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/shorts/" />
+                <data android:pathPrefix="/live/" />
+                <data android:pathPrefix="/embed/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="youtu.be" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vnd.youtube" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".SignInActivity"
@@ -50,5 +79,30 @@
             android:name=".DlService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- pictures shared from the app (lyric cards, Replay stories): ShareProvider, readable only by the app they're shared to -->
+        <provider android:name=".ShareProvider" android:authorities="app.genretube.share"
+            android:exported="false" android:grantUriPermissions="true" />
+        <!-- home-screen widgets for Music (Widgets.java); their buttons go to Widgets$Act, which only this app can reach -->
+        <receiver android:name=".Widgets$Np" android:label="@string/wg_np" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_np_info" />
+        </receiver>
+        <receiver android:name=".Widgets$Turntable" android:label="@string/wg_tt" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_tt_info" />
+        </receiver>
+        <receiver android:name=".Widgets$Lyrics" android:label="@string/wg_ly" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_ly_info" />
+        </receiver>
+        <receiver android:name=".Widgets$Glass" android:label="@string/wg_glass" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_glass_info" />
+        </receiver>
+        <receiver android:name=".Widgets$Obsidian" android:label="@string/wg_obs" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_obs_info" />
+        </receiver>
+        <receiver android:name=".Widgets$Act" android:exported="false" />
     </application>
 </manifest>

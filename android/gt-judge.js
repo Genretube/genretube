@@ -225,6 +225,15 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     const caps = words.filter(w => w === w.toUpperCase()).length / Math.max(1, words.length);
     return Math.min(1, caps * 1.5 + 0.5 * (CLICKBAIT.test(t) ? 1 : 0) + 0.3 * ((t.match(EMOJI) || []).length));
   }
+  const MOVIE_TITLE = /\b(?:full|complete)\s+(?:(?:hd|4k|length|latest|new|hindi|tamil|telugu|malayalam|kannada|bengali|marathi|punjabi|english|dubbed|action|comedy|horror|romantic|thriller|south|indian|hollywood|bollywood)\s+){0,4}movies?\b(?!\s+(?:analysis|review|breakdown|essay|critique|commentary|reaction))|\bfull[- ]length\s+(?:movie|film)s?\b/i;
+  const MOVIE_DESC = /\bfull[- ]?(?:length\s+)?movies\b|\bfull\s+films\b/i;
+  function moviesRule(titles, desc) {
+    const t = (titles || []).filter(Boolean);
+    const n = t.filter(x => MOVIE_TITLE.test(x)).length;
+    if (t.length && n >= 3 && n / t.length >= .25) return ['fail', `uploads full-length films: ${n} of ${t.length} recent titles`];
+    if (MOVIE_DESC.test(desc || '') && n >= 1) return ['fail', 'its description says it uploads full-length films'];
+    return null;
+  }
   function kidsRule(name, titles) {
     if (KIDS_NAME.test(name || '')) return ['fail', `made for children ("${name}")`];
     const t = (titles || []).filter(Boolean);
@@ -235,6 +244,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   function quickFlag(title, ch) {
     const t = title || '';
     if (KIDS_NAME.test(ch || '') || KIDS_TITLE.test(t)) return 'made for children';
+    if (MOVIE_TITLE.test(t)) return 'a full-length film upload';
     if (AI_TITLE.test(t)) return 'AI-made "AI reveals" video';
     if (FARM.test(t) || (FARM_NAME.test(ch || '') && /sleep|bedtime|relax/i.test(ch || ''))) return 'sleep/relax marathon';
     if (SHOCK_LIST.test(t)) return 'shock-list video';
@@ -389,6 +399,8 @@ motivation behavior behaviour money markets banks economy writing writer grammar
       Rr.aidesc = ['warn', 'its description says AI makes or drives the videos'];
     const kr = kidsRule(name, titles);
     if (kr) Rr.kids = kr;
+    const mr = moviesRule(titles, desc);
+    if (mr) Rr.movies = mr;
     if (AI_NAME.test(name)) {
       const about = titles.length ? titles.filter(t => AI_TOPIC.test(t)).length / Math.max(1, titles.length) : 0;
       if (about < .3) Rr.ainame = ['fail', `"AI" is in its name ("${name}") but its videos are not about AI`];
@@ -969,7 +981,14 @@ world war music food water energy video youtube internet`.split(/\s+/));
       }
       for (const [gname, r] of Object.entries(hexact)) {
         const gs = new Set(stems(gname));
-        if (hgram.get(gname).has(i) && !MEDIA.test(r.desc || '') && stems(tkey(r.title)).every(x => gs.has(x))) hits.push([stems(tkey(r.title)).length, 1, r.title]);
+        if (!hgram.get(gname).has(i) || MEDIA.test(r.desc || '')) continue;
+        if (stems(tkey(r.title)).every(x => gs.has(x))) hits.push([stems(tkey(r.title)).length, 1, r.title]);
+        // a name as the title writes it, which Wikipedia redirects to the full one: "Mo Salah" is Mohamed Salah. Only a
+        // proper name (two or more capitalised words, as written in the title) that shares its last name with the article
+        else if (r.redir && name.includes(gname) && /^(?:[A-Z][\w'’.-]*\s+)+[A-Z][\w'’.-]*$/.test(gname)) {
+          const last = stems(gname).pop(), ts = stems(tkey(r.title));
+          if (last && last.length >= 4 && ts.includes(last)) hits.push([ts.length, 1, r.title]);
+        }
       }
       // the most specific article the heading names wins ("Björn Borg" over "Disaster"); other names in it count too
       hits.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]) || (a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0));

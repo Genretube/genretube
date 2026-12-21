@@ -220,7 +220,7 @@
     const rg = r => r && r.start != null && r.end != null ? r.start + '-' + r.end : null;
     const dRep = f => ({ id: String(f.itag), mime: (f.mimeType || '').split(';')[0], codecs: codec(f.mimeType), bw: f.bitrate || f.averageBitrate || 0, url: f.url,
       init: rg(f.initRange), index: rg(f.indexRange), w: f.width || 0, h: f.height || 0, fps: f.fps || 0, sr: +f.audioSampleRate || 0, ch: f.audioChannels || 0,
-      lang: f.audioTrack ? (f.audioTrack.id || 'und').split('.')[0] : null, track: f.audioTrack ? f.audioTrack.id : null });
+      lang: f.audioTrack ? (f.audioTrack.id || 'und').split('.')[0] : null, track: f.audioTrack ? f.audioTrack.id : null, ld: f.loudnessDb != null ? +f.loudnessDb : null });
     const dash = { video: vids.map(dRep).filter(x => x.init && x.index && x.h), audio: auds.map(dRep).filter(x => x.init && x.index) };
     const muxed = (sd.formats || []).filter(f => f.url);
     const bm = muxed.length ? muxed.reduce((a, b) => ((b.height || 0) > (a.height || 0) ? b : a)).url : null;
@@ -876,16 +876,18 @@
       const u = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=description%7Cpageprops&ppprop=disambiguation&origin=*&titles=` + encodeURIComponent(part.join('|'));
       let q = {};
       try { q = JSON.parse(await wikiGet(u)).query || {}; } catch (e) { continue; }
-      const step = {};
+      const step = {}, redir = new Set();
       for (const x of (q.normalized || []).concat(q.redirects || [])) step[x.from] = x.to;
+      for (const x of q.redirects || []) redir.add(x.from);
       const pages = {};
       for (const p of q.pages || []) pages[p.title] = p;
       for (const n of part) {
         let t = n; const seen = new Set();
-        while (step[t] && !seen.has(t)) { seen.add(t); t = step[t]; }
+        let via = false;
+        while (step[t] && !seen.has(t)) { seen.add(t); if (redir.has(t)) via = true; t = step[t]; }
         const p = pages[t];
         if (!p || p.missing || p.invalid || (p.pageprops && 'disambiguation' in p.pageprops)) continue;
-        out[n] = { title: p.title, desc: p.description || '' };
+        out[n] = { title: p.title, desc: p.description || '', redir: via };
       }
     }
     return out;

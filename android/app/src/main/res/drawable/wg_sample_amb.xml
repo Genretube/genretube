@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- picker preview of the blurred-cover background -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><corners android:radius="24dp"/><gradient android:type="linear" android:angle="0" android:startColor="#FF3A2A6A" android:centerColor="#FF5A2A62" android:endColor="#FF6A1D3A"/></shape></item>
+    <item><shape><corners android:radius="24dp"/><solid android:color="#33000000"/></shape></item>
+</layer-list>

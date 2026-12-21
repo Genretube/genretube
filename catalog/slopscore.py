@@ -212,6 +212,8 @@ def hard_facts(rules):
         out.append(('aidesc', _txt(rules['aidesc'])))
     if _st(rules.get('kids') or ('', '')) == 'fail':
         out.append(('kids', _txt(rules['kids'])))
+    if _st(rules.get('movies') or ('', '')) == 'fail':
+        out.append(('movies', _txt(rules['movies'])))
     for k in ('web', 'deny'):   # grow.py's web check, the deny list
         if _st(rules.get(k) or ('', '')) == 'fail':
             out.append((k, _txt(rules[k])))

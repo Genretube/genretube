@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a wallpaper for the Glass preview: the board's warm dusk -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:type="linear" android:angle="300" android:startColor="#FF3A2A6A" android:centerColor="#FF8A3A5A" android:endColor="#FFE07A3A"/>
+    <corners android:radius="24dp"/>
+</shape>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the turntable in the widget picker: a record, a sample label and the tonearm -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="160dp" android:height="160dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FF0E0E0E" android:pathData="M50,1a49,49 0,1 1,0 98a49,49 0,1 1,0 -98z"/>
+    <path android:strokeColor="#FF1C1C1C" android:strokeWidth="0.7" android:pathData="M50,6a44,44 0,1 1,0 88a44,44 0,1 1,0 -88zM50,10a40,40 0,1 1,0 80a40,40 0,1 1,0 -80zM50,14a36,36 0,1 1,0 72a36,36 0,1 1,0 -72zM50,18a32,32 0,1 1,0 64a32,32 0,1 1,0 -64zM50,22a28,28 0,1 1,0 56a28,28 0,1 1,0 -56z"/>
+    <path android:strokeColor="#26FFFFFF" android:strokeWidth="0.5" android:pathData="M50,1.3a48.7,48.7 0,1 1,0 97.4a48.7,48.7 0,1 1,0 -97.4z"/>
+    <path android:fillColor="#FF0B0B0B" android:pathData="M50,31.5a18.5,18.5 0,1 1,0 37a18.5,18.5 0,1 1,0 -37z"/>
+    <path android:fillColor="#FFBF5AF2" android:pathData="M50,33.5a16.5,16.5 0,1 1,0 33a16.5,16.5 0,1 1,0 -33z"/>
+    <path android:fillColor="#FFFF375F" android:fillAlpha="0.55" android:pathData="M50,33.5a16.5,16.5 0,0 1,0 33z"/>
+    <path android:fillColor="#FF000000" android:strokeColor="#FF333333" android:strokeWidth="0.4" android:pathData="M50,47.6a2.4,2.4 0,1 1,0 4.8a2.4,2.4 0,1 1,0 -4.8z"/>
+    <path android:strokeColor="#FFC9C9C9" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M88,10L88.5,50.1L84.6,56.8"/>
+    <path android:strokeColor="#FFD9D9D9" android:strokeWidth="5" android:pathData="M85.6,55.1L82.4,60.7"/>
+    <path android:fillColor="#FF2B2B2B" android:strokeColor="#FF555555" android:strokeWidth="1" android:pathData="M88,3.5a6.5,6.5 0,1 1,0 13a6.5,6.5 0,1 1,0 -13z"/>
+    <path android:fillColor="#FF888888" android:pathData="M88,7.5a2.5,2.5 0,1 1,0 5a2.5,2.5 0,1 1,0 -5z"/>
+</vector>

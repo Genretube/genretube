@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wg_np">Now playing</string>
+    <string name="wg_tt">Turntable</string>
+    <string name="wg_ly">Live lyrics</string>
+    <string name="wg_glass">Glass</string>
+    <string name="wg_obs">Obsidian</string>
+    <string name="wg_np_d">The cover in its own colours, with the next songs.</string>
+    <string name="wg_tt_d">A record that turns while music plays. Tap it to pause.</string>
+    <string name="wg_ly_d">The line being sung, in time with the song.</string>
+    <string name="wg_glass_d">A clear panel that picks up your wallpaper.</string>
+    <string name="wg_obs_d">Pure black, for AMOLED screens.</string>
+</resources>

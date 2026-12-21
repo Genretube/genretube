@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-pv="following">
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -370,6 +370,7 @@ main{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 h1,h2,h3{text-wrap:balance}.mchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -17px 0;padding:0 17px}.mchips::-webkit-scrollbar{display:none}.mchips .n{color:var(--mute);margin-left:2px}.mmore{width:100%;margin-top:10px}@media (min-width:1024px){.mchips{margin-inline:0;padding:0;flex-wrap:wrap}}/* readable meta */.mt,.sh .t p,.msec>p,.mrow .p,.end span{font-size:12px}.mt{line-height:16px}</style>
 <script src="warm.js" defer></script>
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="vui.css"><script src="vui.js" defer></script>
 </head>
 <body>
 <script src="shell.js"></script>
@@ -756,5 +757,6 @@ window.gtFeedLive=function(only){
 };
 gtFeedLive();
 </script>
+<script src="liquid.js" defer></script>
 </body>
 </html>

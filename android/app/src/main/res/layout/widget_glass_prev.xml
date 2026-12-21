@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass in the widget picker: on its own over the picker's light sheet it would be invisible, so it sits on a wallpaper -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"
+        android:src="@drawable/wg_sample_wall" android:importantForAccessibility="no"/>
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/wg_glass_bg" android:orientation="vertical" android:padding="14dp">
+    <ImageView android:id="@+id/w_cover" android:layout_width="62dp" android:layout_height="62dp"
+        android:src="@drawable/wg_sample_cover" android:scaleType="centerCrop" android:importantForAccessibility="no"/>
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:text="Your song" android:textColor="#FFFFFFFF" android:textSize="14sp"
+        android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"
+        android:shadowColor="#40000000" android:shadowRadius="4" android:shadowDy="1"/>
+    <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="genretube Music" android:textColor="#CCFFFFFF" android:textSize="12sp" android:fontFamily="sans-serif"
+        android:maxLines="1" android:ellipsize="end" android:shadowColor="#40000000" android:shadowRadius="4" android:shadowDy="1"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="4dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <ImageView android:id="@+id/w_prev" android:layout_width="32dp" android:layout_height="32dp" android:padding="5dp"
+            android:layout_marginStart="-5dp" android:src="@drawable/wg_ic_prev" android:contentDescription="Previous"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <ImageView android:id="@+id/w_play_i" android:layout_width="32dp" android:layout_height="32dp" android:padding="5dp"
+            android:src="@drawable/wg_ic_pause" android:contentDescription="Play or pause"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <ImageView android:id="@+id/w_next" android:layout_width="32dp" android:layout_height="32dp" android:padding="5dp"
+            android:layout_marginEnd="-5dp" android:src="@drawable/wg_ic_next" android:contentDescription="Next"/>
+    </LinearLayout>
+</LinearLayout>
+</FrameLayout>

@@ -54,6 +54,8 @@ public class MainActivity extends Activity {
 
     WebView wv;
     FrameLayout root;
+    /** the running app, for the home-screen widgets' buttons (Widgets.Act) */
+    static volatile MainActivity live;
     View custom;
     WebChromeClient.CustomViewCallback customCb;
     ValueCallback<Uri[]> fileCb;
@@ -72,6 +74,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        live = this;
         initSession();
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -134,11 +137,13 @@ public class MainActivity extends Activity {
                 super.onPageStarted(v, url, icon);
                 // leaving the watch page: nothing plays any more, so the screen may sleep again
                 if (url == null || !url.contains("watch.html")) { getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); sessionState(false, false); PlaybackService.playing = false; PlaybackService.stop(MainActivity.this); }
+                Widgets.stopped(MainActivity.this);   // the Music page (re)loads or is left: its song stopped
             }
 
             @Override
             public void onPageFinished(WebView v, String url) {
                 pageReady = true;
+                if (wAct != null && url != null && url.contains("/music.html")) { v.evaluateJavascript(widgetJs(wAct), null); wAct = null; }
                 // a page opened while in picture-in-picture shows only its video, like the one before it
                 if (android.os.Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode())
                     v.evaluateJavascript("window.GT_PIPMODE&&GT_PIPMODE(true)", null);
@@ -234,11 +239,15 @@ public class MainActivity extends Activity {
         // read the big data files while the page starts
         for (String f : new String[]{"/catalog-data.js", "/gt-data.js", "/channel-meta.js", "/base-data.js", "/more-data.js", "/gt-verdicts.json"})
             pool.execute(() -> { try { file(f); } catch (IOException ignored) { } });
-        if (b != null) wv.restoreState(b);
+        // a widget opened the app: go straight to Music (a saved page would be the wrong one)
+        if (b != null && widgetIntent(getIntent()) == null) wv.restoreState(b);
         else wv.loadUrl(startUrl(getIntent()));
+        Widgets.appChanged(this);
     }
 
     String startUrl(Intent it) {
+        String wa = widgetIntent(it);
+        if (wa != null) { wAct = wa; return BASE + "music.html"; }
         String vid = sharedVideo(it);
         return vid != null ? BASE + "watch.html?v=" + vid : BASE + "home.html?intro=1";
     }
@@ -247,6 +256,7 @@ public class MainActivity extends Activity {
         if (it == null) return null;
         String t = Intent.ACTION_SEND.equals(it.getAction()) ? it.getStringExtra(Intent.EXTRA_TEXT) : it.getDataString();
         if (t == null) return null;
+        if (t.startsWith("vnd.youtube:")) { Matcher v = Pattern.compile("^vnd\\.youtube:(?://)?([\\w-]{11})").matcher(t); if (v.find()) return v.group(1); }
         Matcher m = YT.matcher(t);
         return m.find() ? m.group(1) : null;
     }
@@ -254,6 +264,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent it) {
         super.onNewIntent(it);
+        String wa = widgetIntent(it);
+        if (wa != null) { widgetAct(wa); return; }
         String vid = sharedVideo(it);
         if (vid != null) wv.loadUrl(BASE + "watch.html?v=" + vid);
     }
@@ -315,6 +327,36 @@ public class MainActivity extends Activity {
         }
         if (nativeFs || portraitHold) { if (orient.canDetectOrientation()) orient.enable(); }
         else orient.disable();
+    }
+
+    // ---------- home-screen widgets (Widgets.java): their buttons and taps ----------
+    /** what a widget asked for, waiting for music.html to finish loading */
+    volatile String wAct;
+
+    /** the widget's action in an Intent that opened us; not when Android re-sends an old Intent from Recents */
+    static String widgetIntent(Intent it) {
+        if (it == null || (it.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null;
+        String a = it.getStringExtra(Widgets.EXTRA);
+        if (a == null || !java.util.Arrays.asList(Widgets.ACTS).contains(a)) return null;
+        it.removeExtra(Widgets.EXTRA);
+        return a;
+    }
+
+    /** play, pause, next, previous or open Now Playing on the Music page; loads Music first if another page shows */
+    void widgetAct(String a) {
+        runOnUiThread(() -> {
+            if (wv == null) return;
+            String u = wv.getUrl();
+            if (u != null && u.contains("/music.html")) wv.evaluateJavascript(widgetJs(a), null);
+            else { wAct = "toggle".equals(a) ? "play" : a; wv.loadUrl(BASE + "music.html"); }
+        });
+    }
+
+    /** waits (up to 6 s) for the Music page to be ready, then does it. "open" opens the full Now Playing screen. */
+    static String widgetJs(String a) {
+        return "(function(a){var n=0;(function f(){var M=window.GT_MUSIC;if(!M||!document.body){if(++n<40)setTimeout(f,150);return}"
+            + "try{if(a==='open'){if(!document.body.classList.contains('npo')){M.act('open');setTimeout(function(){if(!document.body.classList.contains('npo')){var e=document.querySelector('[data-a=\"open\"]');e&&e.click()}},60)}}"
+            + "else if(window.GT_PIPACT)GT_PIPACT(a);else M.act(a)}catch(e){}})()})(" + JSONObject.quote(a) + ")";
     }
 
     // ---------- buttons in the picture-in-picture window: back 10 s, play or pause, forward 10 s ----------
@@ -512,6 +554,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (live == this) live = null;
+        Widgets.stopped(this);
+        Widgets.appChanged(this);
         for (android.content.BroadcastReceiver r : receivers) { try { unregisterReceiver(r); } catch (Exception e) { /* already gone */ } }
         receivers.clear();
         if (orient != null) orient.disable();
@@ -1110,6 +1155,71 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> startActivity(Intent.createChooser(i, "Share")));
         }
 
+        /** YouTube links: true when Android sends youtube.com / youtu.be links here (Android 12+ asks the person to turn this on) */
+        @JavascriptInterface
+        public boolean linksOn() {
+            if (android.os.Build.VERSION.SDK_INT < 31) return true;
+            try {
+                android.content.pm.verify.domain.DomainVerificationManager dm = getSystemService(android.content.pm.verify.domain.DomainVerificationManager.class);
+                android.content.pm.verify.domain.DomainVerificationUserState us = dm.getDomainVerificationUserState(getPackageName());
+                if (us == null || !us.isLinkHandlingAllowed()) return false;
+                Integer st = us.getHostToStateMap().get("www.youtube.com");
+                return st != null && st != android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_NONE;
+            } catch (Exception e) { return false; }
+        }
+
+        /** opens Android's "Open by default" page for this app, where YouTube links can be turned on */
+        @JavascriptInterface
+        public void openLinks() {
+            runOnUiThread(() -> {
+                Uri u = Uri.parse("package:" + getPackageName());
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 31) { startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, u)); return; }
+                } catch (Exception ignored) { }
+                try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, u)); } catch (Exception ignored) { }
+            });
+        }
+
+        /** a picture the page drew (lyric card, Replay story) to the share sheet; base64 PNG without a "data:" prefix */
+        @JavascriptInterface
+        public boolean shareImage(String base64Png, String text) {
+            try {
+                byte[] png = android.util.Base64.decode(base64Png, android.util.Base64.DEFAULT);
+                if (png.length < 8 || png[0] != (byte) 0x89 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return false;
+                File f = new File(ShareProvider.dir(MainActivity.this), "gt-share.png");
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(png); }
+                Uri u = ShareProvider.uri(f.getName());
+                Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+                i.setClipData(ClipData.newRawUri("", u));   // the preview in the share sheet, and the read grant
+                Intent ch = Intent.createChooser(i, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(ch));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        /** a short video the page recorded (a lyric card with the words lighting up): base64 MP4 or WebM, to the share sheet */
+        @JavascriptInterface
+        public boolean shareVideo(String base64, String mime, String text) {
+            try {
+                boolean mp4 = mime != null && mime.startsWith("video/mp4");
+                if (!mp4 && (mime == null || !mime.startsWith("video/webm"))) return false;
+                byte[] v = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                if (v.length < 16 || v.length > 40 * 1024 * 1024) return false;
+                File f = new File(ShareProvider.dir(MainActivity.this), mp4 ? "gt-share.mp4" : "gt-share.webm");
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(v); }
+                Uri u = ShareProvider.uri(f.getName());
+                Intent i = new Intent(Intent.ACTION_SEND).setType(mp4 ? "video/mp4" : "video/webm").putExtra(Intent.EXTRA_STREAM, u)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+                i.setClipData(ClipData.newRawUri("", u));
+                Intent ch = Intent.createChooser(i, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(ch));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
         @JavascriptInterface
         public String version() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
@@ -1143,6 +1253,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void nowPlaying(String t, String ch, String thumb) { MainActivity.this.nowPlaying(t, ch, thumb); }
 
+        // home-screen widgets: what plays (on song change, play/pause and queue change), the song's timed lyrics, and
+        // whether any widget is on the home screen at all (so the page can skip the work)
+        @JavascriptInterface
+        public void widget(String json) { Widgets.onPayload(MainActivity.this, json); }
+        @JavascriptInterface
+        public void widgetLyrics(String json) { Widgets.onLyrics(MainActivity.this, json); }
+        @JavascriptInterface
+        public boolean widgetsOn() { return Widgets.any(getApplicationContext()); }
+
         @JavascriptInterface
         public void progress(double at, double len, float speed, boolean isPlaying, boolean music) {
             if (PlaybackService.music != music) { PlaybackService.music = music; if (PlaybackService.inst != null) runOnUiThread(() -> PlaybackService.update(MainActivity.this)); }
@@ -1155,6 +1274,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> { try { if (m != null) m.setMetadata(mb.build()); } catch (Exception e) { } });
             }
             sessionState(isPlaying, isPlaying || hasVideo || PlaybackService.inst != null);
+            if (music) Widgets.onProgress(MainActivity.this, at, len, speed, isPlaying);
         }
 
         @JavascriptInterface
@@ -1185,7 +1305,7 @@ public class MainActivity extends Activity {
         // Returns where it went, or "" when it failed.
         @JavascriptInterface
         public String saveText(String name, String text) {
-            if (name == null || text == null || !name.matches("^[\\w.\\-]{1,64}\\.json$")) return "";
+            if (name == null || text == null || !name.matches("^[\\w.\\-]{1,64}\\.(json|gtb)$")) return "";
             try {
                 byte[] b = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 if (android.os.Build.VERSION.SDK_INT >= 29) {

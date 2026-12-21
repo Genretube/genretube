@@ -57,6 +57,7 @@ genres = [{'id': g['id'], 'n': g['name'], 'c': g['color'], 'cr': n_cr[g['id']], 
            'subs': [{'id': s['id'], 'n': s['name'], 'nv': n_s[g['id'] + '/' + s['id']], 'art': art_s.get(g['id'] + '/' + s['id'])} for s in subs_of(g)],
            'hs': [{'id': s['id'], 'n': s['name']} for s in g['subs']]} for g in cat['genres']]
 
+HARD = ('movies', 'kids', 'aidesc', 'ailabel', 'ainame', 'deny', 'web')   # never come back, whatever the filter
 def fails(c): return [r['text'] for r in (c.get('rules') or {}).values() if r['status'] == 'fail']
 def warns(c): return [r['text'] for r in (c.get('rules') or {}).values() if r['status'] == 'warn']
 allc = sorted(cat['channels'], key=lambda c: -(meta.get(c['id'], {}).get('subs') or 0))
@@ -64,7 +65,8 @@ nrej = sum(1 for c in allc if c['verdict'] == 'rejected')
 extra = [c for c in allc if c['verdict'] == 'passed' and warns(c)]
 slop = {'relaxed': sum(1 for c in allc if c['verdict'] == 'rejected' and len(fails(c)) >= 2), 'balanced': nrej, 'strict': nrej + len(extra),
         'exStrict': [[c['name'], warns(c)[0]] for c in extra[:4]],
-        'exBack': [[c['name'], fails(c)[0]] for c in allc if c['verdict'] == 'rejected' and len(fails(c)) == 1][:4]}
+        'exBack': [[c['name'], fails(c)[0]] for c in allc if c['verdict'] == 'rejected' and len(fails(c)) == 1
+                   and not any((c.get('rules') or {}).get(k, {}).get('status') == 'fail' for k in HARD)][:4]}
 out = {'slop': slop, 'built': cat['built'][:10], 'today': datetime.date.today().isoformat(), 'nch': len(cat['channels']), 'nrej': nrej,
        'nvid': len(cat['videos']), 'sources': cat['sources'], 'genres': genres, 'ch': chans, 'v': vids, 'fgen': [g['id'] for g in D2['fgenres']]}
 s = 'const PD=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'

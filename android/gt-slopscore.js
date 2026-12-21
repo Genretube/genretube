@@ -110,6 +110,7 @@
     if (m && +m[1] >= 2 && +m[1] * 2 >= +m[2]) out.push(['ailabel', t]);
     if (st(rules.aidesc) === 'fail') out.push(['aidesc', txt(rules.aidesc)]);
     if (st(rules.kids) === 'fail') out.push(['kids', txt(rules.kids)]);
+    if (st(rules.movies) === 'fail') out.push(['movies', txt(rules.movies)]);
     for (const k of ['web', 'deny']) if (st(rules[k]) === 'fail') out.push([k, txt(rules[k])]);
     return out;
   }

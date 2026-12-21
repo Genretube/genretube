@@ -852,7 +852,8 @@ const SETS=[
   {k:'cc',n:'Captions',ch:[['off','Off'],['on','On when available'],['tr','On, translated to English']]},
   {k:'auto',n:'Autoplay next video',d:'Only from your genres, never Shorts'},
   {k:'resume',n:'Resume where you left off'},
-  {k:'aisum',n:'YouTube’s AI summaries',d:'At the top of a video’s description, when YouTube wrote one'}]},
+  {k:'aisum',n:'YouTube’s AI summaries',d:'At the top of a video’s description, when YouTube wrote one'},
+  ...(window.GTNative&&GTNative.openLinks?[{k:'ytlinks',n:'Open YouTube links here',act:'ytlinks'}]:[])]},
  {id:'skip',n:'Skip segments',note:'Skips parts other viewers marked, using SponsorBlock.',rows:[
   {k:'sb_sponsor',n:'Sponsors',d:'Paid promotions read by the creator'},{k:'sb_selfpromo',n:'Self-promotion',d:'Merch, Patreon, their other channels'},{k:'sb_interaction',n:'“Like and subscribe” reminders'},{k:'sb_intro',n:'Intro animations'},{k:'sb_outro',n:'End cards and credits'},{k:'sbbar',n:'Show skipped parts on the progress bar'}]},
  {id:'slop',n:'Slop filter',x:'slop',rows:[{k:'dearrow',n:'Fix clickbait titles',d:'On the Watch page, shows the title DeArrow users rewrote'},{k:'why',n:'Show why a channel passed',d:'The check card on every creator page'}]},
@@ -872,6 +873,7 @@ const SETS=[
 const capOwn=()=>{const v=String(ST.set.shortsCap);return !['0','5','15','30','-1','undefined'].includes(v)};
 const chVal=r=>{if(r.k==='shortsCap'&&capOwn())return `${+ST.set.shortsCap} a day`;const o=r.ch.find(x=>x[0]===String(ST.set[r.k]));return o?o[1]:''};
 function stRow(r){
+  if(r.act==='ytlinks'){const on=!!(GTNative.linksOn&&GTNative.linksOn());return `<button class="lr ni" data-a="ytlinks"><span class="lr-t">${r.n}<small>${on?'YouTube links from other apps open in genretube':'Turn on in Android settings: Open by default, then add the YouTube links'}</small></span><span class="lr-v">${on?'On':'Off'}${I('chevR')}</span></button>`;}
   if(r.ch)return `<button class="lr ni" data-a="choose" data-id="${r.k}"><span class="lr-t">${r.n}${r.d?`<small>${r.d}</small>`:''}</span><span class="lr-v">${chVal(r)}${I('chevR')}</span></button>`;
   return `<button class="lr ni" role="switch" aria-checked="${!!ST.set[r.k]}" data-a="tog" data-id="${r.k}"><span class="lr-t">${r.n}${r.d?`<small>${r.d}</small>`:''}</span><span class="tg"></span></button>`;
 }
@@ -1092,6 +1094,7 @@ const A={
     .catch(()=>{U.add.res='none';if($('#addres'))$('#addres').innerHTML=addRes()})},
   addq(){closeSheet();say(`Queued “${U.add.q}” for the next catalog run`)},
   // settings
+  ytlinks(){GTNative.openLinks();const back=()=>{if(document.visibilityState!=='visible')return;removeEventListener('visibilitychange',back);route();};addEventListener('visibilitychange',back);},
   choose(el,k){const r=SETS.flatMap(g=>g.rows||[]).find(r=>r.k===k);openSheet(`<div class="shd"><div class="t"><h3>${r.n}</h3></div></div><div class="sg">${r.ch.map(([v,t,s])=>`<button class="it" role="radio" aria-checked="${k==='shortsCap'&&v==='custom'?capOwn():String(ST.set[k])===v}" data-a="pick" data-id="${k}|${v}"><span class="tx">${t}${s?`<small>${s}</small>`:''}</span><span class="rd"></span></button>`).join('')}</div>`,el)},
   capset(){const i=document.getElementById('capn'),n=Math.round(+(i&&i.value));if(!(n>=1&&n<=500)){i&&i.focus();return say('Pick a number from 1 to 500');}ST.set.shortsCap=String(n);save();closeSheet();re();},
   pick(el,x){const[k,v]=x.split('|');if(k==='shortsCap'&&v==='custom'){closeSheet();setTimeout(()=>{openSheet(`<div class="shd"><div class="t"><h3>Shorts a day</h3><p>Any number from 1 to 500. Counted on this phone, starts again at midnight.</p></div></div><div style="padding:4px 20px 8px"><input id="capn" type="number" inputmode="numeric" min="1" max="500" value="${capOwn()?+ST.set.shortsCap:''}" placeholder="e.g. 10" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--line,#333);background:var(--card,#1c1c1c);color:inherit"></div><div class="sft"><button class="btn" data-a="close">Cancel</button><button class="btn w" data-a="capset">Save</button></div>`,null,'dlg');const i=document.getElementById('capn');if(i){i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter')A.capset()})}},60);return;}ST.set[k]=v;save();closeSheet();if(k==='uiscale'&&window.GTNative&&GTNative.setUiScale){GTNative.setUiScale(+v);location.reload();return;}re();},

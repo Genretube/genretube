@@ -6,10 +6,11 @@
     const { http, cached } = D;
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
     const GL = (() => { try { return (Intl.DateTimeFormat().resolvedOptions().locale.split('-')[1] || 'IN').toUpperCase(); } catch (e) { return 'IN'; } })();
-    async function ytm(ep, body) {
-      const b = Object.assign({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20251201.01.00', hl: 'en', gl: GL } } }, body);
-      const r = await http('POST', `https://music.youtube.com/youtubei/v1/${ep}?prettyPrint=false`,
-        { 'Content-Type': 'application/json', 'User-Agent': UA, Origin: 'https://music.youtube.com', Referer: 'https://music.youtube.com/' }, b);
+    async function ytm(ep, body, gl, auth) {
+      const b = Object.assign({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20251201.01.00', hl: 'en', gl: gl || GL } } }, body);
+      const hd = { 'Content-Type': 'application/json', 'User-Agent': UA, Origin: 'https://music.youtube.com', Referer: 'https://music.youtube.com/' };
+      if (auth) hd['X-GT-Auth'] = '1';   // the app adds the sign-in (MainActivity.ytAuth); this code never sees it
+      const r = await http('POST', `https://music.youtube.com/youtubei/v1/${ep}?prettyPrint=false`, hd, b);
       if (!r.status || r.status >= 400) throw new Error('YouTube Music said ' + r.status);
       return JSON.parse(r.text);
     }
@@ -58,6 +59,7 @@
       const nav = v.navigationEndpoint || {};
       const o = { t: txt(cols[0]), th: thumb(v.thumbnail) };
       o.id = g(v, 'playlistItemData', 'videoId') || g(cols[0], 'runs', 0, 'navigationEndpoint', 'watchEndpoint', 'videoId') || '';
+      const sv = g(v, 'playlistItemData', 'playlistSetVideoId'); if (sv) o.sv = sv;   // a song's place in a playlist (needed to take it out)
       const bid = g(nav, 'browseEndpoint', 'browseId');
       if (bid) { o.bid = bid; o.kind = KIND[ptype(nav)] || 'page'; }
       const mvt = find(v, 'musicVideoType'); if (o.id) o.kind = MVT[mvt] || 'song';
@@ -199,8 +201,8 @@
       const d = await ytm('music/get_search_suggestions', { input: q });
       return all(d, 'searchSuggestionRenderer').map(s => txt(s.suggestion)).filter(Boolean).slice(0, 8);
     }
-    async function album(bid) {
-      const d = await ytm('browse', { browseId: bid });
+    async function album(bid, auth) {
+      const d = await ytm('browse', { browseId: bid }, '', auth);
       const tc = g(d, 'contents', 'twoColumnBrowseResultsRenderer') || {};
       const h = find(tc.tabs, 'musicResponsiveHeaderRenderer') || find(d, 'musicDetailHeaderRenderer') || {};
       const o = { bid, t: txt(h.title), th: thumb(h.thumbnail), kind: /^VL/.test(bid) ? 'playlist' : 'album' };
@@ -375,6 +377,92 @@
       const p = await http('GET', u + (u.includes('?') ? '&' : '?') + 'ver=2&c=WEB_REMIX&cpn=' + cpn, { 'User-Agent': UA, 'X-GT-Auth': '1' });
       return { ok: p.status === 204 || p.status === 200, status: p.status };
     }
+
+    // ---------- charts: YouTube Music's own, for one country (ZZ: the whole world) ----------
+    // The songs are YouTube's "Top 100 Music Videos" list for the country, in order; the artists carry rank and movement.
+    const MOVE = { ARROW_DROP_UP: 'up', ARROW_DROP_DOWN: 'down', ARROW_CHART_UP: 'up', ARROW_CHART_DOWN: 'down', ARROW_CHART_NEUTRAL: 'same', ARROW_CHART_NEW: 'new' };
+    async function charts(cc) {
+      const gl = cc === 'ZZ' ? 'US' : cc;
+      const d = await ytm('browse', { browseId: 'FEmusic_charts', formData: { selectedValues: [cc] } }, gl);
+      const sl = g(d, 'contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents') || [];
+      const lists = [], artists = [];
+      for (const s of sl) {
+        const r = s.musicCarouselShelfRenderer; if (!r) continue;
+        const title = txt(g(r, 'header', 'musicCarouselShelfBasicHeaderRenderer', 'title'));
+        for (const it of r.contents || []) {
+          if (it.musicTwoRowItemRenderer) { const o = fromTwoRow(it.musicTwoRowItemRenderer); if (o.bid) lists.push({ t: o.t, bid: o.bid, th: o.th, shelf: title }); }
+          else if (it.musicResponsiveListItemRenderer) {
+            const v = it.musicResponsiveListItemRenderer, o = fromList(v), ci = g(v, 'customIndexColumn', 'musicCustomIndexColumnRenderer') || {};
+            const sub = txt(g(v, 'flexColumns', 1, 'musicResponsiveListItemFlexColumnRenderer', 'text'));
+            if (o.bid && /^UC/.test(o.bid)) artists.push({ bid: o.bid, t: o.t, th: o.th, plays: sub || o.plays || '', rank: +txt(ci.text) || artists.length + 1, move: MOVE[g(ci, 'icon', 'iconType')] || null, kind: 'artist' });
+          }
+        }
+      }
+      const top = lists.find(l => /^Top 100 Music Videos/i.test(l.t)) || lists.find(l => /Top/i.test(l.t)) || lists[0];
+      let songs = [];
+      if (top) { const A = await album(top.bid); songs = (A.tracks || []).slice(0, 100).map((x, i) => Object.assign(x, { rank: i + 1, move: null })); }
+      // YouTube gives songs no movement: this phone keeps last week's chart and compares (from the second week on)
+      try {
+        const K = 'gt.chartsnap.' + cc, wk = Math.floor((Date.now() / 864e5 + 3) / 7), S = JSON.parse(localStorage.getItem(K) || '{}'), now = {};
+        songs.forEach(x => { now[x.id] = x.rank; });
+        if (!S.cur || S.cur.wk !== wk) { if (S.cur) S.prev = S.cur; S.cur = { wk, r: now }; } else S.cur.r = now;
+        if (S.prev && songs.length) songs.forEach(x => { const p = S.prev.r[x.id]; x.move = p == null ? 'new' : p > x.rank ? 'up' : p < x.rank ? 'down' : 'same'; if (p != null) x.was = p; });
+        localStorage.setItem(K, JSON.stringify(S));
+      } catch (e) { /* no storage: no movement */ }
+      return { country: cc, list: top ? top.t : '', listId: top ? top.bid : '', songs, artists, lists };
+    }
+
+    // ---------- Spotify: a public playlist or album, read from its embed page (no Spotify account) ----------
+    async function spotify(u) {
+      const m = /(playlist|album)[/:]([A-Za-z0-9]{22})/.exec(u || '');
+      if (!m) throw new Error('That is not a Spotify playlist or album link');
+      const r = await http('GET', `https://open.spotify.com/embed/${m[1]}/${m[2]}`, { 'User-Agent': UA, 'Accept-Language': 'en' });
+      if (!r.status || r.status >= 400) throw new Error(r.status === 404 ? 'Spotify has no public ' + m[1] + ' at that link' : 'Spotify said ' + r.status);
+      const j = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(r.text);
+      if (!j) throw new Error('Spotify changed its page; this could not be read');
+      const e = g(JSON.parse(j[1]), 'props', 'pageProps', 'state', 'data', 'entity') || {};
+      const cover = ((g(e, 'coverArt', 'sources') || []).slice().sort((x, y) => (y.width || 0) - (x.width || 0))[0] || {}).url || '';
+      return { kind: m[1], id: m[2], name: e.name || e.title || 'Spotify ' + m[1], by: e.subtitle || (e.authors || []).map(a => a.name).join(', '), cover,
+        tracks: (e.trackList || []).map(t => ({ t: t.title, a: t.subtitle || '', d: Math.round((t.duration || 0) / 1000) })).filter(t => t.t) };
+    }
+
+    // ---------- your YouTube Music library (signed in): likes and playlists, both ways ----------
+    async function libPages(bid) {   // a signed-in list, every page of it
+      let d = await ytm('browse', { browseId: bid }, '', true), n = 0;
+      const out = [];
+      const sec = find(d, 'musicPlaylistShelfRenderer') || find(d, 'musicShelfRenderer') || find(d, 'gridRenderer') || {};
+      out.push(...items(sec.contents || sec.items));
+      let cont = find(sec.continuations, 'continuation') || g(find(sec.contents || sec.items, 'continuationCommand'), 'token');
+      while (cont && n++ < 40) {
+        d = await ytm('browse', { continuation: cont }, '', true);
+        const c = find(d, 'musicPlaylistShelfContinuation') || find(d, 'musicShelfContinuation') || find(d, 'gridContinuation') || {};
+        const add = items(c.contents || c.items || find(d, 'continuationItems'));
+        if (!add.length) break;
+        out.push(...add);
+        cont = find(c.continuations, 'continuation') || g(find(d, 'continuationCommand'), 'token');
+      }
+      return out;
+    }
+    async function yLikes() { return { tracks: (await libPages('VLLM')).filter(x => x.id) }; }
+    async function yPlaylists() {
+      const l = (await libPages('FEmusic_liked_playlists')).filter(x => x.bid && /^VL/.test(x.bid) && x.bid !== 'VLLM' && x.bid !== 'VLSE');
+      return { playlists: l.map(x => ({ bid: x.bid, t: x.t, th: x.th, count: x.count || '', by: (x.a || []).map(a => a.n).join(', ') })) };
+    }
+    async function yLike(vid, on) { await ytm(on ? 'like/like' : 'like/removelike', { target: { videoId: vid } }, '', true); return { ok: true }; }
+    async function yPlCreate(title, ids) {
+      const d = await ytm('playlist/create', { title, description: 'From genretube', privacyStatus: 'PRIVATE', videoIds: ids }, '', true);
+      return { id: d.playlistId || '' };
+    }
+    async function yPlAdd(pid, ids) {
+      const d = await ytm('browse/edit_playlist', { playlistId: pid.replace(/^VL/, ''), actions: ids.map(v => ({ action: 'ACTION_ADD_VIDEO', addedVideoId: v, dedupeOption: 'DEDUPE_OPTION_SKIP' })) }, '', true);
+      return { ok: d.status === 'STATUS_SUCCEEDED' };
+    }
+    async function yPlRemove(pid, items) {
+      const it = items.filter(x => x && x.id && x.sv);
+      if (!it.length) return { ok: true };
+      const d = await ytm('browse/edit_playlist', { playlistId: pid.replace(/^VL/, ''), actions: it.map(x => ({ action: 'ACTION_REMOVE_VIDEO', removedVideoId: x.id, setVideoId: x.sv })) }, '', true);
+      return { ok: d.status === 'STATUS_SUCCEEDED' };
+    }
     const H = 3600;
     async function route(path, qs) {
       let m;
@@ -392,6 +480,17 @@
       if (path === '/api/m/video') return cached(['mvid', qs.get('t'), qs.get('a'), qs.get('c')], 24 * H, () => videoOf(qs.get('t') || '', qs.get('a') || '', +qs.get('d') || 0, /^UC[\w-]{22}$/.test(qs.get('c') || '') ? qs.get('c') : ''));
       if ((m = /^\/api\/m\/lyrics\/([\w-]{11})$/.exec(path))) return lyrics(m[1], qs.get('t') || '', qs.get('a') || '', qs.get('al') || '', +qs.get('d') || 0, qs.get('b') || '');
       if ((m = /^\/api\/m\/history\/([\w-]{11})$/.exec(path))) return history(m[1]);
+      if (path === '/api/m/charts') { const cc = /^[A-Z]{2}$/.test(qs.get('c') || '') ? qs.get('c') : 'ZZ'; return cached(['mcharts', cc, tag], 6 * H, () => charts(cc)); }
+      if (path === '/api/m/spotify') return spotify(qs.get('u') || '');
+      // Listen together: a sealed message to the room on ntfy.sh (it refuses posts carrying the app's Origin, so it goes from here)
+      if (path === '/api/m/ntfy') { const t = qs.get('t') || '', b = qs.get('b') || ''; if (!/^gtm-[a-z0-9]{24,48}$/.test(t) || !b || b.length > 3800) throw new Error('bad room message'); const r = await http('POST', 'https://ntfy.sh/' + t, { 'Content-Type': 'text/plain', Cache: 'no' }, b); return { ok: r.status === 200, status: r.status }; }
+      if (path === '/api/m/ylikes') return yLikes();
+      if (path === '/api/m/yplaylists') return yPlaylists();
+      if (path === '/api/m/yplaylist') return album(/^VL/.test(qs.get('b') || '') ? qs.get('b') : 'VL' + (qs.get('b') || ''), true);
+      if ((m = /^\/api\/m\/ylike\/([\w-]{11})$/.exec(path))) return yLike(m[1], qs.get('on') !== '0');
+      if (path === '/api/m/yplcreate') { const b = JSON.parse(qs.get('b') || '{}'); return yPlCreate(String(b.t || 'genretube playlist').slice(0, 150), (b.ids || []).slice(0, 5000)); }
+      if (path === '/api/m/yplrm') { const b = JSON.parse(qs.get('b') || '{}'); return yPlRemove(String(b.p || ''), (b.items || []).slice(0, 500)); }
+      if (path === '/api/m/ypladd') { const b = JSON.parse(qs.get('b') || '{}'); return yPlAdd(String(b.p || ''), (b.ids || []).slice(0, 500)); }
       if (path === '/api/m/lb') { const b = JSON.parse(qs.get('b') || '{}'); return b.check ? lbCheck(b.token) : listen(b.token, b.kind, b.tr); }
       throw Object.assign(new Error('unknown music endpoint'), { code: 404 });
     }
