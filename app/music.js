@@ -288,6 +288,13 @@
     if (at) { const seek = () => { try { au.currentTime = at; } catch (e) { /* not ready */ } }; au.addEventListener('loadedmetadata', seek, { once: true }); }
     if (go) au.play().catch(() => { /* needs a tap */ });
     paintTimes();
+    // still not playing after 9 s: the saved stream address may have stopped working (a new network), so ask once for
+    // a fresh one instead of waiting out every retry
+    if (go) setTimeout(() => {
+      if (tok !== loadTok || !buf || au.paused) return;
+      const t = au.currentTime || at || 0;
+      j('/api/play/' + tr.id + '?fresh=1').then(d2 => { if (tok !== loadTok || !buf) return; const a2 = pickAudio(d2); if (!a2) return; au.src = msrc(a2.url); if (t) au.addEventListener('loadedmetadata', () => { try { au.currentTime = t; } catch (e) { /* not ready */ } }, { once: true }); au.play().catch(() => { }); }).catch(() => { });
+    }, 9000);
   }
   au.addEventListener('playing', () => { buf = false; document.body.classList.remove('buf'); if (window.GTFX) GTFX.rise(); });
   au.addEventListener('waiting', () => { buf = true; });

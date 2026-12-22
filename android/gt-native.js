@@ -274,8 +274,20 @@
       return out;
     };
     if (fresh) { MEM.delete(JSON.stringify(['play', vid])); try { sessionStorage.removeItem('gtn:' + JSON.stringify(['play', vid])); } catch (e) { } }
-    return cached(['play', vid], 3 * 3600, run);
+    return cached(['play', vid], 20 * 60, run);
   }
+  // YouTube ties a video's stream addresses to the connection that asked for them: after a switch between Wi-Fi and
+  // mobile data the saved ones stop working (they were kept 3 hours, and a video saved before the switch, like one in
+  // Continue watching, loaded forever). So they're kept 20 minutes at most, and dropped when the network changes.
+  function dropStreams() {
+    for (const k of Array.from(MEM.keys())) if (k.startsWith('["play",')) MEM.delete(k);
+    try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.startsWith('gtn:["play",')) sessionStorage.removeItem(k); } } catch (e) { }
+  }
+  try {
+    const nc = navigator.connection; let nt = nc && nc.type;
+    if (nc && nc.addEventListener) nc.addEventListener('change', () => { if (nc.type !== nt) { nt = nc.type; dropStreams(); } });
+  } catch (e) { }
+  addEventListener('online', dropStreams);
 
   // ---------- downloads (DlService in the app): kept on the phone, played with no connection ----------
   // A video is saved as YouTube serves it, picture and sound in two files (up to 4K), with its captions, chapters and

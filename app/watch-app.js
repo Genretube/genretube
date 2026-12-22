@@ -938,6 +938,9 @@ function engineStart(){
   E.on('toast',t=>ptoast(t));
   E.on('error',err=>{PL.classList.remove('is-wait');const now=Date.now();if(now-ERR.at>60000)ERR.n=0;ERR.at=now;ERR.n++;ERR.msg=err&&err.message||'network problem';if(ERR.n>3){playFail();return;}ptoast('The video stopped: '+ERR.msg+'. Trying again…');const t=E.t;setTimeout(()=>fetch('/api/play/'+W.id+'?fresh=1').then(r=>r.json()).then(s=>{if(s.error)throw new Error(s.error);Object.assign(GT_SRC,s);E.src=GT_SRC;E.load(t);if(ST.playing)E.play();}).catch(e=>{ERR.msg=e&&e.message||ERR.msg;if(ERR.n>=3)playFail();}),700*ERR.n);});
   E.setRate(ST.rate);E.load(ST.t||0);mountVideo();
+  // nothing playing after 9 s: the saved stream addresses may have stopped working (a new network, or YouTube refused
+  // them), so ask once for fresh ones instead of waiting out every retry
+  setTimeout(()=>{if(everPlayed||!ST.playing||!E||GT_SRC.offline||GT_SRC.isLive)return;const t=E.t||ST.t||0;fetch('/api/play/'+W.id+'?fresh=1').then(r=>r.json()).then(s=>{if(s.error||everPlayed)return;Object.assign(GT_SRC,s);E.src=GT_SRC;E.load(t);if(ST.playing)E.play();}).catch(()=>{});},9000);
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:W.t,artist:W.ch,artwork:[{src:FRB,sizes:'480x360',type:'image/jpeg'}]});
     [['play',()=>setPlaying(true)],['pause',()=>setPlaying(false)],['seekbackward',()=>seekBy(-10)],['seekforward',()=>seekBy(10)],['nexttrack',()=>openVideo(nextId())]].forEach(([a,f])=>navigator.mediaSession.setActionHandler(a,f));}catch(e){}}
 }
