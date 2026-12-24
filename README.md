@@ -3,10 +3,10 @@
 <h1 align="center">genretube</h1>
 
 <p align="center"><b>Videos, music, podcasts. Without the slop.</b><br>
-A free, open-source YouTube and YouTube Music alternative for Android, with podcasts, live radio and audiobooks in the same app.<br>
+A free, open-source YouTube and YouTube Music alternative for Android and Windows, with podcasts, live radio and audiobooks in the same app.<br>
 Follow what you're into, not an algorithm.</p>
 
-<p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io/windows.html"><b>Download for Windows (beta)</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
 
 <p align="center">
 <img src="images/app-home.webp" width="200" alt="Home">&nbsp;
@@ -33,6 +33,7 @@ genretube is a different way into YouTube. Every creator is checked before they 
 - **Follow genres, not just people.** Pick History and you get the best of history on YouTube, including creators you've never heard of.
 - **Music too.** Tap the note at the top and genretube turns into a music app, with YouTube Music's songs, albums and artists and none of the re-uploads.
 - **Podcasts, radio and audiobooks.** They sit inside Music, with the same player, sleep timer and speed controls.
+- **On your laptop too.** genretube for Windows (beta) has what the phone app has, and pairs with your phone so your library and history stay the same on both.
 
 Less scrolling, more watching. It's built to give you your attention span back.
 
@@ -61,6 +62,8 @@ Every creator is checked before they show up. The check reads their recent uploa
 YouTube Music without the copies. Search, albums, artists, radio and a Now Playing screen that takes its colours from the album art. Slowed, 8D, AI covers and jukebox re-uploads are left out of search, albums and radio, and one line tells you how many were left out if you want to see them. Lyrics follow the song, with an English line under songs in other languages. Switch any song to its official video and back, right where you were. Your plays stay on your phone, or go to ListenBrainz or your YouTube Music history if you turn it on.
 
 Listen Now makes daily mixes from what you play, worked out on your phone. Save any mix to your library. Swipe a song right to play it next, or left to take it out of your playlist.
+
+Studio makes things from what you play: Your day, recipes, mixtapes, blends, song chains and a guessing game. Never play keeps an artist out for good, and songs known to be AI-made are left out.
 
 ### Podcasts, radio and audiobooks
 They sit inside Music, next to your songs. Podcasts come from YouTube Music: pick up where you stopped, or save an episode for later. Live radio has stations from any country, from the open Radio Browser directory. Audiobooks are public-domain books read by LibriVox volunteers, in English, Indian languages and more, and your place in each book is kept.
@@ -133,6 +136,12 @@ Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.
 
 genretube isn't on the Play Store, so Play Protect may show a warning the first time. New versions arrive inside the app: you get a note, tap it, and Android installs the update. If you use Obtainium, add `https://github.com/Genretube/genretube` and it picks up new releases too.
 
+### Windows (beta)
+
+1. Download genretube-setup from [genretube.github.io/windows.html](https://genretube.github.io/windows.html).
+2. Open it. It installs for you only, no admin needed.
+3. If Windows says it protected your PC, click **More info**, then **Run anyway**. Updates come from inside the app.
+
 If genretube is useful to you, a star on this repository helps other people find it.
 
 ## Source code
@@ -142,6 +151,7 @@ genretube is open source. Everything the app runs is in this repository:
 - `android/`: the Android app. A small Java shell around a WebView, plus the code that talks to YouTube and YouTube Music from the phone (`gt-native.js`, `gt-music.js`) and the slop check (`gt-judge.js`, `gt-slopscore.js`).
 - `app/`: the app's pages, scripts and styles.
 - `catalog/`: the tools that check creators and build the genres. Its [README](catalog/README.md) explains every slop rule.
+- `desktop/`: the Windows app (Electron), which runs the same pages and the same code that talks to YouTube.
 - `site/`: the website.
 - `gt-verdicts.json`: the list of checked creators the app refreshes once a day.
 
