@@ -51,8 +51,9 @@ window.GT_JUDGE = function (D) {
     try {
       const r = await http('GET', REMOTE + '?t=' + Math.floor(Date.now() / 36e5));
       if (r.status !== 200) return;
-      const o = JSON.parse(r.body);
-      if (applyRemote(o) && cache) await cache.put('/remote-verdicts', new Response(r.body, { headers: { 'Content-Type': 'application/json' } }));
+      const body = r.text != null ? r.text : r.body;   // the bridge answers {status, text}
+      const o = JSON.parse(body);
+      if (applyRemote(o) && cache) await cache.put('/remote-verdicts', new Response(body, { headers: { 'Content-Type': 'application/json' } }));
     } catch (e) { /* offline, or not published yet */ }
   }
   // the trained slop check (gt-slopmodel.js), worked out once per check result. It is one input to the slop points
@@ -509,10 +510,30 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   // YouTube's own "How this was made" label: 'Made with AI', 'Auto-dubbed', or '' for none
   const ailabel = vid => cached(['ail', vid], 30 * 86400, async () => {
     const d = JSON.stringify(await nextOf(vid));
-    if (!d.includes('howThisWasMadeSectionViewModel')) return '';
-    const hs = [...d.matchAll(/"bodyHeader":\{"content":"([^"]+)"/g)].map(m => m[1]);
-    return hs.includes('Made with AI') ? 'Made with AI' : (hs[0] || '');
+    const cid = (/"videoOwnerRenderer".{0,1500}?"browseId":"(UC[\w-]{22})"/.exec(d) || [])[1];
+    let l = '';
+    if (d.includes('howThisWasMadeSectionViewModel')) { const hs = [...d.matchAll(/"bodyHeader":\{"content":"([^"]+)"/g)].map(m => m[1]); l = hs.includes('Made with AI') ? 'Made with AI' : (hs[0] || ''); }
+    if (cid) noteAi(cid, vid, l);
+    return l;
   }).catch(() => null);
+  // YouTube's "Made with AI" labels seen on a channel's uploads anywhere in the app (its check, the Feed, genre pages,
+  // Up next): they count as the channel's sampled labels, so two labelled uploads reject it even when its own check
+  // sampled none (AI history farms passed the quick check that way: Eternal Rome, Drawn State, History Unwalled)
+  let AIS = null;
+  const aiSeen = () => { if (!AIS) { try { AIS = JSON.parse(localStorage.getItem('gtn:aich') || '{}') || {}; } catch (e) { AIS = {}; } } return AIS; };
+  function noteAi(cid, vid, label) {
+    const m = aiSeen(), o = m[cid] = m[cid] || {}, x = label === 'Made with AI' ? 1 : 0;
+    if (o[vid] === x) return; o[vid] = x;
+    try { localStorage.setItem('gtn:aich', JSON.stringify(AIS)); } catch (e) { }
+  }
+  // a check's own sample ("labels n of m") and what was seen since: the larger of each
+  function aiRule(cid, rule) {
+    const o = aiSeen()[cid]; if (!o) return rule;
+    const ks = Object.keys(o); if (!ks.length) return rule;
+    const t = rule ? (Array.isArray(rule) ? rule[1] : rule.text) || '' : '', m = /labels (\d+) of (\d+)/.exec(t);
+    const n = Math.max(m ? +m[1] : 0, ks.filter(k => o[k]).length), of = Math.max(m ? +m[2] : 0, ks.length, n);
+    return { status: n >= 2 || (n && of === 1) ? 'fail' : n ? 'warn' : 'ok', text: `YouTube labels ${n} of ${of} sampled uploads "Made with AI"` };
+  }
   async function topComments(vid) {
     try {
       const a = await comments(vid);
@@ -545,12 +566,17 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   const savePC = () => { try { localStorage.setItem('gtn:checks', JSON.stringify(PC)); } catch (e) { const ks = Object.keys(PC).sort((a, b) => PC[a].at - PC[b].at); for (const k of ks.slice(0, ks.length >> 1)) delete PC[k]; try { localStorage.setItem('gtn:checks', JSON.stringify(PC)); } catch (e2) { } } };
   function verdictOf(cid) {
     if (DENYR[cid] !== undefined) return { verdict: 'rejected', g: (V[cid] || {}).g, s: (V[cid] || {}).s, g_sure: false, why: 'On genretube’s hate and fake-news list' + (DENYR[cid] ? ': ' + DENYR[cid] : ''), denied: true };
-    if (V[cid]) return V[cid];
+    if (V[cid]) {
+      // a catalog channel: two uploads seen labelled "Made with AI" since the catalog was built still reject it
+      const a = aiSeen()[cid] && aiRule(cid, null), m = a && /labels (\d+) of (\d+)/.exec(a.text);
+      return m && +m[1] >= 2 && +m[1] * 2 >= +m[2] ? Object.assign({}, V[cid], { verdict: 'rejected', why: a.text, doubt: false }) : V[cid];   // the points' hard fact
+    }
     const c = phoneChecks()[cid];
     if (!c || !c.rules || !c.rules.evidence) return null;
     // re-weighed with today's points every time (checks stored by older versions too): rejected, passed, or passed
     // with doubt, which the Feed and Up next don't suggest to people who don't follow the channel
     const rules = Object.assign({}, c.rules);
+    const ar = aiRule(cid, rules.ailabel); if (ar) rules.ailabel = ar;
     if (!rules.trained) { const tj = trained(c.out); if (tj) rules.trained = { status: tj[0] ? 'warn' : 'ok', text: tj[2] }; }
     const sc = decideRules(rules, c.g);
     let verdict = sc.verdict, why = sc.verdict === 'rejected' || sc.doubt ? sc.why : '';
@@ -571,6 +597,9 @@ motivation behavior behaviour money markets banks economy writing writer grammar
       const c2 = { id: cid, name: ch.name, handle: ch.handle, desc: (ch.desc || '').slice(0, 600), videos };
       const longVids = videos.filter(v => (v.dur || 0) >= LONG).slice(0, 3);
       const longv = longVids.map(v => v.id);
+      // YouTube's AI label on three uploads, long ones first, then the newest others (Shorts): a channel of mostly Shorts
+      // was never sampled. A quick check asks for two (AI-made farms passed it with none asked)
+      const alv = longv.concat(videos.filter(v => !longv.includes(v.id)).map(v => v.id)).slice(0, quick ? 2 : 3);
       const getTr = v => v ? play(v.id).then(p => {
         const cap = (p.captions || []).find(x => /^en/i.test(x.lang)) || (p.captions || [])[0];
         return cap ? cuesC(v.id, cap.key).then(cs => ({ id: v.id, t: v.t || '', text: (cs || []).slice(0, 90).map(x => x[2]).join(' ') })) : null;
@@ -578,7 +607,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
       // quick: the channel page and its feed only (2 requests); full: also dislikes, DeArrow, AI labels, comments, transcripts
       const none = () => Promise.resolve([]);
       const [rss, rydL, daL, alL, cms, tr1, tr2] = await Promise.all([
-        rssFull(cid).catch(() => []), quick ? none() : Promise.all(longv.map(ryd)), quick ? none() : Promise.all(longv.map(dearrow)), quick ? none() : Promise.all(longv.map(ailabel)),
+        rssFull(cid).catch(() => []), quick ? none() : Promise.all(longv.map(ryd)), quick ? none() : Promise.all(longv.map(dearrow)), Promise.all(alv.map(ailabel)),
         quick ? none() : Promise.all(longv.slice(0, 2).map(topComments)), quick ? null : getTr(longVids[0]), quick ? null : getTr(longVids[1])]);
       Object.assign(c2, { rss, ryd: rydL, dearrow: daL, ailabel: alL, transcripts: [tr1, tr2].filter(Boolean) });
       const okc = cms.filter(Boolean);
@@ -589,6 +618,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
       const placed = sure ? placed0 : 'genre unclear';
       c2.g = gg;
       let [verdict, rules, score] = judge(c2, R.gmed[gg]);
+      { const ar = aiRule(cid, rules.ailabel); if (ar) rules.ailabel = [ar.status, ar.text]; }
       // what there is to go on, and where it belongs
       const longN = videos.filter(v => (v.dur || 0) >= LONG).length, subs = ch.subs;
       const nf = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
@@ -695,6 +725,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   const kwHit = (t, gg) => { const w = (String(t || '').toLowerCase().match(/[\w+%']+/g) || []).filter(x => !WEAK.has(x)).join(' '); return Object.keys(scoreText(w, gg)).length > 0; };
   async function homeGenre(o) {
     if (o.id in HG) return HG[o.id];
+    if (COACH.channel(o.name, (o.videos || []).map(v => v.t))) return (HG[o.id] = null);   // exam coaching joins no genre
     let res = null;
     if ((o.placed_by || '').startsWith('placed by words')) {
       const m = await model(), titles = (o.videos || []).map(v => v.t);
@@ -719,13 +750,39 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     await ready();
     const out = [];
     for (const [cid, c] of Object.entries(phoneChecks())) {
-      if ((V[cid] && V[cid].cat) || c.verdict !== 'passed') continue;
+      if ((V[cid] && V[cid].cat) || c.verdict !== 'passed' || (verdictOf(cid) || {}).verdict !== 'passed') continue;
       const gs = await homeGenre(c.out);
       if (!gs) continue;
       out.push({ id: cid, name: c.out.name, g: gs[0], s: gs[1], score: c.out.score, at: c.at / 1000, videos: (c.out.videos || []).filter(v => (v.dur || 0) >= LONG).slice(0, 30).map(v => Object.assign({}, v, { s: placeVideo(v.t, gs[0], gs[1]) })) });
     }
     return out;
   }
+
+  // exam coaching and school tuition (India's above all): entrance-exam batches, board-exam "one shots", syllabus lectures,
+  // and the course-selling coding schools. They are kept out of the genres (Raman, 23 Dec: they filled Computing and Learning);
+  // search still finds them. Catalog channels were picked by hand and are not judged by it. paths.js uses it too (window.GT_COACH).
+  const COACH = (() => {
+    // channels that are coaching by their name alone: the big coaching brands, exam names, a school class in the name
+    const NAME = /wallah|adda ?247|unacademy|vedantu|byju|\bpw\b|next ?toppers|selection ?way|testbook|exphub|eduport|xylem|rojgar|pariksha|simplilearn|edureka|intellipaat|great ?learning|apna ?college|code ?with ?harry|sheryians|geeks ?for ?geeks|gate ?smashers|knowledge ?gate|jenny'?s ?lectures|5 ?minutes ?engineering|easy ?engineering ?classes|ekeeda|last ?moment ?tuitions?|education ?4 ?u|sudhakar ?atchala|neso ?academy|study ?iq|drishti ?ias|vision ?ias|magnet ?brains|let'?s ?tute|doubtnut|toppr|meritnation|embibe|extramarks|careerwill|rankers ?gurukul|exampur|utkarsh ?classes|motion ?education|infinity ?learn|pathshala|gurukul|uplatz|upgrad|\b(ias|upsc|ssc|neet|jee|cbse|ncert|icse|hsc|csir|ugc ?net|rrb|ntpc|ibps|ctet|mpsc|bpsc|uppsc|rpsc|tnpsc|kpsc|appsc|tspsc)\b|\b(bihar|up|mp|rbse|jac|wb|cg|hp|maharashtra|state|cbse|icse) ?board\b|\bclass ?(6|7|8|9|10|11|12)(th)?\b|\b(9|10|11|12)th ?(class|std|science|commerce|board|&|and)/i;
+    const NAMEC = /\bGATE\b/;   // the engineering entrance exam, in capitals (not "gate" the word)
+    // a name that says teaching, which counts only with coaching titles: "Munil Sir", "Sonu Army Classes", "Pradeep Giri Academy"
+    const NAMEW = /\b(sir|ma'?am|classes|academy|institute|tutorials?|lectures?|coaching|tuitions?|study|edu|education|teacher|guru|career|carrier|exams?|toppers?)\b/i;
+    // a title that is exam or school coaching by itself
+    const STRONG = /\b(upsc|ias|ssc|cgl|chsl|neet|jee|aiims|mht[ -]?cet|cuet|ugc[ -]?net|csir|rrb|ntpc|ibps|sbi[ -]?po|ctet|tgt|pgt|ncert|cbse|icse|hsc|aktu|rgpv|sppu|mdcat|jamb|waec|gcse|igcse|pyqs?|bpsc|uppsc|mpsc|tnpsc|kpsc)\b|\bGATE\b|\bgate ?(20\d\d|cse|ece|exam|preparation)\b|\bclass ?(6|7|8|9|10|11|12)(th)?\b|\b(6|7|8|9|10|11|12)th ?(class|std|board|science|chemistry|physics|maths?|biology|commerce|english|hindi)\b|\b(9|10|11|12)th ?(&|and|\/) ?(9|10|11|12)th\b|\bboard ?exams?\b|\b(bihar|up|mp|rbse|jac|wb|maharashtra|state) ?board\b|previous ?year ?(questions|papers)/i;
+    // signs that count two at a time: "ONE SHOT 🔥", "Chapter 8 | Rapid Revision", "Full Course 2027 in Hindi"
+    const WEAK = [/\bone[ -]?shot\b/i, /\b(marathon|revision)\b/i, /\b(imp|important) ?(questions|topics|mcqs?)\b/i, /\bmcqs?\b/i, /\bobjective\b/i, /\bvvi\b/i,
+      /\b(chapter|ch)[ -]?\d+\b/i, /\b(lec(ture)?|l)[ -]?\d+(\.\d+)?\s*[:|-]/i, /\bcrash ?course\b/i, /\bfull ?course ?(20\d\d|in hindi)\b/i, /\broadmap ?(for )?20\d\d\b|\b20\d\d ?roadmap\b/i,
+      /\bsyllabus\b/i, /\b(placements?|job[ -]ready)\b/i, /\bin hindi\b|\bhindi (me|mein)\b/i, /[\u0900-\u097F]/, /\b(free (class|batch|lectures?)|batch)\b/i,
+      /\b(semester|sem[ -]?\d|b\.?tech|bca|mca|m\.?com|b\.?com|engineering (maths|mathematics|physics|chemistry))\b/i, /\b(sir|ma'?am)\b/i, /\b(kaise|sikhe|kya hai|samjhe)\b/i, /🔥|💀|⚡/u];
+    const weak = t => WEAK.filter(r => r.test(t)).length;
+    const title = t => { t = String(t || ''); return STRONG.test(t) || weak(t) >= 2; };
+    const name = n => NAME.test(n || '') || NAMEC.test(n || '');
+    // a channel: its name, or enough of its uploads (a quarter, and at least two); a teaching name needs only one
+    const channel = (n, titles) => { if (name(n)) return true; const l = (titles || []).filter(Boolean); if (!l.length) return false;
+      const k = l.filter(title).length; return (k >= 2 && k / l.length >= .25) || (k >= 1 && NAMEW.test(n || '') && k / l.length >= .15); };
+    return { title, name, channel, video: (t, ch) => title(t) || name(ch) || (NAMEW.test(ch || '') && weak(String(t || '')) >= 1) };
+  })();
+  window.GT_COACH = COACH;
 
   // ---------- live Home: fresh videos for a sub-genre, from all of YouTube (server genre_feed) ----------
   const AGO_S = { second: 1, minute: 60, hour: 3600, day: 86400, week: 604800, month: 2592000, year: 31536000 };
@@ -754,6 +811,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     for (const v of vids) {
       const cid = v.cid;
       let state;
+      if (!(V[cid] && V[cid].cat) && COACH.video(v.t, v.ch)) continue;   // exam coaching stays out of the genres
       if (V[cid] && V[cid].cat) {
         if (V[cid].verdict !== 'passed' || V[cid].g !== gg) continue;
         state = 'ok';
@@ -924,7 +982,29 @@ world war music food water energy video youtube internet`.split(/\s+/));
     return t.replace(/\s+/g, ' ').replace(/[?!.]+$/, '').trim();
   }
   const ws = q => wikiSearch(q, 'en').catch(() => []);
-  const sameSeq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  // a phrase that Wikipedia redirects to its short name: "extreme ultraviolet lithography" is "EUV lithography". Every word
+  // of the article is a word of the phrase or an acronym of a run of them (each word giving its first letter), and every
+  // word of the phrase is used: the article is the phrase itself, not something wider
+  const acro = (l, w) => { const go = (c, j) => { if (j === w.length) return c === l.length; if (c >= l.length || w[j][0] !== l[c]) return false;
+    let p = 1, k = c + 1; if (go(k, j + 1)) return true; while (k < l.length) { const i = w[j].indexOf(l[k], p); if (i < 0) break; p = i + 1; k++; if (go(k, j + 1)) return true; } return false; }; return go(0, 0); };
+  function abbr(phrase, title) {
+    const pw = twords(phrase).filter(w => !TSTOP.has(w)), tw = tkey(title).match(/[A-Za-z0-9]+/g) || [], used = pw.map(() => false);
+    if (pw.length < 2) return false;
+    let short = false;
+    for (const w of tw) {
+      const l = w.toLowerCase(); if (TSTOP.has(l)) continue;
+      const k = pw.findIndex((x, j) => !used[j] && stem(x) === stem(l));
+      if (k >= 0) { used[k] = true; continue; }
+      if (!/^[A-Z]{2,6}$/.test(w)) return false;
+      let hit = false;
+      for (let s = 0; s < pw.length && !hit; s++) for (let e = s + 2; e <= pw.length && !hit; e++)
+        if (!used.slice(s, e).some(Boolean) && acro(l, pw.slice(s, e))) { for (let j = s; j < e; j++) used[j] = true; hit = true; }
+      if (!hit) return false;
+      short = true;
+    }
+    return short && used.every(Boolean);
+  }
+  const sameSeq =(a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   async function buildTopics(vid, pl, cues) {
     const chapters = (pl.chapters || []).map(c => [c.start || 0, c.title || '']);
     const title = pl.title || '';
@@ -989,6 +1069,7 @@ world war music food water energy video youtube internet`.split(/\s+/));
           const last = stems(gname).pop(), ts = stems(tkey(r.title));
           if (last && last.length >= 4 && ts.includes(last)) hits.push([ts.length, 1, r.title]);
         }
+        else if (r.redir && abbr(gname, r.title)) hits.push([twords(gname).filter(w => !TSTOP.has(w)).length, 1, r.title]);
       }
       // the most specific article the heading names wins ("Björn Borg" over "Disaster"); other names in it count too
       hits.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]) || (a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0));
@@ -1068,7 +1149,7 @@ world war music food water energy video youtube internet`.split(/\s+/));
       const ph = askP.get(nm2), d = r.desc || '';
       if (gotP.has(ph) || MEDIA.test(d) || PASSING.test(d) || BROAD.has(twords(tkey(r.title)).join(' '))) continue;
       const ps = new Set(stems(ph));
-      if (!stems(tkey(r.title)).every(x => ps.has(x))) continue;
+      if (!stems(tkey(r.title)).every(x => ps.has(x)) && !(r.redir && abbr(ph, r.title))) continue;
       gotP.set(ph, r.title); gotD.set(ph, d);
     }
     for (const ph of [...gotP.keys()].sort((a, b) => (b.split(' ').length - a.split(' ').length) || (grams.get(b) - grams.get(a))).slice(0, 10)) {
@@ -1165,7 +1246,11 @@ world war music food water energy video youtube internet`.split(/\s+/));
     }
     for (const [k, v] of [...topics]) if (v.dup) topics.delete(k);
     if (!topics.has(main)) return { main: null, topics: [] };
-    const order = [topics.get(main)].concat([...topics.values()].filter(x => x.t !== main).sort((a, b) => (a.at ?? 9e9) - (b.at ?? 9e9))).slice(0, 16);
+    // which 16: the chapters' and the title's first, then the ones said most; shown in the order they come up. By time
+    // alone, a long video's later chapters ("How ASML Conquered The Chip World") lost to a bouncy ball said early
+    const rest = [...topics.values()].filter(x => x.t !== main)
+      .sort((a, b) => ((a.src === 'said') - (b.src === 'said')) || ((b.n || 0) - (a.n || 0)) || ((a.at ?? 9e9) - (b.at ?? 9e9))).slice(0, 15);
+    const order = [topics.get(main)].concat(rest.sort((a, b) => (a.at ?? 9e9) - (b.at ?? 9e9)));
     let sums = {};
     try { sums = await wikiSummaries(order.map(x => x.t), 'en'); } catch (e) { }
     const cards = await Promise.all(order.map(async x => {
@@ -1186,7 +1271,7 @@ world war music food water energy video youtube internet`.split(/\s+/));
   }
   const topicsBusy = {};
   async function topics(vid) {
-    try { const hit = await idb('kv', 'readonly', s => s.get('topics10:' + vid)); if (hit) return hit; } catch (e) { }
+    try { const hit = await idb('kv', 'readonly', s => s.get('topics11:' + vid)); if (hit) return hit; } catch (e) { }
     if (topicsBusy[vid]) return topicsBusy[vid];
     return (topicsBusy[vid] = (async () => {
       let pl = await play(vid);
@@ -1200,7 +1285,7 @@ world war music food water energy video youtube internet`.split(/\s+/));
         pl = Object.assign({}, pl, { title: en[0] || pl.title, chapters: ch.map((c, i) => Object.assign({}, c, { title: en[i + 1] || c.title })) });
       } catch (e) { /* the original words, as before */ }
       const res = await buildTopics(vid, pl, cs);
-      if (res.topics && res.topics.length) try { await idb('kv', 'readwrite', s => s.put(res, 'topics10:' + vid)); } catch (e) { }   // an empty answer (no transcript yet, a failed lookup) is asked again next time
+      if (res.topics && res.topics.length) try { await idb('kv', 'readwrite', s => s.put(res, 'topics11:' + vid)); } catch (e) { }   // an empty answer (no transcript yet, a failed lookup) is asked again next time
       return res;
     })().finally(() => delete topicsBusy[vid]));
   }

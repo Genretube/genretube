@@ -1,0 +1,74 @@
+/* genretube Music: Get started (music-start.js). Browse's genre tiles (.cat), round artist photos, the white pill. */
+.ms8{padding:0 18px;max-width:1040px;margin:0 auto}
+
+/* top bar: Back, the two steps, Skip */
+.ms-bar{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;margin:0 -18px;padding:env(safe-area-inset-top) 10px 0;background:var(--bg,#000)}
+.ms-bar>:last-child{justify-self:end}
+.ms-tx{height:40px;min-width:40px;padding:0 12px;border-radius:99px;font-size:15px;font-weight:600;color:var(--l1,#fff);display:grid;place-items:center}
+.ms-bk{padding:0;justify-self:start}
+.ms-bk svg{width:24px;height:24px}
+.ms-dots{display:flex;gap:6px}
+.ms-dots i{width:22px;height:4px;border-radius:2px;background:var(--hair2,rgba(255,255,255,.2))}
+.ms-dots i.on{background:var(--l1,#fff)}
+
+.ms-top{padding:12px 2px 22px}
+.ms-top h1{font-size:31px;line-height:1.02;font-weight:750;letter-spacing:-.035em;margin:0;color:var(--l1,#fff)}
+.ms-sub{font-size:15px;line-height:1.45;color:var(--l2,rgba(255,255,255,.62));margin:10px 0 0;max-width:36ch}
+.ms-none{margin:2px 2px 18px}
+.ms-h{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:30px 2px 14px;color:var(--l1,#fff)}
+#mssw>.ms-h:first-child{margin-top:8px}
+
+/* genre tiles: Browse's .cat; a picked one gets a white ring and a tick */
+.ms-cat{display:block;width:100%;text-align:left;color:#fff;transition:transform .2s,box-shadow .2s}
+.ms-cat b{z-index:1}
+.ms-ck{position:absolute;z-index:2;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#000;opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s}
+.ms-ck svg{width:15px;height:15px;stroke-width:2.8}
+.ms-cat .ms-ck{top:9px;left:9px}
+[aria-pressed=true]>.ms-ck,[aria-pressed=true] .ms-ck{opacity:1;transform:none}
+.ms-cat[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #fff}
+
+/* artist search */
+.ms-find{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:12px;background:var(--s2,#1a1a1c);color:var(--l2,rgba(255,255,255,.62));margin-bottom:6px;max-width:560px}
+.ms-find svg{width:19px;height:19px;flex:none}
+.ms-find input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--l1,#fff);font:inherit;font-size:15.5px}
+.ms-find input::placeholder{color:var(--l3,rgba(255,255,255,.45))}
+.ms-find input::-webkit-search-cancel-button{filter:invert(1);opacity:.5}
+#msres>.ms-faces{margin-top:20px}
+
+/* round photos: three across on a phone, more as the window widens */
+.ms-faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:22px 14px}
+.ms-face{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;color:var(--l1,#fff)}
+.ms-av{position:relative;width:100%;max-width:132px;aspect-ratio:1;border-radius:50%;background:var(--s2,#1a1a1c);transition:transform .2s,box-shadow .2s}
+.ms-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ms-av .ms-ck{right:4%;bottom:4%;width:26px;height:26px;box-shadow:0 0 0 3px var(--bg,#000)}
+.ms-face[aria-pressed=true] .ms-av{box-shadow:0 0 0 3px var(--bg,#000),0 0 0 5.5px #fff}
+.ms-face b{font-size:13.5px;line-height:1.25;font-weight:600;max-width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ms-bl{width:64%;height:12px;border-radius:6px}
+.ms-face:active .ms-av,.ms-cat:active{transform:scale(.96)}
+.ms-av img.fadein,.ms-cat img.fadein{animation:catin .5s var(--ease,ease)}
+
+/* the one button, fixed at the bottom */
+.ms-foot{position:sticky;bottom:0;z-index:6;display:flex;justify-content:center;margin:24px -18px 0;padding:30px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg,#000) 58%,transparent);pointer-events:none}
+.ms-go{pointer-events:auto;width:100%;max-width:420px;height:52px;justify-content:center;font-size:16px;padding:0 24px}
+
+/* Listen Now, while it is still empty */
+.ms-again{display:flex;align-items:center;justify-content:center;height:44px;margin:12px 18px 0;border-radius:99px;font-size:14.5px;font-weight:600;color:var(--l1,#fff);box-shadow:inset 0 0 0 1px var(--hair2,rgba(255,255,255,.2))}
+
+/* the tab bar, mini player and title bar stay out of the way while you pick */
+body:has(.ms8) :is(#tabs,#mini,#navbar){display:none!important}
+
+/* step 3: song rows, a column on a phone, two side by side on a wide window */
+.ms-songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 24px}
+.ms-song{position:relative;display:flex;align-items:center;gap:14px;min-width:0;height:66px;padding:0 2px;text-align:left;color:var(--l1,#fff)}
+.ms-cv{position:relative;width:52px;height:52px;flex:none;border-radius:8px;overflow:hidden;background:var(--s2,#1a1a1c);transition:box-shadow .2s}
+.ms-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.ms-st2{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ms-st2 b{font-size:15.5px;font-weight:600}
+.ms-st2 em{font-style:normal;font-size:13.5px;color:var(--l2,rgba(255,255,255,.62))}
+.ms-st2 .ms-bl{width:70%}
+.ms-song .ms-ck{position:static;flex:none;opacity:1;transform:none;background:none;box-shadow:inset 0 0 0 1.5px var(--hair2,rgba(255,255,255,.25))}
+.ms-song .ms-ck svg{opacity:0}
+.ms-song[aria-pressed=true] .ms-ck{background:#fff}
+.ms-song[aria-pressed=true] .ms-ck svg{opacity:1}
+.ms-song[aria-pressed=true] .ms-cv{box-shadow:0 0 0 2px #fff}
+.ms-song:active{opacity:.7}

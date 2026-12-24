@@ -48,7 +48,7 @@ const dOf=h=>h.at?Math.max(0,Math.floor((Date.now()-h.at)/864e5)):(h.d||0);
 const ghost=id=>({id,t:'Video no longer listed',c:mkCh({id:'UCghost',n:'Unknown channel'}),dur:0,views:0,pub:PD.today,s:''});
 const vget=id=>VID[id]||ghost(id);
 const KEY='gt.app.v1';
-const DEFSET={q:'auto',sp:'1',cc:'off',auto:1,resume:1,aisum:1,sb_sponsor:1,sb_selfpromo:1,sb_interaction:1,sb_intro:0,sb_outro:1,sbbar:1,slop:1,shide:1,shorts:1,dearrow:1,why:1,theme:'dark',thumbs:'orig',dens:'comf',uiscale:'1.06',views:1,dq:'720',wifi:1,shortsCap:'15',preview:'wifi',home:['cont','new','genres','subs','later','read'],homeOff:['later']};
+const DEFSET={q:'auto',sp:'1',cc:'off',auto:1,resume:1,aisum:1,sb_sponsor:1,sb_selfpromo:1,sb_interaction:1,sb_intro:0,sb_outro:1,sbbar:1,slop:1,shide:1,shorts:1,dearrow:1,why:1,theme:'dark',thumbs:'orig',dens:'comf',uiscale:'1.06',views:1,dq:'720',wifi:1,shortsCap:'15',preview:'wifi',dtap:'10',start:'home',loud:1,home:['cont','new','genres','subs','later','read'],homeOff:['later']};
 function seed(){
   const s={v:2,fol:[],lvl:{},gfol:[],sfol:[],mut:[],mutW:[],ni:[],rec:[],hist:[],hpause:0,later:[],fav:[],pls:[],dl:[],notes:[],vx:{},custom:[],set:Object.assign({},DEFSET)};
   try{importOld(s,JSON.parse(localStorage.getItem('genretube.v1')||'null'))}catch(e){}
@@ -74,7 +74,7 @@ function importOld(s,k){
 }
 let ST;try{ST=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!ST||ST.v!==2)ST=seed();
-ST.set=Object.assign({},DEFSET,ST.set);ST.vx=ST.vx||{};
+ST.set=Object.assign({},DEFSET,ST.set);if(ST.set.qm===undefined)ST.set.qm=String(ST.set.q);ST.vx=ST.vx||{};   // mobile data starts at the one quality there was before
 Object.values(ST.vx).forEach(o=>{try{mkV(o)}catch(e){}});
 ST.ych=ST.ych||{};Object.values(ST.ych).forEach(o=>{try{mkCh(o)}catch(e){}});   // channels brought from your YouTube subscriptions: name and picture, kept
 function fatSync(o){if(!o.fat){o.fat={};(o.fol||[]).forEach(c=>o.fat[c]=0)}(o.fol||[]).forEach(c=>{if(!(c in o.fat))o.fat[c]=Date.now()});Object.keys(o.fat).forEach(c=>{if(!o.fol.includes(c))delete o.fat[c]})}
@@ -157,6 +157,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOn)closeSheet()});
 const snack=$('#snack');let snT,snFn=null;
 // share a link: the system share sheet where there is one (the phone app has it), else copy
 function shareLink(title,url){if(navigator.share){navigator.share({title,url}).catch(()=>{});return;}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>say('Link copied'),()=>say(url));else say(url);}
+// copy text (the phone app copies through Android's own clipboard): the toast only once it is copied
+function cpText(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say(msg),()=>say('Couldn’t copy here'));else say('Couldn’t copy here');}
+// a note's time link: the video on YouTube from that moment
+const noteLink=n=>'https://youtu.be/'+n.vid+(n.t?'?t='+Math.floor(n.t):'');
 // downloads need the computer version (server.py saves the file); the phone app cannot download yet
 const CAN_DL=!window.GTNative||PDL;
 function say(msg,fn,label='Undo'){snack.querySelector('span').textContent=msg;const b=snack.querySelector('button');b.textContent=label;b.hidden=!fn;snFn=fn||null;snack.classList.add('on');clearTimeout(snT);snT=setTimeout(hideSnack,4200)}
@@ -333,7 +337,7 @@ function pgYou(){
   const yl=(h,ic,t,s,a)=>`${a?`<button class="yl" data-a="${a}" data-id="${h}">`:`<a class="yl" href="${h}">`}${I(ic)}<span>${t}${s?`<small>${s}</small>`:''}</span>${a?'</button>':'</a>'}`;
   return `<div class="yu-top"><span class="yu-av">${I('user')}</span><div class="t"><h1>You</h1><a class="yu-sub" href="#settings/data">Saved on this device${I('chevR')}</a></div></div>
   <div class="yu-chips">${wide()?`<button class="chip" data-a="linkdev">${I('phone')}Open on your phone</button>`:''}<button class="chip" data-a="hpause" aria-pressed="${!!ST.hpause}">${I('eyeoff')}${ST.hpause?'History paused':'Pause history'}</button><button class="chip" data-a="export">${I('dl')}Export my data</button></div>
-  <section class="yc-sh"><div class="yc-shh"><h2>History</h2><a class="btn ln sm" href="#history">View all</a></div>${hv.length?`<div class="yrl yrs">${hv.slice(0,12).map(mini).join('')}</div>`:'<p class="yc-empty yc-one">Nothing watched yet</p>'}</section>
+  <section class="yc-sh"><div class="yc-shh"><h2>History</h2><a class="btn ln sm" href="#history">View all${I('chevR')}</a></div>${hv.length?`<div class="yrl yrs">${hv.slice(0,12).map(mini).join('')}</div>`:'<p class="yc-empty yc-one">Nothing watched yet</p>'}</section>
   <section class="yc-sh"><div class="yc-shh"><h2>Playlists</h2><button class="btn ln sm ic" data-a="newpl" aria-label="New playlist">${I('plus')}</button></div>${pls.some(p=>p.v.length)?`<div class="yrl yrs">${pls.filter(p=>p.v.length).map(plc).join('')}</div>`:''}${pls.some(p=>!p.v.length)?`<nav class="yu-list yu-pl0">${pls.filter(p=>!p.v.length).map(p=>yl('#pl/'+p.id,'list',esc(p.n),'No videos yet')).join('')}</nav>`:''}</section>
   <nav class="yu-list">
     ${!CAN_DL?'':yl('#pl/dl','dl','Downloads',ST.dl.length?`${plural(ST.dl.length,'video')} · ${mb(dlmb)}`:'')}
@@ -518,8 +522,9 @@ const inSG=v=>{if(!SG)return true;if(!v||!v.c)return false;const c=v.c;
 const inSGc=c=>!SG||(c.unk?(!c.gg||c.gg===SG.g):(c.g===SG.g&&(!SG.s||c.s===SG.s))||inGx(c,SG.g,SG.s));
 const ytKey=q=>[q.toLowerCase(),U.sf.sort,U.sf.date,U.sf.len,SG?SG.g+'/'+SG.s:''].join('|');
 function ytParams(){const f=U.sf;return '&sort='+({new:'date',views:'views'}[f.sort]||'')+'&date='+(f.date==='any'?'':f.date)+'&len='+({mid:'long',long:'long'}[f.len]||'')}
-// a Short from YouTube's shelves: not from a channel that failed the check, not an ad, not a known slop title
-const shortBad=x=>{if(ST.mut.includes(x.cid)||ST.ni.includes(x.id))return 1;if(x.flag)return 1;if(x.check&&x.check.verdict==='rejected')return 1;const c=x.cid&&CID[x.cid];if(c&&!c.unk&&c.v==='r')return 1;return /(^|\s)#ad\b|#sponsored|\bsponsored\b|\bpaid partnership\b/i.test(x.t||'')||(x.bait||0)>=.6};
+// a Short from YouTube's shelves: not from a channel that failed the check or that the trained check rates 99% slop-like
+// (Shorts only; videos keep the Balanced rule), not an ad, not a known slop title
+const shortBad=x=>{if(ST.mut.includes(x.cid)||ST.ni.includes(x.id))return 1;if(x.flag)return 1;if(x.check&&(x.check.verdict==='rejected'||x.check.doubt))return 1;const c=x.cid&&CID[x.cid];if(c&&!c.unk&&c.v==='r')return 1;return /(^|\s)#ad\b|#sponsored|\bsponsored\b|\bpaid partnership\b/i.test(x.t||'')||(x.bait||0)>=.6};
 function ytLoad(o,q,c){
   // a page that hangs gives up after 12 s, so the next scroll can try again (a hung page stopped all loading)
   // after the first page, more results come from YouTube's Videos filter (V:): its pages hold about 20 videos, while
@@ -730,7 +735,7 @@ function filtSheet(){
 }
 
 /* ---------- genres ---------- */
-function tile(g){const f=ST.gfol.includes(g.id);return `<a class="gt-tile" href="#g/${g.id}" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="" loading="lazy">`:''}<span class="tx"><b>${g.n}</b><small>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos`:plural(g.subs.length,'sub-genre')}</small></span><button class="gt-add" data-a="gfol" data-id="${g.id}" aria-pressed="${f}" aria-label="${f?'Remove '+esc(g.n)+' from':'Add '+esc(g.n)+' to'} your genres">${I(f?'check':'plus')}</button></a>`}
+function tile(g){const f=ST.gfol.includes(g.id);return `<a class="gt-tile" href="#g/${g.id}" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="" loading="lazy">`:''}<span class="tx"><b>${gdot(g.id)}${g.n}</b><small>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos`:plural(g.subs.length,'sub-genre')}</small><small class="sb">${esc(g.subs.slice(0,3).map(s=>s.n).join(', '))}</small></span><button class="gt-add" data-a="gfol" data-id="${g.id}" aria-pressed="${f}" aria-label="${f?'Remove '+esc(g.n)+' from':'Add '+esc(g.n)+' to'} your genres">${I(f?'check':'plus')}</button></a>`}
 /* ---------- home ---------- */
 function homeTopics(){   // Wikipedia topics from the videos you watched most recently (built by the server, cached)
   const ids=ST.hist.filter(h=>h.p>=.25).slice(0,3).map(h=>h.id);LIVE.tp=LIVE.tp||{};
@@ -778,9 +783,10 @@ function pgHome(){
 function pgGenres(){
   const mine=PD.genres.filter(g=>ST.gfol.includes(g.id)),rest=PD.genres.filter(g=>!ST.gfol.includes(g.id));
   return `<div class="hd"><div class="t"><h1>Genres</h1><p>${nf(new Set(PD.v.map(a=>a[2])).size)} creators that passed the slop check · ${nf(PD.v.length)} videos</p></div><button class="btn" data-a="gedit">Edit</button></div>
+  ${sec('Your genres',mine.length?`${mine.length} of ${PD.genres.length}`:'',mine.length?`<div class="gt-grid gt-mine">${mine.map(tile).join('')}</div><p class="gt-tip">They fill your Home.</p>`:`<div class="emptyb"><b>Pick a few, they fill your Home.</b>Tap + on any genre below, or Edit.</div>`)}
   ${window.myGenresSec?myGenresSec():''}
-  ${sec('Your genres',mine.length?`${mine.length} of ${PD.genres.length} · they fill your Home`:'Pick a few, they fill your Home',mine.length?`<div class="gt-grid">${mine.map(tile).join('')}</div>`:`<div class="emptyb">Tap Edit to choose genres.</div>`)}
-  ${rest.length?sec('More to explore','',`<div class="gt-grid">${rest.map(tile).join('')}</div>`):''}`;
+  ${rest.length?sec('More to explore','',`<div class="gt-grid gt-rest">${rest.map(tile).join('')}</div>`):''}
+  <section class="end gt-end"><h3>That’s all ${PD.genres.length}.</h3><p>Missing one? Make your own from any creators.</p><div><button class="btn w" data-a="mynew">${I('plus')}New genre</button><button class="btn" data-a="gedit">${I('edit')}Edit</button></div></section>`;
 }
 function inGx(c,gid,sid){const x=(ST.cx||{})[c.id]||[];return sid?x.includes(gid+'/'+sid):x.some(k=>k===gid||k.startsWith(gid+'/'))}
 function gVids(gid,sid){return V.filter(v=>((v.c.g===gid&&(!sid||v.s===sid))||inGx(v.c,gid,sid))&&v.c.v==='p'&&okV(v))}
@@ -789,11 +795,12 @@ function pgGenre(gid){
   const f=ST.gfol.includes(gid);gfStart(gid);
   const cust=ST.custom.filter(x=>x.g===gid);
   const subsH=g.subs.map(s=>gSubSec(gid,s)).join('');
-  return `<section class="gn-hero" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="">`:''}<div class="gn-in"><a class="crumb" href="#genres">${I('chevL')}Genres</a><h1>${g.n}</h1><p>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos · `:''}${g.subs.length} sub-genres</p><a class="gn-q" href="#search" aria-label="Search in ${esc(g.n)}">${I('search')}<span>Search in ${esc(g.n)}</span></a><div class="acts"><a class="btn w gn-tv" href="watch.html?list=tv-${gid}">${I('play')}Genre TV</a>${f?`<button class="btn" data-a="gfol" data-id="${gid}">${I('check')}In your genres</button>`:`<button class="btn" data-a="gfol" data-id="${gid}">${I('plus')}Add to your genres</button>`}</div></div></section>
+  return `<section class="gn-hero" style="--gc:${g.c}">${g.art?`<img src="${img(g.art)}" alt="">`:''}<div class="gn-in"><a class="crumb" href="#genres">${I('chevL')}Genres</a><h1>${g.n}</h1><p>${g.nv?`${nf(g.cr)} creators · ${nf(g.nv)} videos · `:''}${g.subs.length} sub-genres</p><div class="acts"><a class="btn w gn-tv" href="watch.html?list=tv-${gid}">${I('play')}Genre TV</a><button class="btn gn-fol" data-a="gfol" data-id="${gid}" aria-pressed="${f}" aria-label="${f?'In your genres':'Add to your genres'}">${I(f?'check':'plus')}<span>${f?'In your genres':'Add to your genres'}</span></button></div><p class="gn-fl">${f?'In your genres. It fills your Home.':'Not in your genres yet. + adds it to your Home.'}</p><a class="gn-q" href="#search" aria-label="Search in ${esc(g.n)}">${I('search')}<span>Search in ${esc(g.n)}</span></a></div></section>
   ${gChips(gid)}
   ${gNewSec(gid)}
   ${gCrSec(gid)}
-  ${subsH}`;
+  ${subsH}
+  <section class="end gn-end"><h3>That’s ${g.n}.</h3><p>${g.subs.length} sub-genres${g.cr?` from ${nf(g.cr)} creators`:''}.</p><div><a class="btn w" href="watch.html?list=tv-${gid}">${I('play')}Genre TV</a><button class="btn" data-a="mysub" data-id="${gid}">${I('plus')}Sub-genre</button></div></section>`;
 }
 function pgSub(gid,sid){
   const g=G[gid];if(!g)return nope();
@@ -848,9 +855,13 @@ function addHTML(){
 
 /* ---------- settings ---------- */
 const CH3=['Relaxed','Balanced','Strict'];
+const QCH=[['auto','Auto','Best for your connection'],['1080','1080p'],['720','720p'],['480','480p'],['360','Data saver','360p, about 0.3 GB an hour']];
 const SETS=[
  {id:'playback',n:'Playback',rows:[
-  {k:'q',n:'Video quality',ch:[['auto','Auto','Best for your connection'],['1080','1080p'],['720','720p'],['480','480p'],['360','Data saver','360p, about 0.3 GB an hour']]},
+  {k:'q',n:'Quality on Wi-Fi',ch:QCH},
+  {k:'qm',n:'Quality on mobile data',d:'Changes from the next video',ch:QCH},
+  {k:'dtap',n:'Double-tap to skip',d:'Tap twice on the left or right of the video',ch:[['5','5 seconds'],['10','10 seconds'],['15','15 seconds'],['30','30 seconds']]},
+  {k:'loud',n:'Level volume',d:'Loud videos turned down and quiet ones up, using YouTube’s own loudness figure for each video'},
   {k:'sp',n:'Default speed',ch:[['0.75','0.75×'],['1','Normal'],['1.25','1.25×'],['1.5','1.5×'],['2','2×']]},
   {k:'cc',n:'Captions',ch:[['off','Off'],['on','On when available'],['tr','On, translated to English']]},
   {k:'auto',n:'Autoplay next video',d:'Only from your genres, never Shorts'},
@@ -865,6 +876,7 @@ const SETS=[
   {k:'shortsCap',n:'Shorts a day',d:'Counted on this phone, starts again at midnight',ch:[['0','Hide forever','No Shorts anywhere: Feed, search, channel pages'],['5','5 a day'],['15','15 a day','Recommended'],['30','30 a day'],['-1','No limit'],['custom','Your own number','Any number from 1 to 500']]},
   {k:'preview',n:'Muted previews in Feed',d:'The video you stop on plays without sound',ch:[['wifi','On Wi-Fi'],['on','Always','Also on mobile data'],['off','Off']]}]},
  {id:'look',n:'Appearance',rows:[
+  {k:'start',n:'Open the app on',d:'When genretube starts',ch:[['home','Home'],['feed','Feed'],['genres','Genres'],['following','Following'],['music','Music']]},
   {k:'theme',n:'Theme',ch:[['dark','Pure black','Saves battery on AMOLED screens'],['grey','Dark grey','Like YouTube’s dark theme']]},
   {k:'thumbs',n:'Thumbnails',ch:[['orig','Original'],['dearrow','DeArrow','Frames from the video, less clickbait']]},
   ...(window.GTNative&&GTNative.setUiScale?(ST.set.uiscale=String(Math.round(GTNative.uiScale()*100)/100),[{k:'uiscale',n:'Size',ch:[['1.06','Default','A little smaller than YouTube'],['1.15','Larger','Text and buttons at YouTube’s size'],['1','Smaller','More on screen']]}]):[]),
@@ -872,7 +884,7 @@ const SETS=[
  {id:'devices',n:'Devices',x:'dev'},
  {id:'downloads',n:'Downloads',x:'dl',rows:[{k:'dq',n:'Download quality',ch:[['2160','4K','About 7 GB an hour, where the video has it'],['1440','1440p','About 3.5 GB an hour'],['1080','1080p','About 1.4 GB an hour'],['720','720p','About 0.7 GB an hour'],['480','480p','About 0.4 GB an hour'],['audio','Audio only']]},{k:'wifi',n:'Download on Wi-Fi only'}]},
  {id:'data',n:'History and data',x:'data'},
- {id:'about',n:'About',x:'about'}];
+ {id:'about',n:'About',x:'about',rows:window.GTNative&&GTNative.setUpdNote?(ST.set.updnote=GTNative.updNote()?1:0,[{k:'updnote',n:'Tell me about updates',d:'A notification when a new version is out'}]):undefined}];
 const capOwn=()=>{const v=String(ST.set.shortsCap);return !['0','5','15','30','-1','undefined'].includes(v)};
 const chVal=r=>{if(r.k==='shortsCap'&&capOwn())return `${+ST.set.shortsCap} a day`;const o=r.ch.find(x=>x[0]===String(ST.set[r.k]));return o?o[1]:''};
 function stRow(r){
@@ -892,7 +904,7 @@ function stX(x){
   if(x==='yt'){const N=window.GTNative;if(!N||!N.signIn)return '';const on=N.signedIn&&N.signedIn();
     return `<div class="lst">${on?`<div class="lr ni"><span class="lr-t">YouTube account<small>Signed in. The Feed starts from your YouTube recommendations, slop-checked. The session stays on this phone.</small></span><button class="btn sm" data-a="ytout">Sign out</button></div>${(()=>{const j=sjGet(),done=j?Object.keys(j.res||{}).length:0;return `<div class="lr ni"><span class="lr-t">YouTube subscriptions<small>${!j?'Optional. Checked for slop in the background and sorted into genres; you choose what to follow.':j.state==='checking'?`Checking in the background: ${done} of ${j.ch.length}`:j.state==='ready'?'The report is ready':`Done: following ${j.followed||0}`}</small></span>${!j?'<button class="btn sm" data-a="ytsubs">Bring them</button>':j.state==='done'?'<button class="btn sm" data-a="subagain">Again</button>':'<a class="btn sm" href="#subs">See report</a>'}</div>`})()}`:`<div class="lr ni"><span class="lr-t">YouTube account<small>Optional. Sign in on Google’s own page and the Feed starts from your YouTube recommendations, minus the slop.</small></span><button class="btn sm w" data-a="ytin">Sign in</button></div>`}</div>`;}
   if(x==='home'){return `<p class="note" style="padding:0 4px 8px">Reorder Home’s shelves, hide the ones you don’t want and set how many picks it shows.</p><a class="btn w" href="home.html#edit-home">Edit Home</a>`;const h=ST.set.home;return `<p class="note" style="padding:0 4px 8px">Order and pick the rows on your Home.</p><div class="lst">${h.map((k,i)=>{const off=ST.set.homeOff.includes(k);return `<div class="hm-r${off?' off':''}"><span>${HOMES[k]}</span><button class="ib" data-a="hmv" data-id="${i}|-1" aria-label="Move up"${i?'':' disabled'}>${I('up')}</button><button class="ib" data-a="hmv" data-id="${i}|1" aria-label="Move down"${i<h.length-1?'':' disabled'}>${I('down')}</button><button class="tgb" role="switch" aria-checked="${!off}" data-a="hon" data-id="${k}" aria-label="Show ${HOMES[k]}"><span class="tg"></span></button></div>`}).join('')}</div>`}
-  if(x==='dev')return `<div class="lst"><div class="lr"><span class="lr-i">${I(wide()?'laptop':'phone')}</span><span class="lr-t">This device<small>${esc(location.host)}</small></span><span class="pill you">This one</span></div><button class="lr" data-a="linkdev"><span class="lr-i">${I('phone')}</span><span class="lr-t">Open on your phone<small>Same Wi-Fi, no account</small></span><span class="lr-v">${I('chevR')}</span></button></div>`;
+  if(x==='dev')return `<div class="lst"><div class="lr"><span class="lr-i">${I(wide()?'laptop':'phone')}</span><span class="lr-t">This device<small>${esc(location.host)}</small></span><span class="pill you">This one</span></div><button class="lr" data-a="linkdev"><span class="lr-i">${I('phone')}</span><span class="lr-t">Open on your phone<small>Same Wi-Fi, no account</small></span><span class="lr-v">${I('chevR')}</span></button>${window.GTSync?GTSync.row('video'):''}</div>`;
   if(x==='devOLD')return `<div class="lst">${ST.devs.map(d=>`<div class="lr"><span class="lr-i">${I(d.k)}</span><span class="lr-t">${esc(d.n)}<small>${esc(d.s)}</small></span>${d.me?'<span class="pill you">This one</span>':`<button class="btn sm" data-a="unlink" data-id="${d.id}">Unlink</button>`}</div>`).join('')}<button class="lr" data-a="linkdev"><span class="lr-i">${I('link')}</span><span class="lr-t">Link another device<small>Scan a code. No account, no password.</small></span><span class="lr-v">${I('chevR')}</span></button></div>`;
   if(x==='dl'){const used=ST.dl.reduce((a,d)=>a+d.mb,0);return `<div class="lst"><a class="lr ni" href="#pl/dl"><span class="lr-t">${plural(ST.dl.length,'download')} · ${mb(used)}<small>Plays with no connection</small></span><span class="lr-v">Manage${I('chevR')}</span></a></div>`}
   if(x==='data')return `<div class="lst">${stRow({k:'_hp',n:'Pause watch history',d:'New videos aren’t saved or used for suggestions'}).replace(`aria-checked="false" data-a="tog" data-id="_hp"`,`aria-checked="${!!ST.hpause}" data-a="hpause"`)}<button class="lr ni" data-a="hclear"><span class="lr-t">Clear watch history<small>${plural(ST.hist.length,'video')} on this device</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="recclr"><span class="lr-t">Clear search history<small>${plural(ST.rec.length,'recent search','')}</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="freset"><span class="lr-t">Reset Feed<small>Start it fresh, as if you’d never scrolled it</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="export"><span class="lr-t">Export your data<small>History, playlists, notes and follows as one file</small></span><span class="lr-v">${I('dl')}</span></button><button class="lr ni" data-a="import"><span class="lr-t">Import from a file<small>From another device’s export</small></span><span class="lr-v">${I('up')}</span></button></div><p class="note" style="padding:8px 4px 0">Everything stays in this browser. Nothing goes to a Google account.</p>`;
@@ -923,7 +935,7 @@ function pgSubs(){
 }
 function pgSettings(){
   const body=SETS.filter(g=>(CAN_DL||g.id!=='downloads')&&!(window.GT_PHONE&&g.id==='devices')).map(g=>`<section class="st-g" id="st-${g.id}"><h2>${g.n}</h2>${g.note?`<p class="note">${g.note}</p>`:''}${g.x?stX(g.x):''}${g.rows?`<div class="lst">${g.rows.map(stRow).join('')}</div>`:''}</section>`).join('');
-  return `<div class="hd">${back('#you')}<div class="t"><h1>Settings</h1><p>Saved on this device</p></div></div><div class="stw"><nav class="st-nav" aria-label="Settings sections">${SETS.filter(g=>(CAN_DL||g.id!=='downloads')&&!(window.GT_PHONE&&g.id==='devices')).map(g=>`<a href="#settings/${g.id}" data-st="${g.id}">${g.n}</a>`).join('')}</nav><div id="stb">${body}</div></div>`;
+  return `<div class="hd">${back('#you')}<div class="t"><a class="crumb st-cr" href="#you">${I('chevL')}You</a><h1>Settings</h1><p>Saved on this device</p></div></div><div class="stw"><nav class="st-nav" aria-label="Settings sections">${SETS.filter(g=>(CAN_DL||g.id!=='downloads')&&!(window.GT_PHONE&&g.id==='devices')).map(g=>`<a href="#settings/${g.id}" data-st="${g.id}">${g.n}</a>`).join('')}</nav><div id="stb">${body}</div></div>`;
 }
 function qrSVG(seed){let s=seed,r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;const N=25;let p='';
   const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
@@ -961,8 +973,9 @@ const resetU=p=>{U=Object.assign(U,{hchip:p==='home'?(U.hchip||'all'):'all',hmor
 function openWatch(id,t,list,order){const v=VID[id];if(v)remember(v);save();
   if(window.parent!==window&&typeof parent.openVideo==='function'){parent.openVideo(id);return}   // inside the Watch page's mini-player background
   location.href='watch.html?v='+id+(t?'&t='+Math.floor(t):'')+(list?'&list='+encodeURIComponent(list)+(order?'&order='+order:''):'')}
-// signed in: the page starts over (what it fetched before was fetched signed out), then offers the subscriptions
-window.GT_SIGNIN=window.GT_SIGNIN||(ok=>{try{sessionStorage.removeItem('gt.feed.s')}catch(e){}if(ok){try{sessionStorage.setItem('gt.justin','1')}catch(e){}location.reload();return}re();say('Not signed in')});
+// back from Google's page: what was fetched signed out is already dropped (GTSignIn, gt-native.js); the Settings row
+// changes in place, no reload, then the subscriptions are offered
+window.GT_SIGNIN=window.GT_SIGNIN||(ok=>{try{sessionStorage.removeItem('gt.feed.s')}catch(e){}re();if(ok)say('Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions');else say('Not signed in');return true});
 setTimeout(()=>{try{if(sessionStorage.getItem('gt.justin')){sessionStorage.removeItem('gt.justin');say('Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions')}}catch(e){}},600);
 const A={
   close(){closeSheet()},
@@ -995,7 +1008,7 @@ const A={
   plrm(el,x){const[id,i]=x.split('|');let back;if(id==='dl'){const d=ST.dl.splice(+i,1)[0];if(PDL)dlKill(d.id);else back=()=>ST.dl.splice(+i,0,d)}else{const l=plGet(id).v,v=l.splice(+i,1)[0];back=()=>l.splice(+i,0,v)}save();re();say('Removed',back?()=>{back();save();re()}:null)},
   plrmv(el,x){const[p,id]=x.split('|'),l=plGet(p).v,i=l.indexOf(id);l.splice(i,1);save();closeSheet();re();say('Removed from playlist',()=>{l.splice(i,0,id);save();re()})},
   plplay(el,id){const p=plGet(id);if(p.v[0])openWatch(p.v[0],0,id)},
-  plshuf(el,id){const p=plGet(id);if(p.v.length)openWatch(p.v[Math.floor(Math.random()*p.v.length)],0,id,'shuf')},
+  plshuf(el,id){const p=plGet(id);if(!p.v.length)return;try{sessionStorage.removeItem('gt.qo.'+id+'.shuf')}catch(e){}openWatch(p.v[Math.floor(Math.random()*p.v.length)],0,id,'shuf')},   // a new order each time, not the one Watch kept
   wlrules(){openSheet(wlSheet())},
   wldone(el,v){ST.set.wlDone=v;save();const n=wlPrune();resheet(wlSheet());re();if(n)say(`Removed ${plural(n,'finished video')}`)},
   wlch(el,cid){ST.wlch=ST.wlch||{};if(ST.wlch[cid])delete ST.wlch[cid];else ST.wlch[cid]=Date.now();save();resheet(wlSheet());re();if(ST.wlch[cid])say('New uploads will be added to Watch later')},
@@ -1051,13 +1064,14 @@ const A={
   freset(){confirmSheet('Reset Feed?','It forgets what you’ve scrolled past and the channels you asked to see less of. Follows, history and saved videos stay.','Reset',()=>{const K=['gt.feed.v1','gt.feed.rel'],old=K.map(k=>localStorage.getItem(k));try{K.forEach(k=>localStorage.removeItem(k));['gt.feed.s','gt.feed.ret','gt.shorts.list'].forEach(k=>sessionStorage.removeItem(k));}catch(e){}say('Feed reset',()=>{K.forEach((k,i)=>{if(old[i]!=null)try{(window.gtStore?gtStore.set:(a,b)=>localStorage.setItem(a,b))(k,old[i])}catch(e){}})})})},
   hclear(){confirmSheet('Clear watch history?',`${plural(ST.hist.length,'video')} on this device. Continue watching empties too.`,'Clear',()=>{const old=ST.hist;ST.hist=[];save();clearDerived();re();say('History cleared',()=>{ST.hist=old;save();re()})})},
   notemenu(el,id){openSheet(`<div class="sg"><button class="it" data-a="notecp" data-id="${id}">${I('copy')}<span class="tx">Copy quote</span></button><button class="it danger" data-a="notedel" data-id="${id}">${I('trash')}<span class="tx">Delete note</span></button></div>`,el)},
-  notecp(){closeSheet();say('Quote copied with its time link')},
+  notecp(el,id){const n=ST.notes.find(x=>x.id===id);closeSheet();if(n)cpText(`“${n.q}”\n${noteLink(n)}`,'Quote copied with its time link')},
   notedel(el,id){const i=ST.notes.findIndex(n=>n.id===id),n=ST.notes.splice(i,1)[0];save();closeSheet();re();say('Note deleted',()=>{ST.notes.splice(i,0,n);save();re()})},
-  notescopy(){say(`Copied ${plural(ST.notes.length,'note')} as text, with time links`)},
+  notescopy(){const by={};ST.notes.forEach(n=>(by[n.vid]=by[n.vid]||[]).push(n));
+    cpText(Object.entries(by).map(([vid,ns])=>{const v=vget(vid);return v.t+' · '+v.c.n+'\n'+ns.slice().sort((a,b)=>a.t-b.t).map(n=>`${clock(n.t)}  “${n.q}”${n.n?'\n  '+n.n:''}\n  ${noteLink(n)}`).join('\n')}).join('\n\n'),`Copied ${plural(ST.notes.length,'note')} as text, with time links`)},
   taste(el,k){openSheet(tasteSheet(k),el)},
   mwadd(){const i=$('#mw'),w=(i.value||'').trim().toLowerCase();if(!w)return i.focus();if(!ST.mutW.includes(w))ST.mutW.push(w);save();resheet(tasteSheet('words'));re();const n=$('#mw');if(n)n.focus()},
   mwrm(el,w){ST.mutW=ST.mutW.filter(x=>x!==w);save();resheet(tasteSheet('words'));re()},
-  linkdev(){const lan=!/^(localhost|127\.)/.test(location.hostname);openSheet(`<div class="shd"><div class="t"><h3>Open genretube on your phone</h3><p>${lan?`On your phone’s browser, on the same Wi-Fi, open <b>${esc(location.host)}</b>.`:'Start the server with <b>python server.py --lan</b>, then open this computer’s address with port 8765 on your phone, on the same Wi-Fi.'}</p></div></div><p class="note" style="padding:4px 20px 8px">Each device keeps its own history and playlists for now. Use Export on one and Import on the other to move them.</p><div class="sft"><button class="btn w" data-a="close">OK</button></div>`,null,'dlg')},
+  linkdev(){const lan=!/^(localhost|127\.)/.test(location.hostname);openSheet(`<div class="shd"><div class="t"><h3>Open genretube on your phone</h3><p>${lan?`On your phone’s browser, on the same Wi-Fi, open <b>${esc(location.host)}</b>.`:'Start the server with <b>python server.py --lan</b>, then open this computer’s address with port 8765 on your phone, on the same Wi-Fi.'}</p></div></div><p class="note" style="padding:4px 20px 8px">To keep history, playlists and follows the same on both, pair them in Settings › Devices › Phone and laptop.</p><div class="sft"><button class="btn w" data-a="close">OK</button></div>`,null,'dlg')},
   unlink(el,id){const i=ST.devs.findIndex(d=>d.id===id),d=ST.devs.splice(i,1)[0];save();re();say(`Unlinked ${d.n}`,()=>{ST.devs.splice(i,0,d);save();re()})},
   // search
   sgx(){setSG(null);re();const i=$('#sq');if(i&&!U.sq)i.focus()},
@@ -1103,7 +1117,7 @@ const A={
   choose(el,k){const r=SETS.flatMap(g=>g.rows||[]).find(r=>r.k===k);openSheet(`<div class="shd"><div class="t"><h3>${r.n}</h3></div></div><div class="sg">${r.ch.map(([v,t,s])=>`<button class="it" role="radio" aria-checked="${k==='shortsCap'&&v==='custom'?capOwn():String(ST.set[k])===v}" data-a="pick" data-id="${k}|${v}"><span class="tx">${t}${s?`<small>${s}</small>`:''}</span><span class="rd"></span></button>`).join('')}</div>`,el)},
   capset(){const i=document.getElementById('capn'),n=Math.round(+(i&&i.value));if(!(n>=1&&n<=500)){i&&i.focus();return say('Pick a number from 1 to 500');}ST.set.shortsCap=String(n);save();closeSheet();re();},
   pick(el,x){const[k,v]=x.split('|');if(k==='shortsCap'&&v==='custom'){closeSheet();setTimeout(()=>{openSheet(`<div class="shd"><div class="t"><h3>Shorts a day</h3><p>Any number from 1 to 500. Counted on this phone, starts again at midnight.</p></div></div><div style="padding:4px 20px 8px"><input id="capn" type="number" inputmode="numeric" min="1" max="500" value="${capOwn()?+ST.set.shortsCap:''}" placeholder="e.g. 10" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--line,#333);background:var(--card,#1c1c1c);color:inherit"></div><div class="sft"><button class="btn" data-a="close">Cancel</button><button class="btn w" data-a="capset">Save</button></div>`,null,'dlg');const i=document.getElementById('capn');if(i){i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter')A.capset()})}},60);return;}ST.set[k]=v;save();closeSheet();if(k==='uiscale'&&window.GTNative&&GTNative.setUiScale){GTNative.setUiScale(+v);location.reload();return;}re();},
-  tog(el,k){ST.set[k]=ST.set[k]?0:1;save();el.setAttribute('aria-checked',!!ST.set[k])},
+  tog(el,k){ST.set[k]=ST.set[k]?0:1;save();el.setAttribute('aria-checked',!!ST.set[k]);if(k==='updnote'&&window.GTNative&&GTNative.setUpdNote)GTNative.setUpdNote(!!ST.set[k])},
   slopset(el,i){setSlop(+i)},
   hmv(el,x){const[i,d]=x.split('|').map(Number),h=ST.set.home,j=i+d;if(j<0||j>=h.length)return;[h[i],h[j]]=[h[j],h[i]];save();re()},
   hon(el,k){tog(ST.set.homeOff,k);save();re()},
@@ -1197,7 +1211,7 @@ addEventListener('hashchange',()=>{const k=location.hash||'#you';if(stack.length
 wlPrune();stack.push(location.hash||'#you');route(true);setTimeout(wlAuto,3000);
 let W0=wide();addEventListener('resize',()=>{if(wide()!==W0){W0=wide();re()}});
 // settings: highlight the section in view (laptop)
-addEventListener('scroll',()=>{if(cur[0]!=='settings'||!wide())return;let on='';$$('.st-g').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.35)on=s.id.slice(3)});$$('.st-nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.st===on))},{passive:true});
+addEventListener('scroll',()=>{if(cur[0]!=='settings')return;let on='';$$('.st-g').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.35)on=s.id.slice(3)});if(!wide()&&!on){const f=$('.st-g');on=f?f.id.slice(3):''}$$('.st-nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.st===on));const n=$('.st-nav'),c=n&&!wide()&&$('.st-nav a[aria-current]');if(c&&c!==n._c){n._c=c;n.scrollTo({left:c.offsetLeft-n.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}},{passive:true});
 
 /* ---------- a channel's tabs: swipe the page sideways to the next tab (#47.14) ----------
    Home / Videos / Shorts / Live / Playlists / Posts switch with a sideways swipe on the content, not only a tap. The

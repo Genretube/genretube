@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Your YouTube subscriptions</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* ---------- your YouTube subscriptions, checked for slop and sorted into genres; you choose what to follow ---------- */
+.sbw{max-width:880px;margin:0 auto;padding:calc(var(--tb) + 20px) var(--pad) 0}
+.sbh h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.sbh p{font-size:13.5px;color:var(--fg3);margin-top:6px}
+.sbl{font-size:15px;color:var(--fg2);line-height:1.5;margin-top:22px;max-width:620px}
+.sbb{display:flex;gap:10px;margin-top:22px}
+.sbb a,.sbb button,.sbf button{height:42px;display:inline-flex;align-items:center;padding:0 22px;border-radius:99px;font-size:14.5px;font-weight:680}
+.sbb .w,.sbf .w{background:var(--fg);color:var(--bg,#000)}
+.sbb .w:hover,.sbf .w:hover{opacity:.9}
+.sbf .w:disabled{opacity:.35;cursor:default}
+.sbb .g,.sbf .g{color:var(--fg2)}
+.sbb .g:hover,.sbf .g:hover{background:var(--f1);color:var(--fg)}
+.bar{height:5px;border-radius:3px;background:var(--f2);overflow:hidden;margin-top:16px;max-width:620px}
+.bar i{display:block;height:100%;background:var(--fg);transition:width .4s var(--settle)}
+.sg{margin-top:34px}
+.sg h2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:760;letter-spacing:-.02em}
+.sg h2 .d{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
+.sg h2 .n{font-size:13.5px;font-weight:560;color:var(--fg3)}
+.sg h2 .sp{flex:1}
+.sg h2 button{height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:640;color:var(--fg2)}
+.sg h2 button:hover{background:var(--f1);color:var(--fg)}
+.sg>p{font-size:13px;color:var(--fg3);margin-top:4px}
+.sl{margin-top:8px}
+.sr{position:relative;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 0}
+.sr+.sr::before{content:"";position:absolute;left:54px;right:0;top:0;height:1px;background:var(--hair)}
+.sr .av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--f2);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--fg2)}
+.sr .t{flex:1;min-width:0}
+.sr .t b{display:block;font-size:14.5px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .t small{display:block;font-size:13px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .t small.bad{color:#ff6b6b}
+.gn{height:32px;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--hair);white-space:nowrap}
+.gn:hover{background:var(--f1);color:var(--fg)}
+.gn .d{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.gn svg{width:14px;height:14px;stroke-width:2.2}
+.tgb{display:flex;align-items:center;padding:6px 0 6px 6px}
+.tg{position:relative;width:44px;height:26px;border-radius:99px;background:var(--f2);box-shadow:inset 0 0 0 1px var(--hair);flex:none;transition:background .25s var(--ease)}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+[aria-checked=true] .tg{background:#30d158}
+[aria-checked=true] .tg::after{transform:translateX(18px)}
+.fol{font-size:12.5px;font-weight:600;color:var(--fg3);padding:0 4px;white-space:nowrap}
+.sbf{position:sticky;bottom:22px;display:flex;align-items:center;gap:8px;margin:28px 0 22px;padding:6px 6px 6px 22px;border-radius:99px;background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.3)}
+#menu .gcols{display:grid;grid-template-columns:1fr 1fr;column-gap:2px}
+.sbf p{font-size:13.5px;color:var(--fg2);font-weight:560;flex:1}
+</style>
+</head>
+<body data-page="subs" data-label="Your YouTube subscriptions">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* The report for your YouTube subscriptions, as on the phone (gt.js pgSubs). The engine reads them and checks each
+   channel for slop in the background (gt-native sjStart, kept in localStorage gt.subjob); here you choose what to follow.
+   Nothing is followed until you press Follow. */
+const IC = { down: 'M6 9l6 6 6-6' };
+const SJ = 'gt.subjob';
+const sjGet = () => { try { return JSON.parse(localStorage.getItem(SJ) || 'null'); } catch (e) { return null; } };
+const sjPut = j => { try { localStorage.setItem(SJ, JSON.stringify(j)); } catch (e) { } return j; };
+const isFol = cid => GS.isFollowing(cid);
+const catOf = (j, cid) => { if (j.cat && j.cat[cid]) return j.cat[cid]; const r = (j.res || {})[cid]; return r && r.sure && G[r.g] ? r.g : 'others'; };
+const onOf = (j, cid) => { if (j.sel && cid in j.sel) return j.sel[cid]; const r = (j.res || {})[cid]; return !!r && r.v !== 'rejected'; };
+const groups = j => { const m = new Map(); j.ch.forEach(c => { const g = catOf(j, c.id); if (!m.has(g)) m.set(g, []); m.get(g).push(c); });
+  return [...m.entries()].sort((a, b) => (a[0] === 'others') - (b[0] === 'others') || b[1].length - a[1].length); };
+const gname = g => g === 'others' ? 'Others' : G[g].name;
+const head = (t, p) => `<div class="sbh"><h1>${t}</h1><p>${p}</p></div>`;
+let T = 0;
+
+async function render() {
+  clearTimeout(T);
+  const j = sjGet(), v = $('#view');
+  if (!j) {
+    let s = null; try { s = await fetch('/api/signedin').then(r => r.json()); } catch (e) { s = null; }
+    const inn = s && s.signedIn;
+    v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', 'Optional')}<p class="sbl">genretube reads the channels you subscribe to, checks each for slop in the background and sorts them into genres. Nothing is followed until you choose here.</p>
+      <div class="sbb">${inn ? `<button class="w" data-bring>Bring them</button>` : s && s.can ? `<button class="w" data-signin>Sign in with Google</button>` : ''}<a class="g" href="settings.html">Settings</a></div></div>`;
+    return;
+  }
+  const N = j.ch.length, done = Object.keys(j.res || {}).length;
+  if (j.state === 'checking') {
+    T = setTimeout(render, 3000);
+    v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', N + ' channels')}<p class="sbl">Checking for slop: ${done} of ${N}. This runs in the background: use the app as usual and a note tells you when the report is ready.</p><div class="bar"><i style="width:${N ? Math.round(done / N * 100) : 0}%"></i></div></div>`;
+    return;
+  }
+  if (j.state === 'done') {
+    v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', N + ' channels')}<p class="sbl">Done. You follow ${j.followed || 0} of them now; their new videos come to Home and the Feed.</p><div class="sbb"><a class="w" href="following.html">See Following</a><button class="g" data-again>Check again</button></div></div>`;
+    return;
+  }
+  if (!j.seen) { j.seen = true; sjPut(j); }
+  const R = j.res || {}, rej = j.ch.filter(c => (R[c.id] || {}).v === 'rejected').length, fol = j.ch.filter(c => isFol(c.id)).length,
+    sel = j.ch.filter(c => onOf(j, c.id) && !isFol(c.id)).length;
+  const stat = c => { const r = R[c.id] || {}; if (isFol(c.id)) return ['You already follow it'];
+    if (r.v === 'rejected') return ['Likely slop' + (r.why ? ': ' + r.why : ''), 'bad']; if (r.v === 'thin') return ['Too new to judge'];
+    if (r.v === 'unchecked') return ['Couldn’t be checked yet']; return [r.cat ? 'Passed · in genretube’s catalog' : 'Passed the slop check']; };
+  const row = c => { const g = catOf(j, c.id), f = isFol(c.id), on = onOf(j, c.id), [s, cls] = stat(c);
+    return `<div class="sr">${c.av ? `<img class="av" src="${esc(c.av)}" alt="" loading="lazy">` : `<span class="av">${esc((c.name || '?')[0])}</span>`}
+      <span class="t"><b>${esc(c.name)}</b><small${cls ? ` class="${cls}"` : ''}>${esc(s)}</small></span>
+      <button class="gn" data-cat="${c.id}" aria-label="Genre: ${esc(gname(g))}"${g === 'others' ? '' : ` style="--c:${col(g)}"`}>${g === 'others' ? '' : '<i class="d"></i>'}${esc(gname(g))}${I(IC.down)}</button>
+      ${f ? `<span class="fol">Following</span>` : `<button class="tgb" role="switch" aria-checked="${on}" data-sel="${c.id}" aria-label="Follow ${esc(c.name)}"><span class="tg"></span></button>`}</div>`; };
+  v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', `${N} channels · ${N - rej} passed · ${rej} likely slop${fol ? ` · ${fol} you already follow` : ''}`)}
+    ${groups(j).map(([g, cs]) => `<section class="sg"><h2>${g === 'others' ? '' : `<i class="d" style="--c:${col(g)}"></i>`}${esc(gname(g))}<span class="n">${cs.length}</span><span class="sp"></span><button data-grp="${g}|1">All</button><button data-grp="${g}|0">None</button></h2>${g === 'others' ? '<p>genretube couldn’t tell their genre. Pick one for any of them.</p>' : ''}<div class="sl">${cs.map(row).join('')}</div></section>`).join('')}
+    <div class="sbf"><p>${sel === 1 ? '1 channel' : sel + ' channels'} picked</p><button class="g" data-no>Not now</button><button class="w" data-go${sel ? '' : ' disabled'}>Follow ${sel}</button></div></div>`;
+}
+
+function follow() {
+  const j = sjGet(); if (!j) return; let n = 0;
+  j.ch.forEach(c => { if (!onOf(j, c.id) || isFol(c.id)) return; const g = catOf(j, c.id);
+    GS.follow({ id: c.id, n: c.name, av: c.av, h: c.handle, g: g === 'others' ? '' : g }, true); n++; });
+  j.state = 'done'; j.seen = true; j.followed = n; sjPut(j);
+  render(); $('#main').scrollTop = 0; toast(`Following ${n} of your YouTube channels`);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const s = t.closest('[data-sel]');
+  if (s) { const j = sjGet(); if (!j) return; j.sel = j.sel || {}; j.sel[s.dataset.sel] = !onOf(j, s.dataset.sel); sjPut(j); render(); return; }
+  const gr = t.closest('[data-grp]');
+  if (gr) { const [g, on] = gr.dataset.grp.split('|'), j = sjGet(); if (!j) return; j.sel = j.sel || {};
+    (groups(j).find(x => x[0] === g) || [0, []])[1].forEach(c => { if (!isFol(c.id)) j.sel[c.id] = on === '1'; }); sjPut(j); render(); return; }
+  const ct = t.closest('[data-cat]');
+  if (ct) { e.stopPropagation(); const cid = ct.dataset.cat, j = sjGet(); if (!j) return; const cur = catOf(j, cid), r = ct.getBoundingClientRect();
+    const it = (id, n) => `<button data-a="${id}">${I(cur === id ? P.check : '')}${esc(n)}</button>`;
+    openMenu(`<div class="mh">Which genre does it belong to?</div><div class="gcols">${D.genres.map(g => it(g.id, g.name)).join('')}${it('others', 'Others')}</div>`,
+      r.left, r.bottom + 6, g => { const k = sjGet(); if (!k || !g) return; k.cat = k.cat || {}; k.cat[cid] = g; sjPut(k); render(); });
+    return; }
+  if (t.closest('[data-go]')) { follow(); return; }
+  if (t.closest('[data-no]')) { history.length > 1 ? history.back() : location.replace('home.html'); return; }
+  if (t.closest('[data-again]')) { localStorage.removeItem(SJ); bring(); return; }
+  if (t.closest('[data-bring]')) { bring(); return; }
+  if (t.closest('[data-signin]')) { fetch('/api/signin').catch(() => { }); return; }
+});
+function bring() {
+  toast('Reading your subscriptions…');
+  fetch('/api/ytsubs/start').then(r => r.json()).then(r => { if (!r || r.state === 'error') toast((r && r.msg) || 'Couldn’t read them. Check your connection and try again.'); render(); })
+    .catch(() => { toast('Couldn’t read them. Check your connection and try again.'); render(); });
+}
+// back from Google's sign-in: the app calls this instead of reloading the page
+window.GT_SIGNIN = ok => { if (ok) bring(); else render(); };
+render();
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

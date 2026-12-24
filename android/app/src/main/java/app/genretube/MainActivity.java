@@ -87,6 +87,22 @@ public class MainActivity extends Activity {
     // Android 12+ always shows a system splash: ours is plain black and leaves the moment the app draws. The opening
     // animation itself is the website's, played by the page (app/intro.js) so it runs as smoothly as it does there.
     volatile boolean pageReady = false;
+    volatile boolean updAsk = false;
+
+    // Android 13+: notifications need the person's yes. Asked once, a few seconds after the first start with the update
+    // notification on; saying no only stops the notification (the Update bar inside the app still shows).
+    void askNotifyOnce() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || !UpdateJob.on(this)) return;
+        android.content.SharedPreferences p = UpdateJob.prefs(this);
+        if (p.getBoolean("asked", false)) return;
+        wv.postDelayed(() -> askNotify(true), 6000);
+    }
+    void askNotify(boolean once) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || isFinishing()) return;
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        if (once) UpdateJob.prefs(this).edit().putBoolean("asked", true).apply();
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 77);
+    }
     void holdSplash() {
         if (android.os.Build.VERSION.SDK_INT < 31) return;
         getSplashScreen().setOnExitAnimationListener(v -> v.remove());
@@ -113,6 +129,10 @@ public class MainActivity extends Activity {
         root.addView(wv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
         holdSplash();
+        // opened from the "new version" notification: the page shows the Update bar (gt-native.js asks updAsked())
+        updAsk = getIntent() != null && getIntent().getBooleanExtra(UpdateJob.EXTRA, false);
+        UpdateJob.schedule(this);
+        askNotifyOnce();
         // Android 15 draws apps under the status and navigation bars: keep the pages clear of them (not in full screen)
         root.setOnApplyWindowInsetsListener((v, in) -> {
             if (custom != null || nativeFs) { v.setPadding(0, 0, 0, 0); return in; }
@@ -293,6 +313,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent it) {
         super.onNewIntent(it);
+        if (it != null && it.getBooleanExtra(UpdateJob.EXTRA, false)) { wv.evaluateJavascript("window.GT_UPDATE&&GT_UPDATE.check(true)", null); return; }
         String wa = widgetIntent(it);
         if (wa != null) { widgetAct(wa); return; }
         String vid = sharedVideo(it);
@@ -635,16 +656,18 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == REQ_SIGNIN) {
-            // signed in: every answer kept from before (fetched signed out) is dropped, then the page starts over
+            // signed in: every answer kept from before (fetched signed out) is dropped, then the pages hear it
             final boolean ok = SignInActivity.signedIn();
-            final String js = ok
+            // every page and frame open hears it (GTSignIn in gt-native.js), signed in or not (Back tapped too early),
+            // and each updates its own sign-in row in place; what follows is only for a page without GTSignIn
+            final String js = "if(window.GTSignIn)GTSignIn.all(" + ok + ");else " + (ok
                 // with the mini player on, the page you signed in from (Settings) lives in a frame behind the video: only that
                 // frame starts over, so the video keeps playing small instead of reloading full size
                 ? "(()=>{try{Object.keys(sessionStorage).filter(k=>k.startsWith('gtn:')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}"
                   + "const fr=[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentWindow}catch(e){return null}}).filter(w=>{try{return w&&w.location.origin===location.origin}catch(e){return false}});"
                   + "const w=fr.find(x=>x.GT_SIGNIN)||(window.GT_SIGNIN?window:null);"
                   + "if(w)w.GT_SIGNIN(true);else if(fr.length)fr.forEach(x=>x.location.reload());else location.reload()})()"
-                : "(()=>{const fr=[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentWindow}catch(e){return null}});const w=fr.find(x=>{try{return x&&x.GT_SIGNIN}catch(e){return false}})||window;w.GT_SIGNIN&&w.GT_SIGNIN(false)})()";
+                : "(()=>{const fr=[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentWindow}catch(e){return null}});const w=fr.find(x=>{try{return x&&x.GT_SIGNIN}catch(e){return false}})||window;w.GT_SIGNIN&&w.GT_SIGNIN(false)})()");
             wv.evaluateJavascript(js, null);
             return;
         }
@@ -1359,6 +1382,19 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void update(String url) { DL.execute(() -> installFrom(url)); }
+
+        // the "new version" notification: opened from it (asked once per start), and its switch in Settings
+        @JavascriptInterface
+        public boolean updAsked() { boolean a = updAsk; updAsk = false; return a; }
+
+        @JavascriptInterface
+        public boolean updNote() { return UpdateJob.on(MainActivity.this); }
+
+        @JavascriptInterface
+        public void setUpdNote(boolean on) {
+            UpdateJob.set(MainActivity.this, on);
+            if (on) runOnUiThread(() -> askNotify(false));
+        }
 
         @JavascriptInterface
         public void media(boolean isPlaying, boolean video, int w, int h, boolean auto) {

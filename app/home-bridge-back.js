@@ -11,6 +11,10 @@
   const KH = new Set(S.p.hist.map(h => h[0])), KP = new Set(Object.keys(S.p.prog));
   // the playlists Home started with: one of these gone from Home was deleted here, so it goes from the library too
   const KL = new Set(Object.keys(S.p.lists || {}));
+  // channels outside the catalog muted here (by name): their ids, so an unmute here reaches the library too
+  const MV = new Set();
+  // the queue as Home last wrote it: one of these gone from the library was played on Watch
+  const KQ = new Set(S.p.queue || []);
   function back() {
     let st = null; try { st = JSON.parse(localStorage.getItem(GTKEY) || 'null'); } catch (e) { return; }
     if (!st || st.v !== 2) st = { v: 2, fol: [], lvl: {}, gfol: [], sfol: [], mut: [], mutW: [], ni: [], rec: [], hist: [], hpause: 0, later: [], fav: [], pls: [], dl: [], notes: [], vx: {}, custom: [], set: {} };
@@ -23,8 +27,10 @@
     const inHist = new Set(S.p.hist.map(h => h[0]));
     st.hist = (st.hist || []).filter(h => inHist.has(h.id) || !KH.has(h.id));
     st.hist.forEach(h => { if (h.p && KP.has(h.id) && !(h.id in S.p.prog)) { h.p = 0; h.t = 0; } });
-    const mut = S.p.mutedCh.map(idOf).filter(Boolean);
-    st.mut = [...new Set([...(st.mut || []).filter(c => !known.has(c) || mut.includes(c)), ...mut])];
+    // a channel outside the catalog (a live video on Home) is muted by its id too, taken from one of its videos, so Watch hides it
+    const vcid = n => { const v = V.find(x => x.ch === n && /^UC[\w-]{22}$/.test(x.cid || '')); if (v) MV.add(v.cid); return v && v.cid; };
+    const mut = S.p.mutedCh.map(n => idOf(n) || vcid(n)).filter(Boolean);
+    st.mut = [...new Set([...(st.mut || []).filter(c => !(known.has(c) || MV.has(c)) || mut.includes(c)), ...mut])];
     // a channel outside the catalog has no id here: keep its mute by name, or it comes back on the next load
     st.mutN = [...new Set(S.p.mutedCh.filter(n => !idOf(n)))];
     // playlists made, renamed, filled or deleted on Home (they were rebuilt from the library on every load and lost)
@@ -35,6 +41,13 @@
     st.pls = pls; KL.clear(); Object.keys(L).forEach(k => KL.add(k));
     st.ni = [...new Set(S.p.hidden)];
     st.mutW = S.p.mutedKw.slice();
+    // muted sub-genres (⋮ Mute): Watch leaves them out of Up next
+    st.msub = (S.p.mutedSub || []).slice();
+    // the queue (⋮ Play next, Add to queue): Watch plays it after the video on screen and takes out each one it starts
+    if (Array.isArray(st.q)) { const lq = new Set(st.q); S.p.queue = S.p.queue.filter(id => lq.has(id) || !KQ.has(id)); }
+    st.q = S.p.queue.filter(id => vid(id)); KQ.clear(); st.q.forEach(id => KQ.add(id));
+    st.vx = st.vx || {};   // a video from outside the catalog: what Watch needs to show it as Up next
+    st.q.forEach(id => { const v = vid(id); if ('ext' in v && !st.vx[id]) st.vx[id] = { id, t: v.t, ch: v.ch, cid: v.cid, dur: v.dur, views: v.views, pub: v.pub, g: v.g, s: v.s }; });
     if (window.__gtOnb) st.onb = 1;   // welcome finished or skipped: never shown again
     const cx = {}; Object.entries(S.p.place || {}).forEach(([n, ks]) => { const id = idOf(n); if (id && ks.length) cx[id] = ks.slice(); });
     Object.entries(st.cx || {}).forEach(([id, ks]) => { if (!known.has(id)) cx[id] = ks; });
@@ -76,7 +89,7 @@ document.querySelectorAll('.bar .nav a[href="#library"]').forEach(a => { a.textC
 mfyTile = function (L) {   // eslint-disable-line no-global-assign
   const ids = L.ids.filter(id => vid(id)), mosaic = ids.slice(0, 4).map(id => `<img src="${img(id)}" alt="" loading="lazy">`).join('');
   return `<article class="plt mfy"><a class="th mos" href="#list/${L.key}" tabindex="-1" aria-hidden="true">${mosaic}<span class="cnt">${I('lib')}${ids.length} videos · ${totalLen(ids)}</span></a>
-    <h3><a href="#list/${L.key}">${esc(L.name)}</a></h3><p>${esc(L.desc)}</p></article>`;
+    <h3><a href="#list/${L.key}">${esc(L.name)}</a></h3><p>${esc(L.desc)}</p><p class="pcn">${ids.length} videos · ${totalLen(ids)}</p></article>`;
 };
 if (/^#?(home)?$/.test(location.hash)) route();
 

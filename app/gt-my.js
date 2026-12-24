@@ -46,10 +46,16 @@ function gfLive(gid,sid){const k=gid+'/'+sid;let o=LIVE.gf[k];
   o=LIVE.gf[k]={st:'wait',l:[],tries:0};GFQ.push([gid,sid]);gfPump();return o}
 function gfPump(){while(gfN<3&&GFQ.length){const[gid,sid]=GFQ.shift(),o=LIVE.gf[gid+'/'+sid];o.st='loading';gfN++;
   fetch(`/api/genrefeed?g=${encodeURIComponent(gid)}&s=${encodeURIComponent(sid)}`).then(r=>r.json()).then(d=>{
-    o.l=((d&&d.videos)||[]).filter(x=>x.state==='ok'&&x.id&&x.cid&&!(x.dur>0&&x.dur<61)).map(x=>{const v=mkV({id:x.id,t:x.t,cid:x.cid,ch:x.ch,av:x.av,dur:x.dur,views:x.views,pub:(x.pub||'').slice(0,10)||PD.today,g:gid,s:x.s||sid});
-      const c=v.c;if(c.unk&&c.v==='u'){c.v='p';c.vd='passed';if(!c.gg&&!userG(c.id)){c.g=gid;c.s=x.s||sid}}v.s=v.s||sid;return v}).filter(v=>v.c.v==='p');o.pend=((d&&d.videos)||[]).some(x=>x.state==='checking');o.at=Date.now();o.st='ok';gfDone(gid,sid);
+    o.l=((d&&d.videos)||[]).filter(x=>x.state==='ok'&&x.id&&x.cid&&!(x.dur>0&&x.dur<61)&&AILG[x.id]!=='Made with AI'&&!AITG.test(x.t||'')&&!(x.views!=null&&x.views<1000)).map(x=>{const v=mkV({id:x.id,t:x.t,cid:x.cid,ch:x.ch,av:x.av,dur:x.dur,views:x.views,pub:(x.pub||'').slice(0,10)||PD.today,g:gid,s:x.s||sid});
+      const c=v.c;if(c.unk&&c.v==='u'){c.v='p';c.vd='passed';if(!c.gg&&!userG(c.id)){c.g=gid;c.s=x.s||sid}}v.s=v.s||sid;return v}).filter(v=>v.c.v==='p');o.pend=((d&&d.videos)||[]).some(x=>x.state==='checking');o.at=Date.now();o.st='ok';gfDone(gid,sid);ailG(o,gid,sid);
     if(o.pend&&o.tries<4)setTimeout(()=>{if(cur[0]==='g'&&cur[1]===gid&&(!cur[2]||cur[2]===sid))gfLive(gid,sid)},15000)})
   .catch(()=>{o.st='err';gfDone(gid,sid)}).finally(()=>{gfN--;gfPump()})}}
+// YouTube's "Made with AI" label, AI words in the title, and videos almost nobody watched stay out of a genre's live finds
+// (the laptop's genre pages did this first; AI-made farms passed the slop check's quick pass)
+const AILG=(()=>{try{return JSON.parse(localStorage.getItem('gt.ail')||'{}')||{}}catch(e){return{}}})(),AITG=/\b(ai[- ](generated|made|voice\w*|narrat\w*|story|stories)|made with ai)\b/i;
+function ailG(o,gid,sid){const ids=o.l.map(v=>v.id).filter(id=>!(id in AILG)).slice(0,40);if(!ids.length)return;
+  fetch('/api/ailabel?ids='+ids.join(',')).then(r=>r.json()).then(m=>{ids.forEach(id=>{AILG[id]=(m&&m[id])||''});try{localStorage.setItem('gt.ail',JSON.stringify(AILG))}catch(e){}
+    const n=o.l.length;o.l=o.l.filter(v=>AILG[v.id]!=='Made with AI');if(o.l.length!==n)gfDone(gid,sid)}).catch(()=>{})}
 function gfDone(gid,sid){if(cur[0]!=='g'||cur[1]!==gid)return;
   if(cur[2]){if(cur[2]===sid){const y=scrollY;route(false);scrollTo(0,y)}return}
   const el=$('#gfs-'+sid);if(el){const t=document.createElement('div');t.innerHTML=gSubSec(gid,G[gid].S[sid]||{id:sid,n:subName(gid,sid)});el.replaceWith(t.firstElementChild)}
@@ -63,7 +69,14 @@ function discLoad(){if(discSt)return;discSt='loading';fetch('/api/discovered').t
     const vl=(d.videos||[]).filter(x=>x.id&&!(x.dur>0&&x.dur<61)),pubs=vl.map(x=>x.pub);
     vl.forEach((x,i)=>{let p=x.pub;for(let j=i;!p&&j>=0;j--)p=pubs[j];for(let j=i;!p&&j<pubs.length;j++)p=pubs[j];if(!p)return;
       const v=mkV({...x,pub:String(p).slice(0,10),cid:d.id,ch:d.name,g:d.g,s:x.s||d.s});if(!DV.includes(v))DV.push(v)})});
-  discSt='ok';if(cur[0]==='g'||cur[0]==='genres'){const y=scrollY;route(false);scrollTo(0,y)}}).catch(()=>{discSt='err'})}
+  discSt='ok';dvAil();if(cur[0]==='g'||cur[0]==='genres'){const y=scrollY;route(false);scrollTo(0,y)}}).catch(()=>{discSt='err'})}
+// the newest finds fill New this week: YouTube's AI label is asked for them; a labelled one leaves, a creator with two leaves altogether
+function dvAil(){const ids=DV.slice().sort((a,b)=>(b.pub||'').localeCompare(a.pub||'')).slice(0,80).map(v=>v.id).filter(id=>!(id in AILG)).slice(0,40);
+  const drop=()=>{const n={};DV.forEach(v=>{if(AILG[v.id]==='Made with AI')n[v.c.id]=(n[v.c.id]||0)+1});const k=DV.length;
+    for(let i=DV.length-1;i>=0;i--){const v=DV[i];if(AILG[v.id]==='Made with AI'||n[v.c.id]>=2)DV.splice(i,1)}return DV.length!==k};
+  if(!ids.length){drop();return}
+  fetch('/api/ailabel?ids='+ids.join(',')).then(r=>r.json()).then(m=>{ids.forEach(id=>{AILG[id]=(m&&m[id])||''});try{localStorage.setItem('gt.ail',JSON.stringify(AILG))}catch(e){}
+    if(drop()&&(cur[0]==='g'||cur[0]==='genres')){const y=scrollY;route(false);scrollTo(0,y)}}).catch(()=>{})}
 const THIN=12;
 function gAll(gid,sid){const seen=new Set(),out=[];const take=v=>{if(seen.has(v.id))return;seen.add(v.id);out.push(v)};
   gVids(gid,sid).forEach(take);
@@ -75,11 +88,11 @@ function gSubSec(gid,s){const l=gAll(gid,s.id).sort((a,b)=>b.views-a.views),o=LI
   const body=l.length?`<div class="rail r8">${l.slice(0,8).map(v=>card(v)).join('')}</div>`:busy?`<div class="rail r8 gf-sk">${'<div class="gf-sk1"><i></i><b></b><b></b></div>'.repeat(3)}</div>`:'';
   return `<div id="gfs-${s.id}">${body?sec(esc(s.n),l.length>=s.nv?plural(l.length,'video'):`${nf(s.nv)} videos`,body,l.length?seeAll(`#g/${gid}/${s.id}`):''):''}</div>`}
 function gNewSec(gid){const all=gAll(gid).sort((a,b)=>(b.pub||'').localeCompare(a.pub||''));let fresh=all.filter(v=>days(v.pub)<=7);if(fresh.length<4)fresh=all.slice(0,8);
-  return `<div id="gfnew">${fresh.length?sec('New this week',`${plural(fresh.length,'video')} from ${G[gid].n.toLowerCase()} creators`,`<div class="rail r8">${fresh.slice(0,8).map(v=>card(v,{g:1})).join('')}</div>`):''}</div>`}
+  return `<div id="gfnew">${fresh.length?sec('New this week',plural(fresh.length,'video'),`<div class="rail r8">${fresh.slice(0,8).map(v=>card(v,{g:1})).join('')}</div>`):''}</div>`}
 function gCrSec(gid){const g=G[gid],seen=new Set(),crs=[];
   PASS().filter(c=>c.g===gid||inGx(c,gid)).sort((a,b)=>b.su-a.su).forEach(c=>{seen.add(c.id);crs.push(c)});
   gAll(gid).forEach(v=>{if(!seen.has(v.c.id)&&v.c.v==='p'){seen.add(v.c.id);crs.push(v.c)}});
-  return `<div id="gfcr">${crs.length?sec('Creators',g.cr?`${nf(g.cr)} in ${g.n}, biggest first`:`${plural(crs.length,'creator')} found so far`,`<div class="stripw s0"><div class="strip">${crs.slice(0,16).map(c=>`<a class="ca${isFol(c.id)?' new':''}" href="#c/${c.id}" title="${esc(c.n)}"><span class="ring">${avi(c,54)}</span><span class="nm">${esc(c.short)}</span></a>`).join('')}</div></div>`):''}</div>`}
+  return `<div id="gfcr">${crs.length?sec('Creators',g.cr?nf(g.cr):String(crs.length),`<div class="stripw s0"><div class="strip">${crs.slice(0,16).map(c=>`<a class="ca${isFol(c.id)?' new':''}" href="#c/${c.id}" title="${esc(c.n)}"><span class="ring">${avi(c,54)}</span><span class="nm">${esc(c.short)}</span></a>`).join('')}</div></div>`):''}</div>`}
 // a sub-genre shows only once it has videos (catalog, found on this phone, or live from YouTube); yours always show
 function gChips(gid){const g=G[gid],cust=ST.custom.filter(x=>x.g===gid);
   return `<div class="gn-chips" id="gfch"><a class="chip" href="#g/${gid}" aria-pressed="true">All</a>${cust.map(x=>`<a class="chip" href="#g/${gid}/${x.id}">${esc(x.n)}<span class="n">Yours</span></a>`).join('')}${g.subs.map(s=>{const n=gAll(gid,s.id).length;return n?`<a class="chip" href="#g/${gid}/${s.id}">${esc(s.n)}<span class="n">${fN(Math.max(n,s.nv||0))}</span></a>`:''}).join('')}<button class="chip add" data-a="mysub" data-id="${gid}">${I('plus')}Sub-genre</button></div>`}

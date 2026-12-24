@@ -46,13 +46,33 @@
     if (sv.length) { const k = M.keep(sv, 'Saved episodes'); h += `<div class="sh"><h2>Saved episodes</h2></div>${sv.map((x, i) => epRow(x, k, i)).join('')}`; }
     return h;
   }
+  let PTOK = 0;
   async function pPods(tok, main) {
-    main.innerHTML = `${back}${M.head('Podcasts')}${seg('p')}${field('wp', 'Search shows and episodes')}<div id="wres"></div><div id="wmine">${minePods()}</div><div id="wbr">${M.skel(2)}</div>`;
+    PTOK = tok; const pc = pcc();
+    main.innerHTML = `${back}${M.head('Podcasts')}${seg('p')}${field('wp', 'Search shows and episodes')}<div id="wres"></div><div id="wmine">${minePods()}</div><div id="wnew"></div>
+      <div class="sh"><h2 id="wpch">${esc(cname(pc))}</h2><span class="sp"></span><button class="wpick press" data-w="pcpick">${ic('search')}All countries</button></div>
+      <div class="chips" id="wpcc">${ccChips(pc, 'pcc')}</div><div id="wbr">${M.skel(2)}</div>`;
     searchWire('wp', q => podSearch(tok, q));
-    let D;
-    try { D = await j('/api/m/pods'); } catch (e) { if (M.live(tok)) $('#wbr').innerHTML = M.errBox('Podcasts could not load.', 'reload'); return; }
-    if (!M.live(tok)) return;
+    newEps(tok); loadPods(tok);
+  }
+  // the popular shows, episodes and topics of a country (yours, or any other picked above)
+  async function loadPods(tok) {
+    const pc = pcc(); let D;
+    try { D = await j('/api/m/pods?gl=' + enc(pc)); } catch (e) { if (M.live(tok) && pcc() === pc) $('#wbr').innerHTML = M.errBox('Podcasts could not load.', 'reload'); return; }
+    if (!M.live(tok) || pcc() !== pc) return;
     $('#wbr').innerHTML = (D.shelves || []).slice(0, 14).map(M.shelfOf).join('') || empty('Nothing here right now');
+  }
+  // the newest episodes of the shows you follow, from the last two weeks
+  const agoS = s => { const m = /(\d+)\s*(mo|y|w|d|h|m)/i.exec(s || ''); return m ? +m[1] * { mo: 2.6e6, y: 3.15e7, w: 604800, d: 86400, h: 3600, m: 60 }[m[2].toLowerCase()] : 1e9; };
+  async function newEps(tok) {
+    const L = (ST.shows || []).slice(0, 8); if (!L.length) return;
+    const S = await Promise.all(L.map(x => j('/api/m/show/' + x.bid).then(r => Object.assign(r, { bid: x.bid })).catch(() => null)));
+    if (!M.live(tok)) return;
+    const eps = S.filter(Boolean).flatMap(x => (x.eps || []).slice(0, 2).map(e => Object.assign({}, e, { sh: { n: x.t, id: x.bid }, a: [{ n: x.t, id: '' }] })))
+      .filter(e => agoS(e.ago) <= 14 * 86400 && !(pos(e.id) && pos(e.id).done)).sort((a, b) => agoS(a.ago) - agoS(b.ago)).slice(0, 8);
+    const box = $('#wnew'); if (!box || !eps.length) return;
+    const k = M.keep(eps, 'New episodes');
+    box.innerHTML = `<div class="sh"><h2>New episodes</h2><span class="sp"></span><span class="shs">From the shows you follow</span></div>${eps.map((x, i) => epRow(x, k, i)).join('')}`;
   }
   async function podSearch(tok, q) {
     searching(!!q); if (!q) return;
@@ -247,15 +267,16 @@
   /* ================= Radio ================= */
   const BIGC = ['IN', 'US', 'GB', 'DE', 'FR', 'BR', 'JP', 'KR', 'CA', 'AU', 'ES', 'IT', 'MX', 'NL', 'AE'];
   const TAGS = [['', 'All'], ['pop', 'Pop'], ['hits', 'Hits'], ['news', 'News'], ['talk', 'Talk'], ['rock', 'Rock'], ['jazz', 'Jazz'], ['classical', 'Classical'], ['bollywood', 'Bollywood'], ['devotional', 'Devotional'], ['electronic', 'Electronic'], ['lofi', 'Lo-fi'], ['sports', 'Sports'], ['oldies', 'Oldies']];
-  const here = () => { const r = ((navigator.language || '').split('-')[1] || '').toUpperCase(); return /^[A-Z]{2}$/.test(r) ? r : 'IN'; };
+  const here = () => { let l = ''; try { l = Intl.DateTimeFormat().resolvedOptions().locale; } catch (e) { /* old */ } const r = ((l.split('-')[1] || (navigator.language || '').split('-')[1]) || '').toUpperCase(); return /^[A-Z]{2}$/.test(r) ? r : 'IN'; };
   const rcc = () => SET.rcc != null ? SET.rcc : here();   // '' is worldwide
+  const pcc = () => SET.pcc || here();   // podcasts: always a country, YouTube Music's charts are per country
   let DN = null;
   const cname = c => { if (!c) return 'Worldwide'; try { DN = DN || new Intl.DisplayNames(['en'], { type: 'region' }); return DN.of(c) || c; } catch (e) { return c; } };
   const logo = (x, cls) => `<img class="${cls} rlogo" src="${esc(x.th || M.mono(x))}" data-n="${esc(x.t)}" alt="" loading="lazy">`;
   const stRow = (x, k, i) => `<div class="row press wst${nowId() === x.id ? ' now' : ''}" data-play data-id="${esc(x.id)}" data-k="${k}" data-i="${i}">${logo(x, 'slogo')}<div class="tx"><div class="hl">${esc(x.t)}</div><div class="sub">${esc([M.an(x), x.ln].filter(Boolean).join(' · '))}</div></div>${more(k, i)}</div>`;
   const stTile = (x, k, i) => `<div class="sq press wtile" data-play data-id="${esc(x.id)}" data-k="${k}" data-i="${i}">${logo(x, 'art')}<div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(M.an(x))}</div></div>`;
   const skelRows = n => Array.from({ length: n }, () => '<div class="row"><div class="skl" style="width:48px;height:48px;border-radius:10px;flex:none"></div><div class="tx"><div class="skl" style="height:14px;width:60%"></div></div></div>').join('');
-  const ccChips = cc => { const l = ['', here(), ...BIGC.filter(x => x !== here())]; if (cc && !l.includes(cc)) l.splice(1, 0, cc); return l.map(c => `<button class="${c === cc ? 'on' : ''}" data-w="cc" data-v="${c}">${esc(cname(c))}</button>`).join(''); };
+  const ccChips = (cc, w = 'cc') => { const l = [...(w === 'cc' ? [''] : []), here(), ...BIGC.filter(x => x !== here())]; if (cc && !l.includes(cc)) l.splice(w === 'cc' ? 1 : 0, 0, cc); return l.map(c => `<button class="${c === cc ? 'on' : ''}" data-w="${w}" data-v="${c}">${esc(cname(c))}</button>`).join(''); };
   function mineRadio() {
     let h = '';
     const sv = ST.stations || [], rr = (ST.rrec || []).filter(x => !sv.some(s => s.id === x.id)).slice(0, 10);
@@ -305,11 +326,11 @@
     box.innerHTML = R.st.length ? `<div style="margin-top:10px">${R.st.map((x, i) => stRow(x, k, i)).join('')}</div>` : empty('No stations found', 'Try a city, a language or a station’s name.');
   }
   let RCC = null;
-  async function ccSheet() {
+  async function ccSheet(w = 'cc') {
     if (!RCC) { try { RCC = await j('/api/m/rcountries'); } catch (e) { toast('Countries could not load'); return; } }
-    const cc = rcc(), l = RCC.map(c => [c[0], cname(c[0]), c[2]]).sort((a, b) => a[1].localeCompare(b[1]));
-    M.sheet(`<h3>Radio from</h3><input class="inp" id="wccq" type="search" placeholder="Search ${l.length} countries" autocomplete="off" spellcheck="false">
-      <div class="tg-ccl" data-nopull><button class="tg-ccr${cc === '' ? ' on' : ''}" data-w="cc" data-v="" data-n="worldwide"><span>Worldwide</span></button>${l.map(([k, n, c]) => `<button class="tg-ccr${k === cc ? ' on' : ''}" data-w="cc" data-v="${k}" data-n="${esc(n.toLowerCase())}"><span>${esc(n)}</span><small>${c}</small></button>`).join('')}</div>`);
+    const pod = w === 'pcc', cc = pod ? pcc() : rcc(), l = RCC.map(c => [c[0], cname(c[0]), pod ? '' : c[2]]).sort((a, b) => a[1].localeCompare(b[1]));
+    M.sheet(`<h3>${pod ? 'Podcasts from' : 'Radio from'}</h3><input class="inp" id="wccq" type="search" placeholder="Search ${l.length} countries" autocomplete="off" spellcheck="false">
+      <div class="tg-ccl" data-nopull>${pod ? '' : `<button class="tg-ccr${cc === '' ? ' on' : ''}" data-w="cc" data-v="" data-n="worldwide"><span>Worldwide</span></button>`}${l.map(([k, n, c]) => `<button class="tg-ccr${k === cc ? ' on' : ''}" data-w="${w}" data-v="${k}" data-n="${esc(n.toLowerCase())}"><span>${esc(n)}</span><small>${c}</small></button>`).join('')}</div>`);
   }
   document.addEventListener('input', e => {
     if (e.target.id !== 'wccq') return;
@@ -339,6 +360,13 @@
     if (k === 'tag') { SET.rtag = b.dataset.v; M.saveSet(); $$('#wtag button').forEach(x => x.classList.toggle('on', x === b)); loadStations(RTOK, true); return; }
     if (k === 'bgen' || k === 'blang') { SET[k] = b.dataset.v; M.saveSet(); $$('#' + (k === 'bgen' ? 'wbg' : 'wbl') + ' button').forEach(x => x.classList.toggle('on', x === b)); loadBooks(BTOK, true); return; }
     if (k === 'ccpick') { ccSheet(); return; }
+    if (k === 'pcpick') { ccSheet('pcc'); return; }
+    if (k === 'pcc') {
+      SET.pcc = b.dataset.v === here() ? '' : b.dataset.v; M.saveSet(); M.closeSheet();
+      if (M.route().k !== 'podcasts') return;
+      $('#wpch').textContent = cname(pcc()); $('#wpcc').innerHTML = ccChips(pcc(), 'pcc'); $('#wpcc').scrollLeft = 0;
+      $('#wbr').innerHTML = M.skel(2); loadPods(PTOK); return;
+    }
     if (k === 'latest' && SHOW && SHOW.eps[0]) { M.playList([SHOW.eps[0]], 0, SHOW.t); return; }
     if (k === 'follow' && SHOW) {
       const L = ST.shows || (ST.shows = []), i = L.findIndex(s => s.bid === SHOW.bid);

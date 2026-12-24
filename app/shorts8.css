@@ -1,0 +1,77 @@
+/* Shorts, redesign (design-lab/shorts, approved). Looks only: phone width, this page only. Values copied from the board. */
+@media (max-width:720px){
+html[data-pv=shorts]{--l1:#f5f5f7;--l2:rgba(245,245,247,.64);--l3:rgba(245,245,247,.44);--hair:rgba(255,255,255,.08);--spring:cubic-bezier(.34,1.56,.64,1);--settle:cubic-bezier(.16,1,.3,1)}
+
+/* top bar: today's, the count pill kept; icons a touch bigger with a soft shadow */
+html[data-pv=shorts] .top .ib{width:40px;height:40px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+html[data-pv=shorts] .top .ib svg.i{width:24px;height:24px}
+
+/* the picture: no dimming, the board's shade */
+html[data-pv=shorts] .s .po{filter:none}
+html[data-pv=shorts] .s .shade{inset:0;height:auto;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 18%,transparent 52%,rgba(0,0,0,.78) 88%)}
+html[data-pv=shorts] .pz{width:76px;height:76px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform:scale(.7);transition:opacity .25s,transform .45s var(--spring)}
+html[data-pv=shorts] .pz svg.i{width:34px;height:34px;margin-left:4px}
+html[data-pv=shorts] .s.paused .pz{transform:scale(1)}
+
+/* creator, title, long video */
+html[data-pv=shorts] .info{left:16px;right:82px;bottom:calc(34px + env(safe-area-inset-bottom))}
+html[data-pv=shorts] .ch{gap:10px;font:700 15px/1.2 var(--font)}
+html[data-pv=shorts] .ch b{font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+html[data-pv=shorts] .ch img,html[data-pv=shorts] .ch span{width:34px;height:34px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+html[data-pv=shorts] .fol{padding:0 13px;font:700 13px/1 var(--font)}
+html[data-pv=shorts] .fol.on{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-pv=shorts] .t{margin-top:10px;font:650 16px/1.3 var(--font);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+html[data-pv=shorts] .meta{margin-top:5px;font-size:13px;line-height:1.35;color:rgba(255,255,255,.75)}
+html[data-pv=shorts] .lc{margin-top:12px;padding:8px;gap:10px;border-radius:14px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.12)}
+html[data-pv=shorts] .lth{width:72px;height:41px;border-radius:7px}
+html[data-pv=shorts] .lth em{font:650 10px/1 var(--font);background:rgba(0,0,0,.7);border-radius:4px}
+html[data-pv=shorts] .ltx small{font:650 11px/1 var(--font);color:rgba(255,255,255,.7)}
+html[data-pv=shorts] .ltx b{margin-top:3px;-webkit-line-clamp:1;font:650 13px/1.25 var(--font)}
+
+/* right rail: the same five, bigger icons, no circles */
+html[data-pv=shorts] .rail{right:8px;bottom:calc(40px + env(safe-area-inset-bottom));gap:16px}
+html[data-pv=shorts] .rail button{width:60px;gap:4px}
+html[data-pv=shorts] .rail button span,html[data-pv=shorts] .rail button:active span,html[data-pv=shorts] .rail button[aria-pressed=true] span{width:auto;height:auto;background:none;color:#fff}
+html[data-pv=shorts] .rail button svg.i{width:31px;height:31px;stroke-width:1.8;filter:drop-shadow(0 1px 5px rgba(0,0,0,.45));transition:transform .45s var(--spring)}
+html[data-pv=shorts] .rail button:active svg.i{transform:scale(.82)}
+html[data-pv=shorts] .rail button[aria-pressed=true] svg.i{fill:#fff;stroke:#fff}
+html[data-pv=shorts] .rail button em{font:650 12px/1 var(--font);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+/* progress bar: the board's 3px line */
+html[data-pv=shorts] .pb .tr{height:3px}
+
+/* ⋮ and Description: Home's sheet (comments stay today's sheet) */
+html[data-pv=shorts] #sheet:has(.it),html[data-pv=shorts] #sheet:has(.dt){max-height:86%;background:#161618;border-radius:26px 26px 0 0;padding:8px 0 calc(34px + env(safe-area-inset-bottom));transition:transform .45s var(--settle)}
+html[data-pv=shorts] #sheet:has(.it)::before,html[data-pv=shorts] #sheet:has(.dt)::before{content:"";flex:none;align-self:center;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:2px auto 10px}
+html[data-pv=shorts] #sheet:has(.it) .shh{display:none}
+html[data-pv=shorts] #sheet:has(.dt) .shh{padding:4px 22px 12px;border-bottom:0}
+html[data-pv=shorts] #sheet:has(.dt) .shh h2{font:800 22px/1.15 var(--font);letter-spacing:-.03em}
+html[data-pv=shorts] #sheet:has(.it) .ib,html[data-pv=shorts] #sheet:has(.dt) .ib{display:none}
+html[data-pv=shorts] #sheet:has(.it) .shb,html[data-pv=shorts] #sheet:has(.dt) .shb{padding:0}
+html[data-pv=shorts] .it{gap:16px;min-height:58px;padding:0 22px;font:550 15px/1.25 var(--font)}
+html[data-pv=shorts] .it:active{background:rgba(255,255,255,.06)}
+html[data-pv=shorts] .it svg.i{width:21px;height:21px;color:var(--l2);stroke-width:1.8}
+html[data-pv=shorts] .it small{margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--l3)}
+html[data-pv=shorts] .dt{margin:0 22px;font:750 18px/1.3 var(--font);letter-spacing:-.02em}
+html[data-pv=shorts] .dm{margin:6px 22px 0;color:var(--l2);font-size:13.5px;line-height:1.45}
+html[data-pv=shorts] .dd{margin:14px 22px 8px;color:var(--l3);font-size:13.5px;line-height:1.45}
+
+/* snackbar: same words, the glass pill */
+html[data-pv=shorts] .snack{left:50%;right:auto;bottom:calc(104px + env(safe-area-inset-bottom));min-height:0;max-width:calc(100% - 32px);width:max-content;padding:11px 16px;border-radius:99px;background:rgba(40,40,44,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#fff;font:600 13.5px/1.2 var(--font);text-align:center;transform:translate(-50%,10px);transition:opacity .25s,transform .4s var(--settle)}
+html[data-pv=shorts] .snack.on{transform:translate(-50%,0)}
+
+/* the limit: the ring as fifteen marks, all filled; same words and buttons */
+html[data-pv=shorts] .s.cap{padding:0 30px;background:radial-gradient(60% 40% at 50% 38%,#1b1b1f,#000 70%)}
+html[data-pv=shorts] .cap .ring{position:relative;width:150px;height:150px;margin:0 0 26px;box-shadow:none;font:800 52px/1 var(--font);letter-spacing:-.05em}
+html[data-pv=shorts] .cap .ring::before{content:"";position:absolute;inset:5.5px;border-radius:50%;background:repeating-conic-gradient(#fff 0 19.66deg,transparent 19.66deg 24deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 7px))}
+html[data-pv=shorts] .cap h2{font:800 28px/1.1 var(--font);letter-spacing:-.035em}
+html[data-pv=shorts] .cap p{margin:10px 0 18px;color:var(--l2);font-size:15px;line-height:1.45;max-width:none}
+html[data-pv=shorts] .cap .btn{max-width:none;height:52px;margin-top:10px;background:rgba(255,255,255,.12);font:700 15.5px/1 var(--font)}
+html[data-pv=shorts] .cap .btn.w{background:#fff;color:#000}
+html[data-pv=shorts] .cap .btn.ghost{height:40px;background:none;color:var(--l3);font-weight:600}
+
+/* No Shorts right now / Shorts are off: same words, a mark above */
+html[data-pv=shorts] .empty{padding:0 40px;color:var(--l2);font-size:15px;line-height:1.45}
+html[data-pv=shorts] .empty::before{content:"";width:64px;height:64px;margin:0 auto 18px;border-radius:20px;background:#141416 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(245,245,247,.64)' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='3.5' width='12' height='17' rx='3'/%3E%3Cpath d='m10.5 9.5 4 2.5-4 2.5z' fill='rgba(245,245,247,.64)'/%3E%3C/svg%3E") center/30px no-repeat}
+html[data-pv=shorts] .empty b{margin-bottom:8px;font:800 24px/1.15 var(--font);letter-spacing:-.03em}
+}

@@ -130,6 +130,15 @@
       beat = Math.max(hit, beat * .86);
       return Math.min(1, beat);
     },
+    // for Studio's Energy arc: the low end, the top end and the overall level right now, 0..1 (only reads; changes nothing)
+    meter() {
+      if (!an) return null;
+      const f = new Uint8Array(an.frequencyBinCount), w = new Uint8Array(an.fftSize);
+      an.getByteFrequencyData(f); an.getByteTimeDomainData(w);
+      const hz = ctx.sampleRate / an.fftSize, band = (a, b) => { let e = 0, n = 0; for (let i = Math.max(1, Math.floor(a / hz)); i <= Math.min(f.length - 1, Math.ceil(b / hz)); i++) { e += f[i]; n++; } return n ? e / n / 255 : 0; };
+      let s = 0; for (let i = 0; i < w.length; i++) { const v = (w[i] - 128) / 128; s += v * v; }
+      return { low: band(40, 160), high: band(4000, 12000), rms: Math.sqrt(s / w.length) };
+    },
     // a whole second near silence (for skipping the quiet tail of a song)
     quiet() {
       if (!an) return false;

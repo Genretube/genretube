@@ -1,0 +1,340 @@
+/* genretube for Windows: the parts every page shares (window, glass, sidebar, title bar, menus, themes).
+   Each board links this file; the app copies it 1:1. */
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(img/inter-493f806e55.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(img/inter-6327a85b52.woff2) format('woff2')}
+:root{
+  --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--settle:cubic-bezier(.16,1,.3,1);
+  --side:264px;--tb:52px;--pad:44px;
+  --love:#ff375f;--ok:#30d158;--blue:#0a84ff;
+}
+/* ---------- themes: Wallpaper (real glass), Forest (our own backdrop behind the glass), Dark, Light ---------- */
+body{
+  --fg:#f5f5f7;--fg2:rgba(245,245,247,.62);--fg3:rgba(245,245,247,.38);--fgn:rgba(245,245,247,.78);
+  --hair:rgba(255,255,255,.08);--f1:rgba(255,255,255,.075);--f2:rgba(255,255,255,.12);--fsel:rgba(255,255,255,.085);--fhov:rgba(255,255,255,.055);
+  --inv:#fff;--invfg:#000;--thumb:#141416;--edge:rgba(255,255,255,.12);
+  --main:rgba(6,6,9,.5);--sidebg:rgba(255,255,255,.025);--sideedge:rgba(255,255,255,.05);
+  --barsolid:rgba(14,14,17,.62);--srch:rgba(22,22,26,.5);--srch2:rgba(34,34,40,.72);--srchedge:rgba(255,255,255,.12);
+  --pop:rgba(36,36,40,.74);--popedge:rgba(255,255,255,.1);--scrim:rgba(0,0,0,.5);--cap:rgba(255,255,255,.92);--b2:rgba(255,255,255,.13);--b2h:rgba(255,255,255,.18);
+  --winedge:rgba(255,255,255,.12);--sb:rgba(255,255,255,.18);--glass:rgba(255,255,255,.08);--navpop:rgba(30,30,34,.84);
+}
+body.t-dark{--main:#000;--sidebg:#0b0b0d;--sideedge:transparent;--barsolid:rgba(0,0,0,.78);--navpop:rgba(16,16,18,.94)}
+body.t-light{
+  --fg:#1d1d1f;--fg2:rgba(29,29,31,.62);--fg3:rgba(29,29,31,.42);--fgn:rgba(29,29,31,.8);
+  --hair:rgba(0,0,0,.08);--f1:rgba(0,0,0,.05);--f2:rgba(0,0,0,.085);--fsel:rgba(0,0,0,.065);--fhov:rgba(0,0,0,.04);
+  --inv:#1d1d1f;--invfg:#fff;--thumb:#e6e6eb;--edge:rgba(0,0,0,.1);
+  --main:#fbfbfd;--sidebg:#f1f1f4;--sideedge:rgba(0,0,0,.06);
+  --barsolid:rgba(251,251,253,.78);--srch:rgba(255,255,255,.72);--srch2:rgba(255,255,255,.92);--srchedge:rgba(0,0,0,.1);
+  --pop:rgba(250,250,252,.84);--popedge:rgba(0,0,0,.1);--scrim:rgba(251,251,253,.55);--cap:#1d1d1f;--b2:rgba(0,0,0,.06);--b2h:rgba(0,0,0,.1);
+  --winedge:rgba(0,0,0,.14);--sb:rgba(0,0,0,.2);--glass:rgba(0,0,0,.05);--navpop:rgba(246,246,249,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:#14121c;color:var(--fg);font:400 14px/1.4 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01'}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}
+
+/* theme switch: the new look opens as a circle from where you clicked */
+html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-theme::view-transition-new(root){animation:vt-in .62s var(--settle)}
+::view-transition-group(vid){animation-duration:.55s;animation-timing-function:var(--settle)}
+::view-transition-old(vid),::view-transition-new(vid){animation-duration:.55s;height:100%;object-fit:cover}
+@keyframes vt-in{from{clip-path:circle(0 at var(--vx,50%) var(--vy,0))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,0))}}
+
+/* ---------- the desktop behind the window (stands in for your real wallpaper) ---------- */
+.wall{position:fixed;inset:0}
+.wall::after{content:"";position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w-dusk{background:
+  radial-gradient(42% 60% at 12% 18%,#ff8a5c 0,rgba(255,138,92,0) 70%),
+  radial-gradient(38% 55% at 88% 12%,#8a63ff 0,rgba(138,99,255,0) 70%),
+  radial-gradient(55% 60% at 72% 92%,#20b8ff 0,rgba(32,184,255,0) 70%),
+  radial-gradient(40% 50% at 22% 88%,#ff3f8e 0,rgba(255,63,142,0) 70%),
+  radial-gradient(30% 40% at 50% 50%,#ffc85a 0,rgba(255,200,90,0) 70%),
+  linear-gradient(160deg,#2a1747,#0e1a3a)}
+.w-ocean{background:
+  radial-gradient(45% 60% at 15% 20%,#2fd2c9 0,rgba(47,210,201,0) 70%),
+  radial-gradient(40% 55% at 85% 18%,#3a7bff 0,rgba(58,123,255,0) 70%),
+  radial-gradient(55% 60% at 70% 90%,#7b3aff 0,rgba(123,58,255,0) 70%),
+  radial-gradient(35% 45% at 30% 80%,#0a4f7a 0,rgba(10,79,122,0) 70%),
+  linear-gradient(160deg,#071a33,#0b1030)}
+.w-pale{background:
+  radial-gradient(45% 60% at 15% 20%,#ffd2a1 0,rgba(255,210,161,0) 70%),
+  radial-gradient(40% 55% at 85% 18%,#b7d7ff 0,rgba(183,215,255,0) 70%),
+  radial-gradient(55% 60% at 70% 90%,#ffc4dc 0,rgba(255,196,220,0) 70%),
+  radial-gradient(35% 45% at 30% 80%,#c6f3c0 0,rgba(198,243,192,0) 70%),
+  linear-gradient(160deg,#efe9f7,#e4eef8)}
+
+/* board bar (outside the window, not part of the app) */
+.board{position:fixed;left:24px;right:24px;top:10px;height:34px;display:flex;align-items:center;gap:12px;z-index:5;font-size:12.5px;color:#f5f5f7;
+  --fg:#f5f5f7;--fg2:rgba(245,245,247,.62)}
+.board .tag{display:flex;align-items:center;gap:9px;height:30px;padding:0 13px 0 8px;border-radius:99px;background:rgba(10,10,14,.55);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.board .tag img{width:18px;height:18px;border-radius:5px}
+.board .tag b{font-weight:700;letter-spacing:-.01em}
+.board .tag span{color:var(--fg2)}
+.board .sp{flex:1}
+.bseg{display:flex;align-items:center;height:30px;padding:3px;gap:2px;border-radius:99px;background:rgba(10,10,14,.55);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.bseg em{font-style:normal;color:#f5f5f7;font-weight:650;padding:0 9px;cursor:pointer;height:24px;display:grid;place-items:center;border-radius:99px}
+.bseg em:hover{background:rgba(255,255,255,.1)}
+.bseg button{height:24px;padding:0 11px;border-radius:99px;color:rgba(245,245,247,.62);font-weight:600;transition:background .25s var(--ease),color .25s var(--ease)}
+.bseg button:hover{color:#f5f5f7}
+.bseg button[aria-pressed=true]{background:#fff;color:#000}
+.bseg button[disabled]{opacity:.35;pointer-events:none}
+@media (max-width:1180px){.board .tag span,.bseg[data-set=wall]{display:none}}
+@media (max-width:860px){.bseg[data-set=board] em,.bseg[data-set=theme] em{display:none}.board .tag b{display:none}}
+
+/* ---------- the window ---------- */
+.win{position:fixed;left:24px;right:24px;top:54px;bottom:22px;border-radius:10px;overflow:hidden;isolation:isolate;
+  box-shadow:0 0 0 1px var(--winedge),0 34px 90px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.32);
+  transition:left .5s var(--settle),right .5s var(--settle),top .5s var(--settle),bottom .5s var(--settle),border-radius .5s var(--settle)}
+.win.max{left:0;right:0;top:0;bottom:0;border-radius:0;z-index:6}
+/* Wallpaper: the desktop behind, blurred and darkened. In the app Windows draws this layer itself (Acrylic). */
+.acr{position:absolute;inset:0;z-index:-1;backdrop-filter:blur(70px) saturate(1.6) brightness(.56);background:rgba(16,16,20,.6)}
+.acr::after{content:"";position:absolute;inset:0;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Forest: the same glass over a backdrop the app paints itself, whatever your wallpaper is */
+body.t-forest .acr{backdrop-filter:none;background:
+  linear-gradient(rgba(8,14,11,.5),rgba(8,14,11,.5)),
+  radial-gradient(45% 60% at 12% 14%,#2f9e62 0,rgba(47,158,98,0) 70%),
+  radial-gradient(42% 55% at 92% 8%,#b9c94a 0,rgba(185,201,74,0) 70%),
+  radial-gradient(60% 65% at 75% 95%,#167f86 0,rgba(22,127,134,0) 70%),
+  radial-gradient(40% 50% at 28% 85%,#0e5a3c 0,rgba(14,90,60,0) 70%),
+  linear-gradient(160deg,#0d2a1f,#06201b)}
+body.t-dark .acr,body.t-light .acr{display:none}
+body.t-dark .win{background:#000}
+body.t-light .win{background:#fbfbfd}
+
+/* sidebar */
+.side{position:absolute;left:0;top:0;bottom:0;width:var(--side);display:flex;flex-direction:column;padding:0 12px 12px;background:var(--sidebg);box-shadow:inset -1px 0 0 var(--sideedge);transition:width .5s var(--settle),padding .5s var(--settle)}
+.brand{height:var(--tb);display:flex;align-items:center;gap:8px;padding:0 10px;flex:none;white-space:nowrap}
+.brand img{width:22px;height:22px;border-radius:6px;flex:none}
+.brand b{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.vm{position:relative;display:grid;grid-template-columns:1fr 1fr;height:34px;padding:3px;margin:4px 0 14px;border-radius:99px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);flex:none}
+.vm i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:var(--inv);transition:transform .42s var(--spring)}
+.vm.mu i{transform:translateX(100%)}
+.vm button{position:relative;z-index:1;font-size:13px;font-weight:650;color:var(--fg2);transition:color .3s var(--ease)}
+.vm button.on{color:var(--invfg)}
+.nav{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav a{position:relative;display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:550;color:var(--fgn);white-space:nowrap;transition:background .18s var(--ease),color .18s var(--ease)}
+.nav a:hover{background:var(--fhov);color:var(--fg)}
+.nav a.on{background:var(--fsel);color:var(--fg)}
+.nav a:active{transform:scale(.985)}
+.nav .ind{position:absolute;left:0;width:3px;height:16px;border-radius:3px;background:var(--inv);transition:transform .45s var(--spring);pointer-events:none;z-index:2}
+.grp{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);padding:18px 12px 7px;white-space:nowrap}
+.nav .dot{width:20px;display:grid;place-items:center;flex:none}
+.nav .dot i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.nav .more{color:var(--fg3);font-weight:500}
+.side .scroll{flex:1;overflow-y:auto;overflow-x:hidden;margin:0 -12px;padding:0 12px;scrollbar-width:none}
+.me{display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 8px;margin-top:8px;border-radius:10px;flex:none;white-space:nowrap;cursor:pointer;transition:background .18s var(--ease)}
+.me:hover{background:var(--fhov)}
+.me.on{background:var(--fsel)}
+.me .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--f2);flex:none}
+.me .av svg{width:17px;height:17px}
+.me b{flex:1;font-size:13.5px;font-weight:600}
+.me button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--fg2);flex:none}
+.me button:hover{background:var(--f1);color:var(--fg)}
+/* the sidebar folds: a button folds it to icons (Watch starts folded), and a narrower window folds it by itself:
+   wide = full sidebar, medium = icons, narrow = hidden behind the menu button. Opened from icons or hidden, it slides over the page. */
+.navt{width:40px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--fg2);flex:none;margin-left:-6px;transition:background .15s}
+.navt:hover{background:var(--f1);color:var(--fg)}
+.navt svg{width:19px;height:19px}
+body.rail{--side:72px}
+body.rail:not(.navopen) .brand img,body.rail:not(.navopen) .brand b,body.rail:not(.navopen) .side .vm,body.rail:not(.navopen) .grp,
+body.rail:not(.navopen) .nav .lbl,body.rail:not(.navopen) .me b,body.rail:not(.navopen) .me button{opacity:0;pointer-events:none}
+body.rail:not(.navopen) .brand img,body.rail:not(.navopen) .brand b{display:none}
+body.rail:not(.navopen) .side .vm{height:0;margin:0;padding:0;overflow:hidden}
+body.rail:not(.navopen) .grp{height:10px;padding:0;overflow:hidden}
+body.rail:not(.navopen) .nav a{padding:0 14px}
+body.rail:not(.navopen) .brand{padding:0 4px}
+body.rail:not(.navopen) .navt{margin-left:0}
+.lbl,.grp,.brand b,.me b,.me button,.vm{transition:opacity .25s var(--ease)}
+body.mini{--side:0px}
+body.mini .side{transform:translateX(-102%);width:280px}
+.side{transition:width .45s var(--settle),transform .45s var(--settle),background .3s var(--ease),box-shadow .3s var(--ease)}
+body.navopen .side{width:280px;z-index:9;transform:none;background:var(--navpop);backdrop-filter:blur(40px) saturate(1.7);box-shadow:0 0 0 1px var(--popedge),18px 0 50px rgba(0,0,0,.35)}
+.navscrim{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+body.navopen .navscrim{opacity:1;pointer-events:auto}
+/* opening and folding the sidebar: it and the page beside it move together */
+body.rail .side,body.peek .side,body.rail .tb,body.peek .tb,body.rail .main,body.peek .main{transition-duration:.26s}
+body.boot .side,body.boot .tb,body.boot .main,body.boot .side *{transition:none!important}
+/* moving between pages: the window stays put, only the page changes, and the accent bar slides to the new page */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.26s}
+.nav .ind{view-transition-name:navind}
+::view-transition-group(navind){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.9,.25,1.06)}
+.tb .navt{display:none;margin:0 2px 0 0}
+body.mini .tb .navt{display:grid}
+body.mini .tb{padding-left:10px}
+body.mini .srch{width:min(460px,44%);left:max(50%,calc(min(460px,44%) / 2 + 214px))}
+@media (max-width:639px){body.mini .srch{width:min(460px,52%);left:50%}}
+/* title bar over the page */
+.tb{position:absolute;left:var(--side);right:0;top:0;height:var(--tb);z-index:4;display:flex;align-items:center;padding-left:12px;transition:left .5s var(--settle)}
+.tb::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:var(--barsolid);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 -1px 0 var(--hair);transition:opacity .35s var(--ease)}
+.tb.solid::before{opacity:1}
+.back{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--fg3)}
+.back:not([disabled]){color:var(--fg)}
+.back:not([disabled]):hover{background:var(--f1)}
+.tbvm{width:132px;height:30px;margin:0 0 0 6px;flex:none}
+.tbvm button{font-size:12.5px}
+body.peek .tbvm,body.navopen .tbvm{opacity:0;pointer-events:none}
+@media (max-width:639px){.tbvm{display:none}}
+.srch{position:absolute;left:max(50%,calc(min(460px,46%) / 2 + 200px));top:9px;transform:translateX(-50%);width:min(460px,46%);height:34px;display:flex;align-items:center;gap:10px;padding:0 6px 0 13px;border-radius:99px;
+  background:var(--srch);backdrop-filter:blur(24px) saturate(1.8);box-shadow:inset 0 0 0 1px var(--srchedge);color:var(--fg2);transition:width .45s var(--settle),background .25s var(--ease)}
+.srch:focus-within{width:min(600px,60%);background:var(--srch2);color:var(--fg)}
+.srch svg{width:17px;height:17px}
+.srch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:13.5px}
+.srch input::placeholder{color:var(--fg2)}
+.srch kbd{font:600 11.5px Inter;color:var(--fg2);height:22px;min-width:22px;padding:0 6px;display:grid;place-items:center;border-radius:6px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+.cap{margin-left:auto;display:flex;height:100%;align-self:flex-start}
+.cap button{width:46px;height:36px;display:grid;place-items:center;transition:background .12s}
+.cap button:hover{background:var(--f2)}
+.cap button.x:hover{background:#c42b1c}
+.cap button.x:hover svg{stroke:#fff}
+.cap svg{width:10px;height:10px;stroke:var(--cap);stroke-width:1;fill:none}
+
+/* page */
+.main{position:absolute;left:var(--side);right:0;top:0;bottom:0;overflow-y:auto;overflow-x:hidden;container-type:inline-size;background:var(--main);
+  transition:left .5s var(--settle);scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+
+/* chips with one sliding pill */
+.chips{position:relative;display:flex;gap:6px;flex-wrap:nowrap}
+.chips .pl{position:absolute;top:0;left:0;height:32px;border-radius:99px;background:var(--inv);transition:transform .45s var(--spring),width .45s var(--spring);z-index:0}
+.chip{position:relative;z-index:1;height:32px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg);background:var(--f1);white-space:nowrap;display:inline-flex;align-items:center;gap:7px;transition:color .3s var(--ease),background .3s var(--ease)}
+.chip:hover{background:var(--f2)}
+.chip[aria-pressed=true]{color:var(--invfg);background:transparent}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+/* shelves and video cards */
+.sh{padding-top:34px}
+.sh>header{display:flex;align-items:flex-end;gap:16px;padding:0 var(--pad);margin-bottom:14px}
+.sh h2{font-size:21px;font-weight:750;letter-spacing:-.022em;line-height:1.15}
+.sh .sub{display:block;font-size:13px;color:var(--fg3);margin-top:3px}
+.sh .tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+/* a title with chips beside it (How long have you got): in a narrow window the chips go under it, the title stays whole */
+.sh>header:has(.chips){flex-wrap:wrap;row-gap:12px}
+.sh>header:has(.chips)>div:first-child{flex:1 0 auto}
+.all{font-size:13px;font-weight:600;color:var(--fg2);padding:0 8px;height:32px;display:grid;place-items:center;border-radius:8px}
+.all:hover{color:var(--fg);background:var(--f1)}
+.ar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--f1);transition:background .2s var(--ease),opacity .2s var(--ease),transform .3s var(--spring)}
+.ar:hover{background:var(--f2)}
+.ar:active{transform:scale(.88)}
+.ar[disabled]{opacity:.3;pointer-events:none}
+.ar svg{width:17px;height:17px;stroke-width:2.2}
+.under{padding:0 var(--pad);margin:-2px 0 16px}
+.row{--n:4;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1) * 18px) / var(--n));gap:18px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);padding:4px var(--pad) 8px;scrollbar-width:none;scroll-behavior:smooth}
+.row::-webkit-scrollbar{display:none}
+@container (min-width:1300px){.row{--n:5}}
+@container (max-width:900px){.row{--n:3}}
+.row>*{scroll-snap-align:start}
+.row.swap{animation:swap .5s var(--settle)}
+@keyframes swap{from{opacity:0;transform:translateX(18px)}}
+.v{display:block;min-width:0;outline:none}
+.th{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.th>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--settle)}
+.v:hover .th>img{transform:scale(1.045)}
+.sk{position:absolute;inset:0;background-size:1200% 100%;background-repeat:no-repeat;opacity:0;transition:opacity .25s var(--ease)}
+.v.skim .sk{opacity:1}
+.skb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2);opacity:0;transition:opacity .2s}
+.skb i{display:block;height:100%;width:0;background:#fff}
+.v.skim .skb{opacity:1}
+.du{position:absolute;right:7px;bottom:7px;height:21px;padding:0 6px;border-radius:5px;display:grid;place-items:center;background:rgba(0,0,0,.74);color:#fff;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.v.skim .du{opacity:0}
+.pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.3)}
+.pg i{display:block;height:100%;background:#fff}
+.v.skim .pg{opacity:0}
+.tx{padding:11px 2px 0}
+.tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:620;line-height:1.3;letter-spacing:-.006em}
+.tx .ch{display:block;font-size:13px;color:var(--fg2);margin-top:5px}
+.tx .mt{display:block;font-size:12.5px;color:var(--fg3);margin-top:1px}
+.tx .left{color:var(--fg2)}
+
+/* buttons */
+.b1,.b2{height:44px;padding:0 22px 0 18px;border-radius:99px;display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:650;transition:transform .35s var(--spring),background .2s var(--ease)}
+.b1{background:var(--inv);color:var(--invfg)}
+.b1 svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.b2{background:var(--b2);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px var(--hair)}
+.b2:hover{background:var(--b2h)}
+.b1:active,.b2:active{transform:scale(.94)}
+.b2 svg{width:18px;height:18px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .8s var(--settle),transform .8s var(--settle),filter .8s var(--settle)}
+.rv.seen{opacity:1;transform:none;filter:none}
+
+/* right-click menu, tooltips and toast: acrylic, like Windows' own */
+.menu{position:fixed;z-index:20;min-width:236px;padding:5px;border-radius:10px;background:var(--pop);backdrop-filter:blur(36px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 16px 40px rgba(0,0,0,.4);opacity:0;transform:scale(.96) translateY(-4px);transform-origin:var(--o,0 0);pointer-events:none;transition:opacity .14s var(--ease),transform .2s var(--settle)}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu button{width:100%;height:34px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:6px;font-size:13.5px;text-align:left}
+.menu button:hover{background:var(--f2)}
+.menu button svg{width:17px;height:17px;color:var(--fg2)}
+.menu button kbd{margin-left:auto;font:500 12px Inter;color:var(--fg3)}
+.menu hr{border:0;height:1px;background:var(--hair);margin:4px 6px}
+/* a question in a menu: what it does, then Cancel and the answer (Settings › Reset Feed) */
+.menu .mcf{width:300px;padding:9px 10px 4px}
+.menu .mcf b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.menu .mcf p{font-size:12.5px;color:var(--fg3);margin-top:4px;line-height:1.45}
+.menu .mcfb{display:flex;gap:6px;padding:10px 4px 4px}
+.menu .mcfb button{flex:1;justify-content:center;height:32px;border-radius:99px;font-weight:620;background:var(--f1)}
+.menu .mcfb button:hover{background:var(--f2)}
+.menu .mcfb .go,.menu .mcfb .go:hover{background:var(--inv);color:var(--invfg)}
+.toast{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:40px;padding:0 18px 0 14px;display:flex;align-items:center;gap:10px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35);font-size:13.5px;font-weight:600;transition:opacity .25s var(--ease),transform .45s var(--spring);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:17px;height:17px;color:var(--ok);stroke-width:2.2}
+.toast.act{pointer-events:auto;padding-right:5px}
+.toast .tu{height:30px;padding:0 14px;margin-left:4px;border:0;border-radius:99px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);font:inherit;font-weight:650;cursor:pointer;transition:background .15s}
+.toast .tu:hover{background:color-mix(in srgb,var(--fg) 20%,transparent)}
+/* the engine's "subscriptions report is ready" note (gt-native sjNote), drawn like the toast */
+#gt-sjn{bottom:44px!important;z-index:21!important;background:var(--pop)!important;color:var(--fg)!important;backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35)!important;border-radius:99px!important;padding:5px 5px 5px 18px!important;font-size:13.5px!important;font-weight:600!important;line-height:18px!important;font-family:inherit!important}
+#gt-sjn a{height:30px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg)!important}
+#gt-sjn a:hover{background:color-mix(in srgb,var(--fg) 20%,transparent)}
+#gt-sjn button{color:var(--fg3)!important;padding:0 8px!important}
+.tip{position:fixed;z-index:22;pointer-events:none;height:28px;padding:0 10px;display:flex;align-items:center;gap:8px;border-radius:7px;font-size:12.5px;font-weight:550;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 8px 20px rgba(0,0,0,.3);opacity:0;transform:translateY(4px);transition:opacity .12s var(--ease),transform .2s var(--settle);white-space:nowrap}
+.tip.on{opacity:1;transform:none}
+.tip kbd{font:600 11px Inter;color:var(--fg2);padding:1px 6px;border-radius:5px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none;filter:none}}
+
+/* search box suggestions: under the box, as wide as the box when it is open */
+.sdrop{position:absolute;left:50%;top:48px;width:min(600px,60%);z-index:6;padding:6px;border-radius:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;transform:translateX(-50%) translateY(-6px) scale(.985);transform-origin:50% 0;pointer-events:none;transition:opacity .15s var(--ease),transform .26s var(--settle)}
+.sdrop.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.sdh{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);padding:10px 12px 5px}
+.sdi{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;align-items:center;gap:12px;height:40px;padding:0 5px 0 12px;border-radius:10px;cursor:pointer;font-size:14px}
+.sdi.sel{background:var(--f1)}
+.sdi .ic{width:22px;display:grid;place-items:center;color:var(--fg3)}
+svg.ic{width:18px;height:18px;color:var(--fg3)}
+.sdi .ic img{width:22px;height:22px;border-radius:50%}
+.sdi .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg2)}
+.sdi.rec .t{color:var(--fg)}
+.sdi .t b{color:var(--fg);font-weight:650}
+.sdi .k{color:var(--fg3);font-size:12.5px}
+.sdx{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--fg3);opacity:0;transition:opacity .15s,background .15s}
+.sdi.sel .sdx{opacity:1}
+.sdx:hover{background:var(--f2);color:var(--fg)}
+.sdx svg{width:15px;height:15px;stroke-width:2}
+.gd2{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.sdf{display:flex;gap:18px;padding:9px 12px 4px;margin-top:5px;border-top:1px solid var(--hair);font-size:11.5px;color:var(--fg3)}
+.sdf kbd{font:600 10.5px Inter;color:var(--fg2);min-width:18px;height:18px;padding:0 4px;display:inline-grid;place-items:center;border-radius:5px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);margin-right:3px}
+
+/* ---------- inside genretube for Windows: the real window ---------- */
+html:has(body.app),body.app{background:transparent}
+body.app .board,body.app .wall{display:none}
+body.app .win{left:0;right:0;top:0;bottom:0;border-radius:0}
+/* Windows' own acrylic is behind the page: the tint stays, the painted blur goes */
+body.app.t-wall .acr{backdrop-filter:none;background:rgba(18,18,24,.62)}
+body.app.t-light .win{background:#fbfbfd}
+/* the window moves by its title bar and the top of the sidebar */
+body.app .tb,body.app .side .brand{-webkit-app-region:drag}
+body.app .tb *,body.app .side .brand *{-webkit-app-region:no-drag}
+body.app .tb .cap,body.app .tb .cap *{-webkit-app-region:no-drag}
+/* a newer version is ready */
+.upd{position:fixed;left:50%;bottom:22px;z-index:40;display:flex;align-items:center;gap:16px;height:44px;padding:0 8px 0 18px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(36px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 14px 40px rgba(0,0,0,.35);transform:translate(-50%,30px);opacity:0;transition:opacity .3s var(--ease),transform .45s var(--settle)}
+.upd.on{opacity:1;transform:translate(-50%,0)}
+.upd.busy{padding:0 20px;font-variant-numeric:tabular-nums}
+.upd button{height:30px;padding:0 13px;border-radius:99px;font-weight:650;color:var(--fg2)}
+.upd button[data-u=get]{background:var(--inv);color:var(--invfg)}
+.upd button:hover{color:var(--fg)}
+.upd button[data-u=get]:hover{color:var(--invfg)}

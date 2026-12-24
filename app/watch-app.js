@@ -44,6 +44,7 @@ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
 repeat:'<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
 kb:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
 shield:'<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/>',
+warn:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>',
 flag:'<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>',
 replay:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/>',
 rw:'<path d="M11 6 5 12l6 6M18 6l-6 6 6 6"/>',ff:'<path d="m13 6 6 6-6 6M6 6l6 6-6 6"/>',
@@ -96,12 +97,16 @@ const ST={t:0,playing:false,started:false,rate:1,hold:false,cc:false,ccSize:1,cc
   room:'',hid:new Set(),hidCh:new Set(),ended:false,shareAt:false,dlq:'1080',clikes:new Set()};
 
 /* ---------- the library on this device (shared with every genretube page) ---------- */
+// Settings: a quality for Wi-Fi and one for mobile data, read when each video opens (never changed mid-video)
+function onMobile(){try{if(window.GTNative&&GTNative.unmetered)return !GTNative.unmetered();}catch(e){}const c=navigator.connection;return !!(c&&c.type==='cellular');}
+// Settings > Double-tap to skip: 5, 10, 15 or 30 seconds (10 before there was a choice)
+const DTAP=[5,10,15,30].includes(+SH.set.dtap)?+SH.set.dtap:10;
 (function stLoad(){
   const fol=SH.fol.includes(W.cid);ST.follow=fol?(SH.lvl[W.cid]||'home'):'';
   ST.liked=SH.likes[W.id]||0;
   if(SH.later.includes(W.id))ST.saved.add('later');if(SH.fav.includes(W.id))ST.saved.add('fav');SH.pls.forEach(p=>{if((p.v||[]).includes(W.id))ST.saved.add('p:'+p.id)});
   ST.notes=SH.notes.filter(n=>n.vid===W.id).map(n=>({id:n.id,t:+n.t||0,x:n.n||n.q,q:n.n?n.q:undefined,kind:n.kind,src:n.src,hid:n.hid,said:n.said}));
-  const s=SH.set;ST.autoplay=s.auto!==0;ST.quality=s.q&&s.q!=='auto'?s.q:'auto';ST.cc=s.cc==='on'&&!!W.cap;
+  const s=SH.set;ST.autoplay=s.auto!==0;ST.qk=onMobile()?'qm':'q';const qv=ST.qk==='qm'&&s.qm!=null?s.qm:s.q;ST.quality=qv&&qv!=='auto'?String(qv):'auto';ST.cc=s.cc==='on'&&!!W.cap;
   const sp=SH.wset.sp&&SH.wset.sp[W.cid];ST.rate=sp||+s.sp||1;
   ['vol','muted','level','silence','voice','glow','autoPip','ccSize','ccBg'].forEach(k=>{if(SH.wset[k]!==undefined)ST[k]=SH.wset[k]});
 })();
@@ -164,9 +169,16 @@ let LM;
 /* ---------- markup ---------- */
 function seg(i){
   const a=CH[i][0],b=chEnd(i),L=b-a;
-  const sb=SBSEG.filter(s=>s.c==='sponsor'&&s.b>a&&s.a<b).map(s=>`<b class="sbm" style="left:${(Math.max(s.a,a)-a)/L*100}%;width:${(Math.min(s.b,b)-Math.max(s.a,a))/L*100}%"></b>`).join('');
-  return `<span class="seg" style="flex:${L} 1 0"><i class="pl"></i>${sb}</span>`;
+  return `<span class="seg" style="flex:${L} 1 0"><i class="pl"></i>${sbHTML(i)}</span>`;
 }
+// the parts that skip themselves, on the progress bar (Settings › Skip segments › Show skipped parts)
+function sbHTML(i){
+  if(SH.set.sbbar===0)return '';
+  const a=CH[i][0],b=chEnd(i),L=b-a;
+  return SBSEG.filter(s=>SKIPC.has(s.c)&&s.b>a&&s.a<b).map(s=>`<b class="sbm" style="left:${(Math.max(s.a,a)-a)/L*100}%;width:${(Math.min(s.b,b)-Math.max(s.a,a))/L*100}%"></b>`).join('');
+}
+// segments that came after the bar was drawn
+function sbMarks(){$$('#trk .seg').forEach((el,i)=>{el.querySelectorAll('.sbm').forEach(x=>x.remove());if(CH[i])el.insertAdjacentHTML('beforeend',sbHTML(i));});}
 function heatPath(){const h=W.heat,n=h.length;if(!n)return '';return `M0,40 L0,${(40-h[0]*38).toFixed(1)} `+h.map((v,i)=>`L${((i+.5)/n*1000).toFixed(1)},${(40-v*38).toFixed(1)}`).join(' ')+` L1000,${(40-h[n-1]*38).toFixed(1)} L1000,40 Z`;}
 function playerHTML(){
   return `<div class="pw" id="pw"><div class="amb" id="amb" style="background-image:url('${FR[0]}')"></div>
@@ -175,7 +187,7 @@ function playerHTML(){
     <div class="gtdim" id="gtdim"></div>
     <div class="lsn" id="lsn" hidden></div>
     <div class="ccb" id="ccb" hidden><span id="cct"></span></div>
-    <div class="rip l" id="ripl"><span>${I('rw')}10 seconds</span></div><div class="rip r" id="ripr"><span>${I('ff')}10 seconds</span></div>
+    <div class="rip l" id="ripl"><span>${I('rw')}${DTAP} seconds</span></div><div class="rip r" id="ripr"><span>${I('ff')}${DTAP} seconds</span></div>
     <div class="x2" id="x2" hidden>2× ${I('ff')}</div>
     <div class="gthud" id="gthud" hidden></div>
     <div class="gtlock" id="gtlock" hidden><button class="btn w sm" data-unlock>${I('lock')}Tap to unlock</button></div>
@@ -226,9 +238,9 @@ function actsHTML(){
   return lkHTML()+ACTS.map(([a,ic,l],i)=>(a==='data-share'?`<button class="btn ic" ${a} data-fit="${i+1}" aria-label="Share">${I(ic)}`:`<button class="btn" ${a} data-fit="${i+1}"${a==='data-listen'?` aria-pressed="${ST.listen}"`:''}>${I(ic)}${l}`)+`${l==='Notes'?`<span class="cnt" id="ncnt">${ST.notes.length||''}</span>`:''}</button>`).join('')+`<button class="btn ic" data-more aria-label="More actions">${I('dots')}</button>`;
 }
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(\d{1,2}:\d{2}(?::\d{2})?)(?=\s|$)/gm,(m,a,b)=>`${a}<button class="tsl" data-seek="${secs(b)}">${b}</button>`);}
-function whyBox(){if(W.verdict!=='passed')return '';const L=[W.why,...W.passed].filter(Boolean);return `<div class="why"><h4>${I('shield')}Passed the slop check</h4><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;}
+function whyBox(){if(W.verdict!=='passed')return '';const L=[W.why,...W.passed].filter(Boolean);return `<div class="why"><button class="whyr" data-slopck>${I('shield')}<span>Passed the slop check</span><small>Why</small>${I('chevR')}</button><h4>${I('shield')}Passed the slop check</h4><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;}
 function trCta(){return `<div class="trc"><div><b>Transcript</b><p>Follow along with what’s said, or search it.</p></div><button class="btn" data-panel="transcript">${I('trn')}Show transcript</button></div>`;}
-function creatorCard(){return `<div class="ccd">${avImg(W.av,48)}<div class="t"><b>${esc(W.ch)}${W.verified?VER:''}</b><span>${fN(W.subs)} subscribers</span></div><button class="btn" data-chan>Videos</button><button class="btn" data-chan>About</button></div>`;}
+function creatorCard(){return `<div class="ccd">${avImg(W.av,48)}<div class="t"><b>${esc(W.ch)}${W.verified?VER:''}</b><span>${fN(W.subs)} subscribers</span></div><button class="btn" data-chan>Videos</button><button class="btn" data-chan>About</button><button class="btn vch" data-chan>View channel</button></div>`;}
 function gpath(){if(W.gsure===false)return '';return `<a href="#" class="gp" data-genre><span class="gd" style="background:${G.color}"></span>${G.name}${SUB?' › '+esc(SUB):''}</a>`;}
 // YouTube's own AI-written summary, labelled as such; the setting (or Hide) turns it off everywhere
 function aisumHTML(){return W.aisum&&SH.set.aisum!==0?`<div class="aisum"><p class="ash"><b>Summary</b><span>Written by YouTube’s AI, can be wrong</span><button data-aisumoff>Hide</button></p><p>${esc(W.aisum)}</p></div>`:'';}
@@ -300,7 +312,7 @@ function urow(id){
 }
 // a video whose title came back blank (only invisible characters) would show as an empty row: left out
 const blankT=t=>!String(t||'').replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'');
-const unIds=()=>(NX[ST.chip]||[]).filter(id=>VD[id]&&!blankT(VD[id].t)&&id!==W.id&&!ST.hid.has(id)&&!ST.hidCh.has(VD[id].cid));
+const unIds=()=>(NX[ST.chip]||[]).filter(id=>VD[id]&&!blankT(VD[id].t)&&id!==W.id&&!ST.hid.has(id)&&!ST.hidCh.has(VD[id].cid)&&!(VD[id].s&&(SH.msub||[]).includes(VD[id].s)));   // msub: sub-genres muted on Home
 function unList(){const ids=unIds();return ids.length?ids.map(urow).join(''):`<p class="emp">Nothing left here. Try another filter.</p>`;}
 function upNextHTML(){
   return `<section class="un" id="un" aria-label="Up next"><div class="unh"><h2>Up next</h2><span class="sp"></span><span class="apl" id="apl">Autoplay</span><button class="tgb" role="switch" aria-checked="${ST.autoplay}" aria-labelledby="apl" data-autoplay><span class="tg"></span></button></div>
@@ -322,11 +334,11 @@ function panelBody(k){
   if(k==='read')return rvSkimHTML();
   if(k==='comments')return window.gtCmWait&&!CM.list.length?`<p class="emp" style="padding:24px 14px;color:var(--mute,#aaa)">Loading comments…</p>`:cmSortChips()+cmList();
   if(k==='together'){
-    const start=`<div class="sft"><button class="btn" data-wtjoin>Join with a code</button><button class="btn w" data-wtstart>Start a room</button></div>`;
+    const start=`<div class="sft"><button class="btn" data-wtjoin>Join with a code</button><button class="btn w" data-wtstart>${I('people')}Start a room</button></div>`;
     if(WT.err)return `<div class="wtg"><p class="wtn">${esc(WT.err)}</p>${start}</div>`;
     if(ST.room){const on=WT.peer&&WT.peer.open,n=WT.conns.length;
-      return `<div class="wtg"><p class="wtl">${WT.host?'Room code':'Room'}</p><p class="wcode num">${esc(ST.room)}</p><p class="wtn">${!on?'Connecting…':n?`${n+1} people watching. Play, pause and seeking stay in step for everyone.`:WT.host?'On their own device, friends open genretube, choose Watch together and type this code. Play, pause and seeking stay in step for everyone.':'Joining the room…'}</p><div class="sft"><button class="btn" data-wtleave>Leave</button>${WT.host?`<button class="btn w" data-copy="${esc(location.origin+'/watch.html?v='+W.id+'&room='+ST.room)}">Copy invite</button>`:''}</div></div>`;}
-    return `<div class="wtg"><p class="wtn">Watch this with friends on their own devices. Everyone’s video stays in step.</p>${start}</div>`;
+      return `<div class="wtg wt-room"><p class="wtl">${WT.host?'Room code':'Room'}</p><p class="wcode num">${[...ST.room].map(c=>`<span>${esc(c)}</span>`).join('')}</p>${on&&n?`<div class="wt-who"><span class="wt-dots" aria-hidden="true">${Array.from({length:Math.min(n+1,6)},(_,i)=>`<i style="--c:${['#ff6b5a','#5aa9ff','#c38bff','#3fcf8e','#ffb340','#ff5fa2'][i]}">${I('person')}</i>`).join('')}</span><p class="wtn"><b>${n+1} people watching</b><span class="wt-p">.</span> <span>Play, pause and seeking stay in step for everyone.</span></p></div>`:`<p class="wt-live${on&&WT.host?' is-open':''}"><i></i>${!on?'Connecting…':WT.host?'Room open':'Joining the room…'}</p>${on&&WT.host?'<p class="wtn">On their own device, friends open genretube, choose Watch together and type this code. Play, pause and seeking stay in step for everyone.</p>':''}`}<div class="sft"><button class="btn" data-wtleave>Leave</button>${WT.host?`<button class="btn w" data-copy="${esc(location.origin+'/watch.html?v='+W.id+'&room='+ST.room)}">${I('link')}Copy invite</button>`:''}</div></div>`;}
+    return `<div class="wtg"><p class="wtn">Watch this with friends on their own devices. <span>Everyone’s video stays in step.</span></p>${start}</div>`;
   }
   return '';
 }
@@ -366,7 +378,7 @@ function setHTML(pg){
   const rad=(k,v,l,on,sub)=>`<button class="it" role="menuitemradio" aria-checked="${on}" data-ps="${k}:${v}"><span class="tx">${l}${sub?`<small>${sub}</small>`:''}</span><span class="rd"></span></button>`;
   const sw=(k,l,on,sub)=>`<button class="it" role="menuitemcheckbox" aria-checked="${on}" data-pt="${k}"><span class="tx">${l}${sub?`<small>${sub}</small>`:''}</span><span class="tg"></span></button>`;
   const back=t=>`<button class="it ph" data-pm="">${I('chevL')}<span class="tx"><b>${t}</b></span></button>`;
-  if(!pg)return `<div class="sg0">${row('quality','Quality',qLabel(),'hd')}${row('speed','Speed',ST.rate===1?'Normal':ST.rate+'×','speed')}${row('cc','Captions',ST.cc?capName(W.cap):'Off','cc')}${W.audios.length>1?row('audio','Audio track',audName(),'audio'):''}${window.GT_PHONE?'':row('sound','Sound',[ST.level&&'Stable volume',ST.silence&&'Skip silences',ST.voice&&'Voice'].filter(Boolean).join(' · ')||'Normal','eq')}${row('sleep','Sleep timer',ST.sleep?(ST.sleep===-2?'End of chapter':ST.sleep<0?'End of video':ST.sleep+' min'):'Off','moon')}${row('ab','A–B repeat',ST.ab?(ST.ab.b!=null?`${clock(ST.ab.a)}–${clock(ST.ab.b)}`:`from ${clock(ST.ab.a)}`):'Off','repeat')}</div>
+  if(!pg)return `<h3 class="sph">Playback</h3><div class="sg0">${row('quality','Quality',qLabel(),'hd')}${row('speed','Speed',ST.rate===1?'Normal':ST.rate+'×','speed')}${row('cc','Captions',ST.cc?capName(W.cap):'Off','cc')}${W.audios.length>1?row('audio','Audio track',audName(),'audio'):''}${window.GT_PHONE?'':row('sound','Sound',[ST.level&&'Stable volume',ST.silence&&'Skip silences',ST.voice&&'Voice'].filter(Boolean).join(' · ')||'Normal','eq')}${row('sleep','Sleep timer',ST.sleep?(ST.sleep===-2?'End of chapter':ST.sleep<0?'End of video':ST.sleep+' min'):'Off','moon')}${row('ab','A–B repeat',ST.ab?(ST.ab.b!=null?`${clock(ST.ab.a)}–${clock(ST.ab.b)}`:`from ${clock(ST.ab.a)}`):'Off','repeat')}</div>
     <div class="sg">${sw('bedtime','Bedtime audio',ST.bedtime,'Audio only + Voice boost + dimmed screen')}${sw('lock','Lock screen',ST.locked,'Prevent accidental taps')}${sw('loop','Loop this video',ST.loop)}${sw('autoplay','Autoplay next',ST.autoplay)}${wide()?sw('glow','Ambient glow',ST.glow,'A soft light from the video around the player'):''}${sw('autoPip','Picture in picture when you leave',ST.autoPip,'Keeps playing in a small window')}</div>
     ${wide()?`<div class="sg">${window.GT_PHONE?'':row('keys','Keyboard shortcuts','','kb')}</div>`:''}`;
   // speed: steps of 0.05 with − and +, the slider, and the usual speeds one tap away (the menu stays open while you tune)
@@ -393,7 +405,7 @@ function closePm(){if(!pmOpen)return;$('#pmenu').hidden=true;pmOpen=false;armHid
 function pset(k,v){
   if(k==='spstep'||k==='spset'){ST.rate=Math.max(.25,Math.min(4,Math.round((k==='spset'?+v:ST.rate+ +v)*100)/100));if(E)E.setRate(ST.rate);SH.wset.sp=SH.wset.sp||{};SH.wset.sp[W.cid]=ST.rate;shSave();spDraw();return;}
   if(k==='speed'){ST.rate=+v;if(E)E.setRate(ST.rate);SH.wset.sp=SH.wset.sp||{};SH.wset.sp[W.cid]=ST.rate;shSave();ptoast(+v===1?'Normal speed':v+'×');return openSet('');}
-  if(k==='quality'){const was=ST.quality;ST.quality=v;if(E&&v!=='audio'){EP.quality=String(v);E.muxFallback=false;const t=E.t,w=E.want;E.load(t);if(w)E.play();SH.set.q=String(v);shSave();}if(v==='audio'){if(!ST.listen)setListen(true);}else{if(was==='audio'&&ST.listen)setListen(false);ptoast(v==='auto'?'Quality: Auto':v+'p');}return openSet('');}
+  if(k==='quality'){const was=ST.quality;ST.quality=v;if(E&&v!=='audio'){EP.quality=String(v);E.muxFallback=false;const t=E.t,w=E.want;E.load(t);if(w)E.play();SH.set[ST.qk||'q']=String(v);shSave();}if(v==='audio'){if(!ST.listen)setListen(true);}else{if(was==='audio'&&ST.listen)setListen(false);ptoast(v==='auto'?'Quality: Auto':v+'p');}return openSet('');}
   if(k==='cc'){if(v.startsWith('t-')&&!W.caps.some(c=>c.key===v))W.caps.push({key:v,lang:v.slice(2),name:trName(v.slice(2))+' (auto-translated)',auto:true,tr:1});if(v!=='off'&&v!==W.cap)loadCap(v);setCC(v!=='off');SH.set.cc=v==='off'?'off':'on';shSave();return openSet('cc');}
   if(k==='ccsize'){ST.ccSize=+v;$('#pl').style.setProperty('--ccs',v);return openSet('cc');}
   if(k==='ccbg'){ST.ccBg=v;$('#ccb').classList.toggle('sh',v==='shadow');return openSet('cc');}
@@ -492,16 +504,19 @@ function dlSheet(a){
 function moreSheet(a){
   $('#sheet').dataset.kind='more';
   const hid=ACTS.filter((x,i)=>{const b=$(`#acts [data-fit="${i+1}"]`);return b&&b.hidden;});
-  const xs=hid.concat(ACTX).map(([at,ic,l])=>`<button class="it" ${at}>${I(ic)}<span class="tx">${at==='data-listen'&&ST.listen?'Stop listening':l}${l==='Notes'&&ST.notes.length?`<small>${ST.notes.length} in this video</small>`:''}${at==='data-listen'&&!ST.listen?'<small>Sound only, saves data and battery</small>':''}</span></button>`).join('');
-  openSheet(`<div class="sg0">${xs}${window.GTNative&&GTNative.share&&ST.t>5?`<button class="it" data-sharet>${I('share')}<span class="tx">Share from ${clock(ST.t)}</span></button>`:''}</div>
-  <div class="sg"><button class="it" data-panel="together">${I('people')}<span class="tx">Watch together</span></button><button class="it" data-panel="transcript">${I('trn')}<span class="tx">Open transcript</span></button><button class="it" data-panel="chapters">${I('chap')}<span class="tx">All chapters</span></button></div>
+  const one=([at,ic,l])=>`<button class="it" ${at}>${I(ic)}<span class="tx">${at==='data-listen'&&ST.listen?'Stop listening':l}${l==='Notes'&&ST.notes.length?`<small>${ST.notes.length} in this video</small>`:''}${at==='data-listen'&&!ST.listen?'<small>Sound only, saves data and battery</small>':''}</span></button>`;
+  const x=k=>one(ACTX.find(r=>r[0].includes(k))||['','','']);
+  // four groups: play it another way; study it; share from this moment; less of this (the Watch board, 24 Dec)
+  openSheet(`<div class="sg0">${hid.map(one).join('')}${x('listen')}${x('data-dl')}<button class="it" data-panel="together">${I('people')}<span class="tx">Watch together</span></button></div>
+  <div class="sg">${x('notes')}<button class="it" data-gbm><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg><span class="tx">Bookmark ${clock(ST.t)}</span></button>${x('learn')}<button class="it" data-panel="transcript">${I('trn')}<span class="tx">Open transcript</span></button><button class="it" data-panel="chapters">${I('chap')}<span class="tx">All chapters</span></button></div>
+  ${window.GTNative&&GTNative.share&&ST.t>5?`<div class="sg"><button class="it" data-sharet>${I('share')}<span class="tx">Share from ${clock(ST.t)}</span></button></div>`:''}
   <div class="sg"><button class="it" data-slopch>${I('flag')}<span class="tx">Block this channel<small>Slop or not for you: hidden everywhere, also in search, Up next and comments</small></span></button></div>`,a);
 }
 function vmSheet(id,a){
   $('#sheet').dataset.kind='vm';
   const v=VD[id];
   openSheet(`<div class="shd"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><span class="d">${esc(v.dur)}</span></span><div class="t"><h3>${esc(v.t)}</h3><p>${esc(v.ch)}</p></div></div>
-  <div class="sg"><button class="it" data-pnext="${id}">${I('next')}<span class="tx">Play next</span></button><button class="it" data-vlater="${id}">${I('later')}<span class="tx">${SH.later.includes(id)?'Remove from Watch later':'Save to Watch later'}</span></button><button class="it" data-copy="https://youtu.be/${id}">${I('link')}<span class="tx">Copy link</span></button></div>
+  <div class="sg"><button class="it" data-pnext="${id}">${I('next')}<span class="tx">Play next</span></button></div><div class="sg"><button class="it" data-vlater="${id}">${I('later')}<span class="tx">${SH.later.includes(id)?'Remove from Watch later':'Save to Watch later'}</span></button><button class="it" data-copy="https://youtu.be/${id}">${I('link')}<span class="tx">Copy link</span></button></div>
   <div class="sg"><button class="it" data-hide="${id}">${I('eyeoff')}<span class="tx">Not interested</span></button><button class="it" data-hidech="${v.cid}">${I('mute')}<span class="tx">Don’t suggest ${esc(v.ch)}</span></button></div>`,a);
 }
 
@@ -592,6 +607,8 @@ function rules(ts){
   }
 }
 let endT=null;
+// Home's queue (⋮ Play next, Add to queue; q in the library): its first video plays after this one, unless Play next here picked one
+let QNEXT=null;Object.defineProperty(ST,'qnext',{get:()=>QNEXT||(SH.q||[]).find(id=>id!==W.id&&!ST.hid.has(id)&&(window.gtQV?gtQV(id):!!VD[id]))||null,set:v=>{QNEXT=v;},configurable:true});
 let nextId=()=>ST.qnext||unIds()[0]||(NX['For you']||[])[0];
 function onEnd(){
   ST.ended=true;showCtl();
@@ -634,7 +651,7 @@ function lsnDraw(){
   const line=(k,c)=>`<p class="${c}">${TG[k]?esc(TG[k].x):''}</p>`;
   LSN.innerHTML=`<div class="lsnbg" style="background-image:url('${fr}')"></div><div class="lsnin"><img src="${fr}" alt=""><div><p class="lsk">${I('head')}Listening · audio only</p><div class="lsl">${line(g-1,'p')}${line(g,'c')}${line(g+1,'n')}</div></div></div>`;
 }
-function ripple(side){const el=side<0?$('#ripl'):$('#ripr');el.classList.add('on');PL.classList.add('is-rip');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');PL.classList.remove('is-rip');},520);}
+function ripple(side,n){const el=side<0?$('#ripl'):$('#ripr');const sp=el.querySelector('span');if(sp)sp.innerHTML=I(side<0?'rw':'ff')+(n||DTAP)+' seconds';el.classList.add('on');PL.classList.add('is-rip');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');PL.classList.remove('is-rip');},520);}
 function setTheater(on){document.body.classList.toggle('theater',on);$$('[data-k=theater]').forEach(b=>b.setAttribute('aria-pressed',on));requestAnimationFrame(()=>{measure();if(ST.panel)mountPanel(ST.panel);});}
 function setFS(on){
   if(on===ST.fs){if(!on&&window.GTNative&&GTNative.fs)GTNative.fs(false);return;}const pw=$('#pw');ST.fs=on;pw.classList.toggle('fs',on);
@@ -747,7 +764,7 @@ addEventListener('pointerup',e=>{
 function onTap(e,d){
   const r=PL.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,side=x<.35?-1:x>.65?1:0,now=Date.now();
   if(d.type==='mouse'){togglePlay();if(now-lastClick<300){lastClick=0;toggleFS();}else lastClick=now;return;}
-  if(lastTap&&now-lastTap.t<320&&side&&side===lastTap.side){clearTimeout(tapT);seekBy(side*10);ripple(side);lastTap={t:now,side};return;}
+  if(lastTap&&now-lastTap.t<320&&side&&side===lastTap.side){clearTimeout(tapT);seekBy(side*DTAP);ripple(side);lastTap={t:now,side};return;}
   lastTap={t:now,side};clearTimeout(tapT);
   tapT=setTimeout(()=>{lastTap=null;if(PL.classList.contains('show')&&!ST.ended&&ST.started){clearTimeout(hideT);PL.classList.remove('show');}else showCtl();},side?300:0);
 }
@@ -889,8 +906,8 @@ addEventListener('keydown',e=>{
   if(k===' '&&e.target.closest('button,a'))return;
   const go=f=>{e.preventDefault();f();showCtl();};
   if(k===' '||k==='k')return go(togglePlay);
-  if(k==='j')return go(()=>{seekBy(-10);ripple(-1);});
-  if(k==='l')return go(()=>{seekBy(10);ripple(1);});
+  if(k==='j')return go(()=>{seekBy(-10);ripple(-1,10);});
+  if(k==='l')return go(()=>{seekBy(10);ripple(1,10);});
   if((k==='ArrowLeft'||k==='ArrowRight')&&!e.target.closest('.chips,[role=tablist]'))return go(()=>seekBy(k==='ArrowLeft'?-5:5));
   if(k==='f')return go(toggleFS);
   if(k==='t'&&wide())return go(()=>setTheater(!document.body.classList.contains('theater')));
@@ -926,7 +943,7 @@ function audName(){const a=E&&E.curA();return a?a.name+(a.original?' · original
 function tgBuild(){TG.length=0;let cur=null;for(const [a,,x] of CUES){if(!cur)cur={t:a,x:x};else cur.x+=' '+x;if(/[.!?]["”’)]?$/.test(x)||cur.x.length>120){TG.push(cur);cur=null}}if(cur)TG.push(cur);}
 function loadCap(k){fetch(`/api/cues/${W.id}/${encodeURIComponent(k)}`).then(r=>r.json()).then(c=>{if(!Array.isArray(c))throw 0;CUES.splice(0,CUES.length,...c.map(x=>[+x[0],+x[1],String(x[2])]));W.cap=k;tgBuild();LM=null;lastCue=-2;lastTg=-1;if(ST.panel==='transcript')mountPanel('transcript');}).catch(()=>ptoast('Those captions didn’t load'));}
 function engineStart(){
-  Object.assign(EP,{quality:ST.quality==='audio'||ST.quality==='auto'?'auto':String(ST.quality),audioOnly:ST.quality==='audio',vol:ST.vol,muted:ST.muted,level:ST.level,silence:ST.silence,voice:ST.voice});
+  Object.assign(EP,{quality:ST.quality==='audio'||ST.quality==='auto'?'auto':String(ST.quality),audioOnly:ST.quality==='audio',vol:ST.vol,muted:ST.muted,level:ST.level,silence:ST.silence,voice:ST.voice,loud:SH.set.loud!==0});
   E=new GTEngine.Engine({id:W.id,t:W.t},GT_SRC);
   E.on('state',()=>{if(ST.playing!==E.want){ST.playing=E.want;setPlayIcon();if(ST.playing){ST.started=true;PL.classList.remove('idle');}}wtSend();});
   E.on('started',()=>{ST.started=true;PL.classList.remove('idle');});
@@ -1156,7 +1173,7 @@ function rvClean(a){
 function rvHead(a){
   const tp=rvTopic(a.title),img=rvURL(a.image),said=tp?null:rvSaid(a.title)[0];
   const chip=tp?`<button class="rv-tc" data-rvwatch="${tp.at}">${I('play')}Comes up at ${clock(tp.at)}</button>`:said?`<button class="rv-tc" data-rvwatch="${said[0]}">${I('play')}Said at ${clock(said[0])}</button>`:'';
-  return `<header class="rv-hd">${img?`<figure class="rv-lead"><img src="${esc(rvBig(img))}" data-fb="${esc(img)}" alt=""${rvDiag(img)?' class="is-diag"':''} onerror="rvImgErr(this)"></figure>`:''}<h1 class="rv-h1">${esc(a.title)}</h1>${a.desc?`<p class="rv-dsc">${esc(rvCap(a.desc))}</p>`:''}<p class="rv-mt"><span>${a.minutes||rvMin(a.words||0)} min read · Wikipedia</span>${chip}</p></header>`;
+  return `<header class="rv-hd${img&&rvDiag(img)?' is-flat':''}">${img?`<figure class="rv-lead"><img src="${esc(rvBig(img))}" data-fb="${esc(img)}" alt=""${rvDiag(img)?' class="is-diag"':''} onerror="rvImgErr(this)"></figure>`:''}<h1 class="rv-h1">${esc(a.title)}</h1>${a.desc?`<p class="rv-dsc">${esc(rvCap(a.desc))}</p>`:''}<p class="rv-mt"><span>${a.minutes||rvMin(a.words||0)} min read · Wikipedia</span>${chip}</p></header>`;
 }
 function rvLic(a){return `<p class="rv-lic">${esc(a.license||'Text from Wikipedia, CC BY-SA 4.0')}${a.url?` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Open on Wikipedia</a>`:''}</p>`;}
 function rvNext(title){const i=RVI[title];if(i!=null)for(let k=i+1;k<RVT.length;k++)if(rvF(RVT[k].t)<.97)return RVT[k];return RVT.find(t=>t.t!==title&&rvF(t.t)<.97)||null;}
@@ -1200,12 +1217,13 @@ function rvAllHTML(){
 }
 function rvAllList(){
   const later=RV.later.map(t=>rvRow(rvTopic(t)||{t,desc:(RV.sum[t]||rvLocal(t)||{}).desc||'',thumb:(RV.sum[t]||{}).thumb})).join('');
-  return `${later?`<div class="rv-lh"><b>Saved for later</b></div>${later}`:''}<div class="rv-lh"><b>In this video</b></div>${RVT.map(t=>rvRow(t)).join('')}<p class="rv-src">Picked from this video’s chapters and the words said in it, then matched to Wikipedia. Written by Wikipedia’s editors, shared under CC BY-SA 4.0.</p>`;
+  const main=RVT.find(t=>t.t===RT.main),rest=RVT.filter(t=>t!==main).sort((x,y)=>(x.at==null?9e9:x.at)-(y.at==null?9e9:y.at));
+  return `${later?`<div class="rv-lh"><b>Saved for later</b></div>${later}`:''}${main?`<div class="rv-lh"><b>Main topic</b></div>${rvRow(main,'big')}`:''}${rest.length?`<div class="rv-lh"><b>${main?'As they come up':'In this video'}</b></div><div class="rv-tline">${rest.map(t=>rvRow(t,'tl')).join('')}</div>`:''}<p class="rv-src">Picked from this video’s chapters and the words said in it, then matched to Wikipedia. Written by Wikipedia’s editors, shared under CC BY-SA 4.0.</p>`;
 }
-function rvRow(t){
+function rvRow(t,k){
   const tp=rvTopic(t.t),a=rvLocal(t.t),m=t.minutes||(a&&a.minutes)||0;
   const how=tp?(tp.t===RT.main?'Main topic':tp.src==='chapter'?tp.how:tp.n>1?`Said ${tp.n} times`:'Said once'):'';
-  return `<div class="rv-row">${rvCover(t.t,t.thumb||(a&&a.image),'rv-rwc')}<div class="rv-rwt"><b>${esc(t.t)}</b><span>${esc(rvCap(t.desc||''))}</span><span class="rv-rwm">${tp?`<button class="rv-tc sm" data-rvwatch="${tp.at}">${I('play')}${clock(tp.at)}</button>`:''}<em>${[how,m?rvLeftTxt(t.t,m):''].filter(Boolean).join(' · ')}</em></span></div><button class="rv-hit" data-rvo="${esc(t.t)}" aria-label="Read ${esc(t.t)}"></button></div>`;
+  return `<div class="rv-row${k?' is-'+k:''}">${k==='tl'?`<span class="rv-tlw">${tp&&tp.at!=null?`<button class="rv-tl" data-rvwatch="${tp.at}" aria-label="Watch it at ${clock(tp.at)}">${clock(tp.at)}</button>`:''}</span>`:''}${rvCover(t.t,t.thumb||(a&&a.image),'rv-rwc')}<div class="rv-rwt"><b>${esc(t.t)}</b><span>${esc(rvCap(t.desc||''))}</span><span class="rv-rwm">${tp?`<button class="rv-tc sm" data-rvwatch="${tp.at}">${I('play')}${clock(tp.at)}</button>`:''}<em>${[how,m?rvLeftTxt(t.t,m):''].filter(Boolean).join(' · ')}</em></span></div><button class="rv-hit" data-rvo="${esc(t.t)}" aria-label="Read ${esc(t.t)}"></button></div>`;
 }
 function rvSearch(q){
   RV.q=q;const box=$('#rvres');if(!box)return;const s=q.trim(),n=++RV.qN;clearTimeout(RV.qT);
@@ -1220,7 +1238,7 @@ function rvSearch(q){
   },320);
 }
 function rvResHTML(loc,r){
-  let h=loc.length?`<div class="rv-lh"><b>In this video</b></div>${loc.map(rvRow).join('')}`:'';
+  let h=loc.length?`<div class="rv-lh"><b>In this video</b></div>${loc.map(t=>rvRow(t)).join('')}`:'';
   h+=`<div class="rv-lh"><b>On Wikipedia</b></div>`;
   if(r==='wait')return h+`<p class="rv-wait"><span class="spin"></span>Searching…</p>`;
   if(r==='off')return h+`<p class="emp">Wikipedia search isn’t reachable right now. The topics from this video still open offline.</p>`;
@@ -1552,7 +1570,7 @@ function rvAaHTML(){
   const p=RV.pref,seg=(k,o)=>`<div class="rv-seg">${o.map(([v,l,ff])=>`<button data-rvset="${k}:${v}" aria-pressed="${p[k]===v}"${ff?` style="font-family:${ff}"`:''}>${l}</button>`).join('')}</div>`;
   return `<div class="rv-aa"><div class="rv-shh"><b>Text and page</b></div>
   <div class="rv-st"><span class="rv-stl">Size</span><div class="rv-sz"><button data-rvset="size:-1" aria-label="Smaller text">A</button><input type="range" id="rvsize" min="15" max="26" step="1" value="${rvSize()}" aria-label="Text size"><button class="big" data-rvset="size:+1" aria-label="Bigger text">A</button></div></div>
-  <div class="rv-st"><span class="rv-stl">Font</span>${seg('font',[['lit','Literata','Literata,serif'],['inter','Inter','Inter,sans-serif'],['atk','Atkinson','"Atkinson Hyperlegible",sans-serif']])}</div>
+  <div class="rv-st"><span class="rv-stl">Font</span><div class="rv-seg rv-fonts">${[['lit','Literata','Literata,serif'],['inter','Inter','Inter,sans-serif'],['atk','Atkinson','"Atkinson Hyperlegible",sans-serif']].map(([v,l,ff])=>`<button data-rvset="font:${v}" aria-pressed="${p.font===v}" style="font-family:${ff}"><b>Aa</b><span>${l}</span></button>`).join('')}</div></div>
   <div class="rv-st"><span class="rv-stl">Page</span><div class="rv-th">${Object.entries(RVTH).map(([v,l])=>`<button class="t-${v}" data-rvset="theme:${v}" aria-pressed="${p.theme===v}">${l}</button>`).join('')}</div></div>
   <div class="rv-st"><span class="rv-stl">Spacing</span>${seg('sp',[['t','Tight'],['n','Normal'],['l','Loose']])}</div>
   <button class="rv-sw" role="switch" aria-checked="${p.pause}" data-rvset="pause:${p.pause?0:1}"><span><b>Pause the video while I read</b><small>Turn off to keep listening while you read.</small></span><span class="rv-tg"></span></button></div>`;

@@ -37,3 +37,6 @@ android/app/src/main/assets/www/
 android/keystore.properties
 *.jks
 *.keystore
+desktop/node_modules/
+desktop/dist/
+desktop/www/

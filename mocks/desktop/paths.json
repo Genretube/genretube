@@ -1,0 +1,1012 @@
+[
+ {
+  "main": "Assassination of Julius Caesar",
+  "year": -44,
+  "approx": false,
+  "timed": true,
+  "span": "47 BC – 30 BC",
+  "genre": "History",
+  "sub": "Ancient world",
+  "subs": "",
+  "plName": "Rome",
+  "axis": "time",
+  "links": 32,
+  "country": "Ancient Rome",
+  "v": {
+   "id": "9XBxMk_plhA",
+   "t": "The Assassination of Julius Caesar (The Ides of March, 44 B.C.E.)",
+   "ch": "Historia Civilis",
+   "views": 4700000,
+   "dur": 1961,
+   "src": "catalog"
+  },
+  "next": [
+   {
+    "topic": "Battle of Philippi",
+    "year": -42,
+    "approx": false,
+    "why": "42 BC",
+    "links": 39,
+    "country": "Greece",
+    "v": {
+     "id": "gdavaK3d4Pc",
+     "t": "The Battle of Philippi (42 B.C.E.)",
+     "ch": "Historia Civilis",
+     "views": 1779891,
+     "dur": 1311,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "War of Actium",
+    "year": -32,
+    "approx": false,
+    "why": "32 BC",
+    "links": 27,
+    "country": "Egypt",
+    "v": {
+     "id": "t7Y-1qMKY_0",
+     "t": "The Battle of Actium (31 B.C.E.)",
+     "ch": "Historia Civilis",
+     "views": 1329615,
+     "dur": 1349,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Death of Cleopatra",
+    "year": -30,
+    "approx": false,
+    "why": "30 BC",
+    "links": 17,
+    "country": "Ancient Egypt",
+    "v": {
+     "id": "EezHXh-UG-c",
+     "t": "The Death of Antony & Cleopatra (30 B.C.E.)",
+     "ch": "Historia Civilis",
+     "views": 1301377,
+     "dur": 1568,
+     "src": "catalog"
+    }
+   }
+  ],
+  "deep": [
+   {
+    "topic": "Military campaigns of Julius Caesar",
+    "year": -81,
+    "approx": false,
+    "why": "the niche side",
+    "links": 5,
+    "country": "Roman Republic",
+    "v": {
+     "id": "4S9tEX5xT9s",
+     "t": "Julius Caesar and All His Military Campaigns That Forged the Roman World II History Documentary",
+     "ch": "Historify",
+     "views": 16740,
+     "dur": 33264,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Siege of the Atuatuci",
+    "year": -57,
+    "approx": false,
+    "why": "the niche side",
+    "links": 6,
+    "country": null,
+    "v": {
+     "id": "FdRsEJZtvtc",
+     "t": "The Atuatuci Siege - Caesar's Brutal Revenge on the Belgae| CAESAR'S LEGACY | Part 3",
+     "ch": "BattleChronicles",
+     "views": 4603,
+     "dur": 656,
+     "src": "youtube"
+    }
+   }
+  ],
+  "before": [
+   {
+    "topic": "Battle of Munda",
+    "year": -45,
+    "approx": false,
+    "why": "45 BC",
+    "links": 32,
+    "country": "Spain",
+    "v": {
+     "id": "RZjh_UsPZWk",
+     "t": "The Battle of Munda (45 B.C.E.)",
+     "ch": "Historia Civilis",
+     "views": 1500000,
+     "dur": 592,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Battle of Ruspina",
+    "year": -46,
+    "approx": false,
+    "why": "46 BC",
+    "links": 17,
+    "country": "Tunisia",
+    "v": {
+     "id": "eb3-4-_cg3M",
+     "t": "Battle of Ruspina, 46 BC Caesar's Civil War",
+     "ch": "HistoryMarche",
+     "views": 318977,
+     "dur": 851,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Battle of Thapsus",
+    "year": -46,
+    "approx": false,
+    "why": "46 BC",
+    "links": 31,
+    "country": "Tunisia",
+    "v": {
+     "id": "DktcMZ-WJvE",
+     "t": "Thapsus 46 BC - Caesar's Most Complicated Campaign - Roman DOCUMENTARY",
+     "ch": "Kings and Generals",
+     "views": 784291,
+     "dur": 1791,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Siege of Alexandria (47 BC)",
+    "year": -47,
+    "approx": false,
+    "why": "47 BC",
+    "links": 16,
+    "country": "Egypt",
+    "v": {
+     "id": "nmpQv_jkBWA",
+     "t": "Cleopatra & the Siege of Alexandria (48 to 47 B.C.E.)",
+     "ch": "Historia Civilis",
+     "views": 2400000,
+     "dur": 1410,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Battle of the Nile (47 BC)",
+    "year": -47,
+    "approx": false,
+    "why": "47 BC",
+    "links": 16,
+    "country": "Egypt",
+    "v": {
+     "id": "olJdi4VvlN0",
+     "t": "Battle of the Nile 47 BC - Caesar's Civil War DOCUMENTARY",
+     "ch": "Kings and Generals",
+     "views": 694081,
+     "dur": 1403,
+     "src": "youtube"
+    }
+   }
+  ],
+  "takes": [
+   {
+    "id": "ZVc2aJwWwbo",
+    "t": "Assassination of Julius Caesar: Why and How DOCUMENTARY",
+    "ch": "Kings and Generals",
+    "views": 833238,
+    "dur": 1345,
+    "src": "youtube"
+   }
+  ],
+  "id": "9XBxMk_plhA",
+  "g": "history",
+  "art": "DktcMZ-WJvE",
+  "hero": [
+   "DktcMZ-WJvE",
+   2
+  ]
+ },
+ {
+  "main": "Radiohead",
+  "year": 1985,
+  "approx": false,
+  "timed": true,
+  "span": "1953 – 1990",
+  "genre": "Music",
+  "sub": "Theory",
+  "subs": "",
+  "plName": "How songs are made",
+  "axis": "time",
+  "links": 90,
+  "country": "United Kingdom",
+  "v": {
+   "id": "tiesXqT1P3g",
+   "t": "How Radiohead Wrote the Perfect Bond Theme",
+   "ch": "Listening In",
+   "views": 4200000,
+   "dur": 599,
+   "src": "catalog"
+  },
+  "next": [
+   {
+    "topic": "Paul Thomas Anderson",
+    "year": 1988,
+    "approx": true,
+    "why": "1970",
+    "links": 58,
+    "country": null,
+    "v": {
+     "id": "9pfCdaKwllw",
+     "t": "Why Paul Thomas Anderson is Such a Hit With Men",
+     "ch": "Broey Deschanel",
+     "views": 222314,
+     "dur": 3038,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Nigel Godrich",
+    "year": 1990,
+    "approx": true,
+    "why": "1971",
+    "links": 27,
+    "country": null,
+    "v": {
+     "id": "_gnvnXtt1j0",
+     "t": "Nigel Godrich - The Genius Producer of Radiohead, Beck, Paul McCartney and many more!",
+     "ch": "Mixing Mastering Online",
+     "views": 25301,
+     "dur": 421,
+     "src": "youtube"
+    }
+   }
+  ],
+  "deep": [
+   {
+    "topic": "Ed O'Brien",
+    "year": 1985,
+    "approx": true,
+    "why": "the niche side",
+    "links": 38,
+    "country": null,
+    "v": {
+     "id": "YK4Fmrlqz3I",
+     "t": "A Conversation With Ed O'Brien Of Radiohead – That Pedal Show",
+     "ch": "That Pedal Show",
+     "views": 806672,
+     "dur": 4730,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Thom Yorke",
+    "year": 1985,
+    "approx": true,
+    "why": "the niche side",
+    "links": 66,
+    "country": null,
+    "v": {
+     "id": "Ti6qhk3tX2s",
+     "t": "Radiohead - The Numbers: Jonny, Thom & a CR78",
+     "ch": "Radiohead",
+     "views": 29433513,
+     "dur": 346,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Colin Greenwood",
+    "year": 1985,
+    "approx": true,
+    "why": "the niche side",
+    "links": 37,
+    "country": null,
+    "v": {
+     "id": "PaXptUYgKJE",
+     "t": "Radiohead bassist Colin Greenwood joins the Rockonteurs podcast",
+     "ch": "Rockonteurs with Gary Kemp and Guy Pratt",
+     "views": 26360,
+     "dur": 4717,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Philip Selway",
+    "year": 1985,
+    "approx": true,
+    "why": "the niche side",
+    "links": 37,
+    "country": null,
+    "v": {
+     "id": "d2Ooo2JJ1eg",
+     "t": "5 GREAT PHIL SELWAY (RADIOHEAD) GROOVES",
+     "ch": "Shane Graham",
+     "views": 31784,
+     "dur": 600,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Jonny Greenwood",
+    "year": 1985,
+    "approx": true,
+    "why": "the niche side",
+    "links": 42,
+    "country": null,
+    "v": {
+     "id": "EcibAL3vicY",
+     "t": "How Jonny Greenwood was Influenced by Penderecki",
+     "ch": "Listening In",
+     "views": 192000,
+     "dur": 904,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Radiohead discography",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 21,
+    "country": null,
+    "v": {
+     "id": "lfqj9_e7_2s",
+     "t": "I listened to the entire Radiohead discography #radiohead #guitar #music",
+     "ch": "Miles Large",
+     "views": 10406,
+     "dur": 3064,
+     "src": "youtube"
+    }
+   }
+  ],
+  "before": [
+   {
+    "topic": "Red Hot Chili Peppers",
+    "year": 1982,
+    "approx": false,
+    "why": "1982",
+    "links": 104,
+    "country": "United States",
+    "v": {
+     "id": "rcPxXXMOPIY",
+     "t": "Why this is Red Hot Chili Peppers’ HARDEST GUITAR RIFF",
+     "ch": "Paul Davids",
+     "views": 1000000,
+     "dur": 852,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "James Bond",
+    "year": 1953,
+    "approx": false,
+    "why": "1953",
+    "links": 101,
+    "country": null,
+    "v": {
+     "id": "-zR1yTLV_XI",
+     "t": "James Bond Directed By Alfred Hitchcock",
+     "ch": "The Royal Ocean Film Society",
+     "views": 103750,
+     "dur": 746,
+     "src": "catalog"
+    }
+   }
+  ],
+  "takes": [
+   {
+    "id": "YHA-VnHLQOI",
+    "t": "How Radiohead Writes A Song",
+    "ch": "12tone",
+    "views": 162000,
+    "dur": 1480,
+    "src": "catalog"
+   },
+   {
+    "id": "woF-qylZsac",
+    "t": "RADIOHEAD TOP 10 SONGS - Best Song 2026",
+    "ch": "NGEMUSIK CUY",
+    "views": 51543,
+    "dur": 2802,
+    "src": "youtube"
+   }
+  ],
+  "id": "tiesXqT1P3g",
+  "g": "music",
+  "art": "Ti6qhk3tX2s",
+  "hero": [
+   "Ti6qhk3tX2s",
+   3
+  ]
+ },
+ {
+  "main": "General relativity",
+  "year": 1916,
+  "approx": false,
+  "timed": false,
+  "span": "",
+  "genre": "Science",
+  "sub": "Physics & space",
+  "subs": "",
+  "plName": "Physics, slowly",
+  "axis": "level",
+  "links": 132,
+  "country": null,
+  "v": {
+   "id": "eyZEqSPeMwg",
+   "t": "Relativity is so much weirder than we thought...",
+   "ch": "Veritasium",
+   "views": 8853508,
+   "dur": 2068,
+   "src": "catalog"
+  },
+  "next": [],
+  "deep": [
+   {
+    "topic": "Introduction to general relativity",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 20,
+    "country": null,
+    "v": {
+     "id": "tzQC3uYL67U",
+     "t": "General Relativity Explained simply & visually",
+     "ch": "Arvin Ash",
+     "views": 7409690,
+     "dur": 844,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Equivalence principle",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 49,
+    "country": null,
+    "v": {
+     "id": "AB1S5cSWNmI",
+     "t": "Neil deGrasse Tyson Explains The Equivalence Principle",
+     "ch": "StarTalk",
+     "views": 481585,
+     "dur": 1119,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Gravitational wave",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 76,
+    "country": null,
+    "v": {
+     "id": "oZPtZhMdBJo",
+     "t": "Gravitational Wave Background Discovered - Spacetime is Vibrating!",
+     "ch": "Launch Pad Astronomy",
+     "views": 23537,
+     "dur": 1149,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Event horizon",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 68,
+    "country": null,
+    "v": {
+     "id": "xqL2Ei2KdsU",
+     "t": "Event Horizon is STILL Disturbing",
+     "ch": "Spikima Movies",
+     "views": 222144,
+     "dur": 902,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Quantum gravity",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 56,
+    "country": null,
+    "v": {
+     "id": "d-86tNCSJsg",
+     "t": "Quantum Gravity Explained in 9 Slides",
+     "ch": "Domain of Science",
+     "views": 338000,
+     "dur": 727,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Wormhole",
+    "year": null,
+    "approx": false,
+    "why": "the niche side",
+    "links": 72,
+    "country": null,
+    "v": {
+     "id": "z90spjws6z8",
+     "t": "New Discoveries on Wormholes Are Changing Everything",
+     "ch": "Cool Worlds",
+     "views": 339395,
+     "dur": 1619,
+     "src": "catalog"
+    }
+   }
+  ],
+  "before": [
+   {
+    "topic": "Black hole",
+    "year": null,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 204,
+    "country": null,
+    "v": {
+     "id": "4rTv9wvvat8",
+     "t": "What would we see if we fell into a Black Hole?",
+     "ch": "ScienceClic English",
+     "views": 7400000,
+     "dur": 893,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Albert Einstein",
+    "year": 1919,
+    "approx": true,
+    "why": "the bigger picture",
+    "links": 323,
+    "country": null,
+    "v": {
+     "id": "Qzm947lBqnE",
+     "t": "Albert Einstein and Theory of relativity Full Documentary HD",
+     "ch": "Science Corner",
+     "views": 444842,
+     "dur": 5393,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Big Bang",
+    "year": -13787000001,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 186,
+    "country": null,
+    "v": {
+     "id": "LbLLWmmL3YE",
+     "t": "What Came Before The Big Bang?",
+     "ch": "AstroKobi",
+     "views": 6200000,
+     "dur": 1916,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Quantum mechanics",
+    "year": 1900,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 176,
+    "country": null,
+    "v": {
+     "id": "Sp5SvdDh2u8",
+     "t": "How Feynman did quantum mechanics (and you should too)",
+     "ch": "Physics with Elliot",
+     "views": 612000,
+     "dur": 1589,
+     "src": "catalog"
+    }
+   }
+  ],
+  "takes": [
+   {
+    "id": "mve8WPXcqPA",
+    "t": "Quantum Mechanics VS General Relativity",
+    "ch": "MAKiT",
+    "views": 15084,
+    "dur": 696,
+    "src": "catalog"
+   },
+   {
+    "id": "eNhJY-R3Gwg",
+    "t": "General Relativity Explained in 7 Levels of Difficulty",
+    "ch": "minutephysics",
+    "views": 1859032,
+    "dur": 369,
+    "src": "youtube"
+   }
+  ],
+  "id": "eyZEqSPeMwg",
+  "g": "science",
+  "art": "tzQC3uYL67U",
+  "hero": [
+   "4rTv9wvvat8",
+   1
+  ]
+ },
+ {
+  "main": "Proxima Centauri b",
+  "year": null,
+  "approx": false,
+  "timed": false,
+  "span": "",
+  "genre": "Engineering",
+  "sub": "Energy",
+  "subs": "",
+  "plName": "My playlist",
+  "axis": "level",
+  "links": 61,
+  "country": null,
+  "v": {
+   "id": "iGZsPFJuxc0",
+   "t": "How We Could Reach Proxima Centauri B in 20 Years",
+   "ch": "Real Engineering",
+   "views": 655434,
+   "dur": 1075,
+   "src": "catalog"
+  },
+  "next": [],
+  "deep": [
+   {
+    "topic": "Guillem Anglada-Escudé",
+    "year": 2019,
+    "approx": true,
+    "why": "the niche side",
+    "links": 6,
+    "country": null,
+    "v": {
+     "id": "_6eCF2FVcfo",
+     "t": "A Terrestrial Exoplanet at Proxima Centauri - Guillem Anglada (SETI Talks 2016)",
+     "ch": "SETI Institute",
+     "views": 16507,
+     "dur": 4550,
+     "src": "youtube"
+    }
+   }
+  ],
+  "before": [
+   {
+    "topic": "Alpha Centauri",
+    "year": null,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 96,
+    "country": null,
+    "v": {
+     "id": "BxpyAt5w54w",
+     "t": "How We’ll Get to Alpha-Centauri | Cosmic Queries #115",
+     "ch": "StarTalk",
+     "views": 994000,
+     "dur": 3615,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Proxima Centauri",
+    "year": -4850000001,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 91,
+    "country": null,
+    "v": {
+     "id": "zzuPRkAAaHU",
+     "t": "What If You Landed on Proxima Centauri b?",
+     "ch": "What If",
+     "views": 1456189,
+     "dur": 812,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Solar System",
+    "year": null,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 280,
+    "country": null,
+    "v": {
+     "id": "Dwidf59KOvo",
+     "t": "Our Solar System is Mixing with Others",
+     "ch": "Cool Worlds",
+     "views": 356743,
+     "dur": 1192,
+     "src": "catalog"
+    }
+   }
+  ],
+  "takes": [
+   {
+    "id": "oNAVDTTjxEo",
+    "t": "Wow! Proxima Centauri Terrestrial Planets Have Magnetospheres!",
+    "ch": "Anton Petrov",
+    "views": 263966,
+    "dur": 979,
+    "src": "youtube"
+   }
+  ],
+  "id": "iGZsPFJuxc0",
+  "g": "engineering",
+  "art": "BxpyAt5w54w",
+  "hero": [
+   "iGZsPFJuxc0",
+   2
+  ]
+ },
+ {
+  "main": "Ramen",
+  "year": null,
+  "approx": false,
+  "timed": false,
+  "span": "",
+  "genre": "Food & cooking",
+  "sub": "Recipes",
+  "subs": "",
+  "plName": "Noodles",
+  "axis": "place",
+  "links": 81,
+  "country": "Japan",
+  "v": {
+   "id": "rhHSjUf_K_I",
+   "t": "Let's make the BEST creamy RAMEN together!",
+   "ch": "Yeung Man Cooking",
+   "views": 242000,
+   "dur": 518,
+   "src": "catalog"
+  },
+  "next": [],
+  "deep": [
+   {
+    "topic": "Yokohama Chinatown",
+    "year": 1866,
+    "approx": false,
+    "why": "the niche side",
+    "links": 16,
+    "country": "Japan",
+    "v": {
+     "id": "VQm6oKONBtc",
+     "t": "CHINATOWN, BUT ITS IN YOKOHAMA JAPAN (I HAD THE WORLDS BEST RAMEN)",
+     "ch": "Exploring With Angelo",
+     "views": 16192,
+     "dur": 2165,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Momofuku Ando",
+    "year": 1950,
+    "approx": true,
+    "why": "the niche side",
+    "links": 37,
+    "country": null,
+    "v": {
+     "id": "gnIqmHer3KE",
+     "t": "Magic Ramen: The Story of Momofuku Ando by Andrea Wang",
+     "ch": "Lady C's Reading Jamboree",
+     "views": 54466,
+     "dur": 632,
+     "src": "youtube"
+    }
+   }
+  ],
+  "before": [
+   {
+    "topic": "Hokkaido",
+    "year": null,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 165,
+    "country": "Japan",
+    "v": {
+     "id": "BUr73MBZ5b0",
+     "t": "Empty Ramen Alley in Japan | Hokkaido, JP",
+     "ch": "Japan Eat",
+     "views": 779245,
+     "dur": 548,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "China",
+    "year": 1949,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 402,
+    "country": "People's Republic of China",
+    "v": {
+     "id": "AFeKB9YDy-g",
+     "t": "The Most Famous Ramen Vending Machine Restaurant",
+     "ch": "DancingBacons",
+     "views": 5083158,
+     "dur": 643,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Sapporo",
+    "year": 1922,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 163,
+    "country": "Japan",
+    "v": {
+     "id": "ANaFXfgzzpk",
+     "t": "RAMEN NOODLE ALLEY TOUR in Sapporo, Japan! || [Hokkaido, Japan] We tried Michelin Guide Miso Ramen!",
+     "ch": "Amanda & Felix Eats",
+     "views": 38663,
+     "dur": 964,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Tokyo",
+    "year": 1868,
+    "approx": false,
+    "why": "the bigger picture",
+    "links": 305,
+    "country": "Japan",
+    "v": {
+     "id": "B2potJ-vxVQ",
+     "t": "Two Brits try the Best Ramen in the World",
+     "ch": "JOLLY",
+     "views": 1194121,
+     "dur": 1114,
+     "src": "youtube"
+    }
+   }
+  ],
+  "takes": [
+   {
+    "id": "jmBdThdkCIs",
+    "t": "Japanese salaryman’s midnight ramen at Ichiran japan",
+    "ch": "Japan Food Explorer",
+    "views": 4627130,
+    "dur": 840,
+    "src": "youtube"
+   }
+  ],
+  "id": "rhHSjUf_K_I",
+  "g": "food",
+  "art": "AFeKB9YDy-g",
+  "hero": [
+   "AFeKB9YDy-g",
+   2
+  ]
+ },
+ {
+  "main": "Björn Borg",
+  "year": 1973,
+  "approx": true,
+  "timed": true,
+  "span": "1963 – 1998",
+  "genre": "Sports",
+  "sub": "Analysis",
+  "subs": "",
+  "plName": "Tennis greats",
+  "axis": "time",
+  "links": 82,
+  "country": null,
+  "v": {
+   "id": "QWJlVxH-ESs",
+   "t": "Why Bjorn Borg's 1990s Comeback was a Disaster",
+   "ch": "CULT TENNIS",
+   "views": 478707,
+   "dur": 716,
+   "src": "catalog"
+  },
+  "next": [
+   {
+    "topic": "Andre Agassi",
+    "year": 1986,
+    "approx": true,
+    "why": "1970",
+    "links": 101,
+    "country": null,
+    "v": {
+     "id": "tkDmAN8wusc",
+     "t": "How Donnay's High-Stakes Bet on Andre Agassi Backfired",
+     "ch": "CULT TENNIS",
+     "views": 76054,
+     "dur": 711,
+     "src": "catalog"
+    }
+   },
+   {
+    "topic": "Roger Federer",
+    "year": 1998,
+    "approx": true,
+    "why": "1981",
+    "links": 164,
+    "country": null,
+    "v": {
+     "id": "mD391D5ZMBw",
+     "t": "SABR | The Sneak Attack that SAVED Roger Federer's Career",
+     "ch": "CULT TENNIS",
+     "views": 545426,
+     "dur": 730,
+     "src": "catalog"
+    }
+   }
+  ],
+  "deep": [
+   {
+    "topic": "Lennart Bergelin",
+    "year": 1946,
+    "approx": true,
+    "why": "the niche side",
+    "links": 20,
+    "country": null,
+    "v": {
+     "id": "Y_pwiLAGy2k",
+     "t": "BJORN BORG LENNART BERGELIN Y PAUL MCNAMEE MONTECARLO",
+     "ch": "JUANPRADOTENIS",
+     "views": 25036,
+     "dur": 965,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Vitas Gerulaitis",
+    "year": 1971,
+    "approx": true,
+    "why": "the niche side",
+    "links": 36,
+    "country": null,
+    "v": {
+     "id": "Pfm4UF5qoSs",
+     "t": "Vitas Gerulaitis Reveals the 5 Greatest Tennis Players He Ever Saw",
+     "ch": "Boxing league",
+     "views": 4710,
+     "dur": 989,
+     "src": "youtube"
+    }
+   }
+  ],
+  "before": [
+   {
+    "topic": "Ilie Năstase",
+    "year": 1969,
+    "approx": true,
+    "why": "1946",
+    "links": 50,
+    "country": null,
+    "v": {
+     "id": "paPYD44Rfqs",
+     "t": "Bjorn Borg vs Ilie Nastase（1976 Wimbledon）",
+     "ch": "Happy ears",
+     "views": 45931,
+     "dur": 2042,
+     "src": "youtube"
+    }
+   },
+   {
+    "topic": "Rod Laver",
+    "year": 1963,
+    "approx": true,
+    "why": "1938",
+    "links": 57,
+    "country": null,
+    "v": {
+     "id": "RiSakiF4jzk",
+     "t": "1976 Rod Laver and Bjorn Borg",
+     "ch": "krosero",
+     "views": 951040,
+     "dur": 374,
+     "src": "youtube"
+    }
+   }
+  ],
+  "takes": [],
+  "id": "QWJlVxH-ESs",
+  "g": "sports",
+  "art": "RiSakiF4jzk",
+  "hero": [
+   "QWJlVxH-ESs",
+   1
+  ]
+ }
+]

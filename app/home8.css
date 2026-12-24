@@ -1,0 +1,160 @@
+/* genretube Home, phone: the approved Home board (design-lab/home, 24 Dec). Loaded after vui.css on Home only.
+   Looks only: every class name and id stays as it is, so the laptop app reads the same markup.
+   Page rules sit under [data-pv=home] .h6 so Genres, You and the other pages in this shell keep their look. */
+/* a list's video count, written into its caption for the phone's Home; hidden everywhere else */
+.plt>.pcn,.vc .th .lft{display:none}
+.homeend .heb{display:flex;gap:10px;justify-content:center}
+@media (max-width:720px){
+  /* ---------- top bar: the logo, then Video and Music as two words; the one you're on is white ---------- */
+  [data-pv=home] .bar .wm span{display:none}
+  [data-pv=home] .bar .wm img{width:28px;height:28px;border-radius:8px}
+  [data-pv=home] .bar{transition:background-color .35s var(--pv-ease),transform .38s var(--pv-settle)}
+  html.gt-hide[data-pv=home] header.bar{transform:translateY(-100%)}
+  [data-pv=home] .mob{flex:1;align-items:center;margin-left:8px}
+  [data-pv=home] .mob .vmp{display:flex;align-items:baseline;gap:16px;margin-right:auto;padding:0;background:none!important;box-shadow:none!important;border:0!important;height:auto}
+  [data-pv=home] .mob .vmp span{padding:8px 0;background:none!important;box-shadow:none!important;color:rgba(245,245,247,.4)!important;font:760 21px/1 var(--font)!important;letter-spacing:-.03em;transition:color .25s}
+  [data-pv=home] .mob .vmp span.on{color:#fff!important}
+  [data-pv=home] .mob .vmp::before{display:none}
+  [data-pv=home] .mob .vmp span{display:block;height:auto}
+  [data-pv=home] .mob .vmp.go span.on{color:rgba(245,245,247,.4)!important}
+  [data-pv=home] .mob .vmp.go span:last-child{color:#fff!important}
+  [data-pv=home] .mob .ib{width:40px;height:40px}
+  [data-pv=home] .mob .mav span{width:30px;height:30px;background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff}
+  [data-pv=home] .mob .mav[aria-current="page"] span{background:#fff;color:#000;box-shadow:none}
+
+  /* ---------- the pick: as today, with its reason shown again; Save is a round glass button ---------- */
+  [data-pv=home] .h6 .hs .pwhy{display:flex!important;align-items:center;gap:7px;order:-1;margin:0 0 10px;font-size:0}
+  [data-pv=home] .h6 .hs .pwhy::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;flex:none}
+  [data-pv=home] .h6 .hs .pwhy b{font:600 13px/1 var(--font);letter-spacing:0;text-transform:none;color:rgba(245,245,247,.72)}
+  [data-pv=home] .h6 .hs h2{font:760 27px/1.1 var(--font);letter-spacing:-.034em}
+  [data-pv=home] .h6 .hs h2.t2{font-size:23.5px;line-height:1.12}
+  [data-pv=home] .h6 .hs h2.t3{font-size:21px;line-height:1.15}
+  [data-pv=home] .h6 .hs .ml{margin-top:9px;font-size:14px;color:rgba(245,245,247,.64)}
+  [data-pv=home] .h6 .hs .bt{gap:10px;padding-top:20px}
+  [data-pv=home] .h6 .hs .bt .btn.lg{height:50px}
+  [data-pv=home] .h6 .hs .bt .btn.w{flex:1;font:700 16px/1 var(--font);letter-spacing:-.01em}
+  [data-pv=home] .h6 .hs .bt .btn.g{flex:none;width:50px;padding:0;gap:0;font-size:0;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  [data-pv=home] .h6 .hs .bt .btn.g svg.i{width:20px;height:20px;margin:0}
+  [data-pv=home] .h6 .hs .bt .btn.g[aria-pressed="true"]{background:#fff;color:#000}
+
+  /* ---------- rows: just the name; the grey line under it goes (Made for you keeps when it changes next) ---------- */
+  [data-pv=home] .h6 .sec{margin-top:42px}
+  [data-pv=home] .h6 .hero + .sec,[data-pv=home] .h6 .hero ~ .sec:first-of-type{margin-top:30px}
+  [data-pv=home] .h6 .sh{margin-bottom:14px;min-height:28px}
+  [data-pv=home] .h6 .sh h2{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  [data-pv=home] .h6 .sec:not(:has(.mfy)) .sh p{display:none}
+  [data-pv=home] .h6 .sec:has(.mfy) .sh p{font-size:12.5px;color:var(--pv-l3)}
+  [data-pv=home] .h6 .chips.scroll{gap:6px}
+  [data-pv=home] .h6 .chips.scroll .chip{height:36px;padding:0 15px;font:600 13.5px/1 var(--font)}
+
+  /* one video = one 16:9 picture, a little narrower than the screen so the next one shows */
+  [data-pv=home] .h6 .row,[data-pv=home] .h6 .row.five{grid-auto-columns:272px;gap:12px}
+  [data-pv=home] .h6 .row:has(> :only-child){grid-auto-columns:100%}
+  [data-pv=home] .h6 .row .vc .th,[data-pv=home] .h6 .vc .th{border-radius:14px}
+  [data-pv=home] .h6 .row .vm.ya,[data-pv=home] .h6 .row.five .vm.ya{grid-template-columns:34px minmax(0,1fr) 36px;column-gap:10px;padding-top:10px}
+  [data-pv=home] .h6 .row .vm.ya .cav .av,[data-pv=home] .h6 .row.five .vm.ya .cav .av{width:34px;height:34px}
+  [data-pv=home] .h6 .row .vm h3{font:600 15px/1.3 var(--font);letter-spacing:-.01em}
+  [data-pv=home] .h6 .row .vm p{font-size:13px;line-height:1.35;margin-top:3px}
+  [data-pv=home] .h6 .km{width:36px;height:36px;border-radius:50%;color:var(--pv-l2)}
+  [data-pv=home] .h6 .km:active{background:rgba(255,255,255,.1)}
+  [data-pv=home] .h6 .du{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:650 11.5px/1.2 var(--font)}
+
+  /* How long have you got?: rows you can read */
+  [data-pv=home] .h6 .picks{gap:16px}
+  [data-pv=home] .h6 .picks .vc{grid-template-columns:152px minmax(0,1fr);gap:12px}
+  [data-pv=home] .h6 .picks .vc .th{border-radius:11px}
+  [data-pv=home] .h6 .picks .vm h3{font:600 14.5px/1.3 var(--font);letter-spacing:-.01em}
+  [data-pv=home] .h6 .picks .vm p{font-size:12.5px;line-height:1.35}
+
+  /* ---------- a list (series, Made for you, Genre TV, playlists): smaller, with two edges behind it like a pile ---------- */
+  [data-pv=home] .h6 .plg{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:200px;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--m));padding:9px var(--m) 2px;scroll-padding-inline:var(--m)}
+  [data-pv=home] .h6 .plg::-webkit-scrollbar{display:none}
+  [data-pv=home] .h6 .plg>*{scroll-snap-align:start;min-width:0}
+  [data-pv=home] .h6 .row:has(> .plt){grid-auto-columns:200px;padding-top:9px}
+  [data-pv=home] .h6 .plt>.th,[data-pv=home] body .h6 .tvt .th{position:relative;overflow:visible;border-radius:12px;box-shadow:none;background:none}
+  [data-pv=home] .h6 .plt>.th>img,[data-pv=home] body .h6 .tvt .th>img{position:relative;z-index:1;border-radius:12px}
+  [data-pv=home] .h6 .plt>.th.mos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:#000;overflow:visible}
+  [data-pv=home] .h6 .plt>.th.mos img{position:relative;z-index:1;border-radius:0;width:100%;height:100%;object-fit:cover}
+  [data-pv=home] .h6 .plt>.th.mos img:nth-child(1){border-top-left-radius:12px}
+  [data-pv=home] .h6 .plt>.th.mos img:nth-child(2){border-top-right-radius:12px}
+  [data-pv=home] .h6 .plt>.th.mos img:nth-child(3){border-bottom-left-radius:12px}
+  [data-pv=home] .h6 .plt>.th.mos img:nth-child(4){border-bottom-right-radius:12px}
+  [data-pv=home] .h6 .plt>.th::before,[data-pv=home] body .h6 .tvt .th::before{content:"";position:absolute;left:9px;right:9px;top:-5px;height:12px;border-radius:9px 9px 0 0;background:#3a3a3f;z-index:0}
+  [data-pv=home] .h6 .plt>.th::after,[data-pv=home] body .h6 .tvt .th::after{content:"";position:absolute;left:19px;right:19px;top:-9px;bottom:auto;height:12px;border-radius:8px 8px 0 0;background:#232327;box-shadow:none;z-index:-1}
+  [data-pv=home] .h6 .plt .cnt{display:none}
+  [data-pv=home] .h6 .plt h3,[data-pv=home] body .h6 .tvt b{margin-top:9px;font:600 14.5px/1.3 var(--font);letter-spacing:-.01em}
+  [data-pv=home] .h6 .plt p,[data-pv=home] body .h6 .tvt small{margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--pv-l2)}
+  [data-pv=home] .h6 .plt{display:flex;flex-direction:column}
+  [data-pv=home] .h6 .plt>*{order:3}
+  [data-pv=home] .h6 .plt>.th{order:0}
+  [data-pv=home] .h6 .plt>h3{order:1}
+  [data-pv=home] .h6 .plt p{display:block}
+  [data-pv=home] .h6 .plt p .gd{display:none}
+  [data-pv=home] .h6 .plt>.pcn{display:block;order:2;color:var(--pv-l1)}
+  [data-pv=home] .h6 .plt>.pcn + p,[data-pv=home] .h6 .plt>p:has(+ .pcn){margin-top:1px}
+  [data-pv=home] body .h6 .tvt .pl{z-index:2}
+  [data-pv=home] body .h6 .tvt b i{display:none}
+  /* On air: a glass pill on the picture, as on the board */
+  [data-pv=home] body .h6 .tvt .oa{z-index:2;left:8px;top:8px;padding:4px 9px 4px 8px;border-radius:99px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:650 11.5px/1.2 var(--font);letter-spacing:0}
+
+  /* Made for you: when it changes next sits under the row */
+  [data-pv=home] .h6 .sec:has(.mfy){position:relative;padding-bottom:26px}
+  [data-pv=home] .h6 .sec:has(.mfy) .sh{position:static}
+  [data-pv=home] .h6 .sec:has(.mfy) .sh p{position:absolute;left:0;right:0;bottom:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Continue watching: the time left on the picture; × lives in ⋮ (Remove from Continue watching) */
+  [data-pv=home] .h6 .vc .th .lft{display:block;position:absolute;left:8px;bottom:12px;z-index:2;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:650 11.5px/1.2 var(--font)}
+  [data-pv=home] .h6 .vc .th:has(.lft) .du,[data-pv=home] .h6 .vc .th .rmx{display:none}
+  [data-pv=home] .h6 .vc .th .pg{height:4px;left:0;right:0;bottom:0;border-radius:0;background:rgba(255,255,255,.22)}
+  [data-pv=home] .h6 .vc .th .pg b{background:#fff}
+
+  /* Channels like yours: round faces with Follow, no card */
+  [data-pv=home] .h6 .row.cht6r{grid-auto-columns:112px;gap:8px}
+  [data-pv=home] .h6 .cht6{background:none!important;border:0!important;border-radius:0;padding:0}
+  [data-pv=home] .h6 .cht6 .av{width:84px!important;height:84px!important;box-shadow:0 0 0 1px var(--pv-hair)}
+  [data-pv=home] .h6 .cht6 h3{margin-top:9px;font:600 13px/1.25 var(--font)}
+  [data-pv=home] .h6 .cht6 p{font-size:11.5px;color:var(--pv-l3)}
+  [data-pv=home] .h6 .cht6 .btn{margin-top:9px;height:30px;padding:0 13px;border-radius:99px;font:650 12px/1 var(--font)}
+  [data-pv=home] .h6 .cht6 .btn.w{background:var(--pv-s2);color:var(--pv-l1)}
+  [data-pv=home] .h6 .cht6 .btn.g{background:#fff;color:#000}
+
+  /* ---------- your genres: a plain list; the whole row opens the genre ---------- */
+  [data-pv=home] .h6 .gts{display:block}
+  [data-pv=home] .h6 .gt{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:11px 0;background:none!important;border-radius:0;border-bottom:1px solid var(--pv-hair);overflow:visible}
+  [data-pv=home] .h6 .gt:last-child{border-bottom:0}
+  [data-pv=home] .h6 .gt .gimg{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+  [data-pv=home] .h6 .gt .gimg img{width:100%;height:100%;object-fit:cover}
+  [data-pv=home] .h6 .gt .b{padding:0;display:block}
+  [data-pv=home] .h6 .gt .b h3{display:flex;align-items:center;gap:8px;font:650 16px/1.2 var(--font);letter-spacing:-.015em}
+  [data-pv=home] .h6 .gt .b h3::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--g,#888);flex:none}
+  [data-pv=home] .h6 .gt .b h3 a::after{content:"";position:absolute;inset:0}
+  [data-pv=home] .h6 .gt .c{margin-top:3px;font-size:13px;color:var(--pv-l2)}
+  [data-pv=home] .h6 .gt .subs{display:none}
+  [data-pv=home] .h6 .gt .ft{position:static;padding:0;margin:0}
+  [data-pv=home] .h6 .gt .ft a{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:0;color:var(--pv-l3)}
+  [data-pv=home] .h6 .gt .ft a svg.i{width:18px;height:18px}
+
+  /* ---------- ⋮: the same actions in four groups, on a taller sheet ---------- */
+  [data-pv=home] .menu.sheet{background:#161618;border-radius:26px 26px 0 0;padding:8px 0 calc(22px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.6);max-height:86vh;overflow-y:auto}
+  [data-pv=home] .menu.sheet::before{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:2px auto 10px}
+  [data-pv=home] .menu.sheet .mh{padding:4px 22px 14px;gap:3px}
+  [data-pv=home] .menu.sheet .mh b{font:650 14.5px/1.3 var(--font)}
+  [data-pv=home] .menu.sheet .mh span{font-size:12.5px;line-height:1.3;color:var(--pv-l2)}
+  [data-pv=home] .menu.sheet hr{border-top:1px solid var(--pv-hair);margin:4px 0}
+  [data-pv=home] .menu.sheet .mh + button{border-top:1px solid var(--pv-hair)}
+  [data-pv=home] .menu.sheet button,[data-pv=home] .menu.sheet .mlink{height:50px;gap:16px;padding:0 22px;font:500 15px/1.25 var(--font)}
+  [data-pv=home] .menu.sheet button svg.i,[data-pv=home] .menu.sheet .mlink svg.i{width:21px;height:21px;color:var(--pv-l2)}
+  [data-pv=home] .menu.sheet button:active{background:rgba(255,255,255,.06)}
+  [data-pv=home] .menu.sheet [data-mi=report],[data-pv=home] .menu.sheet [data-mi=report] svg.i{color:#ff6961}
+  [data-pv=home] .menu.sheet .whyl{padding:0 22px 0 40px;gap:8px;font-size:14px}
+
+  /* ---------- the end of Home ---------- */
+  [data-pv=home] .h6 .homeend{display:block;align-items:flex-start;margin-top:52px;padding-top:30px;border-top:1px solid var(--pv-hair);text-align:left}
+  [data-pv=home] .h6 .homeend p{font-size:14px;color:var(--pv-l2)}
+  [data-pv=home] .h6 .homeend p b{display:block;font:750 22px/1.2 var(--font);letter-spacing:-.025em;color:var(--pv-l1);margin-bottom:4px}
+  [data-pv=home] .h6 .homeend .heb{justify-content:flex-start;margin-top:18px}
+  [data-pv=home] .h6 .homeend .btn{height:44px;padding:0 20px;border-radius:99px;gap:8px;font:650 14px/1 var(--font)}
+  [data-pv=home] .h6 .homeend .btn svg.i{width:18px;height:18px}
+  [data-pv=home] .h6 .homeend .btn.g{background:var(--pv-s2);color:var(--pv-l1)}
+  [data-pv=home] .h6 .homeend .btn.w{background:#fff;color:#000}
+}

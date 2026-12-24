@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>genretube for Windows</title>
+<meta name="description" content="Download genretube for Windows 10 and 11: YouTube and YouTube Music without the slop, plus podcasts, live radio and audiobooks. Free and open source.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://genretube.github.io/windows.html">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="genretube for Windows">
+<meta property="og:description" content="YouTube and YouTube Music without the slop, on your computer. Free and open source.">
+<meta property="og:image" content="https://genretube.github.io/og.png">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-6327a85b52.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-493f806e55.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;color:#fff;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;width:min(640px,100% - 48px);margin:0 auto;padding:clamp(72px,12vh,140px) 0 56px}
+.ic{width:84px;height:84px;border-radius:20px;display:block;margin-bottom:36px}
+h1{font-size:clamp(44px,8vw,76px);font-weight:750;letter-spacing:-.04em;line-height:.98}
+.ld{margin-top:22px;font-size:clamp(17px,2.2vw,20px);line-height:1.5;color:rgba(255,255,255,.62);max-width:30em}
+.go{margin-top:40px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.dl{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 28px;border-radius:999px;background:#fff;color:#000;font-weight:650;font-size:17px;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.dl:hover{transform:scale(1.03)}
+.dl:active{transform:scale(.98)}
+.dl svg{width:18px;height:18px}
+.meta{font-size:14px;line-height:1.45;color:rgba(255,255,255,.5)}
+.steps{margin-top:64px;border-top:1px solid rgba(255,255,255,.09);padding:28px 0 0;list-style:none;counter-reset:s;display:grid;gap:18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15.5px;line-height:1.5;color:rgba(255,255,255,.72)}
+.steps li::before{content:counter(s);font-weight:650;color:#fff;font-variant-numeric:tabular-nums}
+.steps b{color:#fff;font-weight:600}
+footer{width:min(640px,100% - 48px);margin:0 auto;padding:28px 0 40px;display:flex;gap:22px;flex-wrap:wrap;font-size:14px}
+footer a{color:rgba(255,255,255,.5);text-decoration:none}
+footer a:hover{color:#fff}
+@media (prefers-reduced-motion:reduce){.dl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <img class="ic" src="icons/icon-192.png" alt="genretube icon" width="84" height="84">
+  <h1>genretube for Windows</h1>
+  <p class="ld">Videos, music, podcasts, radio and audiobooks on your computer, with the same slop check as the phone app. Free, open source, no account. This is the first version, so expect a few rough edges.</p>
+  <div class="go">
+    <a class="dl" id="dl" href="https://github.com/Genretube/genretube/releases?q=windows&amp;expanded=true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>Download for Windows</a>
+    <span class="meta" id="meta">Windows 10 and 11, 64-bit · Beta</span>
+  </div>
+  <ol class="steps">
+    <li><span>Open the downloaded <b>genretube-setup</b> file. It installs for you only, no admin needed.</span></li>
+    <li><span>Windows may say it protected your PC, because the app is new and not signed yet. Click <b>More info</b>, then <b>Run anyway</b>.</span></li>
+    <li><span>New versions install from inside the app. When a note says one is ready, click <b>Update</b> and genretube opens again on the new version.</span></li>
+  </ol>
+</main>
+<footer>
+  <a href="./">genretube for Android</a>
+  <a href="https://github.com/Genretube/genretube">Source code</a>
+  <a href="legal.html#privacy">Privacy</a>
+</footer>
+<script>
+(async () => {
+  try {
+    const r = await fetch('https://api.github.com/repos/Genretube/genretube/releases?per_page=100');
+    if (!r.ok) return;
+    const rel = (await r.json()).find(x => !x.draft && !x.prerelease && /^windows-v\d/.test(x.tag_name));
+    const a = rel && rel.assets.find(x => /\.exe$/i.test(x.name));
+    if (!a) return;
+    document.getElementById('dl').href = a.browser_download_url;
+    const v = rel.tag_name.replace(/^windows-v/, '');
+    const mb = Math.round(a.size / 1048576);
+    document.getElementById('meta').textContent = 'Version ' + v + ' · ' + mb + ' MB · Windows 10 and 11, 64-bit · Beta';
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

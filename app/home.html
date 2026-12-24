@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="intro.js"></script>
-<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script src="gt-sync.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
@@ -13,9 +13,10 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="home6.css">
 <link rel="stylesheet" href="vui.css">
+<link rel="stylesheet" href="home8.css">
 <link rel="preload" as="script" href="catalog-data.js"><link rel="preload" as="script" href="base-data.js"><link rel="preload" as="script" href="more-data.js"><link rel="preload" as="script" href="channel-meta.js"><link rel="preload" as="script" href="app.js"><link rel="preload" as="script" href="v4.js"><link rel="preload" as="script" href="v5.js">
 <style>#gtsnap{position:fixed;inset:0;z-index:50;overflow:auto;background:#000;overscroll-behavior:contain}#gtbootbar{position:fixed;top:0;left:0;height:2px;width:45%;background:linear-gradient(90deg,#fff,#888);z-index:51;animation:gtb 1.1s ease-in-out infinite}@keyframes gtb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}</style>
-<script src="warm.js" defer></script><script src="pill.js" defer></script><script src="sheet-drag.js" defer></script><script src="vui.js" defer></script>
+<script src="warm.js" defer></script><script src="pill.js" defer></script><script src="sheet-drag.js" defer></script><script src="vui.js" defer></script><script src="home8.js" defer></script>
 </head>
 <body>
 <script>window.GT_SYNTAX_OK = (null ?? 1) === 1 && ({ a: 1 })?.a === 1;</script>
@@ -36,7 +37,7 @@
 <script>
 /* instant Home: paint the last Home this device built, then load the app behind it */
 (function () {
-  var L = (window.GTNative ? [] : ["vendor/hls.min.js"]).concat(["base-data.js","more-data.js","catalog-data.js","channel-meta.js","real.js","home-bridge.js","app.js","player.js","pages.js","discover.js","recs.js","extras.js","paths.js","paths-home.js","v4.js","v5.js","home6.js","live-home.js","home7.js","home-my.js","home-tv.js","boot.js","home-bridge-back.js"]), snap = null;   // the phone app plays direct streams: no HLS library
+  var L = (window.GTNative ? [] : ["vendor/hls.min.js"]).concat(["base-data.js","more-data.js","catalog-data.js","channel-meta.js","real.js","home-bridge.js","app.js","player.js","pages.js","discover.js","recs.js","extras.js","paths.js","paths-home.js","v4.js","v5.js","home6.js","live-home.js","home7.js","home-my.js","home-tv.js","home8-rows.js","boot.js","home-bridge-back.js"]), snap = null;   // the phone app plays direct streams: no HLS library
   try { if (/^#?(home)?$/.test(location.hash)) snap = localStorage.getItem('gt.homeSnap'); } catch (e) {}
   function go() { if (window.GT_OLD_WEBVIEW) return; L.forEach(function (x) { var e = document.createElement('script'); e.src = x; e.async = false; document.body.appendChild(e); }); }
   if (!snap) { go(); return; }

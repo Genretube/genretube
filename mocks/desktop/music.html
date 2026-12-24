@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Music</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>
+/* Music: the phone's own Music page (all of its features) fills the window under the desktop's sidebar and title bar */
+.main{overflow:hidden}
+#mf{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}
+/* the big mini player (the window shrunk to a card): only the phone's Now Playing, with the window's own buttons on hover */
+html.appcard .side,html.appcard .tb,html.appcard .navscrim{display:none!important}
+html.appcard .main{left:0!important}
+.mcw{position:fixed;left:0;right:0;top:0;height:46px;z-index:20;display:none;align-items:center;gap:6px;padding:0 10px;cursor:grab}
+html.appcard .mcw{display:flex}
+.mcw button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:0;background:rgba(30,30,34,.5);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:opacity .2s,background .15s,transform .3s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
+.mcw button svg{width:14px;height:14px;stroke-width:2.2}
+html.appcard body:hover .mcw button{opacity:1}
+.mcw button:hover{background:rgba(255,255,255,.26)}
+.mcw button:active{transform:scale(.9)}
+</style>
+</head>
+<body data-page="music" data-label="Music">
+<div class="win" id="win"><div class="main" id="main"><iframe id="mf" title="Music" allow="autoplay; fullscreen; clipboard-write"></iframe></div></div>
+<div class="mcw" id="mcw"></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script src="music-desk.js"></script>
+</body>
+</html>

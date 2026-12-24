@@ -4,7 +4,7 @@
    P holds the live settings the engine reads (the Watch page writes them). */
 const GTEngine = (() => {
   const API = '';
-  const P = { quality: 'auto', audioOnly: false, vol: 1, muted: false, level: false, silence: false, voice: false };
+  const P = { quality: 'auto', audioOnly: false, vol: 1, muted: false, level: false, silence: false, voice: false, loud: false };
   const MEDIA = location.protocol + '//' + location.hostname + ':' + ((+location.port || 8765) + 1);
   // a short playback log on this phone (start time, stalls, retries, fallbacks), to copy from Settings > About
   const PLOG = s => { try { const a = JSON.parse(localStorage.getItem('gt.plog') || '[]'); a.push(new Date().toTimeString().slice(0, 8) + ' ' + s); localStorage.setItem('gt.plog', JSON.stringify(a.slice(-200))); } catch (e) { } };
@@ -134,7 +134,10 @@ const GTEngine = (() => {
       this.split = false; this.useHls = true; this.q = null;
       const v = this.v, u = this.src.live;
       if (window.Hls && Hls.isSupported()) {
-        const h = this.hV = new Hls({ liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 10, maxBufferLength: 30, backBufferLength: 30, enableWorker: true, capLevelToPlayerSize: true });
+        // the Windows app (Rust build) can't add the CORS answer googlevideo.com leaves out: its playlists and pieces come
+        // through the app's media server instead (the Electron build adds the answer itself; the phone needs neither)
+        const via = window.GT_PROXYLIVE ? { xhrSetup: (x, url) => { if (/^https:\/\/[^/]*googlevideo\.com\//.test(url)) x.open('GET', viaServer(url), true); } } : {};
+        const h = this.hV = new Hls(Object.assign({ liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 10, maxBufferLength: 30, backBufferLength: 30, enableWorker: true, capLevelToPlayerSize: true }, via));
         let tries = 0;
         h.on(Hls.Events.ERROR, (_, d) => {
           if (!d.fatal || this.dead || this.hV !== h) return;
@@ -199,7 +202,7 @@ const GTEngine = (() => {
       const videos = avc.length ? avc.concat(d.video.filter(r => !/^avc1/.test(r.codecs) && r.h > top)) : d.video;
       const sets = [];
       const group = (list, kind) => { const by = {}; for (const r of list) { const k = r.mime + '|' + (kind === 'audio' ? (r.track || r.lang || 'und') : ''); (by[k] = by[k] || []).push(r); } return Object.values(by); };
-      const rep = r => `<Representation id="${x(r.id)}" codecs="${x(r.codecs)}" bandwidth="${r.bw | 0}"${r.h ? ` width="${r.w | 0}" height="${r.h | 0}"${r.fps ? ` frameRate="${r.fps | 0}"` : ''}` : ''}${r.sr ? ` audioSamplingRate="${r.sr | 0}"` : ''}><BaseURL>${x(r.url)}</BaseURL><SegmentBase indexRange="${r.index}"><Initialization range="${r.init}"/></SegmentBase></Representation>`;
+      const rep = r => `<Representation id="${x(r.id)}" codecs="${x(r.codecs)}" bandwidth="${r.bw | 0}"${r.h ? ` width="${r.w | 0}" height="${r.h | 0}"${r.fps ? ` frameRate="${r.fps | 0}"` : ''}` : ''}${r.sr ? ` audioSamplingRate="${r.sr | 0}"` : ''}><BaseURL>${x(viaServer(r.url))}</BaseURL><SegmentBase indexRange="${r.index}"><Initialization range="${r.init}"/></SegmentBase></Representation>`;
       if (!P.audioOnly) for (const g of group(videos, 'video')) sets.push(`<AdaptationSet contentType="video" mimeType="${x(g[0].mime)}" subsegmentAlignment="true">${g.map(rep).join('')}</AdaptationSet>`);
       for (const g of group(audios, 'audio')) sets.push(`<AdaptationSet contentType="audio" mimeType="${x(g[0].mime)}" lang="${x(g[0].lang || 'und')}" subsegmentAlignment="true">${g.map(rep).join('')}</AdaptationSet>`);
       return `<?xml version="1.0" encoding="UTF-8"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" minBufferTime="PT1.5S" mediaPresentationDuration="PT${D || 1}S"><Period>${sets.join('')}</Period></MPD>`;
@@ -336,9 +339,18 @@ const GTEngine = (() => {
     tick() { this.emit('time'); }
     applyRate() { const r = this.rateNow; if (this.a) this.a.playbackRate = r; this.v.playbackRate = r; }
     setRate(r) { this.rate = r; this.applyRate(); }
+    // volume levelling: YouTube's loudness figure for the video (dB above its reference) as a plain volume change, as
+    // Music does for songs: loud videos turned down, quiet ones up a little (never past the viewer's own volume of 100%).
+    // No Web Audio, so it works on the phone too and can never silence a video
+    loudDb() {
+      const s = this.src || {}; let ld = s.loudness;
+      if (ld == null) { const a = this.curA && this.curA(), d = s.dash && s.dash.audio; ld = a && a.ld != null ? a.ld : d && d.length ? (d.find(x => x.ld != null) || {}).ld : null; }
+      return ld != null && isFinite(ld) ? +ld : null;
+    }
+    loudGain() { const ld = P.loud ? this.loudDb() : null; return ld == null ? 1 : Math.pow(10, Math.max(-12, Math.min(6, -ld)) / 20); }
     applyVol() {
-      const el = this.a || this.v, vol = P.vol ?? 1;
-      el.volume = Math.min(1, vol); el.muted = !!P.muted;
+      const el = this.a || this.v, vol = (P.vol ?? 1) * this.loudGain();
+      el.volume = Math.max(0, Math.min(1, vol)); el.muted = !!P.muted;
       if (this.a) this.v.muted = true;
     }
     setAudioOnly(on) {

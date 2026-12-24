@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Settings</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* ---------- Settings: sections down the left, their rows on the right (no cards) ---------- */
+.sth{padding:calc(var(--tb) + 20px) var(--pad) 0}
+.sth h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.sth p{font-size:13.5px;color:var(--fg3);margin-top:6px}
+.stw{display:grid;grid-template-columns:200px minmax(0,760px);gap:48px;padding:26px var(--pad) 80px}
+.stn{position:sticky;top:calc(var(--tb) + 14px);align-self:start;display:flex;flex-direction:column;gap:2px}
+.stn a{height:34px;display:flex;align-items:center;padding:0 12px;border-radius:9px;font-size:14px;font-weight:560;color:var(--fg2);transition:background .15s,color .15s}
+.stn a:hover{background:var(--f1);color:var(--fg)}
+.stn a.on{background:var(--f2);color:var(--fg)}
+.sts{scroll-margin-top:calc(var(--tb) + 14px)}
+.sts+.sts{margin-top:38px}
+.sts h2{font-size:19px;font-weight:760;letter-spacing:-.02em}
+.sts>p{font-size:13.5px;color:var(--fg3);margin-top:4px;max-width:600px}
+.sl{margin-top:10px}
+.sr{position:relative;display:flex;align-items:center;gap:20px;min-height:58px;padding:12px 0}
+.sr+.sr::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--hair)}
+.sr .t{flex:1;min-width:0}
+.sr .t b{display:block;font-size:14.5px;font-weight:620}
+.sr .t small{display:block;font-size:13px;color:var(--fg3);margin-top:2px;line-height:1.4}
+.sr .v{font-size:14px;color:var(--fg2)}
+button.sr{width:100%;text-align:left;border-radius:0}
+button.sr:hover .t b{color:var(--fg)}
+button.sr .go{width:16px;height:16px;flex:none;fill:none;stroke:var(--fg3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.sr.danger .t b{color:#ff453a}
+/* a choice of a few: the pill slides */
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:auto;height:32px;padding:3px;border-radius:99px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);flex:none}
+.seg i{position:absolute;top:3px;bottom:3px;left:0;border-radius:99px;background:var(--inv);transition:transform .45s var(--spring),width .45s var(--spring)}
+.seg button{position:relative;z-index:1;padding:0 13px;font-size:12.5px;font-weight:650;color:var(--fg2);white-space:nowrap;transition:color .25s}
+.seg button.on{color:var(--invfg)}
+body.boot .seg i,.seg.still i{transition:none}
+/* on or off */
+.tg{position:relative;width:44px;height:26px;border-radius:99px;background:var(--f2);box-shadow:inset 0 0 0 1px var(--hair);flex:none;transition:background .25s var(--ease)}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+[aria-checked=true] .tg{background:#30d158}
+[aria-checked=true] .tg::after{transform:translateX(18px)}
+/* the slop filter: three steps with what each one does */
+.slp{padding:14px 0 6px}
+.slp .n{font-size:13.5px;color:var(--fg2);margin-top:10px;max-width:560px;line-height:1.45}
+.ccb{height:32px;padding:0 12px 0 14px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+.ccb svg{width:14px;height:14px;stroke-width:2.2;color:var(--fg3)}
+.ccb:hover{background:var(--f2)}
+.stf{font-size:12.5px;color:var(--fg3);margin-top:30px}
+.stf a{color:var(--fg2)}
+.stf a:hover{color:var(--fg)}
+.menu .mh{padding:7px 12px 5px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--fg3)}
+.menu button small{margin-left:auto;font-size:12px;color:var(--fg3)}
+.menu{max-height:calc(100vh - 40px);overflow-y:auto}
+@media (max-width:980px){.stw{grid-template-columns:1fr;gap:18px}.stn{position:static;flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body data-page="settings" data-label="Settings">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* Settings are kept with GS.pref (store.js); every page reads the same keys:
+   q quality (Wi-Fi), qm quality on mobile data, dtap skip seconds, loud level volume, start the page a new window opens on, sp speed, cc captions, ccs caption size, ccbg caption background, aisum AI summaries, auto autoplay, resume, sb skip sponsors, check relaxed|balanced|strict, shortsCap, views, country,
+   histPaused (and You keeps mutedWords, laterDone, laterAuto) */
+const DEF = { q: 'auto', sp: '1', cc: 'off', auto: true, resume: true, check: 'balanced', shortsCap: '15', views: true, country: '', histPaused: false, sb: true,
+  sb_sponsor: true, sb_selfpromo: true, sb_interaction: true, sb_intro: false, sb_outro: true, sbbar: true, dearrow: true, thumbs: 'orig',
+  ccs: '1', ccbg: 'box', aisum: true, dtap: '10', loud: true, start: 'home' };   // caption size and background (the Watch page's Captions menu sets them too), YouTube's AI summaries
+const SLK = ['relaxed', 'balanced', 'strict'];
+const QS = [['auto', 'Auto'], ['1080', '1080p'], ['720', '720p'], ['480', '480p'], ['360', 'Data saver']];
+// before there were kinds of segment, one switch (sb, "Skip sponsors") turned them all off
+const pv = k => { const v = GS.pref(k); return v !== undefined ? v : k === 'qm' ? pv('q') : /^sb_/.test(k) && GS.pref('sb') === false ? false : DEF[k]; };
+const IC = { go: 'M9.5 6l6 6-6 6', down: 'M6 9l6 6 6-6' };
+// signing in to YouTube is offered only where the app can do it (GTNative.signIn), as on the phone
+const CAN_IN = !!(window.GTNative && GTNative.signIn);
+const SECS = [['playback', 'Playback'], ['skip', 'Skip segments'], ['slop', 'Slop filter'], ['home', 'Home'], ['shorts', 'Feed and Shorts'], ...(CAN_IN ? [['account', 'YouTube account']] : []), ['look', 'Appearance'], ['music', 'Music and radio'], ['sync', 'Phone and laptop'], ['data', 'History and data'], ['about', 'About']];
+const THEMES = [['wall', 'Glass'], ['forest', 'Forest'], ['dark', 'Dark'], ['light', 'Light']];
+const SLOP = ['Hides only channels that fail two or more checks. More shows up, some of it junk.', 'Hides every channel that fails a check. Recommended.', 'Also hides channels with a warning, like weak likes or bait-ish titles. Less shows up.'];
+const winCC = () => { if (window.GT_WINCC) return GT_WINCC; try { return (new Intl.DateTimeFormat().resolvedOptions().locale.split('-')[1] || 'US').toUpperCase(); } catch (e) { return 'US'; } };
+const cname = c => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(c); } catch (e) { return c; } };
+
+const seg = (k, opts, cur) => `<div class="seg" data-seg="${k}" role="radiogroup"><i></i>${opts.map(([v, t]) => `<button role="radio" data-v="${esc(String(v))}" aria-checked="${String(cur) === String(v)}"${String(cur) === String(v) ? ' class="on"' : ''}>${esc(t)}</button>`).join('')}</div>`;
+const row = (t, d, ctl) => `<div class="sr"><div class="t"><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</div>${ctl}</div>`;
+const tog = (k, t, d) => `<button class="sr" role="switch" data-tog="${k}" aria-checked="${!!pv(k)}"><span class="t"><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span><span class="tg"></span></button>`;
+const act = (a, t, d, cls = '') => `<button class="sr ${cls}" data-act="${a}"><span class="t"><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${I(IC.go, 'go')}</button>`;
+const sec = (id, title, sub, body) => `<section class="sts" id="s-${id}"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}<div class="sl">${body}</div></section>`;
+
+function render() {
+  const theme = (localStorage.getItem('gt.desk.theme') || 'wall'), cc = pv('country') || winCC(), hist = GS.history().length;
+  const ver = (window.GTNative && GTNative.version && GTNative.version()) || '';
+  $('#view').innerHTML = `<div class="sth"><h1>Settings</h1><p>Saved on this PC.</p></div>
+  <div class="stw"><nav class="stn" id="stn">${SECS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join('')}</nav><div>
+  ${sec('playback', 'Playback', '', row('Quality on Wi-Fi', 'Auto picks the best your connection can hold', seg('q', QS, pv('q')))
+    + row('Quality on mobile data', 'This PC always counts as Wi-Fi, so it plays at the Wi-Fi quality', seg('qm', QS, pv('qm')))
+    + row('Skip back and forward', 'The player’s skip buttons and the J and L keys', seg('dtap', [['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s']], pv('dtap')))
+    + tog('loud', 'Level volume', 'Loud videos turned down and quiet ones up, using YouTube’s own loudness figure for each video')
+    + row('Default speed', '', seg('sp', [['0.75', '0.75×'], ['1', 'Normal'], ['1.25', '1.25×'], ['1.5', '1.5×'], ['2', '2×']], pv('sp')))
+    + row('Captions', '', seg('cc', [['off', 'Off'], ['on', 'On when available'], ['tr', 'Translated to English']], pv('cc')))
+    + row('Caption size', '', seg('ccs', [['0.75', '75%'], ['1', '100%'], ['1.25', '125%'], ['1.5', '150%'], ['2', '200%']], pv('ccs')))
+    + row('Caption background', '', seg('ccbg', [['box', 'Dark box'], ['shadow', 'None, outlined text']], pv('ccbg')))
+    + tog('auto', 'Autoplay next video', 'Only from your genres, never Shorts') + tog('resume', 'Resume where you left off')
+    + tog('aisum', 'YouTube’s AI summaries', 'At the top of a video’s description, when YouTube wrote one'))}
+  ${sec('skip', 'Skip segments', 'Skips parts other viewers marked, using SponsorBlock.', tog('sb_sponsor', 'Sponsors', 'Paid promotions read by the creator') + tog('sb_selfpromo', 'Self-promotion', 'Merch, Patreon, their other channels')
+    + tog('sb_interaction', '“Like and subscribe” reminders') + tog('sb_intro', 'Intro animations') + tog('sb_outro', 'End cards and credits') + tog('sbbar', 'Show skipped parts on the progress bar'))}
+  ${sec('slop', 'Slop filter', 'Every channel is checked on this PC before its videos show up.', `<div class="slp">${seg('check', [['relaxed', 'Relaxed'], ['balanced', 'Balanced'], ['strict', 'Strict']], pv('check'))}<p class="n" id="slopn">${SLOP[Math.max(0, SLK.indexOf(pv('check')))]}</p></div>` + tog('dearrow', 'Fix clickbait titles', 'On the Watch page, shows the title DeArrow users rewrote'))}
+  ${sec('home', 'Home', 'Reorder Home’s shelves, hide the ones you don’t want and set how many picks it shows.', act('edithome', 'Edit Home', ''))}
+  ${sec('shorts', 'Feed and Shorts', '', row('Shorts a day', 'Counted on this PC, starts again at midnight', seg('shortsCap', [['0', 'Hide'], ['5', '5'], ['15', '15'], ['30', '30'], ['-1', 'No limit']], pv('shortsCap'))))}
+  ${CAN_IN ? sec('account', 'YouTube account', 'Optional. Google’s own page takes your password, and the session stays on this PC.', '<div id="acct"></div>') : ''}
+  ${sec('look', 'Appearance', '', row('Open the window on', 'When genretube starts', seg('start', [['home', 'Home'], ['feed', 'Feed'], ['genres', 'Genres'], ['following', 'Following'], ['music', 'Music']], pv('start'))) + row('Theme', 'Glass lets your desktop show through', seg('theme', THEMES, theme)) + row('Thumbnails', 'DeArrow shows frames from the video, less clickbait', seg('thumbs', [['orig', 'Original'], ['dearrow', 'DeArrow']], pv('thumbs'))) + tog('views', 'Show view counts'))}
+  ${sec('music', 'Music and radio', '', row('Country', 'Charts, podcasts and radio stations from here. Windows says ' + cname(winCC()) + '.', `<button class="ccb" data-act="country">${esc(cname(cc))}${I(IC.down)}</button>`))}
+  ${window.GTSync ? sec('sync', 'Phone and laptop', 'Pair with your phone once. Your library and what’s playing stay the same on both.', GTSync.row('desk')) : ''}
+  ${sec('data', 'History and data', 'Everything stays on this PC.', tog('histPaused', 'Pause watch history', 'New videos aren’t saved or used for suggestions')
+    + act('hclear', 'Clear watch history', hist === 1 ? '1 video on this PC' : hist + ' videos on this PC') + act('freset', 'Reset Feed', 'Start it fresh, as if you’d never scrolled it') + act('export', 'Export everything', 'Follows, genres, playlists, history and settings as one file') + act('import', 'Import a backup', 'From another PC'))}
+  ${sec('about', 'About', '', row('Version', '', `<span class="v">${esc(ver || 'board')}</span>`) + act('privacy', 'Privacy policy', 'Nothing leaves this PC except requests to the services the videos and songs come from') + act('source', 'Source code', 'Free and open source, GPL-3.0'))}
+  </div></div><input type="file" id="impf" accept=".json,application/json" hidden>`;
+  requestAnimationFrame(() => { $$('.seg').forEach(s => { s.classList.add('still'); slide(s); requestAnimationFrame(() => s.classList.remove('still')); }); spy(); });
+  acct();
+}
+const slide = s => { const b = s.querySelector('button.on'), i = s.querySelector('i'); if (!b) { i.style.width = '0'; return; } i.style.width = b.offsetWidth + 'px'; i.style.transform = `translateX(${b.offsetLeft}px)`; };
+
+// the section in view is lit in the list on the left
+function spy() {
+  const main = $('#main'), secs = $$('.sts'), top = main.getBoundingClientRect().top + 120;
+  let on = secs[0];
+  secs.forEach(s => { if (s.getBoundingClientRect().top <= top) on = s; });
+  if (main.scrollTop + main.clientHeight >= main.scrollHeight - 4) on = secs[secs.length - 1];
+  $$('#stn a').forEach(a => a.classList.toggle('on', on && a.dataset.k === on.id.slice(2)));
+}
+$('#main').addEventListener('scroll', spy, { passive: true });
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const sb = t.closest('.seg button');
+  if (sb) {
+    const s = sb.parentElement, k = s.dataset.seg, v = sb.dataset.v;
+    s.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === sb); b.setAttribute('aria-checked', b === sb); }); slide(s);
+    if (k === 'theme') { setTheme(v, e.clientX, e.clientY); return; }
+    GS.pref(k, v);
+    if (k === 'check') $('#slopn').textContent = SLOP[Math.max(0, SLK.indexOf(v))];
+    return;
+  }
+  const tg = t.closest('[data-tog]');
+  if (tg) { const k = tg.dataset.tog, v = !pv(k); GS.pref(k, v); tg.setAttribute('aria-checked', v); return; }
+  const a = t.closest('[data-act]');
+  if (a) {
+    const k = a.dataset.act;
+    if (k === 'hclear') { const n = GS.history().length; if (!n) { toast('Your watch history is empty'); return; } openMenu(`<div class="mh">Clear ${n === 1 ? '1 video' : n + ' videos'} from your history?</div><button data-a="yes">Clear watch history</button><button data-a="no">Cancel</button>`, e.clientX, e.clientY, v => { if (v === 'yes') { GS.clearHistory(); toast('Watch history cleared'); render(); } }); e.stopPropagation(); return; }
+    if (k === 'edithome') { location.href = 'home.html#edit-home'; return; }
+    if (k === 'freset') { openMenu(`<div class="mcf"><b>Reset Feed?</b><p>It forgets what you’ve scrolled past and the channels you asked to see less of. Follows, history and saved videos stay.</p></div><div class="mcfb"><button data-a="no">Cancel</button><button class="go" data-a="yes">Reset</button></div>`, e.clientX, e.clientY, v => { if (v === 'yes') feedReset(); }); e.stopPropagation(); return; }
+    if (k === 'export') { exportAll(); return; }
+    if (k === 'ytin') { fetch('/api/signin').catch(() => { }); return; }
+    if (k === 'ytout') { fetch('/api/signout').catch(() => { }).then(() => { try { sessionStorage.removeItem('gt.feed.s'); } catch (e) { } toast('Signed out of YouTube'); acct(); }); return; }
+    if (k === 'ytsubs') { location.href = 'subs.html'; return; }
+    if (k === 'import') { $('#impf').click(); return; }
+    if (k === 'privacy') { location.href = 'legal.html#privacy'; return; }
+    if (k === 'source') { const u = 'https://github.com/Genretube/genretube'; if (window.GTApp) GTApp.open(u); else open(u); return; }
+    if (k === 'country') {
+      const r = a.getBoundingClientRect(), mine = winCC();
+      const top = ['US', 'GB', 'IN', 'BR', 'MX', 'DE', 'FR', 'JP', 'KR', 'ID', 'PH', 'NG', 'ZA', 'CA', 'AU', 'ES', 'IT', 'TR', 'AE', 'SA'].filter(c => c !== mine);
+      openMenu(`<div class="mh">Country</div><button data-a="">${esc(cname(mine))}<small>From Windows</small></button>${top.map(c => `<button data-a="${c}">${esc(cname(c))}</button>`).join('')}`, r.left, r.bottom + 6, v => { GS.pref('country', v); toast(v ? 'Music and radio from ' + cname(v) : 'Following Windows: ' + cname(mine)); render(); });
+      e.stopPropagation(); return;
+    }
+  }
+  const n = t.closest('#stn a');
+  if (n) { e.preventDefault(); const s = $('#s-' + n.dataset.k); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+
+// Reset Feed, as on the phone (gt.js freset): the Feed forgets what you scrolled past (the phone Feed's memory and related
+// videos, which the Feed here runs on, this PC's own list of what it showed, and the place it kept for this session) and the
+// channels you asked to see less of there (Less from, which hides the channel on this PC). Follows, history and Watch later stay.
+function feedReset() {
+  const K = ['gt.feed.v1', 'gt.feed.rel', 'gt.d.feedSeen'], old = K.map(k => localStorage.getItem(k));
+  const less = Object.assign({}, GS.get('feedLess', {}) || {}), hid = GS.hidden().c, back = Object.keys(less).filter(c => hid[c]);
+  try { K.forEach(k => localStorage.removeItem(k)); ['gt.feed.s', 'gt.feed.ret', 'gt.shorts.list', 'gt.dfeed'].forEach(k => sessionStorage.removeItem(k)); } catch (e) { }
+  back.forEach(c => GS.unhide('c', c)); GS.set('feedLess', {});
+  toast('Feed reset', () => { K.forEach((k, i) => { if (old[i] != null) try { localStorage.setItem(k, old[i]); } catch (e) { } }); back.forEach(c => GS.hideChannel(c)); GS.set('feedLess', less); });
+}
+
+// a backup: every gt.d.* key (store.js) plus the board's own (gt.desk.*), as one file
+function exportAll() {
+  const out = { app: 'genretube', v: 1, at: new Date().toISOString(), keys: {} };
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^gt\.(d|desk)\./.test(k)) out.keys[k] = localStorage.getItem(k); }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+  a.download = 'genretube-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Backup saved to your Downloads');
+}
+$('#view').addEventListener('change', e => {
+  if (e.target.id !== 'impf' || !e.target.files[0]) return;
+  e.target.files[0].text().then(s => {
+    const o = JSON.parse(s);
+    if (!o || o.app !== 'genretube' || !o.keys) throw new Error('not a backup');
+    Object.entries(o.keys).forEach(([k, v]) => { if (/^gt\.(d|desk)\./.test(k) && typeof v === 'string') localStorage.setItem(k, v); });
+    toast('Backup imported'); setTimeout(() => location.reload(), 700);
+  }).catch(() => toast('That file isn’t a genretube backup'));
+});
+document.addEventListener('theme', () => { const s = $('[data-seg=theme]'); if (s) slide(s); });
+addEventListener('resize', () => $$('.seg').forEach(slide));
+if (window.navOn) navOn('settings', true);
+// the YouTube account rows: signed in or not is asked of the app, then the subscriptions job (gt-native, gt.subjob)
+async function acct() {
+  if (!$('#acct')) return;
+  let st = null; try { st = await fetch('/api/signedin').then(r => r.json()); } catch (e) { st = null; }
+  const box = $('#acct'); if (!box) return;
+  if (!st || !st.signedIn) { box.outerHTML = `<div id="acct">${act('ytin', 'Sign in with Google', 'Your Feed starts from your YouTube recommendations, minus the slop')}</div>`; return; }
+  let j = null; try { j = JSON.parse(localStorage.getItem('gt.subjob') || 'null'); } catch (e) { j = null; }
+  const done = j ? Object.keys(j.res || {}).length : 0;
+  const sub = !j ? 'Optional. Checked for slop in the background and sorted into genres; you choose what to follow.'
+    : j.state === 'checking' ? `Checking in the background: ${done} of ${j.ch.length}` : j.state === 'ready' ? 'The report is ready' : `Done: following ${j.followed || 0}`;
+  box.outerHTML = `<div id="acct">${row('Signed in to YouTube', 'The Feed starts from your YouTube recommendations, slop-checked', `<button class="ccb" data-act="ytout">Sign out</button>`)}${act('ytsubs', 'YouTube subscriptions', sub)}</div>`;
+}
+// back from Google's sign-in: the app calls this instead of reloading the page
+window.GT_SIGNIN = ok => { if (ok) toast('Signed in to YouTube'); acct(); };
+addEventListener('focus', acct);
+
+render();
+if (location.hash) requestAnimationFrame(() => { const s = $('#s-' + location.hash.slice(1)); if (s) s.scrollIntoView({ block: 'start' }); });
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

@@ -634,4 +634,4 @@ addEventListener('hashchange', route);
 // boot is at the end of pages.js, after every page is defined
 
 // Video | Music: the white half slides over, then Music opens
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.vmp'); if (!a || e.defaultPrevented) return; e.preventDefault(); a.classList.add('go'); setTimeout(() => { location.href = 'music.html'; }, 220); });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.vmp'); if (!a || e.defaultPrevented) return; e.preventDefault(); a.classList.add('go'); try { document.head.insertAdjacentHTML('beforeend', '<style>@view-transition{navigation:auto}</style>'); } catch (er) { } setTimeout(() => { location.href = 'music.html'; }, 220); });

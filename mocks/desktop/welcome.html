@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Welcome</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* ---------- Welcome (first run), as on the phone: genres, then your YouTube. Every step can be skipped ---------- */
+body[data-page=welcome]{--side:0px}
+body[data-page=welcome] .side,body[data-page=welcome] .tb .navt,body[data-page=welcome] .tb .back,body[data-page=welcome] .tb .vm,body[data-page=welcome] .tb .srch,body[data-page=welcome] .navscrim{display:none!important}
+body[data-page=welcome] .tb{justify-content:flex-end}
+.wl{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;max-width:880px;margin:0 auto;padding:calc(var(--tb) + 8px) var(--pad) 0}
+.wtop{display:flex;align-items:center;gap:18px}
+.wm{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:760;letter-spacing:-.02em}
+.wm img{width:28px;height:28px}
+.steps{display:flex;gap:6px;margin-left:auto;list-style:none;padding:0}
+.steps li{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 6px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg3)}
+.steps li .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;background:var(--f2);color:var(--fg2)}
+.steps li[aria-current]{color:var(--fg);background:var(--f1)}
+.steps li[aria-current] .n{background:var(--fg);color:var(--bg,#000)}
+.steps li.done .n{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}
+.skipw{height:32px;display:flex;align-items:center;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:620;color:var(--fg2)}
+.skipw:hover{background:var(--f1);color:var(--fg)}
+.wb{flex:1;padding:56px 0 40px}
+.wb h1{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.wb .lead{font-size:16px;color:var(--fg2);margin-top:12px;max-width:620px;line-height:1.5}
+.gp{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.gb{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px 0 14px;border-radius:99px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);font-size:14.5px;font-weight:640;color:var(--fg);transition:background .18s,box-shadow .18s,transform .3s var(--spring)}
+.gb:hover{background:var(--f2)}
+.gb:active{transform:scale(.97)}
+.gb .d{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
+.gb small{font-size:12.5px;font-weight:560;color:var(--fg3)}
+.gb svg{width:15px;height:15px;stroke-width:2.4;color:var(--fg3)}
+.gb[aria-pressed=true]{background:var(--fg);color:var(--bg,#000);box-shadow:none}
+.gb[aria-pressed=true] small,.gb[aria-pressed=true] svg{color:inherit;opacity:.7}
+.rows{margin-top:30px;max-width:620px}
+.rw{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:12px 4px;text-align:left;border-radius:12px;transition:background .15s}
+button.rw:hover{background:var(--f1)}
+.rw+.rw::before{content:"";position:absolute;left:4px;right:4px;top:0;height:1px;background:var(--hair)}
+.rw .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--f2);flex:none}
+.rw .ic svg{width:18px;height:18px}
+.rw .t{flex:1;min-width:0}
+.rw .t b{display:block;font-size:15px;font-weight:650}
+.rw .t span{display:block;font-size:13px;color:var(--fg3);margin-top:3px;line-height:1.4}
+.rw .go,.rw .ok{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rw .go{width:18px;height:18px;color:var(--fg3)}
+.rw .ok{width:20px;height:20px;color:var(--ok);stroke-width:2.4}
+.bar{height:5px;border-radius:3px;background:var(--f2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--fg);transition:width .4s var(--settle)}
+.hint{font-size:13px;color:var(--fg3);margin-top:18px;max-width:620px;line-height:1.5}
+.wf{position:sticky;bottom:22px;display:flex;align-items:center;gap:8px;margin-bottom:22px;padding:6px 6px 6px 22px;border-radius:99px;background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.3)}
+.wf p{font-size:13.5px;color:var(--fg2);font-weight:560}
+.wf .sp{flex:1}
+.wf a,.wf button{height:42px;display:flex;align-items:center;padding:0 22px;border-radius:99px;font-size:14.5px;font-weight:680}
+.wf .g{color:var(--fg2)}
+.wf .g:hover{background:var(--f1);color:var(--fg)}
+.wf .w{background:var(--fg);color:var(--bg,#000)}
+.wf .w:hover{opacity:.9}
+</style>
+</head>
+<body data-page="welcome" data-label="Welcome">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<input type="file" id="impf" accept=".json,application/json" hidden>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* The first run, as on the phone: pick genres (or not), bring your YouTube (or not). Home works without either:
+   with nothing picked it draws from every genre. Finishing or skipping marks it done (onb) so it shows once. */
+const HAS_SIGNIN = !!(window.GTNative && GTNative.signIn);
+const STEPS = HAS_SIGNIN ? ['Genres', 'Your YouTube'] : ['Genres'];
+const IC = { check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', go: 'M9.5 6l6 6-6 6', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', g: 'M12 3a9 9 0 1 0 9 9h-9' };
+let step = Math.min(STEPS.length, Math.max(1, +(location.hash.match(/^#(\d)/) || [])[1] || 1));
+
+function finish() { GS.pref('onb', 1); location.replace('home.html'); }
+const subjob = () => { try { return JSON.parse(localStorage.getItem('gt.subjob') || 'null'); } catch (e) { return null; } };
+
+function render() {
+  const mine = GS.genres().filter(g => G[g]);
+  let body = '';
+  if (step === 1) body = `<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
+    <div class="gp">${D.genres.map(g => { const on = mine.includes(g.id); return `<button class="gb" style="--c:${col(g.id)}" data-pick="${g.id}" aria-pressed="${on}"><i class="d"></i>${esc(g.name)}<small>${(g.count || 0).toLocaleString('en')} videos</small>${I(on ? IC.check : IC.plus)}</button>`; }).join('')}</div>
+    <div class="rows"><button class="rw" data-restore><span class="ic">${I(IC.ext)}</span><span class="t"><b>Had genretube before?</b><span>Restore the library you exported (follows, history, playlists)</span></span>${I(IC.go, 'go')}</button></div>`;
+  else body = `<h1>Bring your YouTube</h1><p class="lead">Optional. Sign in with Google and your Feed starts from your own YouTube recommendations, each one checked for slop. Your subscriptions can come along too, sorted into genres.</p>
+    <div class="rows" id="wyt"><div class="rw"><span class="t"><b>Checking…</b></span></div></div>
+    <p class="hint">Google’s own page takes your password, and the session stays on this PC. You can do this later in Settings.</p>`;
+  const last = step === STEPS.length;
+  $('#view').innerHTML = `<div class="wl"><div class="wtop"><span class="wm"><img src="img/icon-192.png" alt="">genretube</span>
+    <ol class="steps">${STEPS.map((s, i) => `<li${i + 1 === step ? ' aria-current="step"' : ''}${i + 1 < step ? ' class="done"' : ''}><span class="n">${i + 1 < step ? I(IC.check) : i + 1}</span>${s}</li>`).join('')}</ol>
+    <a class="skipw" href="#" data-done>Skip</a></div>
+    <div class="wb">${body}</div>
+    <div class="wf"><p>${step === 1 ? `${mine.length} picked` : `Step ${step} of ${STEPS.length}`}</p><span class="sp"></span>
+      ${step > 1 ? `<a class="g" href="#${step - 1}">Back</a>` : ''}${last ? `<button class="w" data-done>Start watching</button>` : `<a class="w" href="#${step + 1}">Next</a>`}</div></div>`;
+  if (step === 2) wyt();
+}
+
+// the "Your YouTube" step: signed in or not (asked of the app), then the subscriptions
+let wytT = 0;
+async function wyt() {
+  clearTimeout(wytT);
+  const box = $('#wyt'); if (!box) return;
+  let st = null; try { st = await fetch('/api/signedin').then(r => r.json()); } catch (e) { st = null; }
+  if (!$('#wyt')) return;
+  if (!st || !st.signedIn) { box.innerHTML = `<button class="rw" data-signin><span class="ic">${I(IC.g)}</span><span class="t"><b>Sign in with Google</b><span>Your Feed, minus the slop</span></span>${I(IC.go, 'go')}</button>`; return; }
+  const j = subjob(), n = j && j.ch ? j.ch.length : 0, done = j && j.res ? Object.keys(j.res).length : 0;
+  box.innerHTML = `<div class="rw"><span class="ic">${I(IC.check, 'ok')}</span><span class="t"><b>Signed in to YouTube</b><span>The Feed now starts from your recommendations.</span></span></div>`
+    + (j && j.state === 'checking' ? `<div class="rw"><span class="t"><b>Checking your ${n} subscriptions</b><span>They’re sorted into genres in the background. You’ll get a note to pick which ones to follow.</span><div class="bar"><i style="width:${n ? Math.round(done / n * 100) : 0}%"></i></div></span></div>`
+      : j && (j.state === 'ready' || j.state === 'done') ? `<a class="rw" href="subs.html"><span class="ic">${I(IC.check)}</span><span class="t"><b>Your ${n} subscriptions are checked</b><span>Pick which ones to follow</span></span>${I(IC.go, 'go')}</a>`
+      : `<button class="rw" data-subs><span class="ic">${I(IC.plus)}</span><span class="t"><b>Bring my subscriptions</b><span>Each channel is checked for slop first. Nothing is followed until you choose.</span></span>${I(IC.go, 'go')}</button>`);
+  if (j && j.state === 'checking') wytT = setTimeout(wyt, 3000);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const pk = t.closest('[data-pick]');
+  if (pk) { GS.toggleGenre(pk.dataset.pick); render(); return; }
+  if (t.closest('[data-done]')) { e.preventDefault(); finish(); return; }
+  if (t.closest('[data-restore]')) { $('#impf').click(); return; }
+  if (t.closest('[data-signin]')) { fetch('/api/signin').catch(() => { }); return; }
+  const sb = t.closest('[data-subs]');
+  if (sb) {
+    sb.outerHTML = `<div class="rw"><span class="t"><b>Reading your subscriptions…</b></span></div>`;
+    fetch('/api/ytsubs/start').then(r => r.json()).then(r => { if (!r || r.state === 'error') toast((r && r.msg) || 'Couldn’t read them. Try again later in Settings.'); wyt(); })
+      .catch(() => { toast('Couldn’t read them. Try again later in Settings.'); wyt(); });
+  }
+});
+// a backup from Settings › Export everything, on this PC or another
+$('#impf').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  f.text().then(s => {
+    const o = JSON.parse(s);
+    if (!o || o.app !== 'genretube' || !o.keys) throw new Error('not a backup');
+    Object.entries(o.keys).forEach(([k, v]) => { if (/^gt\.(d|desk)\./.test(k) && typeof v === 'string') localStorage.setItem(k, v); });
+    GS.pref('onb', 1); toast('Backup imported'); setTimeout(() => location.replace('home.html'), 700);
+  }).catch(() => toast('That file isn’t a genretube backup'));
+});
+addEventListener('hashchange', () => { step = Math.min(STEPS.length, Math.max(1, +(location.hash.match(/^#(\d)/) || [])[1] || 1)); render(); $('#main').scrollTop = 0; });
+// back from Google's sign-in: the app calls this instead of reloading the page
+window.GT_SIGNIN = ok => { if (ok) toast('Signed in to YouTube'); if (step === 2) wyt(); };
+addEventListener('focus', () => { if (step === 2) wyt(); });
+render();
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

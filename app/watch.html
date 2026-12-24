@@ -2,7 +2,7 @@
 <html lang="en" data-pv="watch">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script src="gt-sync.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script>/* start the video's lookups now, while the catalog is still loading */(function(){var v=new URLSearchParams(location.search).get('v');if(!/^[\w-]{11}$/.test(v||''))return;var j=function(u){return fetch(u).then(function(r){return r.json()})};window.GT_EARLY={id:v,play:j('/api/play/'+v).then(function(d){try{var q=(d.qualities||[])[0];if(q){var l=document.createElement('link');l.rel='preconnect';l.href=new URL(q.url).origin;document.head.appendChild(l)}}catch(e){}return d}),tr:j('/api/transcript/'+v),cm:j('/api/comments/'+v),rel:j('/api/related/'+v)};['play','tr','cm','rel'].forEach(function(k){window.GT_EARLY[k].catch(function(){})})})()</script>
 <link rel="preload" as="script" href="watch-app.js"><link rel="preload" as="script" href="watch-gestures.js"><link rel="preload" as="script" href="watch-extras.js">
 
@@ -996,7 +996,7 @@ h1,h2,h3{text-wrap:balance}
 </style>
 <link rel="stylesheet" href="watch-gestures.css">
 <link rel="stylesheet" href="shell.css">
-<link rel="stylesheet" href="vui.css"><script src="vui.js" defer></script>
+<link rel="stylesheet" href="vui.css"><link rel="stylesheet" href="watch8.css"><link rel="stylesheet" href="read8.css"><script src="vui.js" defer></script><script src="watch8.js" defer></script><script src="read8.js" defer></script>
 </head>
 <body>
 <script src="shell.js"></script>

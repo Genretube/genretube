@@ -149,6 +149,8 @@
   const ysSave = () => { try { localStorage.setItem(YK, JSON.stringify(YS)); } catch (e) { /* full */ } };
   let signed = null, ysBusy = false, ysErr = '';
   async function isSigned() { try { const d = await j('/api/signedin'); signed = !!(d && d.signedIn); } catch (e) { signed = false; } return signed; }
+  // back from Google's page: the YouTube Music page changes in place (it kept saying "Sign in to YouTube first")
+  if (window.GTSignIn) GTSignIn.on(ok => { signed = !!ok; if (ok && ysErr === 'Sign in to YouTube first.') ysErr = ''; paintSync(); });
   // likes, three ways: what changed there since last time comes here, what changed here goes there
   async function syncLikes() {
     const d = await j('/api/m/ylikes');
@@ -363,12 +365,17 @@
     const mem = [[R.me.id, R.me.n, 1], ...Object.entries(R.members).filter(([, v]) => Date.now() - v.at < 7 * 60e3).map(([id, v]) => [id, v.n])];
     const by = R.host ? R.by : (s && s.by) || {}, q = R.host ? M.ST.queue.slice(0, 5) : (s && s.q) || [];
     const hostName = R.host ? 'you' : (R.members[R.hostId] || {}).n || 'the host';
-    box.innerHTML = `<div class="fx tg-room">
-        <div class="tg-rh"><div class="tg-avs">${mem.slice(0, 6).map(([id, n]) => ava(id, n)).join('')}</div><div class="tx"><b>Room ${esc(R.code)}</b><span>${mem.length} listening · ${R.host ? "you're the host" : 'hosted by ' + esc(hostName)}</span></div><button class="chip" data-tg="share">Share</button></div>
-        ${c ? `<div class="tg-np"><img src="${esc(M.art(c))}" alt=""><div class="tx"><b class="one">${esc(c.t)}</b><span class="one">${esc(M.an(c))}${by[c.id] ? ' · added by ' + esc(by[c.id]) : ''}</span></div>${R.host ? '' : `<span class="tg-live">${s && s.playing ? 'Playing' : 'Paused'}</span>`}</div>` : `<div class="tg-np empty2"><div class="tx"><b>Nothing playing yet</b><span>${R.host ? 'Play anything: everyone hears it.' : 'Waiting for the host to play something.'}</span></div></div>`}
-        ${q.length ? `<div class="tg-q"><small>Up next</small>${q.map(x => `<div class="one">${esc(x.t)} <span>· ${esc(M.an(x))}${by[x.id] ? ' · ' + esc(by[x.id]) : ''}</span></div>`).join('')}</div>` : ''}
-        <div class="tg-chat" id="tgchat">${R.chat.length ? R.chat.map(m => m.from === R.me.id ? `<div class="msg me"><div>${esc(m.text)}</div></div>` : `<div class="msg">${ava(m.from, m.n)}<div><small>${esc(m.n)}</small>${esc(m.text)}</div></div>`).join('') : '<p class="foot" style="text-align:center;margin:14px 0 4px">Say hello. Messages stay in this room.</p>'}</div>
-        <form class="tg-in" id="tgcf"><input class="inp tg-big" id="tgmsg" placeholder="Message" maxlength="300" autocomplete="off"><button class="pill press" type="submit" aria-label="Send">Send</button></form>
+    const ph = !M.wide();   // phone: the board's room (what's playing with a line above it, numbered Up next, Chat, a round Send)
+    const top = `<div class="tg-rh"><div class="tg-avs">${mem.slice(0, 6).map(([id, n]) => ava(id, n)).join('')}</div><div class="tx"><b>Room ${esc(R.code)}</b><span>${mem.length} listening · ${R.host ? "you're the host" : 'hosted by ' + esc(hostName)}</span></div><button class="chip" data-tg="share">${ph ? ic('share') : ''}Share</button></div>
+        ${c ? `<div class="tg-np"><img src="${esc(M.art(c))}" alt=""><div class="tx">${ph ? `<small class="tg-ey">${R.host ? 'Playing for everyone' : `<i class="${s && s.playing ? 'on' : ''}"></i>${s && s.playing ? 'Playing' : 'Paused'}`}</small>` : ''}<b class="one">${esc(c.t)}</b><span class="one">${esc(M.an(c))}${by[c.id] ? ' · added by ' + esc(by[c.id]) : ''}</span></div>${R.host || ph ? '' : `<span class="tg-live">${s && s.playing ? 'Playing' : 'Paused'}</span>`}</div>` : `<div class="tg-np empty2"><div class="tx"><b>Nothing playing yet</b><span>${R.host ? 'Play anything: everyone hears it.' : 'Waiting for the host to play something.'}</span></div></div>`}
+        ${q.length ? `<div class="tg-q"><small>Up next</small>${q.map((x, i) => ph ? `<div class="tg-qr"><em>${i + 1}</em><div><b>${esc(x.t)}</b><span>${esc(M.an(x))}${by[x.id] ? ' · ' + esc(by[x.id]) : ''}</span></div></div>` : `<div class="one">${esc(x.t)} <span>· ${esc(M.an(x))}${by[x.id] ? ' · ' + esc(by[x.id]) : ''}</span></div>`).join('')}</div>` : ''}
+        ${ph ? '<small class="tg-lh">Chat</small>' : ''}<div class="tg-chat" id="tgchat">${R.chat.length ? R.chat.map(m => m.from === R.me.id ? (ph ? `<div class="msg me"><p>${esc(m.text)}</p></div>` : `<div class="msg me"><div>${esc(m.text)}</div></div>`) : ph ? `<div class="msg">${ava(m.from, m.n)}<div><small>${esc(m.n)}</small><p>${esc(m.text)}</p></div></div>` : `<div class="msg">${ava(m.from, m.n)}<div><small>${esc(m.n)}</small>${esc(m.text)}</div></div>`).join('') : '<p class="foot" style="text-align:center;margin:14px 0 4px">Say hello. Messages stay in this room.</p>'}</div>`;
+    // already in the room: only what is above the message box changes, so what you're typing (and a song search) stays
+    const f = $('#tgcf', box);
+    if (f) { const r = f.parentNode; while (r.firstChild !== f) r.removeChild(r.firstChild); f.insertAdjacentHTML('beforebegin', top); }
+    else box.innerHTML = `<div class="fx tg-room">
+        ${top}
+        <form class="tg-in" id="tgcf"><input class="inp tg-big" id="tgmsg" placeholder="Message" maxlength="300" autocomplete="off"><button class="pill press" type="submit" aria-label="Send">${ph ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : 'Send'}</button></form>
       </div>
       <div class="fx"><h4>Add a song</h4><p class="s">It goes into the room's queue${R.host ? '' : ' on the host\'s phone'}.</p>
         <form class="tg-in" id="tgaf" style="margin-top:12px"><input class="inp tg-big" id="tgaq" placeholder="Search YouTube Music" autocomplete="off"><button class="pill g press" type="submit">Search</button></form><div id="tgares"></div>

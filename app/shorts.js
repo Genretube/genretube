@@ -22,6 +22,7 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     block: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 9.5-6.5M16 16l5 5m0-5-5 5"/>',
     open: '<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>',
     heart: '<path d="M12 20s-7-4.4-9-9.3C1.7 7.2 4 4 7.3 4c2 0 3.6 1.2 4.7 2.8C13.1 5.2 14.7 4 16.7 4 20 4 22.3 7.2 21 10.7 19 15.6 12 20 12 20z"/>'
   };
   const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
@@ -292,7 +293,7 @@
     const x = L.find(y => y.id === s.dataset.id) || {};
     openSheet('', `<button class="it" data-a="ni">${I('no')}<span>Not interested<small>Fewer Shorts like this</small></span></button>
       ${x.cid ? `<button class="it" data-a="mutech">${I('block')}<span>Don’t show ${esc(x.ch || 'this channel')}<small>Hidden everywhere in genretube</small></span></button>` : ''}
-      <button class="it" data-a="desc">${I('more')}<span>Description</span></button>
+      <button class="it" data-a="desc">${I('info')}<span>Description</span></button>
       <a class="it" href="https://www.youtube.com/shorts/${s.dataset.id}" target="_blank" rel="noopener">${I('open')}<span>Open on YouTube</span></a>`);
   }
   shb.addEventListener('click', e => {

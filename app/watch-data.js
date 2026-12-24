@@ -14,7 +14,7 @@ function shSave() {
   fatSync(SH);
   try {   // another tab may have changed the library: merge our keys into the newest copy
     const cur = JSON.parse(localStorage.getItem(GTKEY) || 'null'); const o = cur && cur.v === 2 ? cur : SH;
-    ['fol', 'lvl', 'mut', 'ni', 'hist', 'later', 'fav', 'pls', 'dl', 'notes', 'vx', 'likes', 'disr', 'wset', 'set', 'fat', 'wlog', 'vc'].forEach(k => { if (SH[k] !== undefined) o[k] = SH[k]; });
+    ['fol', 'lvl', 'mut', 'ni', 'hist', 'later', 'fav', 'pls', 'dl', 'notes', 'vx', 'likes', 'disr', 'wset', 'set', 'fat', 'wlog', 'vc', 'q'].forEach(k => { if (SH[k] !== undefined) o[k] = SH[k]; });
     (window.gtStore?gtStore.set:(k,v)=>localStorage.setItem(k,v))(GTKEY, JSON.stringify(o));
   } catch (e) { /* storage full */ }
 }
@@ -24,7 +24,7 @@ addEventListener('storage', e => {
   if (e.key !== GTKEY || !e.newValue) return;
   let n; try { n = JSON.parse(e.newValue); } catch (x) { return; }
   if (!n || n.v !== 2) return;
-  ['fol', 'lvl', 'mut', 'ni', 'hist', 'later', 'fav', 'pls', 'dl', 'notes', 'vx', 'likes', 'wset', 'fat', 'wlog', 'vc', 'gfol', 'sfol', 'cx'].forEach(k => { if (n[k] !== undefined) SH[k] = n[k]; });
+  ['fol', 'lvl', 'mut', 'ni', 'hist', 'later', 'fav', 'pls', 'dl', 'notes', 'vx', 'likes', 'wset', 'fat', 'wlog', 'vc', 'gfol', 'sfol', 'cx', 'q', 'msub'].forEach(k => { if (n[k] !== undefined) SH[k] = n[k]; });
   if (n.set) Object.assign(SH.set, n.set);
   ['fol', 'mut', 'ni', 'hist', 'later', 'fav', 'pls', 'dl', 'notes'].forEach(k => { if (!Array.isArray(SH[k])) SH[k] = []; });
   SH.lvl = SH.lvl || {}; SH.vx = SH.vx || {}; SH.likes = SH.likes || {}; SH.wset = SH.wset || {};
@@ -71,9 +71,14 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   const trP = early('tr', '/api/transcript/' + VID0).catch(() => ({ cues: [], error: 1 }));
   // asked by the first 4 characters of the video id's SHA-256, which many videos share: SponsorBlock doesn't learn
   // which video you watch, and the answer lists every video under that prefix, ours among them
-  const sbP = crypto.subtle.digest('SHA-256', new TextEncoder().encode(VID0)).then(h => [...new Uint8Array(h)].slice(0, 2).map(b => b.toString(16).padStart(2, '0')).join(''))
-    .then(p => fetch(`https://sponsor.ajay.app/api/skipSegments/${p}?categories=${encodeURIComponent(JSON.stringify(sbCats))}`))
+  const hpP = crypto.subtle.digest('SHA-256', new TextEncoder().encode(VID0)).then(h => [...new Uint8Array(h)].slice(0, 2).map(b => b.toString(16).padStart(2, '0')).join(''));
+  const sbP = hpP.then(p => fetch(`https://sponsor.ajay.app/api/skipSegments/${p}?categories=${encodeURIComponent(JSON.stringify(sbCats))}`))
     .then(r => r.ok ? r.json() : []).then(l => ((Array.isArray(l) ? l : []).find(x => x && x.videoID === VID0) || {}).segments || []).catch(() => []);
+  // DeArrow (Settings › Slop filter › Fix clickbait titles): the title its users rewrote, asked the same way. The top
+  // title counts when it is locked or not voted down; when that top one is the original, the title stays
+  const daP = SH.set.dearrow === 0 ? Promise.resolve('') : hpP.then(p => fetch(`https://sponsor.ajay.app/api/branding/${p}`))
+    .then(r => r.ok ? r.json() : {}).then(o => { const t = (((o || {})[VID0] || {}).titles || []).find(x => x && (x.locked || x.votes >= 0));
+      return t && !t.original && t.title ? String(t.title).replace(/(^|\s)>(?=\S)/g, '$1').trim() : ''; }).catch(() => '');
   const ryd = fetch(`https://returnyoutubedislikeapi.com/votes?videoId=${VID0}`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const cmP = early('cm', '/api/comments/' + VID0).catch(() => ({ list: [] }));
   const relP = early('rel', '/api/related/' + VID0).catch(() => []);
@@ -92,6 +97,18 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
         setTimeout(() => location.replace('watch.html?v=' + nx + '&list=tv-' + TV0.g), 1500); return;
       }
       sessionStorage.removeItem(fk);
+      // only adults may watch it: "Try again" can't help. Signed out, Sign in (the page tries again on its own when you're
+      // back) and Open in YouTube; signed in and still refused, Open in YouTube
+      if (window.GTNative && /confirm your age|age[- ]restricted|inappropriate for some users/i.test(e.message || '')) {
+        const N = window.GTNative, inn = !!(N.signedIn && N.signedIn()), canIn = !inn && !!N.signIn;
+        box.innerHTML = `<div class="wfail"><h1>This video is for adults only</h1><p>${inn ? 'You’re signed in, but YouTube still won’t send this video to genretube.' : 'YouTube shows it only to a signed-in account that’s 18 or over.'}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 14px">${canIn ? '<button class="btn sm w" data-agein>Sign in</button>' : ''}${N.openExternal ? `<button class="btn sm${canIn ? '' : ' w'}" data-ageyt>Open in YouTube</button>` : ''}</div><p><a href="home.html">Back to genretube</a></p></div>`;
+        box.addEventListener('click', ev => {
+          const a = ev.target.closest('[data-agein],[data-ageyt]'); if (!a) return; ev.preventDefault();
+          if (a.hasAttribute('data-agein')) N.signIn(); else N.openExternal('https://www.youtube.com/watch?v=' + VID0);
+        });
+        if (window.GTSignIn) GTSignIn.on(ok => { if (ok) location.reload(); });
+        return;
+      }
       fail(window.GTNative ? (/^YouTube says: /.test(e.message || '') ? e.message.replace(/([^.!?])$/, '$1.') : (e.message || 'YouTube didn’t send this video').replace(/([^.!?])$/, '$1.') + ' Check your connection, or try again in a minute.') : 'The server couldn’t get it from YouTube: ' + (e.message || 'unknown error') + '. Try again in a minute.'); return;
     }
   }
@@ -295,6 +312,14 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
     window.GT_Q = { key, list: LIST0, order: '', name: name + ' TV', ids: TV0.ids, at: TV0.at, href: 'index.html#g/' + TV0.g, tv: TV0.g, color: GN[TV0.g].color };
   }
 
+  // Home's queue (⋮ Play next, Add to queue): the video on screen leaves it; watch-app.js plays the first of the rest next
+  window.gtQV = id => {   // a queued video, known here so it can show as Up next
+    if (!VD[id] && CV[id]) addV(CV[id]);
+    const x = SH.vx[id]; if (!VD[id] && x && x.t) VD[id] = { t: x.t, ch: x.ch || '', cid: x.cid || '', dur: typeof x.dur === 'number' ? dur(x.dur) : (x.dur || ''), pub: x.pub || '', views: x.views || 0, g: x.g || W.g, s: x.s || '', why: '', kind: '' };
+    return !!VD[id];
+  };
+  if (Array.isArray(SH.q) && SH.q.includes(VID0)) { SH.q = SH.q.filter(id => id !== VID0); shSave(); }
+
   // remember an outside video so You and History can show it
   if (!cat) SH.vx[W.id] = { id: W.id, t: W.t, cid: W.cid, ch: W.ch, av: W.av, dur: W.dur, views: W.views, pub: W.pub, g: W.g, s: W.s };
   document.title = W.t + ' · genretube';
@@ -306,7 +331,8 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   // a transcript that comes late: the panel's lines are rebuilt from it, and an open panel shows them
   if (late.tr) trP.then(t => { CUES = (t && t.cues || []).map(c => [+c[0], +c[1], String(c[2])]); W.trKey = t && t.key; window.gtTrErr = !!(t && t.error && !CUES.length); })
     .finally(() => whenUp(() => { window.gtTrWait = false; if (typeof tgBuild === 'function') { tgBuild(); LM = null; } if (ST.panel === 'transcript') mountPanel('transcript'); }));
-  if (late.sb) sbP.then(x => { SBSEG = (Array.isArray(x) ? x : []).map(y => ({ c: y.category, a: y.segment[0], b: y.segment[1] })).filter(y => y.b > y.a); });
+  if (late.sb) sbP.then(x => { SBSEG = (Array.isArray(x) ? x : []).map(y => ({ c: y.category, a: y.segment[0], b: y.segment[1] })).filter(y => y.b > y.a); whenUp(() => { if (typeof sbMarks === 'function') sbMarks(); }); });
+  daP.then(t => { if (t && t !== W.t) whenUp(() => { W.t0 = W.t; W.t = t; document.title = t + ' · genretube'; document.querySelectorAll('.wt,.ptt,.dtt').forEach(e => { e.textContent = t; }); }); });
   if (late.rd) ryd.then(x => whenUp(() => { if (x && (x.likes || x.dislikes)) { if (!W.likes) W.likes = +x.likes || 0; W.dislikes = +x.dislikes || 0; const l = document.querySelector('.lk'); if (l) l.outerHTML = lkHTML(); } }));
   window.gtCmWait = late.cm;
   if (late.cm) cmP.then(x => whenUp(() => {

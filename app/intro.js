@@ -4,14 +4,21 @@
    Home's scripts load at the same moment and would make an SVG animation stutter. */
 (function () {
   if (!/[?&]intro=1/.test(location.search)) return;
+  // Settings > Open the app on: only on a cold start (the app opens home.html?intro=1 only when launched fresh), never
+  // when Home is opened from inside the app
+  try {
+    var go = { feed: 'feed.html', genres: 'index.html#genres', following: 'following.html', music: 'music.html' }[((JSON.parse(localStorage.getItem('gt.app.v1') || 'null') || {}).set || {}).start];
+    if (go) { document.documentElement.style.background = '#000'; location.replace(go); return; }
+  } catch (e) { }
   try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var B = 512, pct = function (v) { return (v / B * 100).toFixed(3) + '%'; };
   var OX = pct(236), OY = pct(256);
-  var css = '#gtintro{position:fixed;inset:0;z-index:2147483000;background:#000;display:grid;place-items:center;will-change:opacity;animation:gtiOut .32s 1.95s cubic-bezier(.4,0,.2,1) forwards;contain:strict}'
+  var css = '#gtintro{position:fixed;inset:0;z-index:2147483000;background:#000;display:grid;place-items:center;will-change:opacity;animation:gtiOut .26s 2.08s cubic-bezier(.4,0,.2,1) forwards;contain:strict}'
     + '@keyframes gtiOut{to{opacity:0;visibility:hidden}}'
-    + '#gtintro .pw{position:relative;width:42vmin;max-width:220px;aspect-ratio:1;will-change:transform;animation:gtiShrink .32s 1.95s cubic-bezier(.4,0,.2,1) forwards}'
-    + '@keyframes gtiShrink{to{transform:scale(.94)}}'
+    + '#gtintro .pw{position:relative;width:42vmin;max-width:220px;aspect-ratio:1;will-change:transform,opacity;animation:gtiShrink .2s 1.88s cubic-bezier(.4,0,1,1) forwards}'
+    // the logo leaves first, then the black lifts: the logo never sits over Home
+    + '@keyframes gtiShrink{to{transform:scale(.9);opacity:0}}'
     + '#gtintro .l{position:absolute;inset:0;will-change:transform,opacity;backface-visibility:hidden}'
     + '#gtintro .l svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}'
     + '#gtintro .glow{inset:20% -10% 20% 45%;background:radial-gradient(closest-side,rgba(62,166,255,.55),rgba(232,105,74,.25) 60%,transparent);filter:blur(28px);opacity:0;animation:gtiGlow 1s 1.1s cubic-bezier(.2,.7,.1,1) forwards}'
@@ -45,5 +52,5 @@
   var st = document.createElement('style'); st.textContent = css;
   var el = document.createElement('div'); el.id = 'gtintro'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html;
   var root = document.documentElement; root.appendChild(st); root.appendChild(el);
-  setTimeout(function () { el.remove(); st.remove(); }, 2350);
+  setTimeout(function () { el.remove(); st.remove(); }, 2400);
 })();

@@ -497,7 +497,7 @@ main{padding:0 20px calc(var(--tab) + var(--mini) + 48px);max-width:1360px;margi
   .npo .mini{transform:none;opacity:1;z-index:61;background:#0b0b0c}
 
   /* now playing: art and controls left, lyrics or queue right */
-  .np{bottom:var(--bar)}
+  .np{bottom:var(--bar);transform:translateY(calc(100% + var(--bar) + 8px))}   /* closed, it clears the bar too (102% of a shorter screen left its top over the bar) */
   .np .bd{height:100%}
   .np .bd:after{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55) 70%,#000)}
   .np .in{max-width:1240px;display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:72px;padding:22px 48px 18px}

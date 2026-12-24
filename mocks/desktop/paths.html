@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Paths</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<!-- the page shows only once the window is built, and the window stays still between pages -->
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+.view{transition:opacity .22s var(--ease),transform .3s var(--ease),filter .22s var(--ease)}
+.view.out{opacity:0;transform:translateY(10px);filter:blur(6px)}
+/* the inside of an empty dot: the page colour, so the line doesn't show through */
+body{--hole:#17151d}body.t-dark{--hole:#000}body.t-light{--hole:#fbfbfd}body.t-forest{--hole:#0f1c17}
+.gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+
+/* ---------- your paths ---------- */
+.pix{padding:calc(var(--tb) + 20px) var(--pad) 90px}
+.pix>h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.pix>p{font-size:14px;color:var(--fg3);margin-top:7px;max-width:640px;line-height:1.45}
+.ps{margin-top:34px}
+.ps>header{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.ps h2{font-size:21px;font-weight:750;letter-spacing:-.022em}
+.ps header span{font-size:13px;color:var(--fg3);font-weight:600}
+.pr{position:relative;display:grid;grid-template-columns:min(360px,34%) minmax(0,1fr) auto;gap:28px;align-items:center;padding:16px 12px;margin:0 -12px;border-radius:20px;transition:background .3s var(--ease),opacity .4s var(--ease),transform .5s var(--settle)}
+.pr+.pr::after{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--hair);transition:opacity .2s}
+.pr:hover,.pr.kf{background:var(--fhov)}
+.pr:hover::after,.pr:hover+.pr::after,.pr.kf::after,.pr.kf+.pr::after{opacity:0}
+.pr.gone{opacity:0;transform:translateX(-30px)}
+.pa{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.pa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--settle)}
+.pr:hover .pa img{transform:scale(1.035)}
+.pa::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.55))}
+.pa .n{position:absolute;left:12px;bottom:10px;z-index:1;color:#fff;font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:6px}
+.pa .n svg{width:15px;height:15px;stroke-width:2}
+.pt{min-width:0}
+.k{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;color:var(--fg2)}
+.pt h3{font-size:24px;font-weight:780;letter-spacing:-.03em;line-height:1.12;margin-top:6px}
+.pt h3 a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.pt .m{font-size:13.5px;color:var(--fg3);margin-top:6px}
+/* the path in one line: a dot per video, the ones you watched filled in */
+.mini{display:flex;align-items:center;gap:12px;margin-top:16px;max-width:520px}
+.trk{position:relative;flex:1;height:14px;display:flex;align-items:center;justify-content:space-between}
+.trk::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px;background:var(--f2)}
+.trk i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--hole);box-shadow:inset 0 0 0 1.5px var(--fg3)}
+.trk i.d{background:var(--fg);box-shadow:none}
+.trk i.nx{width:12px;height:12px;box-shadow:inset 0 0 0 2.5px var(--fg),0 0 0 3px var(--hole)}
+.mini b{font-size:12.5px;font-weight:650;color:var(--fg2);white-space:nowrap}
+.nxt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:16px;max-width:560px;padding:6px 14px 6px 6px;border-radius:14px;background:var(--f1);transition:background .2s var(--ease),transform .35s var(--spring)}
+.nxt:hover{background:var(--f2)}
+.nxt:active{transform:scale(.98)}
+.nxt .th2{position:relative;width:104px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--thumb)}
+.nxt .th2 img{width:100%;height:100%;object-fit:cover}
+.nxt .th2 .w{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.3)}
+.nxt .th2 .w i{display:block;height:100%;background:#fff}
+.nxt small{display:block;font-size:11.5px;font-weight:700;color:var(--fg3);letter-spacing:.01em}
+.nxt span b{display:block;font-size:13.5px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pr .go{display:flex;align-items:center;gap:6px;align-self:center}
+.pr .go .mo{order:-1;opacity:0}
+.pr:hover .go .mo,.pr.kf .go .mo,.go .mo:focus-visible{opacity:1}
+.pr .go .b1{height:40px;font-size:14px;padding:0 18px 0 14px}
+.mo{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:background .2s,opacity .2s}
+.mo:hover{background:var(--f1)}
+.mo svg{width:19px;height:19px;stroke-width:3}
+.pr.fin{grid-template-columns:min(220px,22%) minmax(0,1fr) auto;padding:12px}
+.pr.fin .pt h3{font-size:19px}
+.pr.fin .pa .n{display:none}
+.empty{padding:30px 0;color:var(--fg3);font-size:14px}
+.spin{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- one path ---------- */
+.ph{position:relative;height:clamp(380px,54vh,500px)}
+.phv{position:absolute;top:0;right:0;width:82%;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 44%),linear-gradient(to top,transparent 0,#000 50%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 44%),linear-gradient(to top,transparent 0,#000 50%);mask-composite:intersect}
+.phv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s var(--ease),transform 8s var(--settle)}
+.phv img.on{opacity:1;transform:scale(1)}
+.ph::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;pointer-events:none;background:linear-gradient(var(--scrim),transparent)}
+.glow{position:absolute;left:0;top:20%;width:74%;height:110%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.2;pointer-events:none}
+body.t-light .glow{opacity:.13}
+.phc{position:absolute;left:var(--pad);bottom:40px;width:min(640px,66%);z-index:2}
+.phc .k{font-size:13.5px;margin-bottom:12px}
+.phc h1{font-size:clamp(38px,5.8cqw,62px);font-weight:800;letter-spacing:-.045em;line-height:1.02;margin-bottom:14px;text-wrap:balance}
+.phc .st{font-size:15px;color:var(--fg2);margin-bottom:24px}
+.phc .st b{color:var(--fg);font-weight:600}
+.phc .acts{display:flex;flex-wrap:wrap;gap:10px}
+.b2.ic{width:44px;padding:0;justify-content:center}
+.b2.done svg{stroke-width:2.4}
+
+/* a timeline gets a ruler: where each video sits between the first year and the last */
+.rul{position:relative;margin:6px var(--pad) 0;padding:0 0 4px}
+.rul .bar{position:relative;height:34px}
+.rul .ln{position:absolute;left:0;right:0;top:16px;height:2px;border-radius:2px;background:var(--f2)}
+.rul .dn{position:absolute;left:0;top:16px;height:2px;border-radius:2px;background:var(--fg);transition:width .6s var(--settle)}
+.rul button{position:absolute;top:9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;display:grid;place-items:center}
+.rul button i{width:9px;height:9px;border-radius:50%;background:var(--hole);box-shadow:inset 0 0 0 1.5px var(--fg3);transition:transform .3s var(--spring)}
+.rul button.d i{background:var(--fg);box-shadow:none}
+.rul button.here i{width:14px;height:14px;background:var(--fg);box-shadow:0 0 0 3px var(--hole),0 0 0 4.5px var(--fg2)}
+.rul button:hover i{transform:scale(1.35)}
+.rul .ys{position:relative;height:18px;font-size:12px;font-weight:600;color:var(--fg3)}
+.rul .ys span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.rul .ys span:first-child{transform:none}
+.rul .ys span:last-child{transform:translateX(-100%)}
+.rul .ys span.h{color:var(--fg);font-weight:700}
+
+.pd .sh{padding-top:34px}
+.pd .sh>header{padding:0 var(--pad)}
+.steps{padding:4px var(--pad) 0}
+.stp{position:relative;display:grid;grid-template-columns:92px 30px min(240px,28%) minmax(0,1fr) auto;gap:0 0;align-items:center;min-height:120px;border-radius:16px;scroll-margin:calc(var(--tb) + 40px) 0 80px;transition:background .25s var(--ease)}
+.stp:hover,.stp.kf{background:var(--fhov)}
+.stp.kf{box-shadow:inset 0 0 0 1.5px var(--fg3)}
+.stp.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{0%,40%{background:var(--fsel)}}
+.lab{align-self:start;padding:22px 0 0 14px;font-size:13px;font-weight:700;color:var(--fg2);font-variant-numeric:tabular-nums}
+/* the line through every step; the ones you watched are filled in */
+.nd{position:relative;align-self:stretch;display:grid;place-items:center}
+.nd::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--f2)}
+.stp:first-child .nd::before{top:50%}
+.stp:last-child .nd::before{bottom:50%}
+.nd i{position:relative;width:11px;height:11px;border-radius:50%;background:var(--hole);box-shadow:inset 0 0 0 2px var(--fg3)}
+.stp.done .nd i{background:var(--fg);box-shadow:none}
+.stp.here .nd i{width:16px;height:16px;background:var(--fg);box-shadow:0 0 0 4px var(--hole),0 0 0 5.5px var(--fg2)}
+.stp .thb{position:relative;display:block;aspect-ratio:16/9;margin:12px 0 12px 12px;border-radius:12px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.stp .thb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle)}
+.stp:hover .thb img{transform:scale(1.04)}
+.stp .du{right:8px;bottom:8px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28)}
+.pbar i{display:block;height:100%;background:#fff}
+.sx{min-width:0;padding:0 22px}
+.tp{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:var(--fg3)}
+.stp.here .tp{color:var(--fg)}
+.tag{height:20px;padding:0 8px;border-radius:99px;display:inline-grid;place-items:center;font-size:11px;font-weight:750;letter-spacing:.02em;background:var(--inv);color:var(--invfg)}
+.sx h4{font-size:16.5px;font-weight:650;letter-spacing:-.012em;line-height:1.3;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.sx p{font-size:13px;color:var(--fg3);margin-top:5px}
+.stp.dim .sx h4{color:var(--fg2)}
+.stp.done .sx h4{color:var(--fg2)}
+.sa{display:flex;gap:6px;padding-right:12px;opacity:0;transition:opacity .2s var(--ease)}
+.stp:hover .sa,.stp.kf .sa,.stp:focus-within .sa{opacity:1}
+.sa .pl{height:34px;padding:0 14px 0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;background:var(--inv);color:var(--invfg);transition:transform .35s var(--spring)}
+.sa .pl:active{transform:scale(.93)}
+.sa .pl svg{width:14px;height:14px}
+.pd .row{padding-top:4px}
+.pd .v .tx .tpc{display:block;font-size:12px;font-weight:650;color:var(--fg3);margin-bottom:3px}
+.endn{margin:44px var(--pad) 90px;padding-top:22px;border-top:1px solid var(--hair);font-size:13px;color:var(--fg3)}
+
+/* ---------- snack with Undo ---------- */
+.snack{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:44px;padding:0 6px 0 18px;display:flex;align-items:center;gap:14px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35);font-size:13.5px;font-weight:600;transition:opacity .25s var(--ease),transform .45s var(--spring);pointer-events:none;white-space:nowrap}
+.snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.snack button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;background:var(--f2)}
+.snack button:hover{background:var(--inv);color:var(--invfg)}
+.snack.nou{padding-right:18px}
+
+@container (max-width:980px){
+  .pr{grid-template-columns:min(280px,36%) minmax(0,1fr)}
+  .pr .go{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:-6px}
+  .stp{grid-template-columns:64px 26px min(220px,34%) minmax(0,1fr)}
+  .sa{display:none}
+  .phv{width:100%;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.25) 0,rgba(0,0,0,.5) 45%,#000 90%),linear-gradient(to top,transparent 0,#000 50%);mask-image:linear-gradient(to right,rgba(0,0,0,.25) 0,rgba(0,0,0,.5) 45%,#000 90%),linear-gradient(to top,transparent 0,#000 50%)}
+  .phc{width:calc(100% - 2 * var(--pad))}
+}
+</style>
+</head>
+<body data-page="paths" data-label="Paths · approved">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<div class="snack" id="snack"><span></span><button>Undo</button></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* ---------- the paths: real ones the app built (Wikipedia and Wikidata around a video you finished) ---------- */
+// Opened through live.py (as the Windows app runs it), these are your own paths, kept on this computer (store.js, "paths"),
+// and paths.html#<video> builds one with the phone app's own builder (paths.js, with the catalog gt-data.js).
+// Opened as a file, the six recorded paths show.
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+const PT = LIVE ? {} : Object.fromEntries(D.pt.map(p => [p.id, p]));
+const IC = { more: 'M5 12h.01M12 12h.01M19 12h.01', shuf: 'M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.2M17 7h3M13 10c1-1.6 2-3 4-3M18 4l3 3-3 3M18 14l3 3-3 3',
+  save: 'M5 6h11M5 12h11M5 18h6M18 14v6M15 17h6', saved: 'M5 6h11M5 12h11M5 18h6M15 17l2.5 2.5L22 15', path: 'M6 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5',
+  from: 'M9.5 6l6 6-6 6', trash: 'M5 7h14M10 11v6M14 11v6M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5M9.5 7V4.5h5V7' };
+// the app's reading of a path (paths.js): the line, its labels and the next step
+const fmt = y => y < 0 ? `${-y} BC` : y < 1000 ? `AD ${y}` : String(y);
+const AX = { time: ['Timeline', 'The timeline', 'Before you, and what came after'], level: ['Levels', 'From basics to niche', 'Where this sits, and where to go'], place: ['Places', 'Around the world', 'Where each one comes from'] };
+const LV = (l, m) => l == null || !m ? 'Core' : l > m * 1.3 ? 'Basics' : l >= m * .6 ? 'Core' : l >= m * .25 ? 'Deeper' : 'Niche';
+const label = e => e.year == null ? '' : !e.approx ? fmt(e.year) : e.year >= 1800 ? Math.floor(e.year / 10) * 10 + 's' : 'c. ' + fmt(Math.round(e.year / 5) * 5);
+const shortC = c => (c || '').replace(/^People's Republic of /, '').replace(/^United States of America$/, 'United States').replace(/^United Kingdom of Great Britain and Northern Ireland$/, 'United Kingdom').replace(/^Kingdom of (the )?/, '');
+function line(p) {
+  const here = { topic: p.main, year: p.year, approx: p.approx, links: p.links, country: p.country, v: p.v, here: true };
+  if (p.axis === 'time') {
+    const pre = p.before.filter(e => e.year != null).sort((a, b) => a.year - b.year), post = p.next.filter(e => e.year != null).sort((a, b) => a.year - b.year);
+    return [...pre, here, ...post].map(e => Object.assign({ tag: label(e) }, e));
+  }
+  if (p.axis === 'level') {
+    const pre = p.before.map(e => Object.assign({ tag: 'Basics' }, e));
+    const nxt = p.next.map(e => Object.assign({ tag: LV(e.links, p.links) === 'Niche' ? 'Niche' : 'Deeper' }, e));
+    return [...pre, Object.assign({ tag: 'Core' }, here), ...nxt, ...p.deep.map(e => Object.assign({ tag: 'Niche' }, e))];
+  }
+  const home = shortC(p.country);
+  const L2 = [here, ...p.next, ...p.deep, ...p.before].map(e => Object.assign({ tag: shortC(e.country) || home || 'Elsewhere' }, e));
+  const ord = [...new Set(L2.map(e => e.tag))];
+  return L2.sort((a, b) => ord.indexOf(a.tag) - ord.indexOf(b.tag));
+}
+// what "Play the path" plays: the line, then on a timeline the deeper side
+const order = p => { const seen = new Set(), out = []; [...line(p), ...(p.axis === 'time' ? p.deep : [])].forEach(e => { if (!seen.has(e.v.id)) { seen.add(e.v.id); out.push(e); } }); return out; };
+const where = (p, e) => !e ? '' : p.axis === 'time' ? label(e) : p.axis === 'level' ? LV(e.links, p.links) : shortC(e.country || p.country);
+const tot = l => { const s = l.reduce((a, e) => a + (+e.v.dur || 0), 0), h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
+const fv = n => n ? views(n) + ' views' : '';
+const meta = v => [esc(v.ch), fv(v.views), v.src === 'youtube' ? 'from YouTube' : ''].filter(Boolean).join(' · ');
+
+/* ---------- what you've watched: each path began with a video you finished ---------- */
+let STARTED = { '9XBxMk_plhA': '2026-12-22', tiesXqT1P3g: '2026-12-21', eyZEqSPeMwg: '2026-12-19', iGZsPFJuxc0: '2026-12-17', rhHSjUf_K_I: '2026-12-15', 'QWJlVxH-ESs': '2026-12-13' };
+let PROG = {}, STM = {}, HAT = {};
+if (!LIVE) {
+  D.pt.forEach(p => PROG[p.v.id] = 1);
+  Object.assign(PROG, { gdavaK3d4Pc: 1, 't7Y-1qMKY_0': .35, '4rTv9wvvat8': 1 });
+  order(PT['QWJlVxH-ESs']).forEach(e => PROG[e.v.id] = 1);                       // Björn Borg: every step watched
+}
+const done = id => (PROG[id] || 0) >= .9;
+const REMOVED = new Set(), SAVED = new Set(), LATER = new Set();
+
+/* ---------- live: your paths and how far along you are, read again whenever the store changes ---------- */
+const YI = id => `https://i.ytimg.com/vi/${id}/`;
+const pimg = id => LIVE ? YI(id) + 'hqdefault.jpg' : `img/p/${id}.webp`;                  // a step's picture
+// a path's picture: the most-watched step that names the subject (catalog first), else the video it began with (as the app picks it)
+function art(p) {
+  const mw = (p.main.toLowerCase().match(/[a-z0-9\u00c0-\u024f]{3,}/g) || []), named = v => mw.some(w => (v.t || '').toLowerCase().includes(w));
+  const vs = [...p.next, ...p.deep, ...p.before].map(e => e.v).filter(named).sort((a, b) => (b.src === 'catalog') - (a.src === 'catalog') || (b.views || 0) - (a.views || 0));
+  return (vs[0] || p.v).id;
+}
+const pbimg = p => LIVE ? YI(art(p)) + 'hqdefault.jpg' : `img/pb/${p.id}.webp`;
+const isoDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const pmap = () => { const o = GS.get('paths', {}) || {}; return Array.isArray(o) ? Object.fromEntries(o.filter(p => p && p.id).map(p => [p.id, p])) : Object.assign({}, o); };
+let quiet = 0;
+const W = fn => { quiet++; try { return fn(); } finally { quiet--; } };   // the page's own writes: it redraws itself
+function pull() {
+  if (!LIVE) return;
+  PROG = {}; HAT = {};
+  GS.history().forEach(x => { const dur = +x.dur || 0; PROG[x.id] = dur ? Math.min(1, (+x.pos || 0) / dur) : 0; HAT[x.id] = x.at || 0; });
+  Object.keys(PT).forEach(k => delete PT[k]);
+  Object.values(pmap()).forEach(p => { if (p && p.id && p.main && p.v && AX[p.axis]) PT[p.id] = Object.assign({ next: [], before: [], deep: [], takes: [] }, p); });
+  // a path dates from when you watched the video it began with, else from when it was built
+  STM = {}; STARTED = {}; Object.values(PT).forEach(p => { STM[p.id] = HAT[p.id] || p.at || Date.now(); STARTED[p.id] = isoDay(STM[p.id]); });
+}
+function keepPath(p, patch) {   // into the store, the 80 newest kept (as on the phone)
+  W(() => { const all = pmap(); all[p.id] = Object.assign({}, all[p.id] || p, patch ? {} : p, patch || {}); Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0)).slice(80).forEach(k => delete all[k]); GS.set('paths', all); });
+  pull();
+}
+const isSaved = id => LIVE ? !!(PT[id] && PT[id].list && GS.lists()[PT[id].list]) : SAVED.has(id);
+const vrec = v => ({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: +v.dur || 0, views: +v.views || 0 });   // a step's video, as the store keeps videos
+const vOfStep = id => { for (const p of Object.values(PT)) for (const e of [{ v: p.v }, ...p.next, ...p.before, ...p.deep, ...(p.takes || []).map(v => ({ v }))]) if (e.v.id === id) return e.v; return null; };
+const copyText = t => { try { navigator.clipboard.writeText(t).catch(() => {}); } catch (e) { } };
+const wurl = id => LIVE && id ? `watch.html#v=${encodeURIComponent(id)}` : 'watch.html';
+
+/* ---------- live: building a path (the phone's builder, about a minute, once) ---------- */
+const BLD = {};   // video -> { st: where the build is, or 'none' (no path), 'fail' (try again), 'unknown' (a video this computer hasn't seen) }
+const STG = { load: 'Getting ready', subject: 'Finding the subject', neighbours: 'Reading Wikipedia', facts: 'Dates and places', videos: 'Choosing the videos' };
+let ENG = null;
+function engine() {
+  const add = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
+  return ENG || (ENG = (typeof PD !== 'undefined' ? Promise.resolve() : add('gt-data.js')).then(() => window.GT_PATHS || add('paths.js')).catch(e => { ENG = null; throw e; }));
+}
+// the video, as this computer knows it: history, a list, a note
+function known(id) {
+  const h = GS.history().find(x => x.id === id); if (h) return h;
+  for (const l of Object.values(GS.lists())) { const x = (l.items || []).find(z => z.id === id); if (x) return x; }
+  const n = GS.allNotes().find(e => e.v && e.v.id === id); return n ? n.v : null;
+}
+// its genre: the catalog's for the channel, else what the slop check makes of the channel
+async function genreOf(r) {
+  const c = r.cid && PD.ch.find(x => x && x.id === r.cid); if (c) return [c.g || '', c.s || ''];
+  if (!r.cid) return ['', ''];
+  const k = await fetch('/api/check?c=' + encodeURIComponent(r.cid) + '&quick=1').then(x => x.json()).catch(() => null);
+  return k && k.g ? [k.g, k.s || ''] : ['', ''];
+}
+function build(id, again) {
+  const b = BLD[id]; if (b && !(again && b.st === 'fail')) return;
+  BLD[id] = { st: 'load' };
+  const draw = () => { if (cur === id && !PT[id]) render({ y: main.scrollTop }); };
+  engine().then(async () => {
+    const r = known(id), inCat = PD.v.some(z => z[0] === id);
+    if (!r && !inCat) { BLD[id] = { st: 'unknown' }; return draw(); }
+    let v0 = null;
+    if (r && !inCat) { const [g, s] = await genreOf(r); v0 = { t: r.t, ch: r.ch, cid: r.cid, g, s, views: +r.views || 0, dur: +r.dur || 0 }; }
+    BLD[id].st = 'subject'; draw();
+    const p = await GT_PATHS.build(id, v0, s => { if (BLD[id]) { BLD[id].st = s; draw(); } });
+    if (p && p.main) { delete BLD[id]; keepPath(p); if (cur === id) render({ y: 0 }); return; }
+    BLD[id] = { st: GT_PATHS.get(id) ? 'none' : 'fail' }; draw();   // kept as "no path", or not kept: Wikidata busy, no captions yet
+  }).catch(() => { BLD[id] = { st: 'fail' }; draw(); });
+}
+function buildPage(id) {
+  const b = BLD[id] || { st: 'load' }, r = known(id), c = !r && typeof PD !== 'undefined' && PD.v.find(z => z[0] === id), t = r ? r.t : c && c[1];
+  const msg = b.st === 'none' ? `<p>This video has no path. A path needs one clear subject, like an event, a person or an idea.</p>`
+    : b.st === 'fail' ? `<p>The path could not be built right now. Wikipedia or Wikidata may be busy.</p><p class="empty"><button class="b2" data-retry="${esc(id)}">Try again</button></p>`
+    : b.st === 'unknown' ? `<p>Open this video once, then its path can be built.</p>`
+    : `<p>Building its path from Wikipedia and Wikidata. It takes about a minute, once.</p><p class="empty"><span class="spin"></span>${STG[b.st] || STG.load}</p>`;
+  return `<div class="pix"><h1>${esc(t || 'A path')}</h1>${msg}</div>`;
+}
+function state(p) {
+  const all = order(p), n = all.filter(e => done(e.v.id)).length;
+  const last = all.reduce((m, e, i) => done(e.v.id) ? i : m, -1), nx = all.slice(last + 1).find(e => !done(e.v.id)) || all.find(e => !done(e.v.id)) || null;
+  return { all, n, nx, fin: n >= all.length };
+}
+const gcol = g => G[g] ? col(g) : 'var(--fg3)';
+const gk = p => `${G[p.g] ? `<span class="gdot" style="--c:${col(p.g)}"></span>${esc(G[p.g].name)} · ` : ''}${AX[p.axis][0]}`;
+// where the path came from: live, the video it began with may be finished, only watched, or only opened
+const fromV = p => !LIVE || done(p.id) ? `from a video you finished ${ago(STARTED[p.id])}` : HAT[p.id] ? `from a video you watched ${ago(STARTED[p.id])}` : `made ${ago(STARTED[p.id])}`;
+
+/* ---------- Paths: the ones you're on, then the ones you finished ---------- */
+function index() {
+  const ps = (LIVE ? Object.values(PT) : D.pt).filter(p => !REMOVED.has(p.id)).sort((a, b) => LIVE ? STM[b.id] - STM[a.id] : STARTED[b.id].localeCompare(STARTED[a.id]));
+  const on = ps.filter(p => !state(p).fin), fin = ps.filter(p => state(p).fin);
+  const row = p => {
+    const s = state(p), nx = s.nx, k = s.all.length, w = where(p, nx);
+    return `<article class="pr${s.fin ? ' fin' : ''}" data-p="${p.id}">
+      <a class="pa" href="#${p.id}" aria-label="${esc('Path: ' + p.main)}"><img src="${pbimg(p)}" alt="" loading="lazy"><span class="n">${I(IC.path)}${k} videos</span></a>
+      <div class="pt"><span class="k">${gk(p)}</span><h3><a href="#${p.id}">${esc(p.main)}</a></h3>
+        <p class="m">${p.span ? esc(p.span) + ' · ' : ''}${k} videos · ${tot(s.all)} · ${fromV(p)}</p>
+        ${s.fin ? `<p class="m">Every step watched</p>` : `<div class="mini"><span class="trk">${s.all.map(e => `<i class="${done(e.v.id) ? 'd' : e === nx ? 'nx' : ''}"></i>`).join('')}</span><b>${s.n} of ${k} done</b></div>
+        <a class="nxt" href="${wurl(nx.v.id)}" data-play="${nx.v.id}"><span class="th2"><img src="${pimg(nx.v.id)}" alt="" loading="lazy">${PROG[nx.v.id] ? `<span class="w"><i style="width:${Math.round(PROG[nx.v.id] * 100)}%"></i></span>` : ''}</span><span><small>Next${w ? ' · ' + esc(w) : ''}</small><b>${esc(nx.v.t)}</b></span></a>`}</div>
+      <div class="go">${s.fin ? `<button class="b2" data-open="${p.id}">${I(IC.path)}Open</button>` : `<button class="b1" data-keep="${p.id}">${I(P.play)}${s.n > 1 ? 'Keep going' : 'Play the path'}</button>`}<button class="mo" data-pm="${p.id}" aria-label="More for this path" data-tip="More">${I(IC.more)}</button></div></article>`;
+  };
+  return `<div class="pix"><h1>Paths</h1><p>Finish a video and it turns into a path: what came before it, what came after, and the niche side.</p>
+    ${on.length ? `<section class="ps"><header><h2>Keep going</h2><span>${on.length}</span></header>${on.map(row).join('')}</section>` : `<p class="empty">No paths right now. Finish a video and its path shows up here.</p>`}
+    ${fin.length ? `<section class="ps"><header><h2>Finished</h2><span>${fin.length}</span></header>${fin.map(row).join('')}</section>` : ''}</div>`;
+}
+
+/* ---------- one path: the line, the deeper side, other takes ---------- */
+function pathPage(id) {
+  const p = PT[id], s = state(p), L = line(p), list = s.all, A = AX[p.axis], left = list.length - s.n;
+  let lastTag = null;
+  const rows = L.map((e, i) => {
+    const lab = e.tag !== lastTag ? e.tag : ''; lastTag = e.tag;
+    const pr = PROG[e.v.id] || 0, dn = pr >= .9, isNx = s.nx && e.v.id === s.nx.v.id;
+    const top = e.here ? (dn ? 'You watched this' : 'Where you started') : esc(e.topic);
+    const cls = ['stp', e.here ? 'here' : '', dn ? 'done' : '', !e.here && p.axis === 'time' && e.year != null && p.year != null && e.year < p.year ? 'dim' : ''].filter(Boolean).join(' ');
+    return `<article class="${cls}" data-id="${e.v.id}" id="s-${i}"><span class="lab">${esc(lab)}</span><span class="nd"><i></i></span>
+      <a class="thb" href="${wurl(e.v.id)}" data-play="${e.v.id}"><img src="${pimg(e.v.id)}" alt="" loading="lazy"><span class="du">${clock(e.v.dur)}</span>${pr > .02 ? `<span class="pbar"><i style="width:${Math.min(100, pr * 100).toFixed(0)}%"></i></span>` : ''}</a>
+      <div class="sx"><span class="tp">${top}${isNx ? '<span class="tag">NEXT</span>' : ''}</span><a href="${wurl(e.v.id)}" data-play="${e.v.id}"><h4>${esc(e.v.t)}</h4></a><p>${meta(e.v)}</p></div>
+      <div class="sa"><button class="pl" data-from="${i}">${I(P.play)}Play from here</button><button class="mo" data-vm="${e.v.id}" aria-label="More for this video">${I(IC.more)}</button></div></article>`;
+  }).join('');
+  // a ruler for a timeline: each dated step between the first year and the last
+  let ruler = '';
+  const dated = L.map((e, i) => [e, i]).filter(([e]) => e.year != null);
+  if (p.axis === 'time' && dated.length > 2) {
+    const lo = dated[0][0].year, hi = dated[dated.length - 1][0].year, x = y => (y - lo) / ((hi - lo) || 1) * 100;
+    const pts = dated.filter(([e], j) => !j || e.year !== dated[j - 1][0].year || e.here);
+    const fy = dated.filter(([e]) => done(e.v.id)).reduce((m, [e]) => Math.max(m, e.year), lo);
+    // years under the ruler: the ends and where you started always, others where they fit
+    const must = pts.filter(([e], j) => !j || j === pts.length - 1 || e.here).map(([e]) => [e, x(e.year)]);
+    const ys = [...must]; pts.forEach(([e]) => { const px = x(e.year); if (!ys.some(([, q]) => Math.abs(q - px) < 7)) ys.push([e, px]); });
+    ys.sort((a, b) => a[1] - b[1]);
+    ruler = `<div class="rul"><div class="bar"><span class="ln"></span><span class="dn" style="width:${x(fy).toFixed(1)}%"></span>
+      ${pts.map(([e, i]) => `<button class="${e.here ? 'here' : done(e.v.id) ? 'd' : ''}" style="left:${x(e.year).toFixed(1)}%" data-go="${i}" data-tip="${esc(label(e) + ' · ' + e.topic)}" data-tip-down aria-label="${esc(label(e) + ', ' + e.topic)}"><i></i></button>`).join('')}</div>
+      <div class="ys">${ys.map(([e, px]) => `<span${e.here ? ' class="h"' : ''} style="left:${px.toFixed(1)}%">${esc(label(e))}</span>`).join('')}</div></div>`;
+  }
+  const card = (e, top) => `<a class="v" href="${wurl(e.v.id)}" data-id="${e.v.id}"><div class="th"><img src="${pimg(e.v.id)}" alt="" loading="lazy"><span class="du">${clock(e.v.dur)}</span></div>
+    <div class="tx"><span class="tpc">${esc(top || e.topic)}</span><b>${esc(e.v.t)}</b><span class="ch">${meta(e.v)}</span></div></a>`;
+  const shelf = (h, sub, items) => `<section class="sh"><header><div><h2>${h}</h2><span class="sub">${sub}</span></div><div class="tools"><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div></header><div class="row">${items}</div></section>`;
+  const sv = isSaved(id), a = LIVE ? art(p) : '';
+  // live: the step's widest picture, or YouTube's smaller one when it has none
+  const hero = LIVE ? `<img src="${YI(a)}maxresdefault.jpg" alt="" onload="this.naturalWidth > 200 ? this.classList.add('on') : (this.src = '${YI(a)}hqdefault.jpg')" onerror="this.onerror=null;this.src='${YI(a)}hqdefault.jpg'">` : `<img src="img/pb/${id}.webp" alt="" onload="this.classList.add('on')">`;
+  return `<div class="pd" style="--c:${gcol(p.g)}">
+    <section class="ph"><div class="phv">${hero}</div><span class="glow"></span>
+      <div class="phc"><span class="k">${gk(p)}</span><h1>${esc(p.main)}</h1>
+        <p class="st">${p.span ? `<b>${esc(p.span)}</b> · ` : ''}${list.length} videos · ${tot(list)}${s.n ? ` · ${s.n} watched` : ''}</p>
+        <div class="acts"><button class="b1" data-keep="${id}">${I(P.play)}${s.fin ? 'Play again' : s.n > 1 ? 'Keep going' : 'Play the path'}</button>
+          <button class="b2 ic" data-shuf aria-label="Shuffle" data-tip="Shuffle">${I(IC.shuf)}</button>
+          <button class="b2${sv ? ' done' : ''}" data-save="${id}">${I(sv ? IC.saved : IC.save)}<span>${sv ? 'Saved' : 'Save'}</span></button></div></div></section>
+    ${ruler}
+    <section class="sh"><header><div><h2>${A[1]}</h2><span class="sub">${A[2]}</span></div></header><div class="steps">${rows}</div></section>
+    ${p.axis === 'time' && p.deep.length ? shelf('Go deeper', 'The niche side', p.deep.map(e => card(e)).join('')) : ''}
+    ${(p.takes || []).length ? shelf('Other takes', 'Same subject, different creators', p.takes.map(v => card({ v }, 'Same subject, another creator')).join('')) : ''}
+    <p class="endn">The steps come from Wikipedia and Wikidata around “${esc(p.v.t)}”. Videos marked “from YouTube” come from outside the catalog.</p></div>`;
+}
+
+/* ---------- render and routes: the hash keeps one path in history, so Back goes one step ---------- */
+const main = $('#main'), vw = $('#view');
+let cur = null, listY = 0;
+function render(o = {}) {
+  if (LIVE && cur && !PT[cur]) build(cur);
+  vw.innerHTML = cur ? (PT[cur] ? pathPage(cur) : buildPage(cur)) : index();
+  $$('.row').forEach(r => { r.addEventListener('scroll', () => arrows(r), { passive: true }); arrows(r); });
+  if (o.y != null) main.scrollTop = o.y;
+  kf = -1;
+}
+function arrows(row) { const s = row.closest('.sh'); if (!s) return; const [l, r] = s.querySelectorAll('.ar'); if (!l) return; l.disabled = row.scrollLeft < 4; r.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }
+function route(first) {
+  const h = decodeURIComponent(location.hash.slice(1)), nx = LIVE ? (/^[\w-]{11}$/.test(h) ? h : null) : PT[h] ? h : null;
+  if (!first && nx === cur) return;
+  if (!cur) listY = main.scrollTop;
+  const back = cur && !nx; cur = nx;
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === 'paths'));
+  if (first) { render({ y: 0 }); return; }
+  vw.classList.add('out');
+  setTimeout(() => { render({ y: back ? listY : 0 }); vw.offsetHeight; vw.classList.remove('out'); }, 200);
+}
+addEventListener('hashchange', () => route());
+window.onBack = () => { if (cur && history.length < 2) { location.hash = ''; return true; } return false; };
+document.addEventListener('navself', () => { if (location.hash) location.hash = ''; else main.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* ---------- snack with Undo ---------- */
+let snT = null;
+function snack(msg, undo) {
+  const s = $('#snack'); $('span', s).textContent = msg; const b = $('button', s); b.hidden = !undo; s.classList.toggle('nou', !undo);
+  b.onclick = () => { s.classList.remove('on'); if (undo) { undo(); pull(); render({ y: main.scrollTop }); } };
+  s.classList.add('on'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('on'), 4800);
+}
+
+/* ---------- clicks ---------- */
+const toWatch = id => { location.href = wurl(id); };
+// what Play opens: the next step (Keep going), the first one again (Play again), or any one (Shuffle)
+const nextOf = id => { const p = PT[id], s = state(p); return (s.fin || !s.nx ? s.all[0] : s.nx).v.id; };
+const anyOf = id => { const l = order(PT[id]); return l[Math.floor(Math.random() * l.length)].v.id; };
+function save(id) {
+  if (LIVE) {   // a playlist in You, in the path's order
+    const p = PT[id], had = isSaved(id);
+    if (had) { W(() => GS.dropList(p.list)); keepPath(p, { list: null }); }
+    else { const uid = W(() => { const u = GS.newList(p.main); order(p).slice().reverse().forEach(e => GS.addTo(u, vrec(e.v))); return u; }); keepPath(p, { list: uid }); }
+    render({ y: main.scrollTop }); snack(had ? 'Removed from your playlists' : 'Saved as a playlist'); return;
+  }
+  const had = SAVED.has(id); had ? SAVED.delete(id) : SAVED.add(id); render({ y: main.scrollTop }); snack(had ? 'Removed from your playlists' : 'Saved as a playlist');
+}
+function remove(id) {
+  const was = LIVE && pmap()[id];
+  const r = $(`.pr[data-p="${id}"]`), go = () => {
+    if (LIVE) { W(() => { const all = pmap(); delete all[id]; GS.set('paths', all); }); pull(); render({ y: main.scrollTop });
+      snack(`Removed the ${was.main} path`, () => W(() => { const all = pmap(); all[id] = was; GS.set('paths', all); })); return; }
+    REMOVED.add(id); render({ y: main.scrollTop }); snack(`Removed the ${PT[id].main} path`, () => REMOVED.delete(id)); };
+  if (r) { r.classList.add('gone'); setTimeout(go, 280); } else go();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t || !t.closest('.win, .snack')) return;
+  const d = t.dataset;
+  if (d.retry) { build(d.retry, true); render({ y: main.scrollTop }); return; }
+  if (d.play || d.keep || d.from != null || 'shuf' in d) { e.preventDefault(); toWatch(!LIVE ? '' : d.play || (d.keep ? nextOf(d.keep) : d.from != null ? line(PT[cur])[+d.from].v.id : anyOf(cur))); return; }
+  if (d.open) { location.hash = d.open; return; }
+  if (d.save) { save(d.save); return; }
+  if (d.go != null) { const r = $('#s-' + d.go); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.remove('flash'); r.offsetHeight; r.classList.add('flash'); } return; }
+  if (d.pm) { e.stopPropagation(); const r = t.getBoundingClientRect(); pmenu(d.pm, r.right - 250, r.bottom + 6); return; }
+  if (d.vm) { e.stopPropagation(); const r = t.getBoundingClientRect(); vmenu(d.vm, r.right - 250, r.bottom + 6); return; }
+  const ar = t.closest('.ar'); if (ar) { const row = ar.closest('.sh').querySelector('.row'); row.scrollBy({ left: +ar.dataset.d * (row.clientWidth - 40), behavior: 'smooth' }); return; }
+  if (t.matches('.v')) { e.preventDefault(); toWatch(t.dataset.id); }
+});
+// ⋯ and right-click on a path
+function pmenu(id, x, y) {
+  const p = PT[id], s = state(p), sv = isSaved(id);
+  openMenu(`<button data-a="play">${I(P.play)}${s.fin ? 'Play again' : s.n > 1 ? 'Keep going' : 'Play the path'}</button><button data-a="shuf">${I(IC.shuf)}Shuffle</button><button data-a="open">${I(IC.path)}Open the path</button><hr>
+    <button data-a="save">${I(sv ? IC.saved : IC.save)}${sv ? 'Remove from your playlists' : 'Save as a playlist'}</button><button data-a="rm">${I(IC.trash)}Remove this path</button>`, x, y, a => {
+    if (a === 'play' || a === 'shuf') toWatch(LIVE ? (a === 'play' ? nextOf(id) : anyOf(id)) : ''); else if (a === 'open') location.hash = id; else if (a === 'save') save(id); else remove(id);
+  });
+}
+// ⋯ and right-click on a video in a path
+function vmenu(id, x, y) {
+  const sv = LIVE ? GS.inList('later', id) : LATER.has(id), i = cur ? line(PT[cur]).findIndex(e => e.v.id === id) : -1;
+  openMenu(`<button data-a="play">${I(P.play)}Play</button>${i >= 0 ? `<button data-a="from">${I(IC.path)}Play the path from here</button>` : ''}<button data-a="pip">${I(P.pip)}Play in a floating window</button><hr>
+    <button data-a="later">${I(P.later)}${sv ? 'Remove from Watch later' : 'Save to Watch later'}</button><button data-a="link">${I(P.link)}Copy link</button>`, x, y, a => {
+    if (a === 'later' && LIVE) { const v = vOfStep(id); W(() => sv ? GS.rmFrom('later', id) : v && GS.addTo('later', vrec(v))); snack(sv ? 'Removed from Watch later' : 'Saved to Watch later'); }
+    else if (a === 'later') { sv ? LATER.delete(id) : LATER.add(id); snack(sv ? 'Removed from Watch later' : 'Saved to Watch later'); }
+    else if (a === 'link') { if (LIVE) copyText('https://www.youtube.com/watch?v=' + id); snack('Link copied'); }
+    else if (a === 'pip') location.href = LIVE ? wurl(id) : 'watch.html#pip';
+    else toWatch(id);
+  });
+}
+document.addEventListener('contextmenu', e => {
+  const r = e.target.closest('.pr[data-p]'); if (r) { e.preventDefault(); e.stopImmediatePropagation(); pmenu(r.dataset.p, e.clientX, e.clientY); return; }
+  const v = e.target.closest('.stp[data-id], .v[data-id]'); if (v && v.closest('.win')) { e.preventDefault(); e.stopImmediatePropagation(); vmenu(v.dataset.id, e.clientX, e.clientY); }
+}, true);
+
+// keys: J and K walk the paths or the steps, Enter opens or plays
+let kf = -1;
+addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key.toLowerCase(); if (k !== 'j' && k !== 'k' && !(k === 'enter' && kf >= 0)) return;
+  const rs = $$(cur ? '.stp' : '.pr'); if (!rs.length) return; e.preventDefault();
+  if (k === 'enter') { if (cur) toWatch(rs[kf].dataset.id); else location.hash = rs[kf].dataset.p; return; }
+  kf = Math.max(0, Math.min(rs.length - 1, kf + (k === 'j' ? 1 : -1)));
+  rs.forEach((r, i) => r.classList.toggle('kf', i === kf));
+  const r = rs[kf].getBoundingClientRect(), m = main.getBoundingClientRect(), top = m.top + 90;
+  if (r.top < top || r.bottom > m.bottom - 20) main.scrollBy({ top: r.top - top - 10, behavior: 'smooth' });
+});
+
+/* ---------- live: another window changed your history, lists or paths ---------- */
+if (LIVE) {
+  let gsT = 0;
+  document.addEventListener('gtstore', e => { const k = e.detail && e.detail.key; if (quiet || !['history', 'paths', 'lists'].includes(k)) return;
+    clearTimeout(gsT); gsT = setTimeout(() => { if ($('#menu').classList.contains('open')) return; pull(); render({ y: main.scrollTop }); }, 400); });
+}
+pull();
+route(true);
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

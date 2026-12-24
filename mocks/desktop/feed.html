@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Feed</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<!-- the page shows only once the window is built, and the window stays still between pages -->
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* ---------- head and the bar that stays (filters + New picks) ---------- */
+.fhd{padding:calc(var(--tb) + 20px) var(--pad) 0}
+.fhd h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.fbar{position:sticky;top:var(--tb);z-index:3;display:flex;align-items:center;gap:14px;padding:14px var(--pad) 14px}
+.fbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--barsolid);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 -1px 0 var(--hair);opacity:0;transition:opacity .35s var(--ease)}
+body.fstuck .fbar::before{opacity:1}
+body.fstuck .tb::before{opacity:1;box-shadow:none}
+.fcw{position:relative;flex:1;min-width:0}
+.fcw .chips{overflow-x:auto;scrollbar-width:none}
+.fcw .chips::-webkit-scrollbar{display:none}
+.fcw .chips{--fe:0px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fe)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - var(--fe)),transparent);transition:--fe .25s}
+@property --fe{syntax:'<length>';inherits:false;initial-value:0px}
+.fcw.more .chips{--fe:56px}
+.npk{flex:none;height:32px;padding:0 14px 0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;background:var(--f1);transition:background .2s var(--ease),transform .35s var(--spring)}
+.npk:hover{background:var(--f2)}
+.npk:active{transform:scale(.94)}
+.npk svg{width:16px;height:16px;stroke-width:2}
+.npk.go svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fstat{height:0;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 var(--pad);font-size:13px;font-weight:600;color:var(--fg2);transition:height .4s var(--settle)}
+.fstat.on{height:34px}
+.fstat i{width:120px;height:3px;border-radius:3px;background:var(--f2);overflow:hidden;position:relative}
+.fstat i::after{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:var(--fg2);animation:scan 1.1s var(--ease) infinite}
+@keyframes scan{from{left:-40%}to{left:100%}}
+
+/* ---------- the list: one video per row, the reason first ---------- */
+.fl{max-width:1180px;padding:0 var(--pad) 0 calc(var(--pad) - 14px)}
+.fl.out{opacity:.25;filter:blur(3px);transition:opacity .35s var(--ease),filter .35s var(--ease)}
+.fw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--settle),opacity .35s var(--ease)}
+.fw.gone,.fw.new{grid-template-rows:0fr;opacity:0}
+.fr{min-height:0;overflow:hidden}
+.fri{position:relative;display:grid;grid-template-columns:min(384px,40%) minmax(0,1fr);gap:26px;padding:12px;border-radius:20px;transition:background .3s var(--ease),box-shadow .3s var(--ease)}
+.fri:hover{background:var(--fhov)}
+.fri.kf{background:var(--fsel);box-shadow:inset 0 0 0 1.5px var(--fg3)}
+.fw.fresh .fri{animation:fresh 2.8s var(--ease)}
+@keyframes fresh{0%,35%{background:var(--fsel);box-shadow:inset 0 0 0 1.5px var(--fg3)}}
+.fw.in{animation:rin .6s var(--settle) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes rin{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+
+/* the picture: rest on it and the video plays without sound */
+.fth{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.fth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fth .t0{transition:transform .7s var(--settle),opacity .5s var(--ease)}
+.fri:hover .fth .t0{transform:scale(1.03)}
+.fth .pf{opacity:0;transform:scale(1.02);transition:opacity .7s var(--ease)}
+.fth .pf.on{opacity:1;animation:kb 7s linear both}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.09)}}
+.fth .mu{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 7px;border-radius:99px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);color:#fff;font-size:11.5px;font-weight:600;opacity:0;transform:translateY(-4px);transition:opacity .3s var(--ease),transform .4s var(--settle)}
+.fth .mu svg{width:13px;height:13px;stroke-width:2}
+.fth .pvb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22);opacity:0;transition:opacity .3s}
+.fth .pvb i{display:block;height:100%;width:0;background:#fff}
+.fri.pv .mu{opacity:1;transform:none}
+.fri.pv .pvb{opacity:1}
+.fri.pv .pvb i{animation:pvp 21s linear both}
+@keyframes pvp{to{width:100%}}
+.fri.pv .du{opacity:0}
+
+/* the words */
+.fx{min-width:0;padding-top:4px;display:flex;flex-direction:column;align-items:flex-start}
+.why{max-width:100%;display:flex;align-items:center;gap:9px;margin:0 0 9px -8px;padding:4px 10px 4px 8px;border-radius:99px;font-size:13px;color:var(--fg2);text-align:left;transition:background .2s var(--ease),color .2s}
+.why:hover{background:var(--f1);color:var(--fg)}
+.why .gd{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.why span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.why b{color:var(--fg);font-weight:600}
+.why svg{width:15px;height:15px;opacity:0;margin-left:-3px;transition:opacity .2s}
+.why:hover svg{opacity:.7}
+.ft{display:block;max-width:640px}
+.ft h3{font-size:19px;font-weight:680;letter-spacing:-.018em;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.by{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13.5px;color:var(--fg2);min-width:0;max-width:100%}
+.by img{width:24px;height:24px;border-radius:50%;flex:none;background:var(--f1)}
+.by b{color:var(--fg);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.by span{white-space:nowrap}
+.fd{max-width:620px;margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--fg2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;gap:6px;margin-top:auto;padding-top:16px;opacity:0;transform:translateY(4px);transition:opacity .25s var(--ease),transform .35s var(--settle)}
+.fri:hover .acts,.fri.kf .acts,.fri:focus-within .acts{opacity:1;transform:none}
+.acts button{height:32px;padding:0 13px 0 10px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s var(--ease),transform .35s var(--spring)}
+.acts button:hover{background:var(--f2)}
+.acts button:active{transform:scale(.93)}
+.acts button svg{width:16px;height:16px;stroke-width:1.9}
+.acts .km{width:32px;padding:0;justify-content:center}
+.acts .km svg{stroke-width:3}
+.acts button.done svg{color:var(--ok)}
+
+/* ---------- Shorts: a rail of tall pictures, within today's limit ---------- */
+.srw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--settle),opacity .35s var(--ease)}
+.srw.gone{grid-template-rows:0fr;opacity:0}
+.srw>div{min-height:0;overflow:hidden}
+.srs{padding:26px 14px 30px}
+.srh{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.srh h2{font-size:21px;font-weight:750;letter-spacing:-.022em}
+.srh .cnt{font-size:13px;color:var(--fg3);font-variant-numeric:tabular-nums}
+.srh .tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.shx{height:32px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg2);transition:background .2s var(--ease),color .2s}
+.shx:hover{background:var(--f1);color:var(--fg)}
+.shx.sure{background:var(--f2);color:var(--fg)}
+.srail{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:2px 0 6px;--fl:0px;--fr:64px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .3s,--fr .3s}
+@property --fl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fr{syntax:'<length>';inherits:false;initial-value:64px}
+.srail.st{--fl:64px}
+.srail.en{--fr:0px}
+.srail::-webkit-scrollbar{display:none}
+.sc{position:relative;display:block;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--thumb);scroll-snap-align:start;box-shadow:inset 0 0 0 1px var(--hair)}
+.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle)}
+.sc:hover img{transform:scale(1.05)}
+.sc::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.sc span{position:absolute;left:12px;right:12px;bottom:11px;z-index:1;color:#fff}
+.sc b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:650;line-height:1.28;letter-spacing:-.01em}
+.sc small{display:block;margin-top:5px;font-size:12px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;padding:6px 14px 40px}
+.sgh{padding:2px 14px 14px;font-size:13px;color:var(--fg3)}
+
+/* ---------- loading, the end, empty filters ---------- */
+.fmore{display:flex;align-items:center;gap:10px;height:72px;padding:0 14px;font-size:13.5px;color:var(--fg3)}
+.fmore .sp{width:16px;height:16px;border-radius:50%;border:2px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite}
+.fend{padding:40px 14px 90px;font-size:14px;color:var(--fg2);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fend a{color:var(--fg);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair)}
+.fend .b2{height:36px;font-size:13.5px;padding:0 16px 0 13px}
+
+/* ---------- why you're seeing this ---------- */
+.wpop{position:fixed;z-index:20;width:384px;padding:18px 18px 16px;border-radius:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;transform:scale(.97) translateY(-6px);transform-origin:var(--o,24px 0);pointer-events:none;transition:opacity .16s var(--ease),transform .28s var(--settle)}
+.wpop.open{opacity:1;transform:none;pointer-events:auto}
+.wpop h4{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.wpop .vt{font-size:12.5px;color:var(--fg3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig{display:flex;gap:12px;padding:12px 0 0;font-size:13.5px;font-weight:550;line-height:1.35}
+.sig svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--fg2)}
+.sig.ok svg{color:var(--ok)}
+.sig small{display:block;font-size:12.5px;font-weight:450;color:var(--fg2);margin-top:2px}
+.wpop .wb{display:flex;gap:8px;margin-top:16px}
+.wpop .wb button{flex:1;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s var(--ease)}
+.wpop .wb button:hover{background:var(--f2)}
+
+/* undo, bottom centre (the toast's place) */
+.snack{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:44px;padding:0 6px 0 18px;display:flex;align-items:center;gap:14px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35);font-size:13.5px;font-weight:600;transition:opacity .25s var(--ease),transform .45s var(--spring);pointer-events:none;white-space:nowrap}
+.snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.snack button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;background:var(--f2)}
+.snack button:hover{background:var(--inv);color:var(--invfg)}
+
+/* ---------- narrower windows ---------- */
+@container (max-width:900px){.fri{gap:20px}.ft h3{font-size:17.5px}.fd{-webkit-line-clamp:1}}
+@container (max-width:660px){
+  .fri{grid-template-columns:1fr;gap:12px}
+  .acts{opacity:1;transform:none;padding-top:12px}
+  .fx{padding-top:0}
+}
+</style>
+</head>
+<body data-page="feed" data-label="Feed · approved">
+<div class="win" id="win">
+  <div class="main" id="main">
+    <header class="fhd"><h1>Feed</h1></header>
+    <div class="fbar" id="fbar">
+      <div class="fcw" id="fcw"><div class="chips" id="chips" data-set="feed"></div></div>
+      <button class="npk" id="npk" data-tip="Get new picks" data-key="F5" data-tip-down><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg>New picks</button>
+    </div>
+    <div class="fstat" id="fstat"><span id="fstt">Checking new videos for slop…</span><i></i></div>
+    <div class="fl" id="fl"></div>
+  </div>
+</div>
+<div class="wpop" id="wpop"></div>
+<div class="snack" id="snack"><span></span><button>Undo</button></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script src="phone-run.js"></script>
+<script>
+/* ---------- the Feed: what the app's feed.js does, on a wide window ----------
+   Pools (where a video comes from) and the reason each one shows are the app's own: related to what you watched,
+   new from channels you follow or watch, new in your sub-genres, deep cuts, and about one in ten from outside your
+   genres. No creator twice within eight rows, no sub-genre twice in a row, a Shorts rail within today's limit.
+   Opened through live.py, as the Windows app runs it, the pools fill through the phone app's own engine and the store
+   (follows, genres, history, hidden, Watch later, settings). Opened as a file it shows the recorded board. */
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+const FD = D.feed, CHS = FD.chans;
+const Q = {
+  more: 'M12 5.5h.01M12 12h.01M12 18.5h.01',
+  mute: 'M11 5 6.5 9H3v6h3.5L11 19zM22 9l-6 6M16 9l6 6',
+  less: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8 12h8',
+  info: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 11v5.5M12 7.6v.4',
+  shield: 'M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6zM9 12l2.2 2.2L15.5 10',
+  spark: 'M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5 9 9M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5',
+  share: 'M14 5l6 6-6 6M20 11H10a6 6 0 0 0-6 6v2',
+};
+const WATCHED = new Set(LIVE ? [] : ['Veritasium', 'Tom Scott', 'Map Men', '3Blue1Brown', 'Wendover Productions', 'NileRed', 'Jet Lag: The Game']);
+const GNAME = g => (G[g] || {}).name || '';
+const days = v => { const d = (TODAY - new Date(v.pub + 'T12:00:00Z')) / 864e5; return isFinite(d) ? d : 9999; };
+const FOLS = new Map(LIVE ? GS.follows().filter(c => c && /^UC[\w-]{22}$/.test(c.id)).map(c => [c.id, c]) : []);
+const fol = v => LIVE ? FOLS.has(v.cid) : CHS[v.cid].fol;
+let ALL = LIVE ? [] : FD.items.map((v, k) => ({ ...v, k }));
+const BYID = Object.fromEntries(ALL.map(v => [v.id, v]));
+let JUST = ALL.filter(v => v.src === 'J'), JT = FD.just;
+const short = (t, n) => t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
+
+/* ---------- live: helpers ---------- */
+const YI = id => 'https://i.ytimg.com/vi/' + id + '/';
+const wUrl = id => 'watch.html#v=' + id;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const j = (u, ms = 20000) => Promise.race([fetch(u).then(r => r.ok ? r.json() : Promise.reject(r.status)), sleep(ms).then(() => Promise.reject('slow'))]);
+const lsj = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const UCX = /^UC[\w-]{22}$/;
+const dayOf = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const DAYK = dayOf(Date.now());
+const hj = id => { let h = 2166136261 >>> 0; const s = DAYK + id; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+const AGU = { s: 1, sec: 1, second: 1, m: 60, min: 60, minute: 60, h: 3600, hr: 3600, hour: 3600, d: 864e2, day: 864e2, w: 6048e2, wk: 6048e2, week: 6048e2, mo: 2592e3, month: 2592e3, y: 31536e3, yr: 31536e3, year: 31536e3 };
+const agoS = a => { const m = /(\d+)\s*([a-z]+)/i.exec(a || ''); if (!m) return 0; let u = m[2].toLowerCase(); if (!(u in AGU)) u = u.replace(/s$/, ''); return (AGU[u] || 0) * +m[1]; };
+const HIST = LIVE ? GS.history().filter(h => h && h.id) : [];
+const MYG = LIVE ? GS.genres().filter(g => G[g]) : [];
+const WIDS = new Set(HIST.map(h => h.id));
+// the engine's deny list and flags (gt-judge.js keeps them): never shown; a flagged channel only if you follow it
+const DENY = new Set(LIVE ? lsj('gt.deny.v1') || [] : []), FLAG = new Set(Object.keys(LIVE ? lsj('gt.flag.v1') || {} : {}));
+const AVS = LIVE ? lsj('gt.avs') || {} : {};   // channel pictures the engine has seen
+// settings (store.js keys): view counts, muted words, the slop filter's level, Shorts a day
+const SHOWV = !LIVE || GS.pref('views') !== false;
+const MUTW = LIVE ? [].concat(GS.pref('mutedWords') || []).map(w => String(w).toLowerCase().trim()).filter(Boolean) : [];
+const CHK = (LIVE && GS.pref('check')) || 'balanced';   // relaxed: channels with a warning show too; strict: they don't, unless you follow them
+const CAP = (() => { const c = +(GS.pref('shortsCap') ?? 15); return LIVE ? (isFinite(c) ? c : 15) : 15; })();   // 0 hides Shorts, below 0 is no limit
+const shToday = () => Math.max(window.GS && GS.shortsToday ? GS.shortsToday() : 0, HIST.filter(h => h.at && dayOf(h.at) === DAYK && h.dur > 0 && h.dur <= 180).length);   // the Shorts player counts them; history is the fallback
+let RULES = null;
+const subN = (g, s) => { if (!s) return ''; const r = RULES && RULES.genres && RULES.genres[g] && RULES.genres[g].subs[s]; if (r) return r[0]; const x = (((D.gx || {}).genres || []).find(z => z.id === g) || { subs: [] }).subs.find(z => z.id === s); return x ? x.n : ''; };
+const placeOf = (g, s) => G[g] ? G[g].name + (subN(g, s) ? ' › ' + subN(g, s) : '') : '';
+// the phone Feed's bait and filler rules (app/feed.js)
+const BAITW = /\b(won'?t believe|scared me|how is this legal|insane|shocking|gone wrong|you need to see|must watch|mind[- ]?blowing|terrifying|i can'?t believe|this changes everything|nobody talks about|stop doing this)\b/i;
+const DRAMA = /\b(drama|exposed|lying|lied|sue[sd]? me|might sue|beef with|cancell?ed|apology video|rainbet|stake\.com|gambl\w*|casino|betting)\b/i;
+const AIMADE = /\b(i used ai|ai[- ](generated|made|music|song|cover|voice\w*|narrat\w*|story|stories)|made with ai|chat ?gpt|study once|full course 20\d\d|give me \d+ minutes)\b/i;
+const MIXES = /\b(background music|lo-?fi|study music|relaxing music|sleep music|music for (work|study|sleep|focus)|(piano|guitar|jazz|ambient|chill) mix|mix \| )/i;
+const EXAM = /\b(neet|jee( main| advanced)?|upsc|cbse|icse|class 1[0-2]|one shot|boards? 20\d\d)\b/i;
+const LIVE_T = /\b(live ?stream|livestream|en vivo|transmisi[oó]n|stream vod|premiere|live now)\b/i;
+const SHORT_SLOP = /\b(prank|pranks|pranked|gags|just for laughs|caught cheating|cheating on|2nd family|second family|sponsored|paid partnership|treat yourself|link in bio|use code|giveaway)\b|(^|\s)#(ad|ads|sponsored|partner)\b/i;
+const baitOf = t => { const w = t.match(/[A-Za-z]{3,}/g) || []; const caps = w.filter(x => x === x.toUpperCase()).length / Math.max(1, w.length); return Math.min(1, caps * 1.5 + (BAITW.test(t) ? .5 : 0) + ((t.match(/\p{Extended_Pictographic}/gu) || []).length * .3)); };
+const INTO = {};
+const into = (k, rx) => k in INTO ? INTO[k] : (INTO[k] = HIST.some(h => rx.test(h.t || '') && h.dur && h.pos / h.dur >= .25));
+const isBait = v => { const t = v.t || ''; return BAITW.test(t) || DRAMA.test(t) || AIMADE.test(t) || (MIXES.test(t) && !into('mix', MIXES)) || (EXAM.test(t) && !into('exam', EXAM)) || baitOf(t) >= .6; };
+// topic words, so the same subject never comes twice in a row
+const STOP = new Set('the and for with from that this what why how who you your are was were has have had not but its into over about after before when than then them they their there here just more most very will can all out one two new old part full video official episode explained history story vs'.split(' '));
+const words = t => (String(t || '').toLowerCase().match(/\p{L}[\p{L}\p{N}']+/gu) || []).filter(w => w.length > 2 && !STOP.has(w));
+const topics = t => { const w = words(t); return new Set(w.slice(1).map((b, i) => w[i] + ' ' + b)); };
+
+/* how much you watch each channel, genre and sub-genre (history, follows, the genres you picked) */
+const chA = {}, gA = {}, sA = {}, CK = {};   // CK: the engine's checks of channels, cid -> {verdict, doubt, g, s}
+function affinity() {
+  HIST.slice(0, 300).forEach((h, i) => { if (h.cid) chA[h.cid] = (chA[h.cid] || 0) + (h.dur > 0 ? Math.min(1, (h.pos || 0) / h.dur + .2) : .5) * (i < 40 ? .5 : .25); });
+  FOLS.forEach(c => { chA[c.id] = (chA[c.id] || 0) + 1.5; if (G[c.g]) gA[c.g] = (gA[c.g] || 0) + .4; });
+  MYG.forEach(g => { gA[g] = (gA[g] || 0) + 1; });
+  HIST.forEach(h => { if (h.ch && !FOLS.has(h.cid) && (chA[h.cid] || 0) > .5) WATCHED.add(h.ch); });
+}
+function affinityG() {   // once the checks say which genre each watched channel is in
+  HIST.slice(0, 300).forEach((h, i) => { const c = CK[h.cid]; if (!c || !G[c.g]) return; const w = (h.dur > 0 ? Math.min(1, (h.pos || 0) / h.dur + .2) : .5) * (i < 40 ? 1 : .5);
+    gA[c.g] = (gA[c.g] || 0) + w * .3; if (c.s) sA[c.g + '/' + c.s] = (sA[c.g + '/' + c.s] || 0) + w; });
+}
+const famOf = v => FOLS.has(v.cid) || (chA[v.cid] || 0) > .6;
+// a check passed; one with a warning ("doubt") counts on Relaxed, or for a channel you follow
+const okCheck = (c, cid) => !!c && c.verdict === 'passed' && (!c.doubt || CHK === 'relaxed' || FOLS.has(cid));
+const passed = cid => okCheck(CK[cid], cid);
+// the checks this PC ran (gt-judge.js keeps them): the rules a channel passed, and whether it has a warning
+let PCH = null, PCHT = 0;
+const pch = () => { if (!PCH || Date.now() - PCHT > 5000) { PCH = (LIVE && lsj('gtn:checks')) || {}; PCHT = Date.now(); } return PCH; };
+const doubtOf = cid => !!((CK[cid] || {}).doubt || ((pch()[cid] || {}).out || {}).doubt);
+const topG = () => Object.keys(gA).filter(g => G[g]).sort((a, b) => gA[b] - gA[a]).slice(0, 5);
+
+/* every live video, the board's shape: {id, t, ch, cid, av, sec, dur, views, pub, g, s, place, src, seed, ck} */
+function lv(x, src, o = {}) {
+  const p = String(x.pub || x.up || ''), at = /^\d{4}-\d\d-\d\d$/.test(p) ? Date.parse(p + 'T12:00:00Z') : p ? Date.parse(p) || 0 : x.ago ? Date.now() - agoS(x.ago) * 1e3 : 0;
+  const f = FOLS.get(x.cid) || {}, c = CK[x.cid] || {};
+  let g = o.g || x.g || f.g || c.g || ''; if (!G[g]) g = '';
+  const s = g ? o.s || x.s || (c.g === g ? c.s : '') || '' : '';
+  const sec = typeof x.dur === 'string' && x.dur.includes(':') ? secs(x.dur) : +x.dur || 0;
+  return { id: x.id, t: x.t || '', ch: x.ch || f.n || c.name || '', cid: x.cid || '', av: x.av || AVS[x.cid] || f.av || '', sec, dur: sec ? clock(sec) : '', views: +x.views || 0,
+    pub: at ? dayOf(at) : '', g, s, place: placeOf(g, s), src, seed: o.seed || '', ck: !!o.ck };
+}
+const vRec = v => ({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: v.sec || 0, views: v.views || 0, up: v.pub || '' });
+function okV(v, isShort) {
+  const h = GS.hidden();
+  if (!v.id || !v.t || h.v[v.id] || h.c[v.cid] || DENY.has(v.cid) || (FLAG.has(v.cid) && !FOLS.has(v.cid)) || WIDS.has(v.id)) return false;
+  if (CHK === 'strict' && !FOLS.has(v.cid) && doubtOf(v.cid)) return false;
+  const t = (v.t + ' ' + v.ch).toLowerCase();
+  if (LIVE_T.test(v.t) || isBait(v) || MUTW.some(w => t.includes(w))) return false;
+  return isShort ? !SHORT_SLOP.test(v.t) : !(v.sec && v.sec < 61);
+}
+// what was shown in the last three days stays away; it comes back only when the pools run dry
+const SEEN = {}; if (LIVE) { const s = GS.get('feedSeen', {}) || {}; for (const k in s) if (Date.now() - s[k] < 3 * 864e5) SEEN[k] = s[k]; }
+let seenT = 0; const seen = v => { SEEN[v.id] = Date.now(); clearTimeout(seenT); seenT = setTimeout(() => GS.set('feedSeen', SEEN), 1500); };
+const INL = new Set(), LATE = [], SH = [], PEND = new Map(), RECHK = new Map();
+let FORCE = [], SETTLED = false, FINAL = false, FORCED = false, STARTED = false, TOPID = '';
+function put(v) { ALL.push(v); BYID[v.id] = v; if (POOL && POOL[v.src]) { const p = POOL[v.src]; p.push({ ...v, sc: score(v) }); p.sort((a, b) => b.sc - a.sc); } soon(); }
+function addLive(v) { if (!v || INL.has(v.id) || !okV(v) || AILF[v.id] === 'Made with AI') return; INL.add(v.id); if (SEEN[v.id]) LATE.push(v); else put(v);
+  if (/^[GR]$/.test(v.src) && !FOLS.has(v.cid) && !(v.id in AILF)) { AILQ.add(v.id); clearTimeout(ailT); ailT = setTimeout(ailAsk, 1200); } }
+// videos from outside the catalog that YouTube labels "Made with AI" leave the Feed (the phone keeps them out of suggestions)
+const AILF = (LIVE && lsj('gt.ail')) || {}, AILQ = new Set(); let ailT = 0;
+function ailAsk() {
+  const ids = [...AILQ].slice(0, 40); ids.forEach(id => AILQ.delete(id)); if (!ids.length) return;
+  j('/api/ailabel?ids=' + ids.join(','), 15000).then(m => {
+    ids.forEach(id => { AILF[id] = (m && m[id]) || ''; if (AILF[id] !== 'Made with AI') return;
+      const out = l => { const i = l.findIndex(x => x.id === id); if (i >= 0) l.splice(i, 1); };
+      out(ALL); out(LATE); if (POOL) Object.values(POOL).forEach(out); $$(`.fw[data-id="${id}"]`, fl).forEach(x => x.remove()); });
+    try { localStorage.setItem('gt.ail', JSON.stringify(AILF)); } catch (e) { }
+  }).catch(() => {}).then(() => { if (AILQ.size) ailT = setTimeout(ailAsk, 400); });
+}
+
+/* the pools, as the phone fills them */
+// related to what you watched: only channels that passed the slop check (or that you follow); the rest wait for theirs
+function relTake(l, seed, src, out) {
+  const per = {};
+  (Array.isArray(l) ? l : []).forEach(x => {
+    if (!x || !x.id || !UCX.test(x.cid || '') || (per[x.cid] = (per[x.cid] || 0) + 1) > 2) return;
+    const c = x.check && typeof x.check === 'object' ? x.check : null; if (c && !CK[x.cid]) CK[x.cid] = c;
+    const v = lv(x, src, { seed, g: c && c.g, s: c && c.s });
+    if (FOLS.has(x.cid) || okCheck(c, x.cid)) { v.ck = !!c; out ? out.push(v) : addLive(v); }
+    else if (!c && !out) (PEND.get(x.cid) || PEND.set(x.cid, []).get(x.cid)).push(v);
+  });
+}
+const related = () => Promise.all(HIST.filter(h => !(h.dur > 0 && (h.pos || 0) < 15)).slice(0, 6).map(h => j('/api/related/' + h.id, 25000).then(l => relTake(l, h.t, 'R')).catch(() => {})));
+async function promote() {
+  const ids = [...PEND.keys()].slice(0, 60); if (!ids.length) return;
+  const r = await j('/api/autocheck?ids=' + ids.join(','), 15000).catch(() => null); if (!r) return;
+  ids.forEach(c => { const x = r[c]; if (!x || typeof x !== 'object') return; CK[c] = x; const l = PEND.get(c) || []; PEND.delete(c);
+    if (okCheck(x, c)) l.forEach(v => { if (!v.g && G[x.g]) Object.assign(v, { g: x.g, s: x.s || '', place: placeOf(x.g, x.s) }); v.ck = true; addLive(v); }); });
+}
+// new uploads from channels (the engine reads their RSS). YouTube's feeds answer 503 now and then, and the engine
+// leaves such a channel out: it is asked once more, then the channel's own page stands in
+async function rssAll(ids, shorts) {
+  const got = new Map();
+  const ask = l => j('/api/feed?' + (shorts ? 'shorts=1&' : '') + 'ids=' + l.join(','), 30000).then(r => { (Array.isArray(r) ? r : []).forEach(x => { if (x && x.id && x.cid) (got.get(x.cid) || got.set(x.cid, []).get(x.cid)).push(x); }); }).catch(() => {});
+  await ask(ids);
+  let miss = ids.filter(c => !got.has(c));
+  if (miss.length) { await sleep(700); await ask(miss); miss = ids.filter(c => !got.has(c)); }
+  await Promise.all(miss.slice(0, 12).map(c => j('/api/channel/' + c, 20000).then(d => { (d && d.videos || []).slice(0, 15).forEach(x => { if (x && x.id) (got.get(c) || got.set(c, []).get(c)).push(Object.assign({}, x, { cid: c, ch: x.ch || d.name, short: false })); }); }).catch(() => {})));
+  return [...got.values()].flat();
+}
+// channels you follow, and channels you watch that passed their check: new (21 days) to N, older ones you follow to deep cuts, Shorts to the rails
+async function uploads() {
+  const watched = Object.keys(chA).filter(c => UCX.test(c) && !FOLS.has(c) && chA[c] > .5 && passed(c)).sort((a, b) => chA[b] - chA[a]).slice(0, 30);
+  const ids = [...FOLS.keys()].slice(0, 150).concat(watched); if (!ids.length) return;
+  const l = await rssAll(ids, true);
+  l.sort((a, b) => String(b.pub || '').localeCompare(String(a.pub || '')));
+  l.forEach(x => {
+    if (x.short) { if (SH.length >= 60 || INL.has(x.id)) return; const s = lv(x, 'S'); if (okV(s, true)) { INL.add(s.id); SH.push(s); } return; }
+    const v = lv(x, 'N'), d = days(v);
+    if (d <= 21) addLive(v); else if (FOLS.has(v.cid) && d <= 365) { v.src = 'C'; addLive(v); }
+  });
+  // Shorts take turns by creator, newest first within each
+  const by = new Map(); SH.forEach(s => (by.get(s.cid) || by.set(s.cid, []).get(s.cid)).push(s));
+  const rr = []; for (let i = 0; rr.length < SH.length; i++) by.forEach(l => { if (l[i]) rr.push(l[i]); }); SH.splice(0, SH.length, ...rr);
+  // the rows came first: the rail goes in after the 4th, where it would have been
+  const fw = STARTED && M && !M.shRows && S.chip === 'all' && $$('.fw', fl)[3];
+  if (fw) { const r = shortsRail(); if (r) { fw.insertAdjacentHTML('afterend', r); M.shRows = 1; M.sinceSh = Math.max(0, $$('.fw', fl).length - 4); railArrows(); } }
+}
+// new in your sub-genres, from all of YouTube: only channels that passed the slop check in that genre (the engine says "ok");
+// the rest are asked again in a little while. One genre outside yours for "Something different"
+const subsOf = g => ((((D.gx || {}).genres || []).find(x => x.id === g) || {}).subs || []).slice().sort((a, b) => b.nv - a.nv).map(s => s.id);
+function gf([g, s, src], d) {
+  let checking = false;
+  ((d && d.videos) || []).forEach(x => { if (x.state !== 'ok') { checking = true; return; } if (x.views != null && x.views < 1000) return; addLive(lv(x, src, { g, s: x.s || s, ck: true })); });
+  if (checking) RECHK.set(g + '/' + s, [g, s, src]); else RECHK.delete(g + '/' + s);
+}
+const runQ = async q => { let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < q.length) { const t = q[i++]; gf(t, await j(`/api/genrefeed?g=${encodeURIComponent(t[0])}&s=${encodeURIComponent(t[1])}`, 30000).catch(() => null)); } })); };
+function genres() {
+  // nothing picked, followed or watched yet: every genre, as on the phone (the newer, thinner ones aside)
+  let tg = topG(); const q = [];
+  if (!tg.length) tg = Object.keys(G).filter(g => !LATEG.has(g)).sort((a, b) => hj(a) - hj(b)).slice(0, 5);
+  const mine = g => Object.keys(sA).filter(k => k.startsWith(g + '/')).sort((a, b) => sA[b] - sA[a]).map(k => k.slice(g.length + 1));
+  const two = g => [...new Set(mine(g).slice(0, 2).concat(subsOf(g).slice(0, 4).sort((a, b) => hj(g + a) - hj(g + b))))].slice(0, 2);
+  [0, 1].forEach(k => tg.forEach(g => { const s = two(g)[k]; if (s) q.push([g, s, 'G']); }));
+  q.splice(10);
+  const out = Object.keys(G).filter(g => !(gA[g] > 0) && !['art', 'health', 'money', 'learn', 'home', 'cars', 'animals'].includes(g)).sort((a, b) => hj(a) - hj(b))[0];
+  if (out) subsOf(out).slice(0, 4).sort((a, b) => hj(out + a) - hj(out + b)).slice(0, 2).forEach(s => q.push([out, s, 'E']));
+  return runQ(q);
+}
+// channels this PC's checks passed (the engine's "discovered"): deep cuts in your genres, a few from outside them
+const disc = () => j('/api/discovered', 15000).then(l => (Array.isArray(l) ? l : []).forEach(c => {
+  if (!c || !UCX.test(c.id || '') || !G[c.g]) return; if (!CK[c.id]) CK[c.id] = { verdict: 'passed', g: c.g, s: c.s };
+  const mine = (gA[c.g] || 0) > 0;
+  (c.videos || []).filter(x => x && !(x.views != null && x.views < 1000)).slice(0, mine ? 4 : 2).forEach(x => addLive(lv({ ...x, cid: c.id, ch: c.name }, mine ? 'C' : 'E', { g: c.g, s: x.s || c.s, ck: true })));
+})).catch(() => {});
+// the catalog (gt-data.js, the phone's own): channels that passed the slop check. Deep cuts ranked by the channels,
+// sub-genres and genres you watch (none yet: all of it), smaller channels first; a few from outside your genres
+const catalog = () => typeof PD !== 'undefined' ? Promise.resolve() : (catalog.p || (catalog.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'gt-data.js'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })));
+const LATEG = new Set(['art', 'health', 'money', 'learn', 'home', 'cars', 'animals']);
+function catPools() {
+  const chOK = c => { const r = c.r || []; return CHK === 'relaxed' ? r.filter(x => x[1] === 'fail').length < 2 : CHK === 'strict' ? c.v === 'p' && !r.some(x => x[1] === 'warn') : c.v === 'p'; };
+  const known = Object.keys(gA).length > 0, pop = Object.entries(gA).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const usual = new Set(pop.slice(0, Math.max(2, Math.ceil(pop.length * .6)))), r = mk(Math.random()), C = [], E = [];
+  for (const row of PD.v) {
+    const c = PD.ch[row[2]]; if (!c || !chOK(c) || WIDS.has(row[0])) continue;
+    const v = { id: row[0], t: row[1], ch: c.n, cid: c.id, av: c.av, dur: row[3], views: row[4], pub: row[5], g: c.g, s: row[6] || c.s }, d = days(lv(v, 'C'));
+    // well watched for the size of the channel, smaller channels first (raw views filled the phone's Feed with the biggest names)
+    const su = c.su || 0, reach = v.views && su ? Math.min(3, v.views / Math.max(su, 2e4)) : .3, small = !su ? 0 : su < 3e5 ? .6 : su < 1e6 ? .35 : su < 3e6 ? 0 : -1;
+    const q = .35 * Math.log10(1 + reach * 10) + small, f = Math.max(0, 1 - d / 365) * .45;
+    const sc = (chA[c.id] || 0) * 1.2 + (sA[c.g + '/' + v.s] || 0) * .9 + (gA[c.g] || 0) * .5 + q + f + r() * .9;
+    if (LATEG.has(c.g) && !(gA[c.g] > 0) && !((chA[c.id] || 0) > .5) && Math.floor(r() * 25)) continue;   // the newer, thinner genres: now and then
+    if (!known || usual.has(c.g) || (chA[c.id] || 0) > .3) C.push([sc, v]); else if (su < 2e6 && reach > .2) E.push([q + r() * 1.5, v]);
+  }
+  C.sort((a, b) => b[0] - a[0]); E.sort((a, b) => b[0] - a[0]);
+  const per = {};
+  C.filter(([, v]) => (per[v.cid] = (per[v.cid] || 0) + 1) <= 8).slice(0, 500).forEach(([, v]) => addLive(lv(v, 'C', { g: v.g, s: v.s, ck: true })));
+  E.slice(0, 120).forEach(([, v]) => addLive(lv(v, 'E', { g: v.g, s: v.s, ck: true })));
+}
+let prepped = null;
+function prep() {
+  return prepped || (prepped = (async () => {
+    const rules = j('/gt-rules.json', 15000).then(r => { RULES = r; }).catch(() => {});
+    const ids = [...new Set(HIST.slice(0, 150).map(h => h.cid).concat([...FOLS.values()].filter(c => !G[c.g]).map(c => c.id)))].filter(c => UCX.test(c || '')).slice(0, 60);
+    if (ids.length) await j('/api/autocheck?ids=' + ids.join(','), 15000).then(r => { for (const c in r || {}) if (r[c] && typeof r[c] === 'object') CK[c] = r[c]; }).catch(() => {});
+    await rules; affinityG(); setChips();
+  })());
+}
+const DONE = {};   // which sources have answered
+const done = k => () => { DONE[k] = 1; soon(); };
+async function fetchAll() { await prep(); await Promise.all([catalog().then(catPools).catch(() => {}).then(done('K')), related().then(done('R')), uploads().then(setChips).then(done('N')), genres().then(done('G')), disc().then(done('C'))]); await promote(); }
+// channels still being checked come in as they pass
+async function rechecks() {
+  for (const ms of [25e3, 45e3, 90e3]) {
+    if (!RECHK.size && !PEND.size) break;
+    await sleep(ms); const q = [...RECHK.values()]; RECHK.clear(); await runQ(q); await promote(); soon();
+  }
+  FINAL = true; soon();
+}
+// rows fill as answers come in: the first ten once there is enough to mix, then more as you scroll
+let soonT = 0; const soon = () => { clearTimeout(soonT); soonT = setTimeout(grow, 350); };
+function grow() {
+  if (!LIVE || refreshing || drawing) return;
+  if (!STARTED) {
+    // enough to mix: what you watched and your channels have answered, and your genres have (or have sent a few already)
+    const n = k => ALL.filter(v => v.src === k).length;
+    const mix = DONE.R && DONE.N && (DONE.G || n('G') >= 4 || (DONE.K && n('C') >= 30)) && ALL.length >= 10;
+    if ((SETTLED && (ALL.length || LATE.length || FINAL || (!RECHK.size && !PEND.size))) || (FORCED && ALL.length >= 4) || mix) {
+      STARTED = true; fresh(); fl.innerHTML = ''; $('#fstat').classList.remove('on'); draw(10);
+    }
+    return;
+  }
+  if (S.chip === 'shorts') return;
+  const n = $$('.fw', fl).length, m = $('#fmore');
+  if (n < 10 || (m && m.getBoundingClientRect().top < innerHeight + 260)) draw(Math.max(8, 10 - n)); else tail();
+}
+// a row's channel picture and length, when the source didn't say (RSS has no length: the channel's page does)
+const AVQ = new Set(), DURC = new Map();
+function fillRows() {
+  const need = [...new Set($$('.by img[data-av]:not([src])', fl).map(i => i.dataset.av))].filter(c => UCX.test(c) && !AVQ.has(c)).slice(0, 40);
+  if (need.length) { need.forEach(c => AVQ.add(c)); j('/api/chmeta?ids=' + need.join(','), 15000).then(m => { for (const c in m || {}) if (m[c] && m[c].av) { AVS[c] = m[c].av; $$(`.by img[data-av="${c}"]:not([src])`, fl).forEach(i => { i.src = m[c].av; }); } }).catch(() => {}); }
+  const rows = $$('.fw', fl).filter(w => { const v = BYID[w.dataset.id]; return v && !v.sec && !$('.du', w); });
+  [...new Set(rows.map(w => BYID[w.dataset.id].cid))].filter(c => UCX.test(c) && !DURC.has(c)).slice(0, 8)
+    .forEach(c => DURC.set(c, j('/api/channel/' + c, 20000).then(d => { const m = {}; ((d && d.videos) || []).forEach(x => { if (x && x.id && +x.dur) m[x.id] = +x.dur; }); return m; }).catch(() => ({}))));
+  rows.forEach(w => { const v = BYID[w.dataset.id], p = DURC.get(v.cid); if (p) p.then(m => { if (!m[v.id] || v.sec) return; v.sec = m[v.id]; v.dur = clock(v.sec);
+    $$(`.fw[data-id="${v.id}"] .mu`, fl).forEach(mu => { if (!$('.du', mu.parentNode)) mu.insertAdjacentHTML('beforebegin', `<span class="du">${v.dur}</span>`); }); }); });
+}
+// a channel picture that no longer loads: the channel's current one
+window.avFix = im => { im.onerror = null; im.removeAttribute('src'); const c = im.dataset.av; if (!UCX.test(c || '')) return;
+  j('/api/chmeta?ids=' + c, 15000).then(m => { const a = m && m[c] && m[c].av; if (a) { AVS[c] = a; $$(`.by img[data-av="${c}"]:not([src])`, fl).forEach(i => { i.src = a; }); } }).catch(() => {}); };
+// a Short's picture: the tall one, then the others; YouTube's grey "no picture" (120x90) counts as missing
+const SHP = ['oar2', 'oardefault', 'hqdefault', 'hq2', 'mqdefault'];
+window.shImg = (im, err) => {
+  if (!err && !(im.naturalWidth === 120 && im.naturalHeight === 90)) return;
+  const m = /\/vi\/([\w-]{11})\/(\w+)\./.exec(im.src); if (!m) return;
+  const nx = SHP[SHP.indexOf(m[2]) + 1];
+  if (nx) im.src = YI(m[1]) + nx + '.jpg'; else { const t = im.closest('.sc'); if (t) t.remove(); }
+};
+// back from a video within half an hour: the same Feed, where you left it (as the phone keeps it for the session)
+const SESK = 'gt.dfeed';
+function saveSess() { if (!LIVE || !STARTED || !M) return; try { sessionStorage.setItem(SESK, JSON.stringify({ at: Date.now(), y: main.scrollTop, chip: S.chip, top: TOPID, n: M.n, shown: M.shown.slice(0, 200).map(({ sc, ...v }) => v) })); } catch (e) { } }
+// the video you just watched: three picks related to it go in near the top
+async function reactLive(top) {
+  TOPID = top.id;
+  const out = []; relTake(await j('/api/related/' + top.id, 25000).catch(() => null), top.t, 'J', out);
+  JUST = out.filter(v => okV(v) && !INL.has(v.id)).slice(0, 3); JT = top.t;
+  JUST.forEach(v => { INL.add(v.id); BYID[v.id] = v; });
+  if (JUST.length) react();
+}
+
+/* the reason under each video, word for word from the app */
+function reason(v) {
+  if (v.src === 'P') return v.pwhy || '';
+  const b = s => `<b>${esc(s)}</b>`;
+  if (v.src === 'J') return `Because you just watched ${b('“' + v.seed + '”')}`;
+  if (v.src === 'R') return `Watched by people who watched ${b('“' + v.seed + '”')}`;
+  if (v.src === 'N') return fol(v) ? 'New from a channel you follow' : `New from ${b(v.ch)}, a channel you watch`;
+  if (v.src === 'G') return days(v) <= 30 ? `New in ${b(v.place)}` : `Found on YouTube for ${b(v.place)}`;
+  if (v.src === 'E') return `Something different: ${b(GNAME(v.g))}`;
+  return fol(v) ? `From ${b(v.ch)}, a channel you follow` : WATCHED.has(v.ch) ? `More from ${b(v.ch)}, a channel you watch` : `A deep cut in ${b(v.place)}`;
+}
+
+/* ---------- mixing ---------- */
+const mk = sd => { let x = Math.floor(sd * 2147483646) + 1; return () => (x = x * 16807 % 2147483647) / 2147483647; };
+let rand = mk(.4137);
+const PAT = ['R', 'N', 'G', 'R', 'C', 'G', 'N', 'R', 'G', 'E'];
+const KS = ['R', 'N', 'G', 'C', 'E'];
+const S = { chip: 'all', ni: new Set(), less: new Set(), later: new Set(LIVE ? GS.lists().later.items.map(x => x.id) : []), shortsOff: CAP === 0 };
+let POOL, M;
+const score = v => (v.src === 'N' || v.src === 'G' ? Math.max(0, 1 - days(v) / 30) * 1.2 : 0) + rand();
+function fresh() {
+  POOL = Object.fromEntries(KS.map(k => [k, []]));
+  for (const v of ALL) if (POOL[v.src]) POOL[v.src].push({ ...v, sc: score(v) });
+  KS.forEach(k => POOL[k].sort((a, b) => b.sc - a.sc));
+  M = { ids: new Set(), lastCh: [], lastS: '', slot: 0, n: 0, sinceSh: 0, shRows: 0, shUsed: new Set(), shLast: '', fam: [], lastT: [], shown: [] };
+}
+const chipOk = v => S.chip === 'all' || (S.chip === 'new' ? days(v) <= 2 : S.chip === 'u20' ? (LIVE ? v.sec > 0 && v.sec < 1200 : secs(v.dur) < 1200) : v.g === S.chip);
+const blocked = v => S.ni.has(v.id) || S.less.has(v.cid);
+function fits(v, loose) {
+  if (M.ids.has(v.id) || blocked(v) || !chipOk(v)) return false;
+  if (M.lastCh.slice(loose ? -3 : -8).includes(v.cid)) return false;
+  if (!loose && v.s && v.s === M.lastS) return false;
+  if (LIVE) {
+    // channels you follow or watch a lot: at most 2 in any 5 rows, so the rest of the Feed finds you new creators
+    if (!loose && famOf(v) && M.fam.slice(-4).filter(Boolean).length >= 2) return false;
+    const tp = topics(v.t); for (const t of M.lastT.slice(loose ? -1 : -4)) for (const x of tp) if (t.has(x)) return false;
+  }
+  return true;
+}
+const take = (k, loose) => { const p = POOL[k]; for (let i = 0; i < p.length; i++) if (fits(p[i], loose)) return p.splice(i, 1)[0]; return null; };
+function next() {
+  let v = LIVE && FORCE.length ? FORCE.shift() : null;
+  if (!v) {
+    const order = [PAT[M.slot++ % PAT.length], ...KS];
+    for (const k of order) if ((v = take(k))) break;
+    if (!v) for (const k of order) if ((v = take(k, true))) break;
+    if (!v) return null;
+  }
+  M.ids.add(v.id); M.lastCh.push(v.cid); if (M.lastCh.length > 10) M.lastCh.shift(); M.lastS = v.s || '';
+  if (LIVE) { M.fam.push(famOf(v)); M.lastT.push(topics(v.t)); if (M.lastT.length > 6) M.lastT.shift(); M.shown.push(v); seen(v); }
+  return v;
+}
+const avail = () => KS.some(k => POOL[k].some(v => fits(v, true)));
+
+/* ---------- drawing ---------- */
+const fl = $('#fl'), main = $('#main');
+const thumb = v => LIVE ? `<img class="t0" src="${YI(v.id)}hq720.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${YI(v.id)}hqdefault.jpg'">` : `<img class="t0" src="img/f/${v.id}.webp" alt="" loading="lazy" decoding="async">`;
+const frame = (v, k) => LIVE ? `<img class="pf" data-src="${YI(v.id)}sd${k}.jpg" alt="" onerror="this.onerror=null;this.src='${YI(v.id)}hq${k}.jpg'">` : `<img class="pf" data-src="img/f/${v.id}-${k}.webp" alt="">`;
+const byline = v => LIVE
+  ? `<a href="following.html#c/${v.cid}" style="display:contents"><img ${v.av ? `src="${esc(v.av)}" onerror="avFix(this)" ` : ''}data-av="${v.cid}" alt="" loading="lazy"><b>${esc(v.ch)}</b></a><span>${v.mt != null ? (v.mt ? '· ' + esc(v.mt) : '') : [v.views && SHOWV ? views(v.views) + ' views' : '', v.pub ? ago(v.pub) : ''].filter(Boolean).map(x => '· ' + x).join(' ')}</span>`
+  : `<img src="img/av/${v.cid}.webp" alt="" loading="lazy"><b>${esc(v.ch)}</b><span>· ${views(v.views)} views · ${ago(v.pub)}</span>`;
+function row(v, cls = '') {
+  const href = LIVE ? wUrl(v.id) : 'watch.html';
+  return `<div class="fw ${cls}" data-id="${v.id}"><div class="fr"><article class="fri">
+    <a class="fth" href="${href}" tabindex="-1" aria-hidden="true">${thumb(v)}
+      ${[1, 2, 3].map(k => frame(v, k)).join('')}
+      ${v.dur ? `<span class="du">${v.dur}</span>` : ''}<span class="mu">${I(Q.mute)}Preview</span><span class="pvb"><i></i></span></a>
+    <div class="fx">
+      <button class="why" data-why style="--c:${G[v.g] ? col(v.g) : 'var(--fg3)'}"><i class="gd"></i><span>${reason(v)}</span>${I(Q.info)}</button>
+      <a class="ft" href="${href}"><h3>${esc(v.t)}</h3></a>
+      <div class="by">${byline(v)}</div>
+      ${v.desc ? `<p class="fd">${esc(v.desc)}</p>` : ''}
+      <div class="acts">
+        <button data-a="later" class="${S.later.has(v.id) ? 'done' : ''}">${S.later.has(v.id) ? I(P.check) + 'Saved' : I(P.later) + 'Save'}</button>
+        <button data-a="ni">${I(P.no)}Not interested</button>
+        <button class="km" data-a="more" aria-label="More for this video">${I(Q.more)}</button>
+      </div>
+    </div></article></div></div>`;
+}
+/* Shorts: one creator at a time, never the same creator side by side, across rails too */
+const LIMIT = LIVE ? (CAP < 0 ? Infinity : CAP) : 15; let LEFT = LIVE ? Math.max(0, LIMIT - shToday()) : 11;
+const SHL = () => LIVE ? SH : FD.shorts;
+const leftTxt = () => `${LEFT} of ${LIMIT} left to watch today`;
+function pickShorts(room) {
+  const av = SHL().filter(s => !M.shUsed.has(s.id)), out = [], per = {};
+  for (const s of av) {
+    if (out.length >= room) break;
+    if (per[s.cid] || (out.length ? out[out.length - 1].cid : M.shLast) === s.cid) continue;
+    per[s.cid] = 1; out.push(s);
+  }
+  out.forEach(s => M.shUsed.add(s.id)); if (out.length) M.shLast = out[out.length - 1].cid;
+  return out;
+}
+const scard = s => LIVE
+  ? `<a class="sc" href="${wUrl(s.id)}&short=1" data-short="${s.id}"><img src="${YI(s.id)}oar2.jpg" alt="" loading="lazy" onload="shImg(this)" onerror="shImg(this,1)"><span><b>${esc(s.t)}</b><small>${esc(s.ch)}${s.views && SHOWV ? ' · ' + views(s.views) + ' views' : ''}</small></span></a>`
+  : `<a class="sc" href="#" data-short="${s.id}"><img src="img/s/${s.id}.webp" alt="" loading="lazy"><span><b>${esc(s.t)}</b><small>${esc(s.ch)} · ${views(s.views)} views</small></span></a>`;
+function shortsRail() {
+  if (S.shortsOff || !LEFT) return '';
+  const l = pickShorts(Math.min(8, Math.max(3, LEFT))); if (l.length < 3) return '';
+  return `<div class="srw"><div><section class="srs" aria-label="Shorts"><div class="srh"><h2>Shorts</h2>${LIMIT === Infinity ? '' : `<span class="cnt">${leftTxt()}</span>`}
+    <div class="tools"><button class="shx" data-shhide>Hide Shorts</button><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div></div>
+    <div class="srail">${l.map(scard).join('')}</div></section></div></div>`;
+}
+let drawing = false;
+function build(n, anim) {
+  if (LIVE) return pBuild(n, anim);
+  let h = '', got = 0;
+  if (S.chip === 'shorts') {
+    if (M.n) return ['', 0];
+    const l = SHL().filter(s => !S.less.has(s.cid)).slice(0, LEFT); M.n = l.length;   // the Shorts filter offers at most what's left today
+    return [`${LIMIT === Infinity ? '' : `<p class="sgh">${leftTxt()}</p>`}<div class="sgrid">${l.map(scard).join('')}</div>`, l.length];
+  }
+  for (let i = 0; i < n; i++) {
+    const v = next(); if (!v) break;
+    h += row(v, anim ? 'in' : '').replace('class="fw in"', `class="fw in" style="--i:${got}"`); got++; M.n++; M.sinceSh++;
+    // a rail of Shorts after the 4th video, then after every 8 more, while today's limit has room
+    if (S.chip === 'all' && M.sinceSh >= (M.shRows ? 8 : 4) && M.shRows < 2) { const r = shortsRail(); if (r) { h += r; M.shRows++; M.sinceSh = 0; } }
+  }
+  return [h, got];
+}
+function tail() {
+  if (LIVE) return pTail();
+  $$('.fmore,.fend', fl).forEach(x => x.remove());
+  if (S.chip === 'shorts') return;
+  if (LIVE && SETTLED && LATE.length && !avail()) LATE.splice(0).forEach(put);   // the pools ran dry: what was seen lately comes back
+  if (avail() || (LIVE && !SETTLED)) { fl.insertAdjacentHTML('beforeend', '<div class="fmore" id="fmore"><span class="sp"></span>Finding more…</div>'); return; }
+  fl.insertAdjacentHTML('beforeend', S.chip === 'all'
+    ? `<div class="fend">You’ve seen everything that fits for now.<button class="b2" data-new>${I('M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4')}New picks</button></div>`
+    : `<div class="fend">${M.n ? 'That’s all for this filter for now.' : 'Nothing here yet.'} Try <a href="#" data-chipto="all">All</a>, or get <a href="#" data-new>new picks</a>.</div>`);
+}
+function draw(n = 8, anim = true) {
+  if (drawing) return 0; drawing = true;
+  const [h, got] = build(n, anim);
+  $$('.fmore,.fend', fl).forEach(x => x.remove());
+  fl.insertAdjacentHTML('beforeend', h); tail(); railArrows();
+  drawing = false; if (LIVE) fillRows(); return got;
+}
+// more as you near the bottom (a moment of "Finding more…", the way the app tops up its pools)
+let loadT = null;
+main.addEventListener('scroll', () => {
+  const m = $('#fmore'); if (!m || loadT || (LIVE && !STARTED)) return;
+  if (m.getBoundingClientRect().top < innerHeight + 260) loadT = setTimeout(() => { loadT = null; draw(8); }, 520);
+}, { passive: true });
+
+/* ---------- filters ---------- */
+let CHIPS = LIVE ? [['all', 'All']] : [['all', 'All'], ['shorts', 'Shorts'], ...['science', 'engineering', 'history', 'docs', 'food'].map(g => [g, G[g].name, g]), ['new', 'New today'], ['u20', 'Under 20 min']];
+function chips() {
+  $('#chips').innerHTML = '<span class="pl"></span>' + CHIPS.filter(c => !(c[0] === 'shorts' && S.shortsOff)).map(([k, t, g]) => `<button class="chip" data-v="${k}" aria-pressed="${k === S.chip}">${g ? `<i style="--c:${col(g)}"></i>` : ''}${esc(t)}</button>`).join('');
+  placePill($('#chips'), true); fade();
+}
+// live: your five biggest genres (what you watch, follow and picked), and Shorts once there are some
+function setChips() {
+  const l = [['all', 'All'], ...(SH.length ? [['shorts', 'Shorts']] : []), ...topG().map(g => [g, G[g].name, g]), ['new', 'New today'], ['u20', 'Under 20 min']];
+  if (JSON.stringify(l) === JSON.stringify(CHIPS)) return; CHIPS = l; chips();
+}
+const fade = () => { const c = $('#chips'); $('#fcw').classList.toggle('more', c.scrollLeft + c.clientWidth < c.scrollWidth - 4); };
+$('#chips').addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade);
+$('#chips').addEventListener('wheel', e => { const c = $('#chips'); if (c.scrollWidth <= c.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); c.scrollLeft += e.deltaY; }, { passive: false });
+function setChip(k) {
+  if (k === S.chip) return; if (LIVE) return pChip(k); S.chip = k;
+  $$('#chips .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); placePill($('#chips'));
+  restart(false);
+}
+// start the list again: what was drawn goes back into its pool so another filter can use it
+function restart(reseed) {
+  if (LIVE && !STARTED) return;
+  if (reseed) rand = mk(Math.random());
+  fresh(); fl.innerHTML = ''; stopPv(); kf = -1;
+  main.scrollTo({ top: 0 }); draw(10);
+}
+$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) setChip(c.dataset.v); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-chipto]'); if (a) { e.preventDefault(); setChip(a.dataset.chipto); } });
+
+/* ---------- New picks: the pull to refresh of the phone (F5 here) ---------- */
+let refreshing = false;
+// live: everything is asked again (the engine answers from its caches), and what you have seen stays away
+async function refill() {
+  ALL = []; INL.clear(); LATE.length = 0; SH.length = 0; PEND.clear(); SETTLED = false;
+  await Promise.race([fetchAll(), sleep(15000)]); SETTLED = true;
+}
+async function newPicks() {
+  if (refreshing) return; refreshing = true; closeAll();
+  $('#npk').classList.add('go'); $('#fstat').classList.add('on'); fl.classList.add('out');
+  main.scrollTo({ top: 0, behavior: 'smooth' });
+  if (LIVE) await pFresh(); else await new Promise(r => setTimeout(r, 1400));
+  STARTED = true; rand = mk(Math.random()); fresh(); fl.innerHTML = ''; fl.classList.remove('out'); kf = -1;
+  const got = draw(10);
+  $('#npk').classList.remove('go'); $('#fstat').classList.remove('on'); refreshing = false;
+  toast(got ? `${got} new picks` : 'Nothing new yet');
+}
+$('#npk').addEventListener('click', newPicks);
+document.addEventListener('click', e => { if (e.target.closest('[data-new]')) { e.preventDefault(); newPicks(); } });
+addEventListener('keydown', e => { if (e.key === 'F5') { e.preventDefault(); newPicks(); } });
+
+/* ---------- the video you just watched changes what comes next ---------- */
+function react() {
+  if (S.chip !== 'all') return;
+  const l = JUST.filter(v => !M.ids.has(v.id) && !blocked(v)); if (!l.length) return;
+  const first = $('.fw', fl); if (!first) return;
+  l.forEach(v => M.ids.add(v.id));
+  if (LIVE) { l.forEach(seen); M.shown.splice(1, 0, ...l); }
+  first.insertAdjacentHTML('afterend', l.map(v => row(v, 'new fresh')).join(''));
+  const els = $$('.fw.new', fl); els[0].offsetHeight;
+  els.forEach((el, i) => setTimeout(() => el.classList.remove('new'), 80 + i * 110));
+  setTimeout(() => els.forEach(el => el.classList.remove('fresh')), 3400);
+  toast(`Added ${l.length} picks from “${short(JT, 38)}”`);
+  if (LIVE) fillRows();
+}
+
+/* ---------- rest on a picture: it plays without sound ---------- */
+let pvRow = null, pvT = null, pvI = null;
+function startPv(fri) {
+  stopPv(); pvRow = fri;
+  const fs = $$('.pf', fri); fs.forEach(f => { if (!f.src) f.src = f.dataset.src; });
+  let k = 0; fri.classList.add('pv'); fs[0].classList.add('on');
+  pvI = setInterval(() => { fs[k].classList.remove('on'); k = (k + 1) % fs.length; fs[k].classList.remove('on'); fs[k].offsetHeight; fs[k].classList.add('on'); }, 7000);
+}
+function stopPv() { clearTimeout(pvT); clearInterval(pvI); if (pvRow) { pvRow.classList.remove('pv'); $$('.pf', pvRow).forEach(f => f.classList.remove('on')); pvRow = null; } }
+fl.addEventListener('mouseover', e => {
+  const th = e.target.closest('.fth'); const fri = th && th.closest('.fri');
+  if (!fri) { if (pvRow && !e.target.closest('.fth')) { clearTimeout(pvT); stopPv(); } return; }
+  if (fri === pvRow) return;
+  clearTimeout(pvT); stopPv(); pvT = setTimeout(() => { if (th.matches(':hover')) startPv(fri); }, 650);
+});
+fl.addEventListener('mouseleave', () => { clearTimeout(pvT); stopPv(); });
+
+/* ---------- actions: Save, Not interested, Less from, Why ---------- */
+const rowOf = el => el.closest('.fw'), vOf = w => BYID[w.dataset.id];
+let snT = null;
+function snack(msg, undo) {
+  const s = $('#snack'); $('span', s).textContent = msg; const b = $('button', s); b.hidden = !undo;
+  b.onclick = () => { s.classList.remove('on'); undo && undo(); };
+  s.classList.add('on'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('on'), 4600);
+}
+const hide = els => els.forEach(el => { el.style.height = ''; el.classList.add('gone'); });
+const unhide = els => els.forEach(el => el.classList.remove('gone'));
+function notInterested(v) {
+  S.ni.add(v.id); if (LIVE) GS.hideVideo(v.id);
+  const els = $$(`.fw[data-id="${v.id}"]`, fl); hide(els); stopPv();
+  snack('Got it. You’ll see fewer like this.', () => { S.ni.delete(v.id); if (LIVE) GS.unhide('v', v.id); unhide(els); });
+}
+function lessFrom(v) {
+  S.less.add(v.cid); if (LIVE) { if (!GS.hidden().c[v.cid]) feedLess(v.cid, true); GS.hideChannel(v.cid); }
+  const els = $$('.fw', fl).filter(el => vOf(el).cid === v.cid && el.getBoundingClientRect().bottom > 120); hide(els); stopPv();
+  snack(`Less from ${v.ch}`, () => { S.less.delete(v.cid); if (LIVE) { GS.unhide('c', v.cid); feedLess(v.cid, false); } unhide(els); });
+}
+// the channels hidden from here, so Reset Feed (Settings › History and data) forgets them, as the phone's does
+function feedLess(cid, on) { const l = Object.assign({}, GS.get('feedLess', {}) || {}); if (on) l[cid] = Date.now(); else delete l[cid]; GS.set('feedLess', l); }
+function later(v) {
+  const on = !S.later.has(v.id); on ? S.later.add(v.id) : S.later.delete(v.id);
+  if (LIVE) on ? GS.addTo('later', vRec(v)) : GS.rmFrom('later', v.id);
+  $$(`.fw[data-id="${v.id}"] [data-a="later"]`, fl).forEach(b => { b.classList.toggle('done', on); b.innerHTML = on ? I(P.check) + 'Saved' : I(P.later) + 'Save'; });
+  toast(on ? 'Saved to Watch later' : 'Removed from Watch later');
+}
+const FMENU = v => `<button data-a="play">${I(P.play)}Play</button><button data-a="pip">${I(P.pip)}Play in a floating window</button>
+  <button data-a="later">${I(S.later.has(v.id) ? P.check : P.later)}${S.later.has(v.id) ? 'Saved to Watch later' : 'Save to Watch later'}</button><button data-a="list">${I(P.lists)}Add to a playlist</button><button data-a="dl">${I(P.dl)}Download</button><hr>
+  <button data-a="ni">${I(P.no)}Not interested</button><button data-a="less">${I(Q.less)}Less from ${esc(v.ch)}</button><hr>
+  <button data-a="why">${I(Q.info)}Why you’re seeing this</button><button data-a="link">${I(P.link)}Copy link</button>`;
+function act(a, v, w, at) {
+  if (a === 'play') location.href = LIVE ? wUrl(v.id) : 'watch.html';
+  else if (a === 'pip') location.href = LIVE ? wUrl(v.id) + '&pip=1' : 'watch.html#pip';
+  else if (a === 'later') later(v);
+  else if (a === 'ni') notInterested(v);
+  else if (a === 'less') lessFrom(v);
+  else if (a === 'why') whyPop(w, at);
+  else if (a === 'link' && LIVE) { try { navigator.clipboard.writeText('https://youtu.be/' + v.id).catch(() => {}); } catch (e) { } toast(VSAY.link); }
+  else toast(VSAY[a]);
+}
+fl.addEventListener('click', e => {
+  const sh = e.target.closest('[data-short]'); if (sh) { if (LIVE) return; e.preventDefault(); toast('Shorts get their own board'); return; }
+  const hx = e.target.closest('[data-shhide]'); if (hx) { hideShorts(hx); return; }
+  const ar = e.target.closest('.srs .ar'); if (ar) { const r = $('.srail', ar.closest('.srs')); r.scrollBy({ left: +ar.dataset.d * (r.clientWidth - 60), behavior: 'smooth' }); return; }
+  const w = e.target.closest('.fw'); if (!w) return; const v = vOf(w);
+  const wb = e.target.closest('[data-why]'); if (wb) { e.preventDefault(); closeMenu(); whyPop(w, wb); return; }
+  const b = e.target.closest('.acts [data-a]'); if (!b) return; e.preventDefault();
+  if (b.dataset.a === 'more') { e.stopPropagation(); const r = b.getBoundingClientRect(); openMenu(FMENU(v), r.left, r.bottom + 6, a => act(a, v, w, $('[data-why]', w))); return; }
+  act(b.dataset.a, v, w);
+});
+fl.addEventListener('contextmenu', e => {
+  const w = e.target.closest('.fw'); if (!w) return; e.preventDefault(); e.stopPropagation(); const v = vOf(w);
+  openMenu(FMENU(v), e.clientX, e.clientY, a => act(a, v, w, $('[data-why]', w)));
+});
+// a second click on Hide Shorts hides them everywhere, as in the app
+function hideShorts(b) {
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Hide everywhere?'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Hide Shorts'; b.classList.remove('sure'); } }, 4000); return; }
+  S.shortsOff = true; if (LIVE) GS.pref('shortsCap', '0');
+  $$('.srw', fl).forEach(x => x.classList.add('gone')); chips();
+  toast('Shorts are hidden everywhere. Settings › Feed and Shorts brings them back.');
+}
+function railArrows() { $$('.srs', fl).forEach(s => { const r = $('.srail', s), [l, n] = $$('.ar', s); const f = () => { l.disabled = r.scrollLeft < 4; n.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4; r.classList.toggle('st', !l.disabled); r.classList.toggle('en', n.disabled); }; if (!r._a) { r._a = 1; r.addEventListener('scroll', f, { passive: true }); } f(); }); }
+
+/* why you're seeing this: the app's three signals, next to the reason you clicked */
+const okRules = cid => { const c = pch()[cid]; return c && c.rules ? Object.values(c.rules).filter(r => r && r.status === 'ok' && r.text).slice(0, 2).map(r => r.text) : []; };
+function whyPop(w, anchor) {
+  const v = vOf(w), c = CHS[v.cid];
+  const src = v.src === 'P' ? [P.genres, v.pwhy || 'Picked for you', ''] : v.src === 'R' || v.src === 'J' ? [P.link, `People who watched “${esc(v.seed)}” watched this`, 'From YouTube’s related videos, after our checks']
+    : v.src === 'N' ? [Q.spark, fol(v) ? 'A new upload from a channel you follow' : `A new upload from ${esc(v.ch)}, a channel you watch`, ago(v.pub)]
+    : v.src === 'E' ? [P.genres, 'Something outside your usual genres', `${esc(GNAME(v.g))}, popular with people who like what you like`]
+    : [P.genres, v.place ? `Matches what you watch: ${esc(v.place)}` : 'Matches what you watch', fol(v) || WATCHED.has(v.ch) ? `You often watch ${esc(v.ch)}` : 'From the genres you follow and watch'];
+  let slop;
+  if (!LIVE) slop = `<div class="sig ok">${I(Q.shield)}<div>Passed the slop check<small>${esc(c.rules.slice(0, 2).join(' · '))}</small></div></div>`;
+  else if (v.src === 'P') { const r = okRules(v.cid); slop = r.length || (PCG && PCG[v.cid]) ? `<div class="sig ok">${I(Q.shield)}<div>Passed the slop check${r.length ? `<small>${esc(r.join(' · '))}</small>` : ''}</div></div>` : fol(v) ? `<div class="sig ok">${I(Q.shield)}<div>You follow this channel</div></div>` : ''; }
+  else if (v.ck || passed(v.cid)) { const r = okRules(v.cid); slop = `<div class="sig ok">${I(Q.shield)}<div>Passed the slop check<small>${r.length ? esc(r.join(' · ')) : 'Checked on this PC before it was shown'}</small></div></div>`; }
+  else slop = fol(v) ? `<div class="sig ok">${I(Q.shield)}<div>You follow this channel</div></div>` : '';
+  const p = $('#wpop');
+  p.innerHTML = `<h4>Why you’re seeing this</h4><p class="vt">${esc(v.t)}</p>
+    <div class="sig">${I(src[0])}<div>${src[1]}<small>${src[2]}</small></div></div>
+    ${slop}
+    ${!LIVE || !FLAG.has(v.cid) ? `<div class="sig ok">${I(P.check)}<div>Not on the hate or fake-news list</div></div>` : ''}
+    <div class="wb"><button data-wa="ni">Not interested</button><button data-wa="less">Less from this channel</button></div>`;
+  p._v = v; p._w = w;
+  const r = (anchor || w).getBoundingClientRect(), h = p.offsetHeight, up = r.bottom + h + 16 > innerHeight;
+  p.style.left = Math.max(12, Math.min(innerWidth - 396, r.left)) + 'px';
+  p.style.top = (up ? r.top - h - 8 : r.bottom + 8) + 'px';
+  p.style.setProperty('--o', up ? '24px 100%' : '24px 0');
+  p.classList.remove('open'); p.offsetHeight; p.classList.add('open');
+}
+$('#wpop').addEventListener('click', e => { const b = e.target.closest('[data-wa]'); if (!b) return; const p = $('#wpop'); p.classList.remove('open'); b.dataset.wa === 'ni' ? notInterested(p._v) : lessFrom(p._v); });
+function closeAll() { $('#wpop').classList.remove('open'); closeMenu(); }
+document.addEventListener('mousedown', e => { if (!e.target.closest('#wpop, [data-why]')) $('#wpop').classList.remove('open'); });
+main.addEventListener('scroll', () => $('#wpop').classList.remove('open'), { passive: true });
+
+/* ---------- keys: J and K move through the feed, Enter plays ---------- */
+let kf = -1;
+function focusRow(i) {
+  const rows = $$('.fw:not(.gone)', fl); if (!rows.length) return;
+  kf = Math.max(0, Math.min(rows.length - 1, i)); $$('.fri.kf', fl).forEach(x => x.classList.remove('kf'));
+  const f = $('.fri', rows[kf]); f.classList.add('kf');
+  const top = rows[kf].getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - $('#fbar').offsetHeight - 52 - 10;
+  main.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'j') { e.preventDefault(); focusRow(kf + 1); }
+  else if (k === 'k') { e.preventDefault(); focusRow(kf - 1); }
+  else if (e.key === 'Enter' && kf >= 0 && $('.fri.kf', fl)) { e.preventDefault(); location.href = LIVE ? wUrl($('.fri.kf', fl).closest('.fw').dataset.id) : 'watch.html'; }
+  else if (e.key === 'Escape') { closeAll(); $$('.fri.kf', fl).forEach(x => x.classList.remove('kf')); kf = -1; }
+});
+fl.addEventListener('mousemove', () => { if (kf >= 0) { $$('.fri.kf', fl).forEach(x => x.classList.remove('kf')); kf = -1; } });
+
+/* ---------- the bar turns to glass once it sticks under the title bar ---------- */
+main.addEventListener('scroll', () => document.body.classList.toggle('fstuck', main.scrollTop > $('.fhd').offsetHeight - 52), { passive: true });
+
+/* ---------- live: the phone's Feed, drawn here ----------
+   The phone app's own Feed (feed.js: what you watch, YouTube's related videos, new uploads, your genres, deep cuts,
+   the slop checks and the mixing) runs out of sight on the same library; this page draws its list in the desktop's
+   design, in the phone's order, with the phone's reason for each pick and its rows of Shorts. */
+const PH = { f: null, q: [], got: new Set(), more: '', mo: null, rd: 0, chip: 'all' };
+const pTxt = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
+const pSec = d => String(d || '').split(':').reduce((a, x) => a * 60 + (+x || 0), 0);
+// the phone's reason line: its text, with its bold parts kept bold
+const pWhy = el => el ? [...el.childNodes].map(n => n.nodeType === 3 ? esc(n.textContent) : n.nodeName === 'B' ? `<b>${esc(n.textContent)}</b>` : esc(n.textContent || '')).join('').trim() : '';
+let PCG = null;   // the catalog's channel -> genre, from the phone page
+const pG = cid => { if (!PCG) { PCG = {}; try { const pd = PH.f.win.eval('typeof PD !== "undefined" ? PD : null'); (pd && pd.ch || []).forEach(c => { PCG[c.id] = c.g; }); } catch (e) { } }
+  return PCG[cid] || (FOLS.get(cid) || {}).g || ''; };
+function pVid(el) {
+  const id = el.dataset.id; if (!/^[\w-]{11}$/.test(id || '')) return null;
+  const chl = el.querySelector('.chl'), p = chl && chl.parentElement, d = el.querySelector('.th .d'), av = el.querySelector('img.av');
+  const cid = chl ? (/#c\/(UC[\w-]{22})/.exec(chl.getAttribute('href') || '') || [])[1] || '' : '';
+  let mt = p ? pTxt(p).slice(pTxt(chl).length).replace(/^\s*·\s*/, '') : '';
+  if (!SHOWV) mt = mt.replace(/^[\d.,]+\s*[KMB]?\s*views?(\s*·\s*)?/i, '');
+  const sec = d ? pSec(pTxt(d)) : 0, g = pG(cid);
+  const v = { id, t: pTxt(el.querySelector('h3')), ch: pTxt(chl), cid, av: av ? av.getAttribute('src') || '' : '', sec, dur: sec ? clock(sec) : '', views: 0, pub: '', mt,
+    g: G[g] ? g : '', s: '', place: '', src: 'P', pwhy: pWhy(el.querySelector('.why')) };
+  return v;
+}
+const pShort = a => { const id = a.dataset.short; if (!/^[\w-]{11}$/.test(id || '')) return null; const sm = a.querySelector('small'), sp = a.querySelector('span');
+  const t = sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : ''; return { id, t, ch: pTxt(sm), cid: '', views: 0 }; };
+// what the phone has drawn that this page hasn't read yet, in its order
+function pRead() {
+  const d = PH.f && PH.f.doc, fd = d && d.querySelector('#fd'); if (!fd) return 0;
+  let n = 0; const kids = [...fd.children]; const lastRead = kids.reduce((a, el, i) => el._gt ? i : a, -1);
+  kids.forEach((el, i) => {
+    if (el._gt) return; el._gt = 1;
+    if (el.matches('article.vc[data-id]')) { const v = pVid(el); if (!v || PH.got.has(v.id)) return; PH.got.add(v.id); BYID[v.id] = v;
+      // drawn above what was read already: the phone put it near the top (picks from the video you just watched)
+      if (i < lastRead && STARTED) { JUST.push(v); JT = (HIST[0] || {}).t || JT || ''; } else PH.q.push({ v }); n++; }
+    else if (el.matches('section.srow')) { const l = [...el.querySelectorAll('a.sc[data-short]')].map(pShort).filter(Boolean); if (l.length >= 3) PH.q.push({ sh: l, cnt: pTxt(el.querySelector('.cnt')) }); }
+    else if (el.matches('.sgrid, .shgrid') || el.querySelector('a.sc[data-short]')) { const l = [...el.querySelectorAll('a.sc[data-short]')].map(pShort).filter(Boolean); if (l.length) PH.q.push({ grid: l }); }
+  });
+  const m = d.querySelector('#more'); PH.more = m && !m.hidden ? (m.querySelector('.spin') ? 'wait' : pTxt(m)) : '';
+  return n;
+}
+// ask the phone for more: it fills as you scroll, so its page is scrolled to its end
+const pAsk = () => { try { const w = PH.f.win; w.scrollTo(0, w.document.documentElement.scrollHeight); w.dispatchEvent(new w.Event('scroll')); } catch (e) { } };
+const pRail = it => {
+  if (S.shortsOff || S.chip !== 'all') return '';
+  return `<div class="srw"><div><section class="srs" aria-label="Shorts"><div class="srh"><h2>Shorts</h2>${it.cnt ? `<span class="cnt">${esc(it.cnt)}</span>` : ''}
+    <div class="tools"><button class="shx" data-shhide>Hide Shorts</button><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div></div>
+    <div class="srail">${it.sh.map(scard).join('')}</div></section></div></div>`;
+};
+function pBuild(n, anim) {
+  let h = '', got = 0;
+  while (got < n && PH.q.length) {
+    const it = PH.q.shift();
+    if (it.grid) { h += `<div class="sgrid">${it.grid.map(scard).join('')}</div>`; got += it.grid.length; continue; }
+    // the phone's Shorts, placed as the desktop board places them: after the 4th video, then after 8 more, two rows at most
+    if (it.sh) { if (M.sinceSh >= (M.shRows ? 8 : 4) && M.shRows < 2) { const r = pRail(it); if (r) { h += r; M.shRows++; M.sinceSh = 0; } } continue; }
+    const v = it.v; if (M.ids.has(v.id) || blocked(v)) continue;
+    M.ids.add(v.id); M.shown.push(v);
+    h += row(v, anim ? 'in' : '').replace('class="fw in"', `class="fw in" style="--i:${got}"`); got++; M.n++; M.sinceSh++;
+  }
+  if (PH.q.length < 12) pAsk();
+  return [h, got];
+}
+function pTail() {
+  $$('.fmore,.fend', fl).forEach(x => x.remove());
+  if (PH.q.length || PH.more === 'wait' || !PH.f) { fl.insertAdjacentHTML('beforeend', '<div class="fmore" id="fmore"><span class="sp"></span>Finding more…</div>'); return; }
+  if (!M.n && !fl.querySelector('.sgrid')) { fl.insertAdjacentHTML('beforeend', S.chip === 'all'
+    ? `<div class="fend">Your Feed starts with what you watch. Watch a few videos or follow a genre, and it fills itself.<a href="genres.html">Pick genres</a></div>`
+    : `<div class="fend">Nothing here yet. Try <a href="#" data-chipto="all">All</a>.</div>`); return; }
+  fl.insertAdjacentHTML('beforeend', S.chip === 'all'
+    ? `<div class="fend">You’ve seen everything that fits for now.<button class="b2" data-new>${I('M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4')}New picks</button></div>`
+    : `<div class="fend">That’s all for this filter for now. Try <a href="#" data-chipto="all">All</a>, or get <a href="#" data-new>new picks</a>.</div>`);
+}
+// the phone's filters: All, Shorts, your genres, New today, Under 20 min
+function pChips() {
+  const d = PH.f && PH.f.doc; if (!d) return;
+  const l = [...d.querySelectorAll('#chips .chip[data-chip]')].map(b => { const k = b.dataset.chip; return [k, pTxt(b), G[k] ? k : '']; });
+  if (l.length && JSON.stringify(l) !== JSON.stringify(CHIPS)) { CHIPS = l; chips(); }
+}
+// a filter here is the phone's filter: pressed there, and its list read again
+function pChip(k) {
+  const d = PH.f && PH.f.doc, b = d && d.querySelector(`#chips .chip[data-chip="${k}"]`); if (!b) return;
+  S.chip = k; $$('#chips .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); placePill($('#chips'));
+  PH.q = []; PH.got.clear();
+  fresh(); fl.innerHTML = ''; stopPv(); kf = -1; main.scrollTo({ top: 0 });
+  b.click();   // the phone draws the filtered list at once
+  pRead(); draw(10);
+}
+// rows come in as the phone draws them
+function pGrow() {
+  const n = pRead(); pChips(); if (PH.hold) return;
+  if (!STARTED) { if (PH.q.length >= 6 || (PH.more !== 'wait' && PH.f)) { STARTED = true; fresh(); fl.innerHTML = ''; $('#fstat').classList.remove('on'); draw(10); pRestore(); } return; }
+  if (JUST.length) { react(); JUST = []; }
+  const m = $('#fmore'), cnt = $$('.fw', fl).length;
+  if (n || !m) { if (cnt < 10 || (m && m.getBoundingClientRect().top < innerHeight + 260)) draw(Math.max(8, 10 - cnt)); else tail(); }
+}
+function pOpen() {
+  PH.q = []; PH.got.clear(); PCG = null; if (PH.mo) PH.mo.disconnect();
+  if (PH.f) PH.f.frame.remove();
+  return PhoneRun.open('feed.html', { min: 0, quiet: 300, ready: d => d.querySelectorAll('#fd > .vc').length >= 6 || !!d.querySelector('#fd .empty') || /seen everything|all for this filter/.test((d.querySelector('#more') || {}).textContent || '') }).then(r => {
+    PH.f = r; const fd = r.doc && r.doc.querySelector('#fd');
+    let t = 0; PH.mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(pGrow, 200); });
+    if (fd) PH.mo.observe(fd, { childList: true }); const m = r.doc && r.doc.querySelector('#more'); if (m) PH.mo.observe(m, { childList: true, attributes: true, characterData: true, subtree: true });
+    pGrow(); return r;
+  });
+}
+// back from a video within half an hour: where you were (the phone keeps its own list for the session)
+function pRestore() {
+  let ss = null; try { ss = JSON.parse(sessionStorage.getItem(SESK)); } catch (e) { }
+  if (!ss || Date.now() - ss.at > 30 * 60e3 || ss.chip !== 'all' || !ss.y) return;
+  const want = Math.max(10, (ss.n || 0)); if (M.n < want) draw(want - M.n, false);
+  main.scrollTop = ss.y; requestAnimationFrame(() => { if (!main.scrollTop) main.scrollTop = ss.y; });
+}
+function phoneStart() {
+  // the phone keeps the library in its own shape (store.js mirrors this PC's into it)
+  GS.mirror && GS.mirror();
+  $('#fstat').classList.add('on');
+  fl.innerHTML = '<div class="fmore" id="fmore"><span class="sp"></span>Finding more…</div>';
+  pOpen();
+  addEventListener('pagehide', saveSess);
+  document.addEventListener('click', e => { if (e.target.closest('a[href]')) saveSess(); }, true);
+}
+// New picks (F5): the phone's Feed again, without its saved session, so it picks anew
+async function pFresh() {
+  PH.hold = true; if (PH.mo) PH.mo.disconnect(); if (PH.f) { PH.f.frame.remove(); PH.f = null; }   // closing it saves its session: cleared after
+  try { sessionStorage.removeItem('gt.feed.s'); } catch (e) { } await pOpen(); PH.hold = false;
+}
+
+/* ---------- start ---------- */
+function liveStart() {
+  affinity(); setChips();
+  TOPID = (HIST[0] || {}).id || '';
+  let ss = null; try { ss = JSON.parse(sessionStorage.getItem(SESK)); } catch (e) { }
+  const h = GS.hidden();
+  const keep = ss && Date.now() - ss.at < 30 * 60e3 && ss.chip === 'all' && Array.isArray(ss.shown) ? ss.shown.filter(v => v && v.id && v.src && !h.v[v.id] && !h.c[v.cid] && !DENY.has(v.cid)) : [];
+  if (keep.length >= 3) {
+    keep.forEach(v => { INL.add(v.id); ALL.push(v); BYID[v.id] = v; }); FORCE = keep.slice();
+    STARTED = true; fresh(); draw(keep.length, false);
+    main.scrollTop = ss.y || 0; requestAnimationFrame(() => { if (!main.scrollTop) main.scrollTop = ss.y || 0; });
+    if (HIST[0] && ss.top !== HIST[0].id) reactLive(HIST[0]);
+  } else {
+    $('#fstat').classList.add('on');
+    fl.innerHTML = '<div class="fmore" id="fmore"><span class="sp"></span>Finding more…</div>';
+    setTimeout(() => { FORCED = true; soon(); }, 9000);
+  }
+  fetchAll().then(() => { SETTLED = true; soon(); rechecks(); });
+  addEventListener('pagehide', saveSess);
+  document.addEventListener('click', e => { if (e.target.closest('a[href]')) saveSess(); }, true);
+  // back to the Feed from a video (the page kept in memory): picks related to it come in near the top
+  addEventListener('pageshow', e => { if (!e.persisted) return; const t = (lsj('gt.d.history') || [])[0]; if (t && t.id && t.id !== TOPID) reactLive(t); });
+}
+if (LIVE) phoneStart();
+else { fresh(); chips(); draw(10, false); }
+document.fonts.ready.then(() => { placePill($('#chips'), true); fade(); });
+if (!LIVE) setTimeout(react, 1100);
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* genretube Music: Studio page shell (music-studio.js). Each tool's own look is in its own file. */
+.st8{padding-bottom:40px}
+.st-hd{padding:18px 18px 6px}
+.st-hd h1{font-size:34px;line-height:1.05;font-weight:750;letter-spacing:-.035em;margin:0;color:var(--l1,#fff)}
+.st-hd p{font-size:15px;color:var(--l2,rgba(255,255,255,.62));margin:6px 0 0}
+.st-shelf{margin-top:30px}
+.st-shelf[data-shelf=top]{margin-top:16px}
+.st-shelf .shp{margin:-6px 18px 12px;font-size:13.5px;color:var(--l2,rgba(255,255,255,.62))}

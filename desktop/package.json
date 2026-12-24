@@ -1,0 +1,46 @@
+{
+  "name": "genretube",
+  "productName": "genretube",
+  "version": "1.0.0",
+  "description": "genretube for Windows",
+  "main": "main.js",
+  "author": "Genretube",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "www": "node pack-www.js",
+    "dist": "node pack-www.js && electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "app.genretube.desktop",
+    "productName": "genretube",
+    "copyright": "genretube",
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "www/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "electronLanguages": ["en-US"],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "genretube-setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "genretube"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

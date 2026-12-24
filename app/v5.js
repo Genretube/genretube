@@ -561,7 +561,7 @@ function mfyBuild() {
 function mfyTile(L) {
   const ids = L.ids.filter(id => vid(id)), mosaic = ids.slice(0, 4).map(id => `<img src="${img(id)}" alt="" loading="lazy">`).join('');
   return `<article class="plt mfy"><a class="th mos" href="#watch/${ids[0]}/${L.key}" tabindex="-1" aria-hidden="true">${mosaic}<span class="cnt">${I('play', 1)}${ids.length} videos · ${totalLen(ids)}</span></a>
-    <h3><a href="#list/${L.key}">${esc(L.name)}</a></h3><p>${esc(L.desc)}</p></article>`;
+    <h3><a href="#list/${L.key}">${esc(L.name)}</a></h3><p>${esc(L.desc)}</p><p class="pcn">${ids.length} videos · ${totalLen(ids)}</p></article>`;
 }
 SHELVES.mfy = ['Made for you', 'Playlists genretube puts together from what you watch, new every 6 hours'];
 SHELVES.series = ['Series to binge', 'Multi-part videos, kept in order'];

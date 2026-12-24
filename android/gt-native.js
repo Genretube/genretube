@@ -14,12 +14,18 @@
   };
   // every outside request: prepared through the bridge, then read from the app at /__http/<id> (streamed, no big string copy)
   const RAW = window.fetch.bind(window);
+  // Google stops answering one kind of request (search, most often) from an address that asked too often, with its
+  // "Sorry" page. Asking again only keeps it shut: that kind waits 10 minutes, on every page, and the rest goes on.
+  const gateOf = u => { const m = /^https:\/\/([\w.-]+)(\/youtubei\/v1\/[\w/]+)/.exec(u); return m ? m[1] + m[2] : ''; };
+  const shut = k => { try { return +(sessionStorage.getItem('gtn-shut:' + k) || 0) > Date.now(); } catch (e) { return false; } };
   const http = async (method, url, headers, body) => {
+    const gk = gateOf(url); if (gk && shut(gk)) return { status: 429, text: 'paused: asked too often' };
     const id = 'r' + (++seq) + '_' + Math.random().toString(36).slice(2, 8);
     N.prep(id, method, url, JSON.stringify(headers || {}), body == null ? '' : (typeof body === 'string' ? body : JSON.stringify(body)));
     try {
-      const r = await RAW('/__http/' + id, { cache: 'no-store' });
-      return { status: r.status === 599 ? 0 : r.status, text: await r.text() };
+      const r = await RAW('/__http/' + id, { cache: 'no-store' }), status = r.status === 599 ? 0 : r.status, text = await r.text();
+      if (gk && (status === 429 || (status === 403 && /^\s*<(!doctype|html)/i.test(text)))) try { sessionStorage.setItem('gtn-shut:' + gk, String(Date.now() + 600e3)); } catch (e) { }
+      return { status, text };
     } catch (e) { return { status: 0, text: String(e && e.message) }; }
   };
   const getText = async (url, headers) => {
@@ -41,6 +47,7 @@
     } catch (e) { }
     const p = Promise.resolve().then(fn);
     MEM.set(k, { at: now, p });
+    if (MEM.size > 400) MEM.delete(MEM.keys().next().value);   // the oldest go: a page open all day stays small
     p.then(v => idle(() => { try { const s = JSON.stringify({ at: now, v }); if (s.length < 400000) gput('gtn:' + k, s); } catch (e) { } }), () => MEM.delete(k));
     return p;
   }
@@ -132,15 +139,19 @@
   }
   const ICLIENT = { clientName: 'IOS', clientVersion: '20.10.4', deviceMake: 'Apple', deviceModel: 'iPhone16,2', osName: 'iPhone', osVersion: '18.3.2.22D82', userAgent: 'com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)', hl: 'en', gl: 'US' };
   const VRCLIENT = { clientName: 'ANDROID_VR', clientVersion: '1.60.19', deviceMake: 'Oculus', deviceModel: 'Quest 3', osName: 'Android', osVersion: '12L', androidSdkVersion: 32, userAgent: 'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip', hl: 'en', gl: 'US' };
-  async function player(vid, fresh, mode) {
+  // auth: asked with your sign-in (X-GT-Auth: the app adds the session, MainActivity.ytAuth; this code never sees it).
+  // Only for a video YouTube refused signed out (age-restricted): every other video is asked without the account.
+  async function player(vid, fresh, mode, auth) {
     const vd = await visitor(fresh);
     const cl = mode === 'ios' ? ICLIENT : mode === 'vr' ? VRCLIENT : VCLIENT;
     const cname = mode === 'ios' ? '5' : mode === 'vr' ? '28' : '101';
     const body = { context: { client: Object.assign({}, cl, { visitorData: vd }) }, videoId: vid, contentCheckOk: true, racyCheckOk: true };
-    const r = await http('POST', 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+    const hd = {
       'Content-Type': 'application/json', 'User-Agent': cl.userAgent || VUA, 'X-YouTube-Client-Name': cname, 'X-YouTube-Client-Version': cl.clientVersion,
       'X-Goog-Visitor-Id': vd, Origin: 'https://www.youtube.com',
-    }, body);
+    };
+    if (auth) hd['X-GT-Auth'] = '1';
+    const r = await http('POST', 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false', hd, body);
     if (!r.status || r.status >= 400) throw new Error('YouTube said ' + r.status);
     return JSON.parse(r.text);
   }
@@ -177,10 +188,19 @@
   }
   const SUBS = {};   // "vid|key" -> caption url
   try { Object.assign(SUBS, JSON.parse(sessionStorage.getItem('gtn:subs') || '{}')); } catch (e) { }
+  // YouTube's loudness figure for the video (dB above its reference), for the player's volume levelling
+  function audioLd(d) {
+    const ac = g(d, 'playerConfig', 'audioConfig') || {}, v = ac.loudnessDb != null ? ac.loudnessDb : ac.perceptualLoudnessDb;
+    if (v != null && isFinite(+v)) return +v;
+    const f = ((d.streamingData || {}).adaptiveFormats || []).find(x => x.loudnessDb != null && (x.mimeType || '').startsWith('audio'));
+    return f ? +f.loudnessDb : null;
+  }
+  // YouTube's answer for a video only adults may watch ("Sign in to confirm your age", "inappropriate for some users")
+  const AGE_RE = /confirm your age|age[- ]restricted|inappropriate for some users|AGE_CHECK_REQUIRED|AGE_VERIFICATION_REQUIRED/i;
   function build(vid, d) {
     if (g(d, 'playabilityStatus', 'status') !== 'OK') {
       const why = g(d, 'playabilityStatus', 'reason') || g(d, 'playabilityStatus', 'status') || 'not playable';
-      throw new Error(why);
+      const e = new Error(why); e.st = g(d, 'playabilityStatus', 'status') || ''; throw e;
     }
     const sd = d.streamingData || {}, vd_ = d.videoDetails || {};
     // live now: YouTube's HLS copy is the way in (the separate files of a live stream are endless and have no index)
@@ -238,8 +258,9 @@
     const add = (key, lang, name, auto, url) => { SUBS[vid + '|' + key] = url; caps.push({ key, lang, name, auto }); };
     const nm = t => { const n = t.name || {}; return n.simpleText || (n.runs || []).map(r => r.text || '').join('') || t.languageCode; };
     for (const t of tracks) if (t.kind !== 'asr') add('s-' + t.languageCode, t.languageCode, nm(t).replace(/\s*-\s*.*$/, ''), false, t.baseUrl + '&fmt=vtt');
-    const asr = tracks.find(t => t.kind === 'asr');
-    if (asr) {
+    // every automatic track: a dubbed video has one per audio track, and the first can be a dub's (TierZoo's English video
+    // listed Arabic first, and its English was then translated back from the Arabic dub)
+    for (const asr of tracks.filter(t => t.kind === 'asr')) {
       const lc = asr.languageCode;
       if (!caps.some(c => c.lang === lc)) add('a-' + lc, lc, nm(asr).replace(/\s*\(auto-generated\)/, '') + ' (auto)', true, asr.baseUrl + '&fmt=vtt');
     }
@@ -257,17 +278,21 @@
       duration: dur, title: vd_.title, language, description: (vd_.shortDescription || '').slice(0, 5000), channel_id: vd_.channelId,
       channel: vd_.author, chapters: descChapters(vd_.shortDescription, dur), likes: null, views: parseInt(vd_.viewCount || 0, 10) || null,
       comments: null, tags: (vd_.keywords || []).slice(0, 15), heatmap: [], categories: mf.category ? [mf.category] : null,
-      upload_date: up || null, fast: true,
+      upload_date: up || null, fast: true, loudness: audioLd(d),
     };
   }
   function play(vid, fresh) {
     const run = async () => {
-      let out = null, why = '';
+      let out = null, why = '', gate = false;
       // keep YouTube's own reason (age-restricted, not available in your country, sign in to confirm...) for the user
-      const keep = e => { const m = e && e.message || ''; if (m && !why && !/^(OK|ERROR|UNPLAYABLE)$/.test(m)) why = m; };
+      const keep = e => { const m = e && e.message || ''; if (m && !why && !/^(OK|ERROR|UNPLAYABLE)$/.test(m)) why = m; if (e && (/^(LOGIN_REQUIRED|AGE_CHECK_REQUIRED|AGE_VERIFICATION_REQUIRED|CONTENT_CHECK_REQUIRED)$/.test(e.st || '') || AGE_RE.test(m))) gate = true; };
       try { out = build(vid, await player(vid, fresh, 'vision')); } catch (e) { keep(e); out = null; }
       if (!out) { try { out = build(vid, await player(vid, true, 'ios')); } catch (e2) { keep(e2); out = null; } }
       if (!out) { try { out = build(vid, await player(vid, true, 'vr')); } catch (e3) { keep(e3); out = null; } }
+      // "confirm your age": asked once more with your sign-in, as likes and subscriptions are. An 18+ account gets the video
+      if (!out && gate && window.GTSignIn && GTSignIn.signed()) {
+        for (const md of ['vision', 'ios', 'vr']) { try { out = build(vid, await player(vid, true, md, true)); } catch (e4) { out = null; } if (out) break; }
+      }
       if (!out) throw new Error(why ? 'YouTube says: ' + why : 'YouTube gave no playable streams for this video');
       // the Android emulator has no video chip: it can't decode 1080p in time (real phones do it in hardware)
       if (/Android SDK built for/.test(navigator.userAgent)) { out.qualities = out.qualities.filter(q => q.h <= 360); if (out.dash) out.dash.video = out.dash.video.filter(q => q.h <= 360); }
@@ -288,6 +313,58 @@
     if (nc && nc.addEventListener) nc.addEventListener('change', () => { if (nc.type !== nt) { nt = nc.type; dropStreams(); } });
   } catch (e) { }
   addEventListener('online', dropStreams);
+
+  // ---------- sign-in: one signal for every page and frame ----------
+  // Back from Google's page (signed in, or Back tapped too early), the app calls GTSignIn.all(ok) on the top page. It
+  // reaches every page and frame open (Music behind a video, Settings in the mini player's background): each page updates
+  // its own sign-in row in place (GTSignIn.on), with no reload, so music keeps playing. A page that shows nothing of its
+  // own about it gets the shared note.
+  const SFN = [], SNK = 'gt.signnote';
+  const frames = w => { const out = []; try { for (const f of w.document.querySelectorAll('iframe')) { try { const c = f.contentWindow; if (c && c.location.origin === location.origin) out.push(c, ...frames(c)); } catch (e) { /* another site */ } } } catch (e) { /* none */ } return out; };
+  function signNote(ok) {
+    const d = document; if (!d.body) return;
+    let n = d.getElementById('gt-signnote');
+    if (!n) {
+      n = d.createElement('div'); n.id = 'gt-signnote'; n.setAttribute('role', 'status');
+      // the new phone look's note (shorts8.css .snack)
+      Object.assign(n.style, { position: 'fixed', left: '50%', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', transform: 'translateX(-50%) translateY(10px)', zIndex: 2147483000,
+        background: 'rgba(40,40,44,.82)', webkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5)',
+        color: '#fff', borderRadius: '99px', padding: '11px 16px', font: '600 13.5px/1.2 var(--font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif)',
+        opacity: '0', transition: 'opacity .25s, transform .4s cubic-bezier(.2,.8,.2,1)', pointerEvents: 'none', whiteSpace: 'nowrap' });
+      d.body.appendChild(n);
+    }
+    n.textContent = ok ? 'Signed in to YouTube' : 'Not signed in';
+    requestAnimationFrame(() => { n.style.opacity = '1'; n.style.transform = 'translateX(-50%)'; });
+    clearTimeout(signNote.t); signNote.t = setTimeout(() => { n.style.opacity = '0'; n.style.transform = 'translateX(-50%) translateY(10px)'; try { sessionStorage.removeItem(SNK); } catch (e) { } }, 3200);
+  }
+  window.GTSignIn = {
+    // fn(ok): this page's sign-in rows, redrawn in place. Return true if it showed its own note about it
+    on(fn) { if (typeof fn === 'function') SFN.push(fn); },
+    signed() { try { return !!(N.signedIn && N.signedIn()); } catch (e) { return false; } },
+    // this page's part: answers fetched signed out are dropped, then its listeners (and a page's own GT_SIGNIN) hear it
+    fire(ok) {
+      if (ok) { MEM.clear(); try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.startsWith('gtn:')) sessionStorage.removeItem(k); } } catch (e) { } }
+      let own = false;
+      for (const f of SFN) { try { if (f(ok) === true) own = true; } catch (e) { console.warn(e); } }
+      if (typeof window.GT_SIGNIN === 'function') { try { if (window.GT_SIGNIN(ok) === true) own = true; } catch (e) { console.warn(e); } }
+      return own;
+    },
+    // the top page: every page and frame hears it, then the note (kept a few seconds, for a page that starts over)
+    all(ok) {
+      ok = ok === undefined ? this.signed() : !!ok;
+      if (!ok) try { sessionStorage.removeItem(SNK); } catch (e) { }
+      else try { sessionStorage.setItem(SNK, String(Date.now())); } catch (e) { }
+      let own = false;
+      for (const w of [window, ...frames(window)]) { try { if (w.GTSignIn && w.GTSignIn.fire(ok)) own = true; } catch (e) { console.warn(e); } }
+      if (own) { try { sessionStorage.removeItem(SNK); } catch (e) { } } else signNote(ok);
+      return ok;
+    },
+  };
+  // a page that started over right after signing in (an older page's reload) still shows the note, once
+  if (window.top === window) {
+    const late = () => { try { const t = +(sessionStorage.getItem(SNK) || 0); if (t && Date.now() - t < 6000) { sessionStorage.removeItem(SNK); signNote(true); } } catch (e) { } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', late); else late();
+  }
 
   // ---------- downloads (DlService in the app): kept on the phone, played with no connection ----------
   // A video is saved as YouTube serves it, picture and sound in two files (up to 4K), with its captions, chapters and
@@ -1036,12 +1113,15 @@
   // the small note: on any page but a playing video and the report itself
   function sjNote() {
     const j = sjGet();
-    if (!j || j.state !== 'ready' || j.seen || /watch\.html/.test(location.pathname) || (/index\.html/.test(location.pathname) && location.hash === '#subs') || !document.body) return;
+    // the report is index.html#subs on the phone, subs.html on the laptop (the laptop shows the note on its own pages, not in the ones it runs out of sight)
+    const rep = window.GT_DESKTOP ? 'subs.html' : 'index.html#subs';
+    if (!j || j.state !== 'ready' || j.seen || /watch\.html|subs\.html/.test(location.pathname) || (/index\.html/.test(location.pathname) && location.hash === '#subs') || !document.body) return;
+    if (window.GT_DESKTOP && /[?&]run=1(&|$)/.test(location.search)) return;
     if (document.getElementById('gt-sjn')) return;
     const n = document.createElement('div'); n.id = 'gt-sjn'; n.setAttribute('role', 'status');
     n.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:96;background:#f1f1f1;color:#000;border-radius:12px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;max-width:min(476px,calc(100vw - 24px));width:max-content;font:500 13.5px/18px Roboto,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45)';
     const pass = Object.values(j.res).filter(r => r.v !== 'rejected').length;
-    n.innerHTML = `<span>Your YouTube subscriptions report is ready · ${pass} of ${j.ch.length} passed</span><a href="index.html#subs" style="color:#065fd4;font-weight:600;text-decoration:none;white-space:nowrap">Have a look</a><button aria-label="Later" style="background:none;border:0;font-size:18px;line-height:1;padding:2px 4px;color:#555">×</button>`;
+    n.innerHTML = `<span>Your YouTube subscriptions report is ready · ${pass} of ${j.ch.length} passed</span><a href="${rep}" style="color:#065fd4;font-weight:600;text-decoration:none;white-space:nowrap">Have a look</a><button aria-label="Later" style="background:none;border:0;font-size:18px;line-height:1;padding:2px 4px;color:#555">×</button>`;
     n.querySelector('a').onclick = () => { n.remove(); };
     n.querySelector('button').onclick = () => { const k = sjGet(); if (k) { k.seen = true; sjPut(k); } n.remove(); };
     document.body.appendChild(n);
@@ -1169,8 +1249,8 @@
 
   // no service worker inside the app; the Web Share sheet goes through Android's own
   try { if (navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.resolve({}); } catch (e) { }
-  if (!navigator.share) navigator.share = d => { N.share([d && d.title, d && d.text, d && d.url].filter(Boolean).join('\n')); return Promise.resolve(); };
-  if (!navigator.canShare) navigator.canShare = () => true;
+  if (!navigator.share && N.share) navigator.share = d => { N.share([d && d.title, d && d.text, d && d.url].filter(Boolean).join('\n')); return Promise.resolve(); };
+  if (!navigator.canShare && N.share) navigator.canShare = () => true;
   // YouTube-sized pages: the narrower layout width set when the page loaded follows the phone when it turns
   // (landscape would otherwise blow the portrait width up to the whole wide screen)
   if (N.vpWidth && N.uiScale && +N.uiScale() > 1.01) {
@@ -1279,7 +1359,7 @@
     // the lock screen and the playing-now notification: which video this is (sent once per video, before its state)
     try { const M = GM && GM.now(); if (N.nowPlaying && M && M.id !== lastNP && isPlaying) { lastNP = M.id; N.nowPlaying(M.t, M.a, M.th); } } catch (e) { }
     try { if (N.nowPlaying && !GM && typeof W !== 'undefined' && W && W.id && W.id !== lastNP && isPlaying) { lastNP = W.id; N.nowPlaying(String(W.t || document.title || ''), String(W.ch || ''), `https://i.ytimg.com/vi/${W.id}/hqdefault.jpg`); } } catch (e) { }
-    try { N.media(isPlaying, hasVideo, v ? v.videoWidth : 0, v ? v.videoHeight : 0, autoPipOn()); } catch (e) { }
+    try { if (N.media) N.media(isPlaying, hasVideo, v ? v.videoWidth : 0, v ? v.videoHeight : 0, autoPipOn()); } catch (e) { }
     sendPos(true, isPlaying);
   }
   ['play', 'playing', 'pause', 'ended', 'loadedmetadata', 'emptied'].forEach(t => document.addEventListener(t, report, true));
@@ -1293,7 +1373,7 @@
     if (on) { const v = mainVideo(); if (v) { v.classList.add('gt-pipv'); for (let e = v.parentElement; e && e !== document.documentElement; e = e.parentElement) e.classList.add('gt-pipa'); } }
     document.documentElement.classList.toggle('gt-pip', !!on);
   };
-  try {
+  if (N.pip) try {
     Object.defineProperty(document, 'pictureInPictureEnabled', { get: () => true, configurable: true });
     HTMLVideoElement.prototype.requestPictureInPicture = function () { N.pip(); return Promise.resolve({ width: innerWidth, height: innerHeight }); };
   } catch (e) { }
@@ -1410,5 +1490,7 @@
   }
   window.GT_UPDATE = { check, version: mine };
   // look a few seconds after the page settles, so it never slows the first screen
-  setTimeout(() => check(false), 2000);
+  // (not in genretube for Windows: its own releases are checked by the app)
+  // opened from the "new version" notification: show the Update bar even if Later was tapped
+  if (!window.GT_DESKTOP) setTimeout(() => { let f = false; try { f = !!(N.updAsked && N.updAsked()); } catch (e) { } check(f); }, 2000);
 })();

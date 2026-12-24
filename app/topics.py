@@ -60,6 +60,58 @@ def key(title):
     return re.sub(r'\s*\(.*?\)', '', title).strip()
 
 
+def _acro(l, w):
+    """Is l (lower case) an acronym of all the words w, each word giving its first letter, then letters in order?"""
+    def go(c, j):
+        if j == len(w):
+            return c == len(l)
+        if c >= len(l) or w[j][:1] != l[c]:
+            return False
+        p, k = 1, c + 1
+        if go(k, j + 1):
+            return True
+        while k < len(l):
+            i = w[j].find(l[k], p)
+            if i < 0:
+                break
+            p, k = i + 1, k + 1
+            if go(k, j + 1):
+                return True
+        return False
+    return go(0, 0)
+
+
+def abbr(phrase, title):
+    """A phrase Wikipedia gives a short name: "extreme ultraviolet lithography" is "EUV lithography". Every word of the
+    article is a word of the phrase or an acronym of a run of them, and every word of the phrase is used."""
+    pw = [w for w in words(phrase) if w not in STOP]
+    tw = re.findall(r'[A-Za-z0-9]+', key(title))
+    used = [False] * len(pw)
+    if len(pw) < 2:
+        return False
+    short = False
+    for w in tw:
+        l = w.lower()
+        if l in STOP:
+            continue
+        k = next((j for j, x in enumerate(pw) if not used[j] and stem(x) == stem(l)), -1)
+        if k >= 0:
+            used[k] = True
+            continue
+        if not re.fullmatch(r'[A-Z]{2,6}', w):
+            return False
+        hit = False
+        for a in range(len(pw)):
+            for e in range(a + 2, len(pw) + 1):
+                if not hit and not any(used[a:e]) and _acro(l, pw[a:e]):
+                    used[a:e] = [True] * (e - a)
+                    hit = True
+        if not hit:
+            return False
+        short = True
+    return short and all(used)
+
+
 def clean_q(t):
     t = re.split(r'\s+[|•·]\s+|\s+[-–—]\s+(?=[^-–—]*$)', t)[0] if re.search(r'\s[|•·–—-]\s', t) else t
     t = re.sub(r'\s*[\(\[][^)\]]*[\)\]]', '', t)
@@ -147,6 +199,8 @@ def build(vid, play, cues):
         for g, r in hexact.items():
             if i in hgram[g] and not MEDIA.search(r.get('desc') or '') and not (set(stems(key(r['title']))) - set(stems(g))):
                 hits.append((len(stems(key(r['title']))), 1, r['title']))
+            elif i in hgram[g] and not MEDIA.search(r.get('desc') or '') and abbr(g, r['title']):
+                hits.append((len([w for w in words(g) if w not in STOP]), 1, r['title']))
         # the most specific article the heading names wins ("Björn Borg" over "Disaster"); other names in it count too
         hits.sort(reverse=True)
         how = ('chapter' if heads is chapters else 'title', f'Chapter {i + 1}' if heads is chapters else 'From the title')
@@ -243,7 +297,7 @@ def build(vid, play, cues):
         if ph in got or MEDIA.search(d) or PASSING.search(d) or ' '.join(words(key(r['title']))) in BROAD:
             continue
         # the article must be the phrase itself (a redirect to something wider, "dead ball" -> "Baseball", is not)
-        if set(stems(key(r['title']))) - set(stems(ph)):
+        if set(stems(key(r['title']))) - set(stems(ph)) and not abbr(ph, r['title']):
             continue
         got[ph] = r['title']
     for ph in sorted(got, key=lambda p: (-len(p.split()), -grams[p]))[:10]:
@@ -300,8 +354,9 @@ def build(vid, play, cues):
             x['dup'] = True
         seen.add(al)
     topics = {k: v for k, v in topics.items() if not v.get('dup')}
-    order = [topics[main]] + sorted([x for x in topics.values() if x['t'] != main], key=lambda x: x['at'] if x['at'] is not None else 9e9)
-    order = order[:16]
+    # which 16: the chapters' and the title's first, then the ones said most; shown in the order they come up
+    rest = sorted([x for x in topics.values() if x['t'] != main], key=lambda x: (x['src'] == 'said', -(x.get('n') or 0), x['at'] if x['at'] is not None else 9e9))[:15]
+    order = [topics[main]] + sorted(rest, key=lambda x: x['at'] if x['at'] is not None else 9e9)
 
     def card(x):
         try:
@@ -321,7 +376,7 @@ def build(vid, play, cues):
 
 
 def get(vid, play_fn, transcript_fn):
-    p = DIR / f'{vid}.v4.json'   # v3: title-named main topic; v2: accents, the most specific title match, phrases; older answers are rebuilt
+    p = DIR / f'{vid}.v5.json'   # v5: chapters kept over early mentions, acronym names; v3: title-named main topic; v2: accents, the most specific title match, phrases; older answers are rebuilt
     if p.exists():
         return json.loads(p.read_text('utf-8'))
     with _lock:

@@ -134,17 +134,56 @@
       ['juke', /\b(jukebox|non[\s-]?stop|mashup|back to back|lo-?fi mix|playlist|\d+\s*(hours?|hrs?)|top \d+|best of)\b/, 'Compilation from a channel that does not own the songs'],
       ['covers', /\b(cover|covered by|unplugged cover|acoustic cover)\b/, 'Cover by another singer'],
     ];
-    let SET = { slow: true, eightd: true, aicov: true, juke: true, covers: false };
+    let SET = { slow: true, eightd: true, aicov: true, juke: true, covers: false, aiart: true, aiok: [] };
+
+    // ---------- AI-made music (SET.aiart) ----------
+    // Only when sure: an act on the public list (music-ai.js, window.GT_AI_ARTISTS, by channel id; by exact name only for
+    // distinctive names), an act whose own page says it is AI-generated, or a song that says so itself. No guessing from
+    // sound, art or style, so real indie artists are never caught for sounding polished. When unsure, it plays.
+    // "Not AI, play it" (SET.aiok: an artist's id, 'n:' + its name, or 't:' + a song's id) always wins.
+    const AI_KNOWN = 'On the public list of AI-made acts', AI_PAGE = 'Its own page says it is AI-made', AI_SAYS = 'The song says it is AI-made';
+    const AIW = new Set([AI_KNOWN, AI_PAGE, AI_SAYS]);
+    let AIL = null, AILN = null, AIPG = {};
+    const aiList = () => {
+      const l = window.GT_AI_ARTISTS || [];
+      if (!AIL || AIL.src !== l) { AIL = new Map(); AILN = new Map(); AIL.src = l; for (const e of l) { for (const id of e.ids || []) AIL.set(id, e); if (e.name) AILN.set(fold(e.n), e); } }
+      return AIL;
+    };
+    // acts whose own artist page said it (remembered on this device, so their songs are caught in every list after)
+    const aiPageLoad = () => { try { AIPG = JSON.parse(localStorage.getItem('gt.music.aipage') || '{}') || {}; } catch (e) { AIPG = {}; } };
+    const AI_ABOUT = /\b(is|was) an? ((?!(of|against|about|on|with|by|for|from|not)\b)\w+[\s-]){0,3}?(ai|artificial intelligence)[\s-](generated|created|powered)\b|\bsynthetic music project\b|\b(is|was) an (ai|artificial intelligence) (artist|band|singer|music project|persona)\b/;
+    // rule points on the title and the names: 3 or more and it is kept out
+    const AI_PTS = [
+      [3, /\b(suno|udio)[\s-]*(ai|v\d(\.\d)?)\b|\bmade (with|using|by) (an? )?(ai|suno|udio)\b|\bai[\s-]generated\b|\bgenerated (with|by|using) (an? )?ai\b|\b(100%|fully|entirely) ai\b|\bai[\s-]made\b/, 1],
+      [2, /\bai (music|songs?|version|voice|cover|remix|singer|band|artist)\b|\(\s*ai\s*\)|\[\s*ai\s*\]/, 0],   // people's uploads only
+      [1, /(^|,\s*)(ai\s+\S.*|\S.*\s+ai)$/, 0],   // an uploader named "... AI" (never the name AI alone)
+    ];
+    const aiWhy = x => {
+      if (SET.aiart === false || !/^(song|video|ugc|album)$/.test(x.kind || 'song')) return null;
+      const as = x.a || [], ok = SET.aiok || [];
+      if (ok.includes('t:' + x.id) || as.some(a => (a.id && ok.includes(a.id)) || ok.includes('n:' + fold(a.n)))) return null;
+      const L = aiList();
+      if (as.some(a => (a.id && L.has(a.id)) || AILN.has(fold(a.n)))) return AI_KNOWN;
+      if (as.some(a => a.id && AIPG[a.id])) return AI_PAGE;
+      const names = as.map(a => fold(a.n)).join(', ');
+      // a label's song only counts what is said beside its title ("(AI generated)", "| made with Suno"), never the title itself
+      const side = s => x.kind === 'ugc' ? fold(s) : (fold(s).match(/[([{][^)\]}]*[)\]}]|\s[|\-–—:]\s.*$/g) || []).join(' ');
+      const t = side(x.t) + ' ' + side(x.al && x.al.n || '');
+      let p = 0;
+      for (const [n, re, all] of AI_PTS) if ((all || x.kind === 'ugc') && (re.test(n === 1 ? names : t + ' ' + names))) p += n;
+      return p >= 3 ? AI_SAYS : null;
+    };
     const why = x => {
+      const ai = aiWhy(x); if (ai) return ai;
       if (x.kind !== 'ugc') return null;
       const t = fold(x.t + ' ' + (x.a || []).map(a => a.n).join(' '));
       for (const [k, re, w] of RULES) if ((k === 'covers' ? !SET.covers : SET[k]) && re.test(t)) return w;
       return null;
     };
-    // splits a list into what shows and what was left out (with the reason, for "Left out · n")
+    // splits a list into what shows and what was left out (with the reason, for "Left out · n"; ai: 1 for AI-made)
     function clean(list) {
       const keep = [], gone = [];
-      for (const x of list) { const w = why(x); if (w) gone.push(Object.assign({}, x, { why: w })); else keep.push(x); }
+      for (const x of list) { const w = why(x); if (w) gone.push(Object.assign({}, x, { why: w }, AIW.has(w) ? { ai: 1 } : {})); else keep.push(x); }
       return { keep, gone };
     }
 
@@ -241,7 +280,8 @@
           const w = nav.watchEndpoint || find(c.buttons, 'watchEndpoint');
           if (w && w.videoId && !/^(artist|album|playlist)$/.test(top.kind)) { top.id = w.videoId; top.kind = MVT[find(c, 'musicVideoType')] || 'song'; delete top.bid; }
           meta(g(c, 'subtitle', 'runs'), top);
-          list.push(...items(c.contents));
+          // an artist's card lists their songs with no artist of their own: they are the artist's (so their rules apply)
+          list.push(...items(c.contents).map(x => top.kind === 'artist' && x.a && !x.a.length && /^(song|video)$/.test(x.kind) ? Object.assign(x, { a: [{ n: top.t, id: top.bid }] }) : x));
         }
         const r = s.musicShelfRenderer || s.itemSectionRenderer;
         if (r) list.push(...items(r.contents));
@@ -286,11 +326,15 @@
       o.radio = find(h.startRadioButton, 'playlistId') || '';
       o.shuffle = find(h.playButton, 'playlistId') || '';
       const secs3 = g(d, 'contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents') || [];
-      const top = secs3.find(s => s.musicShelfRenderer);
-      if (top) { const c = clean(items(top.musicShelfRenderer.contents)); o.top = c.keep; o.topMore = g(top, 'musicShelfRenderer', 'title', 'runs', 0, 'navigationEndpoint', 'browseEndpoint', 'browseId') || ''; }
-      o.shelves = shelvesOf(secs3.filter(s => s.musicCarouselShelfRenderer)).shelves;
       const ab = secs3.find(s => s.musicDescriptionShelfRenderer);
       if (ab && !o.about) o.about = txt(ab.musicDescriptionShelfRenderer.description);
+      // its own page says it is AI-made: remembered, so its songs stay out of every list after this
+      if (AI_ABOUT.test(fold(o.about)) && !AIPG[cid]) { aiPageLoad(); AIPG[cid] = o.n || 1; try { localStorage.setItem('gt.music.aipage', JSON.stringify(AIPG)); } catch (e) { } }
+      const aw = aiWhy({ kind: 'song', id: '', t: '', a: [{ id: cid, n: o.n }] });
+      if (aw) { o.ai = aw; const e = aiList().get(cid) || AILN.get(fold(o.n)); if (e) { o.aiWhy = e.why; o.aiSrc = e.src; } }
+      const top = secs3.find(s => s.musicShelfRenderer);
+      if (top) { const c = clean(items(top.musicShelfRenderer.contents)); o.top = c.keep; o.gone = c.gone; o.topMore = g(top, 'musicShelfRenderer', 'title', 'runs', 0, 'navigationEndpoint', 'browseEndpoint', 'browseId') || ''; }
+      o.shelves = shelvesOf(secs3.filter(s => s.musicCarouselShelfRenderer)).shelves;
       return o;
     }
     // the radio after a song (YouTube Music's own "Up next"), its lyrics page and its music video
@@ -566,8 +610,8 @@
       const seen = new Set();
       return { items: L.filter(x => { const key = x.bid || x.id; if (!key || seen.has(key)) return false; seen.add(key); return true; }) };
     }
-    async function pods() {
-      const d = await ytm('browse', { browseId: 'FEmusic_non_music_audio' });
+    async function pods(gl) {
+      const d = await ytm('browse', { browseId: 'FEmusic_non_music_audio' }, gl);
       const sl = g(d, 'contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer');
       return { shelves: shelvesOf(sl && sl.contents).shelves };
     }
@@ -668,14 +712,16 @@
     async function route(path, qs) {
       let m;
       try { const s = JSON.parse(localStorage.getItem('gt.music.set') || 'null'); if (s) SET = Object.assign(SET, s); } catch (e) { }
-      const tag = JSON.stringify(SET);
+      aiPageLoad();
+      const tag = JSON.stringify(SET) + (SET.aiart === false ? '' : (window.GT_AI_ARTISTS || []).length + '.' + Object.keys(AIPG).length);
       if (path === '/api/m/home') return cached(['mhome', qs.get('c') || '', tag], 30 * 60, () => home(qs.get('c') || ''));
       if (path === '/api/m/mood') return cached(['mmood', qs.get('p'), tag], 6 * H, () => mood(qs.get('p') || ''));
       if (path === '/api/m/categories') return cached(['mcats'], 24 * H, categories);
       if (path === '/api/m/category') return cached(['mcat', qs.get('b'), qs.get('p'), tag], 6 * H, () => category(qs.get('b') || '', qs.get('p') || ''));
       if (path === '/api/m/search') { const q = (qs.get('q') || '').trim(), f = qs.get('f') || ''; if (!q && !qs.get('c')) return { songs: [], videos: [], albums: [], artists: [], playlists: [], gone: [] }; return cached(['msearch', q, f, qs.get('c') || '', tag], H, () => f === 'playlists' ? plSearch(q, qs.get('c') || '') : search(q, f, qs.get('c') || '')); }
       if (path === '/api/m/lyrmatch') return cached(['mlym', qs.get('q'), qs.get('t'), qs.get('a')], 24 * H, () => lyrMatch(qs.get('q') || '', qs.get('t') || '', qs.get('a') || '', +qs.get('d') || 0));
-      if (path === '/api/m/pods') return cached(['mpods', GL], 6 * H, pods);
+      // gl: another country's podcasts (the desktop app's country switch); without it, this listener's own
+      if (path === '/api/m/pods') { const gl = /^[A-Z]{2}$/.test(qs.get('gl') || '') ? qs.get('gl') : GL; return cached(['mpods', gl], 6 * H, () => pods(gl)); }
       if ((m = /^\/api\/m\/show\/(MPSP[\w-]+)$/.exec(path))) return cached(['mshow', m[1], qs.get('c') || ''], H, () => show(m[1], qs.get('c') || ''));
       // s=1: shows only, one request, kept 6 h (Listen Now's "Shows for you" looks up the listener's interests with it)
       if (path === '/api/m/psearch') return qs.get('s') === '1' ? cached(['mpshows', qs.get('q')], 6 * H, () => psearch((qs.get('q') || '').trim(), true)) : cached(['mpsearch', qs.get('q')], H, () => psearch((qs.get('q') || '').trim()));

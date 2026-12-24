@@ -126,13 +126,15 @@ def build(vid, d, subs_store):
     for t in tracks:
         if t.get('kind') != 'asr':
             add('s-' + t['languageCode'], t['languageCode'], re.sub(r'\s*-\s*.*$', '', nm(t)), False, t['baseUrl'] + '&fmt=vtt')
-    asr = next((t for t in tracks if t.get('kind') == 'asr'), None)
-    if asr:
+    # every automatic track: a dubbed video has one per audio track, and the first can be a dub's (TierZoo's English
+    # video listed Arabic first, and its English was then translated from the Arabic dub)
+    asrs = [t for t in tracks if t.get('kind') == 'asr']
+    for asr in asrs:
         lc = asr['languageCode']
         if not any(c['lang'] == lc for c in caps):
             add(f'a-{lc}', lc, re.sub(r'\s*\(auto-generated\)', '', nm(asr)) + ' (auto)', True, asr['baseUrl'] + '&fmt=vtt')
-        if not lc.startswith('en') and not any(c['lang'].startswith('en') for c in caps):
-            add('a-en', 'en', 'English (auto-translated)', True, asr['baseUrl'] + '&fmt=vtt&tlang=en')
+    if asrs and not any(c['lang'].startswith('en') for c in caps):
+        add('a-en', 'en', 'English (auto-translated)', True, asrs[0]['baseUrl'] + '&fmt=vtt&tlang=en')
     base = lambda l: l.split('-')[0]
     caps.sort(key=lambda o: (base(o['lang']) != base(language or ''), base(o['lang']) != 'en', o['auto'], o['name']))
     dur = int(vd_.get('lengthSeconds') or 0) or None

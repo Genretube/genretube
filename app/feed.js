@@ -96,13 +96,15 @@
   // background-music mixes and AI-made videos are filler, whatever channel posts them
   // AI-made is slop for everyone. Music mixes and exam coaching are not slop, just not for most people: hidden until
   // you've watched one (a quarter or more), then shown like anything else you watch
-  const AIMADE = /\b(i used ai|ai[- ](generated|made|music|song|cover|voice))\b/i;
+  const AIMADE = /\b(i used ai|ai[- ](generated|made|music|song|cover|voice\w*|narrat\w*|story|stories)|made with ai)\b/i;
+  // live streams and premieres are not the Feed's (the laptop's Feed kept them out first)
+  const LIVE_T = /\b(live ?stream|livestream|en vivo|transmisi[oó]n|stream vod|premiere|live now)\b/i;
   const MIXES = /\b(background music|lo-?fi|study music|relaxing music|sleep music|music for (work|study|sleep|focus)|(piano|guitar|jazz|ambient|chill) mix|mix \| )/i;
   const EXAM = /\b(neet|jee( main| advanced)?|upsc|cbse|icse|class 1[0-2]|one shot|boards? 20\d\d)\b/i;
   const INTO = {};
   const into = (k, rx) => { if (k in INTO) return INTO[k]; try { const P = new Map((ST.hist || []).map(h => [h.id, h.p])); return (INTO[k] = Object.values(ST.vx || {}).some(v => rx.test(v.t || '') && (P.get(v.id) || 0) >= .25)); } catch (e) { return (INTO[k] = false); } };
   const filler = t => AIMADE.test(t) || (MIXES.test(t) && !into('mix', MIXES)) || (EXAM.test(t) && !into('exam', EXAM));
-  const isBait = v => BAITW.test(v.t || '') || DRAMA.test(v.t || '') || filler(v.t || '') || Math.max(v.bait || 0, baitOf(v.t)) >= .6;
+  const isBait = v => BAITW.test(v.t || '') || DRAMA.test(v.t || '') || LIVE_T.test(v.t || '') || filler(v.t || '') || Math.max(v.bait || 0, baitOf(v.t)) >= .6;
   // Shorts: no prank skits and no ads (10 of 40 were Just For Laughs Gags; two were ads tagged #ad)
   const SHORT_SLOP = /\b(prank|pranks|pranked|gags|just for laughs|caught cheating|cheating on|2nd family|second family|sponsored|paid partnership|treat yourself|link in bio|use code|giveaway)\b|(^|\s)#(ad|ads|sponsored|partner)\b/i;
   const shortBad = v => SHORT_SLOP.test((v.t || '') + ' ' + (v.ch || '')) || isBait(v);
@@ -145,7 +147,20 @@
   const intoG = g => (gA[g] || 0) >= 1.2 || ST.gfol.includes(g);
   const hashId = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h); };
   const hush = v => { const g = v.g || (SUB[v.s] || {}).g || (CHI[v.cid] || {}).g; return !!g && LATE.has(g) && !intoG(g) && !((chA[v.cid] || 0) > .5) && !FOL.has(v.cid); };
-  const add = (k, v) => { if (!v || !v.id || IN.has(v.id) || WATCHED.has(v.id) || FS.seen[v.id] || blocked(v)) return; if (hush(v) && hashId(v.id) % 25) return; IN.add(v.id); POOL[k].push(v); };
+  const add = (k, v) => { if (!v || !v.id || IN.has(v.id) || WATCHED.has(v.id) || FS.seen[v.id] || blocked(v)) return; if (hush(v) && hashId(v.id) % 25) return; if (AIL[v.id] === 'Made with AI') return; IN.add(v.id); POOL[k].push(v); if (!CHI[v.cid] && !FOL.has(v.cid) && !(v.id in AIL)) ailQ(v.id); };
+  // YouTube's own "Made with AI" label, for videos from outside the catalog (related, searches, your YouTube feed):
+  // asked a few at a time; a labelled one leaves the pools, and the Feed if it is already there
+  const AIL = (() => { try { return JSON.parse(localStorage.getItem('gt.ail') || '{}') || {}; } catch (e) { return {}; } })(), AILQ = new Set(); let ailT = 0;
+  function ailQ(id) { AILQ.add(id); clearTimeout(ailT); ailT = setTimeout(ailAsk, 1200); }
+  function ailAsk() {
+    const ids = [...AILQ].slice(0, 40); ids.forEach(id => AILQ.delete(id)); if (!ids.length) return;
+    j('/api/ailabel?ids=' + ids.join(','), 15000).then(m => {
+      ids.forEach(id => { AIL[id] = (m && m[id]) || ''; if (AIL[id] !== 'Made with AI') return;
+        for (const k of KS) { const i = POOL[k].findIndex(x => x.id === id); if (i >= 0) POOL[k].splice(i, 1); }
+        document.querySelectorAll(`.vc[data-id="${id}"]`).forEach(x => x.remove()); });
+      try { localStorage.setItem('gt.ail', JSON.stringify(AIL)); } catch (e) { /* cache only */ }
+    }).catch(() => {}).then(() => { if (AILQ.size) ailT = setTimeout(ailAsk, 400); });
+  }
   const sortPool = k => POOL[k].sort((a, b) => b.sc - a.sc);
 
   function catalogPools() {
@@ -558,8 +573,9 @@
     const gs = Object.entries(gA).filter(([g]) => GEN[g]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
     const l = [['all', 'All'], ...(window.gtShorts && !gtShorts.off() ? [['shorts', 'Shorts']] : []), ...MY.map(m => ['my:' + m.id, m.n]), ...gs.map(g => [g, GEN[g].n]), ['new', 'New today'], ['short20', 'Under 20 min']];
     // after "Not now" on the sign-in card, the way back stays here until you sign in
-    $('#chips').innerHTML = l.map(([k, n]) => `<button class="chip" data-chip="${k}" aria-pressed="${CHIP === k}">${esc(n)}</button>`).join('')
-      + (SIGN.can && !SIGN.signedIn ? `<button class="chip ytc" data-signin>Sign in to YouTube</button>` : '');
+    // genre chips carry the genre's dot; the sign-in chip only shows while the sign-in block at the top doesn't
+    $('#chips').innerHTML = l.map(([k, n]) => `<button class="chip" data-chip="${k}" aria-pressed="${CHIP === k}">${GEN[k] && GEN[k].c ? `<i class="gd" style="--g:${GEN[k].c}"></i>` : ''}${esc(n)}</button>`).join('')
+      + (SIGN.can && !SIGN.signedIn && !signCard() ? `<button class="chip ytc" data-signin>Sign in to YouTube</button>` : '');
   }
   $('#chips').addEventListener('click', e => {
     const b = e.target.closest('[data-chip]'); if (!b || b.dataset.chip === CHIP) return;   // the sign-in chip has no data-chip
@@ -621,10 +637,11 @@
   }
   document.addEventListener('click', e => {
     if (e.target.closest('[data-signin]')) { e.preventDefault(); j('/api/signin', 4000).catch(() => {}); return; }
-    if (e.target.closest('[data-signno]')) { e.preventDefault(); FS.noSign = Date.now(); saveFS(); const c = $('#signin'); if (c) c.remove(); }
+    if (e.target.closest('[data-signno]')) { e.preventDefault(); FS.noSign = Date.now(); saveFS(); const c = $('#signin'); if (c) c.remove(); chips(); }
   });
-  // the app calls this when the sign-in page closes
-  window.GT_SIGNIN = ok => { if (ok) { try { sessionStorage.removeItem(SK); } catch (e) { /* none */ } location.reload(); } else toast('Not signed in'); };
+  // the app calls this when the sign-in page closes (through GTSignIn, gt-native.js). Signed in, the Feed starts over
+  // from your recommendations; the "Signed in to YouTube" note carries over the reload
+  window.GT_SIGNIN = ok => { if (ok) { try { sessionStorage.removeItem(SK); } catch (e) { /* none */ } location.reload(); } else { toast('Not signed in'); return true; } };
 
   // ---------- menus ----------
   const scrim = $('#scrim'), sheet = $('#sheet');
@@ -654,7 +671,7 @@
       <div class="sig">${src[0]}<div>${src[1]}<small>${src[2]}</small></div></div>
       <div class="sig">${I('shield')}<div>Passed the slop check<small>${okRules.length ? esc(okRules.join(' · ')) : 'Checked on this phone before it was shown'}</small></div></div>
       <div class="sig">${I('check')}<div>Not on the hate or fake-news list</div></div>
-      <div style="display:flex;gap:8px;padding:14px 20px 4px"><button class="it" style="flex:1;justify-content:center;min-height:40px;border-radius:849px;background:#2f2f2f;padding:0" data-a="ni" data-id="${id}">Not interested</button>${v.cid ? `<button class="it" style="flex:1;justify-content:center;min-height:40px;border-radius:849px;background:#2f2f2f;padding:0" data-a="less" data-id="${id}">Less from this channel</button>` : ''}</div>`);
+      <div class="wbs"><button class="it wb" data-a="ni" data-id="${id}">Not interested</button>${v.cid ? `<button class="it wb" data-a="less" data-id="${id}">Less from this channel</button>` : ''}</div>`);
   }
   function removeCard(id) { const el = fd.querySelector(`.vc[data-id="${id}"]`); if (!el) return null; el.classList.add('gone'); setTimeout(() => { el.style.display = 'none'; }, 260); return el; }
   sheet.addEventListener('click', e => {

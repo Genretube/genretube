@@ -239,7 +239,7 @@
       h = at >= 0 ? h.slice(0, at) + mm[1] + h.slice(at) : h.replace(/(<section class="sec col homeend")/, mm[1] + '$1');
     }
     // the endless scroll lives in the Feed tab now: Home ends with its shelves and a way into the Feed
-    return h.replace(/<p class="col cnt endl">[\s\S]*?<\/p>/, `<section class="sec col homeend"><p>That’s Home. The Feed keeps going from here.</p><a class="btn" href="feed.html">Open Feed</a></section>`);
+    return h.replace(/<p class="col cnt endl">[\s\S]*?<\/p>/, `<section class="sec col homeend"><p><b>That’s Home.</b> The Feed keeps going from here.</p><div class="heb"><a class="btn w" href="feed.html">Open Feed</a><a class="btn g" href="#edit-home">${I('edit')}Edit Home</a></div></section>`);
   };
 
   // ---------- More for you: Home never ends ----------
@@ -315,7 +315,7 @@
     hi = keepI; jump(t, keepI + 1); dotsTo(keepI); heroKeep = { seed: HS.s, i: keepI, n };
     // if the carousel's width settles after this (fonts, a scrollbar going away), keep the slide lined up:
     // a sliver of the previous slide showed at the left edge
-    if ('ResizeObserver' in window) { let lw = t.clientWidth; new ResizeObserver(() => { if (t.clientWidth !== lw) { lw = t.clientWidth; jump(t, hi + 1); } }).observe(t); }
+    if ('ResizeObserver' in window) { let lw = t.clientWidth; new ResizeObserver(() => { if (t.clientWidth !== lw) { lw = t.clientWidth; if (lw >= 40) jump(t, hi + 1); } }).observe(t); }
     // on a phone the carousel follows the finger itself: past 18% of the width, or a flick, is the next slide;
     // less springs back. The browser keeps vertical scrolling (touch-action: pan-y), so the page scrolls as usual.
     if (matchMedia('(pointer: coarse)').matches) {
@@ -355,7 +355,10 @@
   };
   heroSync = function () {   // eslint-disable-line no-global-assign
     const t = document.getElementById('ht'); if (!t) return;
-    const w = t.clientWidth || 1, n = t._loop;
+    // while the app opens the carousel can have no width yet: its position then reads as "swiped back to the copy of
+    // the last slide", which jumped to the last pick and back to the first as Home redrew (the top video flipped)
+    if (t.clientWidth < 40) return;
+    const w = t.clientWidth, n = t._loop;
     if (!n) { const i = Math.round(t.scrollLeft / w); if (i === hi && t._init) return; hi = i; t._init = 1; dotsTo(i); return; }
     let k = Math.round(t.scrollLeft / w);
     if (k <= 0) { k = n; jump(t, k); } else if (k >= n + 1) { k = 1; jump(t, k); }

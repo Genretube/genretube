@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Following</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<!-- the page shows only once the window is built, and the window stays still between pages -->
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+.view{transition:opacity .22s var(--ease),transform .3s var(--ease),filter .22s var(--ease)}
+.view.out{opacity:0;transform:translateY(10px);filter:blur(6px)}
+.ver{width:14px;height:14px;flex:none;color:var(--fg3);margin-left:4px;vertical-align:-2px}
+
+/* ---------- head: what's new, then the people you follow ---------- */
+.fhd{display:flex;align-items:flex-end;gap:16px;padding:calc(var(--tb) + 20px) var(--pad) 0}
+.fhd h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.fhd p{font-size:13.5px;color:var(--fg3);margin-top:6px}
+.fhd p b{color:var(--fg);font-weight:650}
+.fhd .b2{margin-left:auto;height:36px;font-size:13.5px;padding:0 16px 0 13px}
+.cstw{position:relative;margin-top:18px}
+.cst{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px calc(var(--pad) - 10px) 8px;scroll-behavior:smooth;--fl:0px;--fr:0px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .25s,--fr .25s}
+@property --fl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fr{syntax:'<length>';inherits:false;initial-value:0px}
+.cst.l{--fl:70px}.cst.r{--fr:70px}
+.cst::-webkit-scrollbar{display:none}
+.ca{flex:none;width:92px;padding:8px 4px 6px;border-radius:14px;display:grid;justify-items:center;gap:8px;transition:opacity .3s var(--ease),background .2s var(--ease)}
+.ca:hover{background:var(--fhov)}
+.ring{width:66px;height:66px;border-radius:50%;padding:3px;box-shadow:inset 0 0 0 1.5px var(--hair);transition:transform .4s var(--spring),box-shadow .3s}
+.ca.new .ring{box-shadow:inset 0 0 0 2.5px var(--fg)}
+.ring img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}
+.ca:hover .ring{transform:scale(1.05)}
+.ca:active .ring{transform:scale(.94)}
+.ca .nm{max-width:100%;font-size:12px;font-weight:550;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca.new .nm{color:var(--fg);font-weight:650}
+.cst.pick .ca{opacity:.42}
+.cst.pick .ca[aria-pressed=true]{opacity:1}
+.cst.pick .ca[aria-pressed=true] .nm{color:var(--fg);font-weight:700}
+.sa{position:absolute;top:28px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pop);backdrop-filter:blur(20px);box-shadow:0 0 0 1px var(--popedge),0 6px 18px rgba(0,0,0,.3);opacity:0;transition:opacity .2s var(--ease),transform .3s var(--spring)}
+.sa svg{width:17px;height:17px;stroke-width:2.2}
+.sa.l{left:calc(var(--pad) - 16px)}.sa.r{right:calc(var(--pad) - 16px)}
+.cstw:hover .sa.on{opacity:1}
+.sa:active{transform:scale(.9)}
+
+/* the bar that stays: sort and filter, then what to show */
+.fbar{position:sticky;top:var(--tb);z-index:3;display:flex;align-items:center;gap:12px;padding:12px var(--pad);margin-top:6px}
+.fbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--barsolid);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 -1px 0 var(--hair);opacity:0;transition:opacity .35s var(--ease)}
+body.fstuck .fbar::before{opacity:1}
+body.fstuck .tb::before{opacity:1;box-shadow:none}
+.tune{flex:none;height:32px;padding:0 13px 0 10px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;background:var(--f1);transition:background .2s var(--ease),transform .35s var(--spring)}
+.tune:hover{background:var(--f2)}
+.tune:active{transform:scale(.94)}
+.tune svg{width:16px;height:16px;stroke-width:2}
+.tune.on{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.vr{width:1px;height:20px;background:var(--hair);flex:none}
+.fbar .chips{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;--fe:0px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fe)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - var(--fe)),transparent);transition:--fe .25s}
+@property --fe{syntax:'<length>';inherits:false;initial-value:0px}
+.fbar .chips.more{--fe:56px}
+.fbar .chips::-webkit-scrollbar{display:none}
+.chip .n{font-size:12px;font-weight:650;color:var(--fg3);transition:color .3s var(--ease)}
+.chip[aria-pressed=true] .n{color:var(--invfg);opacity:.55}
+.chip svg{width:15px;height:15px;margin-left:-2px}
+
+/* ---------- the list ---------- */
+#feed{padding:0 var(--pad) 80px}
+#feed.swap{animation:swap .5s var(--settle)}
+.fs{padding-top:26px}
+.fs>header{display:flex;align-items:flex-end;gap:16px;margin-bottom:12px}
+.fs h2{font-size:21px;font-weight:750;letter-spacing:-.022em;line-height:1.15}
+.fs .sub{display:block;font-size:13px;color:var(--fg3);margin-top:3px}
+.fs .tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tl{height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg2);display:inline-flex;align-items:center;gap:5px;transition:background .2s,color .2s}
+.tl:hover{background:var(--f1);color:var(--fg)}
+.tl svg{width:15px;height:15px;stroke-width:2.2}
+
+/* new uploads, by day: the day stays beside its videos */
+.day{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 18px;border-top:1px solid var(--hair);padding-top:6px}
+.day:first-of-type{border-top:0}
+.dl{position:sticky;top:calc(var(--tb) + 64px);align-self:start;padding:16px 0 0;font-size:13px;font-weight:700;color:var(--fg2);letter-spacing:-.005em}
+.dl small{display:block;font-size:12px;font-weight:500;color:var(--fg3);margin-top:2px}
+.rows{min-width:0}
+.fr{position:relative;display:grid;grid-template-columns:min(336px,38%) minmax(0,1fr);gap:22px;padding:10px;margin:0 -10px;border-radius:18px;transition:background .3s var(--ease),box-shadow .3s var(--ease),opacity .4s var(--ease)}
+.fr:hover{background:var(--fhov)}
+.fr.kf{background:var(--fsel);box-shadow:inset 0 0 0 1.5px var(--fg3)}
+.fr.seen{opacity:.55}
+.thb{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.thb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle)}
+.fr:hover .thb img,.cr:hover .thb img{transform:scale(1.03)}
+.thb .du{position:absolute;right:8px;bottom:8px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}
+.pbar i{display:block;height:100%;background:#fff}
+.fx{min-width:0;padding-top:3px;display:flex;flex-direction:column;align-items:flex-start}
+.fx h3{font-size:17.5px;font-weight:680;letter-spacing:-.016em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.fx h3 .nd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fg);margin:0 8px 2px 0;vertical-align:middle}
+.by{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13.5px;color:var(--fg2);min-width:0;max-width:100%;flex-wrap:wrap}
+.cn{display:inline-flex;align-items:center;gap:8px;min-width:0;font-weight:600;color:var(--fg);border-radius:99px;padding:2px 8px 2px 2px;margin-left:-2px;transition:background .2s}
+.cn:hover{background:var(--f1)}
+.cn img{width:24px;height:24px;border-radius:50%;flex:none}
+.fl{font-weight:650;color:var(--fg);padding:2px 8px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--hair)}
+.fl:hover{background:var(--inv);color:var(--invfg)}
+.mt{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:13px;color:var(--fg3)}
+.gd{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.acts{display:flex;gap:6px;margin-top:auto;padding-top:14px;opacity:0;transform:translateY(4px);transition:opacity .25s var(--ease),transform .35s var(--settle)}
+.fr:hover .acts,.fr.kf .acts,.fr:focus-within .acts{opacity:1;transform:none}
+.acts button{height:32px;padding:0 13px 0 10px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s var(--ease),transform .35s var(--spring)}
+.acts button:hover{background:var(--f2)}
+.acts button:active{transform:scale(.93)}
+.acts button svg{width:16px;height:16px;stroke-width:1.9}
+.acts .km{width:32px;padding:0;justify-content:center}
+.acts button.done svg{color:var(--ok)}
+
+/* older uploads: a tighter list */
+.gl{font-size:12.5px;font-weight:700;color:var(--fg3);margin:16px 0 4px;letter-spacing:.01em}
+.crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:0 24px;margin:0 -10px}
+.cr{position:relative;display:grid;grid-template-columns:176px minmax(0,1fr) 32px;gap:14px;align-items:start;padding:8px 10px;border-radius:14px;transition:background .2s var(--ease)}
+.cr:hover{background:var(--fhov)}
+.cr.kf{background:var(--fsel);box-shadow:inset 0 0 0 1.5px var(--fg3)}
+.cr .thb{border-radius:9px}
+.cr .thb .du{right:6px;bottom:6px}
+.cr h4{font-size:14.5px;font-weight:620;line-height:1.3;letter-spacing:-.008em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.cr p{font-size:12.5px;color:var(--fg3);margin-top:5px;line-height:1.45}
+.cr p .cn{font-weight:550;color:var(--fg2);padding:0 6px;margin-left:-6px}
+.cr.w h4{color:var(--fg2)}
+.mo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .2s}
+.cr:hover .mo,.mo:focus-visible,.cr.kf .mo{opacity:1}
+.mo:hover{background:var(--f1)}
+.mo svg{width:18px;height:18px;stroke-width:3}
+.morebtn{margin-top:12px}
+.morebtn .b2{height:36px;font-size:13.5px;padding:0 18px}
+
+/* new in your genres: a rail */
+.fs .row{padding:4px 0 8px;margin:0 calc(-1 * var(--pad));padding-left:var(--pad);padding-right:var(--pad);scroll-padding:0 var(--pad)}
+.v .tx .ch .fl{margin-left:6px;font-size:12px}
+
+.end{display:flex;align-items:center;gap:14px;margin-top:44px;padding:22px 0;border-top:1px solid var(--hair)}
+.end .ok{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--f1);flex:none}
+.end .ok svg{width:18px;height:18px;color:var(--ok);stroke-width:2.4}
+.end b{display:block;font-size:15px;font-weight:700}
+.end span{font-size:13px;color:var(--fg3)}
+.allseen{display:flex;align-items:center;gap:12px;padding:20px 0 6px;font-size:14px;color:var(--fg2)}
+.allseen svg{width:18px;height:18px;color:var(--ok);stroke-width:2.4}
+
+/* one creator: their banner, then only their uploads */
+.chd{position:relative;margin-top:14px}
+.chd .bn{height:clamp(120px,14cqw,190px);border-radius:18px;background:var(--thumb) center/cover;box-shadow:inset 0 0 0 1px var(--hair)}
+.chd .bd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:18px;margin-top:-44px;padding:0 20px}
+.chd .cav{width:96px;height:96px;border-radius:50%;flex:none;box-shadow:0 0 0 4px var(--barsolid),0 8px 24px rgba(0,0,0,.3);object-fit:cover}
+.chd .t{min-width:0;padding-top:56px}
+.chd h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1;display:flex;align-items:center}
+.chd h2 .ver{width:18px;height:18px;margin-left:8px}
+.chd p{font-size:13.5px;color:var(--fg2);margin-top:5px}
+.chd .ca2{display:flex;gap:8px;padding-top:58px}
+.chd .ca2 .b1,.chd .ca2 .b2{height:38px;font-size:14px;padding:0 17px 0 14px}
+.chd .ca2 .ic{width:38px;padding:0;justify-content:center}
+.chd .ca2 .ic svg,.acts .km svg{stroke-width:3}
+.chd .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);backdrop-filter:blur(14px);color:#fff;transition:transform .3s var(--spring),background .2s}
+.chd .x:hover{background:rgba(0,0,0,.7)}
+.chd .x:active{transform:scale(.9)}
+.chd .x svg{width:16px;height:16px;stroke-width:2.2}
+
+/* ---------- Manage ---------- */
+.mg{padding:calc(var(--tb) + 20px) var(--pad) 80px}
+.mg>h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.seg{position:relative;display:inline-flex;margin-top:18px;padding:3px;border-radius:99px;background:var(--f1)}
+.seg .pl{position:absolute;top:3px;left:0;height:34px;border-radius:99px;background:var(--inv);transition:transform .45s var(--spring),width .45s var(--spring)}
+.seg button{position:relative;z-index:1;height:34px;padding:0 18px;border-radius:99px;font-size:13.5px;font-weight:650;display:inline-flex;align-items:center;gap:8px;transition:color .3s}
+.seg button[aria-pressed=true]{color:var(--invfg)}
+.seg .n{font-size:12px;opacity:.55}
+.mtools{display:flex;align-items:center;gap:10px;margin-top:20px}
+.find{flex:1;max-width:420px;display:flex;align-items:center;gap:9px;height:38px;padding:0 13px;border-radius:99px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s}
+.find:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.find svg{width:16px;height:16px;color:var(--fg3)}
+.find input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px}
+.find input::placeholder{color:var(--fg3)}
+.mtools .b1{height:38px;font-size:14px;padding:0 17px 0 13px}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.mchips .chip[aria-pressed=true]{background:var(--inv);color:var(--invfg)}
+.msec{margin-top:30px}
+.mh{display:flex;align-items:baseline;gap:10px}
+.mh h2{font-size:18px;font-weight:750;letter-spacing:-.02em}
+.mh span{font-size:13px;color:var(--fg3);font-weight:600}
+.msec>p{font-size:13px;color:var(--fg3);margin-top:3px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:2px 24px;margin:10px -10px 0}
+.mrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;height:68px;padding:0 10px;border-radius:14px;text-align:left;transition:background .2s var(--ease)}
+.mrow:hover{background:var(--fhov)}
+.mrow>img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.mrow .h{display:flex;align-items:center;font-size:14.5px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .p{display:block;font-size:12.5px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .nwn{color:var(--fg);font-weight:650}
+.mrow .tr{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg3)}
+.mrow .mo{opacity:.7}
+.mrow:hover .mo{opacity:1}
+.mrow .b1,.mrow .b2{height:32px;font-size:13px;padding:0 14px}
+.mrow.off{opacity:.45}
+.gx2{margin-top:14px}
+.gc{padding:20px 0 22px;border-top:1px solid var(--hair);transition:opacity .3s}
+.gc:first-child{border-top:0}
+.gc.off .gtop>div,.gc.off .ga,.gc.off .hint,.gc.off .subs{opacity:.45}
+.gc.off .subs{pointer-events:none}
+.gtop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center}
+.gtop .ga{position:relative;width:44px;height:44px;border-radius:10px;overflow:hidden}
+.gtop .ga img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15) brightness(.7)}
+.gtop .ga::after{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:color;opacity:.95}
+.gtop h3{font-size:15.5px;font-weight:700;letter-spacing:-.012em}
+.gtop p{font-size:12.5px;color:var(--fg3);margin-top:2px}
+.sw{position:relative;width:46px;height:28px;border-radius:99px;background:var(--f2);transition:background .3s var(--ease)}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .4s var(--spring)}
+.sw[aria-checked=true]{background:var(--ok)}
+.sw[aria-checked=true] i{transform:translateX(18px)}
+.gc .hint{font-size:12.5px;color:var(--fg3);margin:12px 0 8px}
+.subs{display:flex;flex-wrap:wrap;gap:6px}
+.part{height:30px;padding:0 12px 0 9px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--hair);transition:background .2s,color .2s}
+.part svg{width:14px;height:14px;stroke-width:2.2}
+.part[aria-pressed=true]{background:var(--f2);color:var(--fg);box-shadow:none}
+.part:hover{color:var(--fg)}
+
+/* ---------- popovers: sort, a creator's settings, add a creator ---------- */
+.pop{position:fixed;z-index:20;width:340px;max-height:min(620px,80vh);overflow-y:auto;scrollbar-width:thin;padding:8px;border-radius:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;transform:scale(.97) translateY(-6px);transform-origin:var(--o,24px 0);pointer-events:none;transition:opacity .16s var(--ease),transform .28s var(--settle)}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.ph{display:flex;align-items:center;gap:12px;padding:8px 8px 10px}
+.ph img{width:42px;height:42px;border-radius:50%}
+.ph h4{font-size:15px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center}
+.ph p{font-size:12.5px;color:var(--fg3);margin-top:2px}
+.pl2{font-size:11.5px;font-weight:700;color:var(--fg3);letter-spacing:.04em;text-transform:uppercase;padding:10px 10px 4px}
+.it{width:100%;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:40px;padding:7px 10px;border-radius:10px;text-align:left;font-size:13.5px;font-weight:550;transition:background .15s}
+.it.ni{grid-template-columns:minmax(0,1fr) auto}
+.it:hover{background:var(--fhov)}
+.it>svg{width:18px;height:18px;color:var(--fg2)}
+.it small{display:block;font-size:12px;font-weight:450;color:var(--fg3);margin-top:1px}
+.it .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg3);transition:box-shadow .2s}
+.it[aria-checked=true] .rd{box-shadow:inset 0 0 0 5.5px var(--fg)}
+.it .sw{width:40px;height:24px}.it .sw i{width:18px;height:18px}.it .sw[aria-checked=true] i{transform:translateX(16px)}
+.it.danger,.it.danger>svg{color:#ff6b62}
+.pop hr{border:0;height:1px;background:var(--hair);margin:6px 4px}
+.pft{display:flex;gap:8px;padding:10px 4px 4px}
+.pft button{flex:1;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s}
+.pft button:hover{background:var(--f2)}
+.pft .go{background:var(--inv);color:var(--invfg)}
+.pft .go:hover{background:var(--inv)}
+.pop .fld{display:flex;align-items:center;gap:9px;height:40px;margin:6px 6px 0;padding:0 12px;border-radius:10px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+.pop .fld:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.pop .fld svg{width:16px;height:16px;color:var(--fg3)}
+.pop .fld input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px}
+.pop .note{font-size:12.5px;color:var(--fg3);padding:10px 10px 2px;line-height:1.45}
+.pop .chk{display:flex;align-items:center;gap:10px;padding:12px 10px 4px;font-size:13px;font-weight:600;color:var(--fg2)}
+.pop .chk i{width:15px;height:15px;border-radius:50%;border:2px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.snack{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:44px;padding:0 6px 0 18px;display:flex;align-items:center;gap:14px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35);font-size:13.5px;font-weight:600;transition:opacity .25s var(--ease),transform .45s var(--spring);pointer-events:none;white-space:nowrap}
+.snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.snack button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;background:var(--f2)}
+.snack button:hover{background:var(--inv);color:var(--invfg)}
+.snack.nou{padding-right:18px}
+
+/* ---------- live: the loader and messages (Search's), a creator's Shorts (the Feed's cards), About ---------- */
+body{--warn:#e5ad55}
+body.t-light{--warn:#94600f}
+.spin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite}
+.allseen .spin{width:16px;height:16px}
+.empty{padding:40px 0 20px;font-size:15px;color:var(--fg2)}
+.empty small{display:block;font-size:13px;color:var(--fg3);margin-top:6px}
+.empty a,.empty button{color:var(--fg);font-weight:650;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.fs .row.shr{grid-auto-columns:172px;gap:14px}
+.sc{position:relative;display:block;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--thumb);scroll-snap-align:start;box-shadow:inset 0 0 0 1px var(--hair)}
+.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle)}
+.sc:hover img{transform:scale(1.05)}
+.sc::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.sc span{position:absolute;left:12px;right:12px;bottom:11px;z-index:1;color:#fff}
+.sc b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:650;line-height:1.28;letter-spacing:-.01em}
+.sc small{display:block;margin-top:5px;font-size:12px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chd .ck,.abf{display:flex;align-items:center;gap:7px}
+.chd .ck.bad,.abf.bad{color:var(--warn)}
+.chd .ck svg,.abf svg{width:15px;height:15px;stroke-width:2;flex:none}
+.abd{max-width:760px;font-size:14px;line-height:1.55;color:var(--fg2);white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.abd.open{-webkit-line-clamp:unset;cursor:auto}
+.abf{margin-top:12px;font-size:13px;color:var(--fg3)}
+.abl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0 -12px}
+.morebtn .spin{margin:0 4px}
+.abf.ok svg{color:var(--ok);stroke-width:2.4}
+
+@container (max-width:900px){
+  .day{grid-template-columns:1fr}
+  .dl{position:static;padding:14px 0 4px}
+  .fr{grid-template-columns:min(280px,42%) minmax(0,1fr);gap:18px}
+  .fx h3{font-size:16px}
+  .crs,.mlist{grid-template-columns:1fr}
+  .chd .bd{grid-template-columns:auto minmax(0,1fr)}
+  .chd .ca2{grid-column:2;padding-top:0;margin-top:-6px}
+}
+</style>
+</head>
+<body data-page="following" data-label="Following · approved">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<div class="pop" id="pop"></div>
+<div class="snack" id="snack"><span></span><button>Undo</button></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* ---------- model: the creators you follow and their real uploads ----------
+   Opened through live.py (as the Windows app runs it), everything is live: who you follow, your genres, blocks and
+   Watch later are the app's own (store.js); new uploads come from each creator's YouTube feed (/api/feed), and a
+   creator's page from their channel (/api/channel, /api/chtab, /api/chabout) with the slop check (/api/autocheck).
+   Opened as a file, it is the recorded board (D.fw). */
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+const W = D.fw, CR = LIVE ? {} : W.creators, GN = Object.fromEntries(D.gx.genres.map(g => [g.id, g]));
+const IC = { more: 'M5 12h.01M12 12h.01M19 12h.01', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4', list: 'M4 6.5h16M4 12h16M4 17.5h10',
+  block: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM6 6l12 12', unf: 'M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5M16 9.5h5',
+  seen: 'M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 15c1.6.7 2.6 2.4 3 5',
+  chevR: 'M9.5 6l6 6-6 6', fol: 'M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5M18.5 7v6M15.5 10h6', warn: 'M12 4.5 2.8 20h18.4zM12 10v4.5M12 17.2h.01' };
+// the slop check's words: the app's for a verdict, Search's short reasons for probable slop (gt.js shortWhy)
+const VDW = { thin: 'Not enough to judge yet', short: 'Mostly short videos', nofit: 'Not in any genre here' };
+function shortWhy(w) { w = String(w || ''); const m = [[/attack a political side/i, 'one-sided political outrage'], [/edgelord|brain-rot/i, 'edgelord or brain-rot bait'], [/^shorts only/i, 'Shorts only, no long videos'], [/mostly short videos/i, 'mostly short videos'], [/too little to judge/i, 'too new or small to judge'], [/fake verified/i, 'fake “verified” name'], [/labels \d+ of \d+.*made with ai/i, 'YouTube labels it “Made with AI”'], [/"ai" is in its name|ai channel name/i, 'AI in its name'], [/description says ai/i, 'its description says AI makes it'], [/comments say it is ai/i, 'comments say AI voice'], [/ai analysed|ai reveals|ai-made/i, '“AI reveals” videos'], [/sleep|marathon|relax/i, 'sleep or relax farm'], [/mystery|shock-list/i, 'mystery-bait titles'], [/same label|template/i, 'mass-produced titles'], [/uploads a week/i, 'uploads too fast'], [/title bait|clickbait/i, 'clickbait titles'], [/dislike/i, 'many dislikes'], [/like per/i, 'few likes']];
+  for (const [r, t] of m) if (r.test(w)) return t; return w.replace(/\s*[(:].*$/, '').slice(0, 40) || 'failed a check'; }
+const VER = `<svg class="ver" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.6 12.2 3 3 5.8-6" stroke="var(--main-solid,#000)" stroke-width="2.4" fill="none"/></svg>`;
+const NOW = LIVE ? new Date() : new Date('2026-12-22T12:00:00Z');
+const hrs = v => (NOW - new Date(v.at)) / 36e5;
+const agoV = v => { const h = hrs(v); if (h < 1) return Math.max(1, Math.round(h * 60)) + ' minutes ago'; if (h < 24) { const n = Math.floor(h); return n + (n === 1 ? ' hour ago' : ' hours ago'); } return ago(v.pub); };
+const fN = n => !n ? '' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : '' + n;
+const nf = n => n.toLocaleString('en');
+const short = c => c.n.replace(/Kurzgesagt.*/, 'Kurzgesagt').replace(' with Max Miller', '').replace(': The Game', '');
+const gName = id => (G[id] || {}).name || id;
+const V = LIVE ? [] : W.vids.map(v => ({ ...v, prog: 0 }));
+// some of it you've already watched, some halfway
+const PRG = LIVE ? {} : { 'n05Yu3UAI_o': 1, B2482h_TNwg: 1, WH4E2UaiTiQ: .62 };
+V.forEach(v => { if (PRG[v.id] != null) v.prog = PRG[v.id]; });
+V.filter(v => ['Veritasium', 'Branch Education'].includes(v.ch) && hrs(v) > 24 * 7).slice(0, 3).forEach((v, i) => v.prog = i ? .4 : 1);
+// live: who you follow, your genres, blocks and Watch later are the app's; seen marks, upload settings and genre parts this page keeps (store.js)
+const FOL = new Set(LIVE ? GS.follows().map(c => c.id) : W.fol), GF = new Set(LIVE ? GS.genres() : W.gf), MUT = new Set(LIVE ? Object.keys(GS.hidden().c) : []),
+  SEEN = new Set(LIVE ? GS.get('fseen', []) : []), SOFF = new Set(LIVE ? GS.get('fparts', []) : []), LATER = new Set(LIVE ? GS.lists().later.items.map(x => x.id) : []);
+const LVL = LIVE ? Object.assign({}, GS.get('flevel', {})) : Object.fromEntries(W.fol.map(id => [id, 'home'])); if (!LIVE) { LVL[W.fol[0]] = 'all'; LVL[W.fol[8]] = 'all'; }
+const GF0 = LIVE ? GS.genres() : W.gf;   // Manage lists these first; one you switch off stays there until you come back
+const LV = { all: [P.later, 'Every upload', 'Every upload at the top of Home'], home: [P.home, 'Home only', 'On Home, no notifications'], feed: [IC.list, 'Following only', 'Only here, nowhere else'] };
+LV.all[0] = IC.bell;
+const SORTS = { new: 'Newest first', views: 'Most viewed', short: 'Shortest first', long: 'Longest first' };
+const LAYS = { mixed: ['Mixed', 'Big cards for new, a compact list for older'], cards: ['Big cards', 'Everything as big cards'], list: ['Compact list', 'Everything as rows, more on screen'] };
+const ST = { chip: 'all', sort: 'new', hideW: false, layout: 'mixed', mtab: 'creators', q: '', mg: '', more: {} };
+let who = '', view = '', feedY = 0;                                       // from the hash: '#c/<id>' one creator, '#manage'
+const latest = c => c.last || '';
+const ORD = [];
+const isNew = v => hrs(v) <= 24 * 7 + 12 && !SEEN.has(v.id) && v.prog < 1;
+const VIS = () => { const h = hidV(); return V.filter(v => !MUT.has(v.cid) && !h[v.id] && !muted(v.t) && (FOL.has(v.cid) || ckOk(CK[v.cid])) && (FOL.has(v.cid) || (GF.has(v.g) && !SOFF.has(CR[v.cid].s)))); };
+const hasNew = id => V.some(v => v.cid === id && isNew(v) && !MUT.has(id));
+const pace = c => !c.last ? '' : c.n56 >= 6 ? 'Weekly' : c.n56 >= 2 ? 'Every few weeks' : (NOW - new Date(c.last + 'T12:00:00Z')) / 864e5 > 90 ? 'Quiet lately' : 'Monthly';
+const srt = l => [...l].sort(ST.sort === 'views' ? (a, b) => b.views - a.views : ST.sort === 'short' ? (a, b) => secs(a.dur || '0') - secs(b.dur || '0') : ST.sort === 'long' ? (a, b) => secs(b.dur || '0') - secs(a.dur || '0') : (a, b) => b.at.localeCompare(a.at));
+// pictures: the ones the app ships, else YouTube's (live)
+const LAV = new Set([...Object.keys(W.creators), ...Object.keys(D.gx.creators)]);
+const avSrc = id => !LIVE || LAV.has(id) ? `img/av/${id}.webp` : (CR[id] && CR[id].av) || '';
+const avi = (id, cls = '') => `<img ${cls ? `class="${cls}" ` : ''}src="${esc(avSrc(id))}" alt="" loading="lazy"${LIVE ? ` onerror="this.onerror=null;this.style.visibility='hidden'"` : ''}>`;
+const YI = id => 'https://i.ytimg.com/vi/' + id + '/';
+const timg = v => v.src ? `<img src="${v.src}" alt="" loading="lazy">` : LIVE ? `<img src="${YI(v.id)}hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='${YI(v.id)}hqdefault.jpg'">` : `<img src="img/f/${v.id}.webp" alt="" loading="lazy">`;
+const du = v => v.dur ? `<span class="du">${v.dur}</span>` : '';
+const agoL = d => d ? ago(d) : '';
+const nm = id => `${esc(short(CR[id]))}${CR[id].vf ? VER : ''}`;
+
+/* ---------- live: the engine answers /api/... inside the page (cached by it for 15-30 minutes) ---------- */
+const FD = { st: LIVE ? 'loading' : '', err: 0 };          // the uploads of everyone you follow (their YouTube feeds)
+const CH = {}, CK = {}, VS = new Map(V.map(v => [v.id, v])), FDL = new Set(), HP = {};
+// what the app ships about checked creators: genre and part (the catalog only has creators that passed the slop check)
+const CG = {}; D.gx.genres.forEach(g => { g.subs.forEach(s => s.v.forEach(v => { if (!CG[v.cid]) CG[v.cid] = [g.id, s.id]; })); g.top.forEach(id => { if (!CG[id]) CG[id] = [g.id, '']; }); });
+const LIMG = {}; W.vids.forEach(v => LIMG[v.id] = `img/f/${v.id}.webp`); if (!LIVE) D.gx.genres.forEach(g => [...g.new, ...g.subs.flatMap(s => s.v)].forEach(v => { if (!LIMG[v.id]) LIMG[v.id] = `img/gx/${v.id}.webp`; }));
+const hidV = () => LIVE ? GS.hidden().v : {};
+// the app's settings (store.js, set in Settings and You): slop filter, Shorts a day, muted words, view counts. Live only
+const pf = k => LIVE ? GS.pref(k) : undefined;
+let MWk = '', MWr = null;
+const muted = t => { const w = pf('mutedWords') || [], k = JSON.stringify(w); if (k !== MWk) { MWk = k; const l = w.map(x => String(x).trim()).filter(Boolean); MWr = l.length ? new RegExp(l.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i') : null; } return !!MWr && MWr.test(t || ''); };
+const showViews = () => pf('views') !== false;
+// balanced (the default) keeps out channels that fail the check; strict also those with a warning (passed in doubt, too little to judge)
+const ckOk = k => !k || typeof k !== 'object' ? true : k.verdict === 'rejected' ? false : pf('check') === 'strict' ? !(k.doubt || k.verdict === 'thin') : true;
+// Shorts a day: what's left of today's allowance (Shorts in today's history); 0 hides them
+function shortsLeft() { if (!LIVE) return Infinity; const c = pf('shortsCap'), cap = c == null ? 15 : +c; if (cap < 0) return Infinity; if (!cap) return 0;
+  const m = new Date(); m.setHours(0, 0, 0, 0); return Math.max(0, cap - GS.history().filter(h => h.at >= +m && h.dur > 0 && h.dur <= 60).length); }
+function crOf(id, c) {
+  const o = CR[id] || (CR[id] = { n: '', su: 0, g: '', s: '', vf: false, last: '', n56: 0, av: '', h: '' }), w = W.creators[id], x = D.gx.creators[id], k = CG[id];
+  if (c && c.g && G[c.g] && !o.g) o.g = c.g;                 // the genre you put it in wins
+  if (!o.n) o.n = (c && c.n) || (w && w.n) || (x && x.n) || '';
+  if (!o.su) o.su = (w && w.su) || (x && x.su) || 0;
+  if (!o.g) o.g = (w && w.g) || (k && k[0]) || '';
+  if (!o.s) o.s = (w && w.s) || (k && k[1]) || '';
+  if (w && w.vf) o.vf = true;
+  if (c && c.av && !o.av && /^https:/.test(c.av)) o.av = c.av;
+  if (c && c.h && !o.h) o.h = c.h;
+  return o;
+}
+// YouTube says "3 weeks ago"; a week or more is taken from its middle so "1 week ago" isn't counted as this week
+function agoAt(s) { const m = /(\d+)\s*(second|minute|hour|day|week|month|year)/.exec(s || ''); if (!m) return new Date(NOW - 400 * 864e5).toISOString();
+  const u = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, week: 6048e5, month: 2592e6, year: 31536e6 }[m[2]]; return new Date(NOW - (+m[1] + (u >= 6048e5 ? .5 : 0)) * u).toISOString(); }
+const progOf = id => HP[id] || 0;
+function progAll() { Object.keys(HP).forEach(k => delete HP[k]); GS.history().forEach(h => { if (h.dur && h.pos) HP[h.id] = h.pos / h.dur >= .9 ? 1 : h.pos / h.dur; }); V.forEach(v => v.prog = progOf(v.id)); }
+function putV(x, at, exact) {
+  if (!x || !x.id || !x.cid || x.short || (x.dur > 0 && x.dur < 61)) return null;
+  crOf(x.cid, { n: x.ch });
+  const d = x.dur ? clock(x.dur) : (VID[x.id] && VID[x.id].dur) || '';
+  let v = VS.get(x.id);
+  if (!v) { v = { id: x.id, t: x.t || '', cid: x.cid, ch: x.ch || '', g: '', dur: d, views: x.views || 0, at, pub: at.slice(0, 10), src: LIMG[x.id] || '', prog: progOf(x.id) }; VS.set(x.id, v); V.push(v); }
+  else { if (!v.dur && d) v.dur = d; if (!v.views && x.views) v.views = x.views; if (exact && !v.exact) { v.at = at; v.pub = at.slice(0, 10); } }
+  if (exact) v.exact = 1;
+  v.g = CR[x.cid].g;
+  return v;
+}
+function stats() {
+  const by = {}; V.forEach(v => { const b = by[v.cid] || (by[v.cid] = { last: '', n: 0 }); if (v.pub > b.last) b.last = v.pub; if (hrs(v) <= 56 * 24) b.n++; });
+  Object.entries(by).forEach(([id, b]) => { if (CR[id]) { CR[id].last = b.last; CR[id].n56 = b.n; } });
+}
+// a page full of fresh data redraws once things settle, never under an open menu or while it slides
+let lT = 0;
+function later() {
+  if (lT) return;
+  lT = setTimeout(() => { lT = 0;
+    if (pop.classList.contains('open') || vw.classList.contains('out') || $('#menu.open')) return later();
+    const a = document.activeElement, sel = a && a.id === 'mq' ? [a.selectionStart, a.selectionEnd] : null;
+    render(); if (sel) { const i = $('#mq'); if (i) { i.focus(); i.setSelectionRange(...sel); } } }, 160);
+}
+async function feedLoad(ids) {
+  ids = ids.filter(id => !FDL.has(id)); ids.forEach(id => FDL.add(id));
+  for (let i = 0; i < ids.length; i += 50) {
+    const part = ids.slice(i, i + 50);
+    try { const r = await fetch('/api/feed?ids=' + part.join(',')); if (!r.ok) throw 0; const l = await r.json();
+      (Array.isArray(l) ? l : []).forEach(x => { if (x.pub) putV(x, new Date(x.pub).toISOString(), 1); }); }
+    catch (e) { part.forEach(id => FDL.delete(id)); FD.err = 1; }
+  }
+  stats(); later();
+}
+// a channel: its page (videos with their lengths, banner, numbers, the slop check), Shorts, playlists and About
+function chLoad(id) {
+  const o = CH[id] || (CH[id] = {});
+  if (o.p) return o.p;
+  o.st = 'loading';
+  return o.p = fetch('/api/channel/' + id).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    if (d.error) throw 0;
+    const c = crOf(id, { n: d.name, h: d.handle, av: d.av });
+    if (d.name) c.n = d.name; if (d.subs) c.su = d.subs; if (d.verified) c.vf = true;
+    o.d = d; o.next = d.next || ''; o.st = 'ok';
+    (d.videos || []).forEach(x => putV(Object.assign({}, x, { cid: id }), agoAt(x.ago)));
+    if (d.check && d.check.verdict) setCk(id, d.check);
+    stats(); later();
+  }).catch(() => { o.st = 'err'; o.p = null; later(); });
+}
+function chMore(id) {
+  const o = CH[id]; if (!o || !o.next || o.busy) return; o.busy = 1; later();
+  fetch(`/api/channel/${id}?c=${encodeURIComponent(o.next)}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    (d.videos || []).forEach(x => putV(Object.assign({}, x, { cid: id }), agoAt(x.ago))); o.next = d.next || ''; o.busy = 0; ST.more['e' + ST.chip + id] = 1; stats(); later();
+  }).catch(() => { o.busy = 0; later(); });
+}
+function tabLoad(id, tab) {
+  const o = CH[id] || (CH[id] = {}), k = tab === 'shorts' ? 'sh' : 'pl';
+  if (o[k] !== undefined) return; o[k] = null;
+  fetch(`/api/chtab/${id}?tab=${tab}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.error) throw 0; o[k] = (d.items || []).filter(x => x.id && !x.flag); o[k + 'N'] = !!d.next; later(); })
+    .catch(() => { o[k] = []; later(); });
+}
+function abLoad(id) {
+  const o = CH[id] || (CH[id] = {}); if (o.ab !== undefined) return; o.ab = null;
+  fetch('/api/chabout/' + id).then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.error) throw 0; o.ab = d; later(); }).catch(() => { o.ab = {}; later(); });
+}
+// the slop check: the one the app keeps, else it is asked now (a channel it never saw takes up to a minute)
+function setCk(id, k) {
+  CK[id] = k; const c = crOf(id);
+  if (k && k.g && G[k.g] && k.g_sure !== false && !c.g) { c.g = k.g; c.s = c.s || k.s || ''; V.forEach(v => { if (v.cid === id) v.g = c.g; });
+    if (FOL.has(id)) { selfW++; GS.set('follows', GS.follows().map(x => x.id === id && !x.g ? Object.assign({}, x, { g: c.g }) : x)); selfW--; } }
+}
+function ckEnsure(id) {
+  if (CK[id]) return;
+  Promise.resolve(chLoad(id)).then(() => { if (CK[id]) return; CK[id] = 'pending'; later(); acPoll(id, 0); });
+}
+function acPoll(id, n) {
+  fetch('/api/autocheck?ids=' + id + (n && n % 4 ? '' : '&first=1')).then(r => r.json()).then(m => {
+    const k = m[id];
+    if (k && typeof k === 'object' && k.verdict) { setCk(id, k); later(); }
+    else if (k === 'pending' && n < 40) setTimeout(() => acPoll(id, n + 1), n < 5 ? 2500 : 5000);
+    else { CK[id] = null; later(); }
+  }).catch(() => { if (n < 40) setTimeout(() => acPoll(id, n + 1), 5000); else { CK[id] = null; later(); } });
+}
+function openCreator(id) {
+  crOf(id); chLoad(id); tabLoad(id, 'shorts'); tabLoad(id, 'playlists'); abLoad(id); ckEnsure(id);
+  if (FOL.has(id)) feedLoad([id]);
+}
+// lengths for the newest uploads (the feeds don't say), and the channel page of anyone whose feed came back empty; two at a time
+function fillLoad() {
+  const q = [...FOL].filter(id => !MUT.has(id) && (!V.some(v => v.cid === id) || V.some(v => v.cid === id && !v.dur && hrs(v) <= 31 * 24))); let i = 0;
+  const next = () => { if (i < q.length) Promise.resolve(chLoad(q[i++])).finally(next); };
+  next(); next();
+}
+// New in your genres: what the checked creators of your genres uploaded (their feeds too)
+function gxLoad() {
+  let ids = []; GF.forEach(g => (GN[g] ? GN[g].top : []).forEach(id => { if (!FOL.has(id) && !MUT.has(id) && !FDL.has(id)) { crOf(id); ids.push(id); } }));
+  if (!ids.length) return; ids = ids.slice(0, 100); feedLoad(ids);
+  // their slop check (the app has it for every catalog creator; strict hides the ones in doubt)
+  for (let i = 0; i < ids.length; i += 60) fetch('/api/autocheck?ids=' + ids.slice(i, i + 60).join(',')).then(r => r.json()).then(m => { Object.entries(m || {}).forEach(([id, k]) => { if (k && k.verdict) setCk(id, k); }); later(); }).catch(() => { });
+}
+// pictures and names for creators the app doesn't ship (kept with the follow, so once)
+function avLoad(ids, n = 0) {
+  ids = ids.filter(id => !LAV.has(id) && !(CR[id] && CR[id].av)).slice(0, 40); if (!ids.length) return;
+  const again = () => { if (n < 2) setTimeout(() => avLoad(ids, n + 1), 8000); };   // YouTube sometimes says no for a moment
+  fetch('/api/chmeta?ids=' + ids.join(',')).then(r => r.ok ? r.json() : Promise.reject()).then(m => {
+    Object.entries(m || {}).forEach(([id, x]) => { const c = crOf(id); if (x.av && !c.av) c.av = x.av; if (x.name && !c.n) c.n = x.name; if (+x.subs && !c.su) c.su = +x.subs; if (x.verified) c.vf = true; if (x.handle && !c.h) c.h = x.handle; });
+    selfW++; GS.set('follows', GS.follows().map(f => CR[f.id] && CR[f.id].av && !f.av ? Object.assign({}, f, { av: CR[f.id].av }) : f)); selfW--;
+    later(); again();
+  }).catch(again);
+}
+const gsV = v => ({ id: v.id, t: v.t, ch: (CR[v.cid] || {}).n || v.ch || '', cid: v.cid, dur: v.dur ? secs(v.dur) : 0, views: v.views || 0, up: v.pub || '' });
+// what you change here goes to the app's store; what another window changes comes back
+let selfW = 0;
+const keep = (k, v) => { if (JSON.stringify(GS.get(k, null)) !== JSON.stringify(v)) GS.set(k, v); };
+function sync() {
+  if (!LIVE) return; selfW++;
+  try {
+    const fl = GS.follows(), have = new Set(fl.map(c => c.id)), add = [];
+    [...FOL].reverse().forEach(id => { if (!have.has(id)) { const c = CR[id] || {}; GS.follow({ id, n: c.n, av: c.av || (LAV.has(id) ? `img/av/${id}.webp` : ''), h: c.h || '', g: c.g || '' }, true); add.push(id); } });
+    fl.forEach(c => { if (!FOL.has(c.id)) GS.follow(c, false); });
+    const gs = GS.genres(); if (gs.length !== GF.size || gs.some(g => !GF.has(g))) { GS.setGenres([...gs.filter(g => GF.has(g)), ...[...GF].filter(g => !gs.includes(g))]); setTimeout(gxLoad); }
+    const h = GS.hidden().c; MUT.forEach(id => { if (!h[id]) GS.hideChannel(id); }); Object.keys(h).forEach(id => { if (!MUT.has(id)) GS.unhide('c', id); });
+    const lt = GS.lists().later.items.map(x => x.id); LATER.forEach(id => { if (!lt.includes(id) && VS.get(id)) GS.addTo('later', gsV(VS.get(id))); }); lt.forEach(id => { if (!LATER.has(id)) GS.rmFrom('later', id); });
+    FOL.forEach(id => { if (!LVL[id]) LVL[id] = 'home'; });
+    keep('fseen', [...SEEN].slice(-2000)); keep('fparts', [...SOFF]); keep('flevel', LVL);
+    if (add.length) setTimeout(() => { avLoad(add); feedLoad(add).then(() => add.forEach(chLoad)); });
+  } finally { selfW--; }
+}
+document.addEventListener('gtstore', e => {
+  if (!LIVE || selfW) return; const k = e.detail && e.detail.key;
+  if (k === 'follows') { const l = GS.follows(); FOL.clear(); l.forEach(c => { crOf(c.id, c); FOL.add(c.id); }); feedLoad([...FOL]); avLoad([...FOL]); }
+  else if (k === 'genres') { GF.clear(); GS.genres().forEach(g => GF.add(g)); navSync(); gxLoad(); }
+  else if (k === 'hidden') { MUT.clear(); Object.keys(GS.hidden().c).forEach(id => MUT.add(id)); }
+  else if (k === 'lists') { LATER.clear(); GS.lists().later.items.forEach(x => LATER.add(x.id)); }
+  else if (k === 'history') progAll();
+  else if (k !== 'prefs') return;
+  later();
+});
+// live: the sidebar shows your genres (desk.js draws the recorded five when it can't know them)
+const navHTML = gid => `<a href="#" data-k="g-${gid}" aria-label="${esc(gName(gid))}" data-tip="${esc(gName(gid))}" data-tip-side=""><span class="dot"><i style="--c:${col(gid)}"></i></span><span class="lbl">${esc(gName(gid))}</span></a>`;
+function navSync() {
+  if (!LIVE || !$('#nav a.more')) return; const want = [...GF].filter(g => G[g]), have = $$('#nav a[data-k^="g-"]').map(a => a.dataset.k.slice(2));
+  if (have.join() === want.join()) return;
+  $$('#nav a[data-k^="g-"]').forEach(a => a.remove()); $('#nav a.more').insertAdjacentHTML('beforebegin', want.map(navHTML).join(''));
+}
+// a creator's page, live: its Shorts and playlists in rows, then About
+const arrows = `<div class="tools"><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div>`;
+const scard = x => `<a class="sc" href="watch.html#v=${x.id}"><img src="${YI(x.id)}oar2.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='${YI(x.id)}hqdefault.jpg'"><span><b>${esc(x.t || '')}</b>${x.views && showViews() ? `<small>${fN(x.views)} views</small>` : ''}</span></a>`;
+const plFirst = p => (/\/vi\/([\w-]{11})\//.exec(p.thumb || '') || [])[1] || '';
+const plCard = p => { const f = plFirst(p);
+  return `<a class="v" href="${f ? `watch.html#v=${f}` : `https://www.youtube.com/playlist?list=${esc(p.id)}`}"${f ? '' : ' target="_blank" rel="noopener"'} data-pl="${esc(p.id)}"><div class="th">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : ''}${p.n ? `<span class="du">${p.n} videos</span>` : ''}</div>
+    <div class="tx"><b>${esc(p.t || '')}</b><span class="mt">Playlist${p.upd ? ' · ' + esc(p.upd) : ''}</span></div></a>`; };
+function ckLine(id) {
+  const k = CK[id];
+  if (k === 'pending') return `<p class="ck"><span class="spin"></span>Checking this channel…</p>`;
+  if (!k || typeof k !== 'object' || ckOk(k) && k.verdict === 'passed') return '';
+  return k.verdict !== 'rejected' && !(k.verdict === 'passed' && k.doubt) && VDW[k.verdict] ? `<p class="ck">${esc(VDW[k.verdict])}</p>` : `<p class="ck bad">${I(IC.warn)}Probable slop · ${esc(shortWhy(k.why))}</p>`;
+}
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+function aboutSec(id) {
+  const a = (CH[id] || {}).ab, k = CK[id], c = CR[id];
+  if (!a || (!a.desc && !a.joined && !(a.links || []).length)) return '';
+  const facts = [a.joined ? 'Joined ' + esc(a.joined) : '', a.views && showViews() ? nf(a.views) + ' views' : '', a.videos ? nf(a.videos) + ' videos' : '', a.country ? esc(a.country) : ''].filter(Boolean).join(' · ');
+  const url = u => /^https?:/.test(u) ? u : 'https://' + u;
+  const links = (a.links || []).filter(l => l && l.u).slice(0, 8).map(l => `<a class="tl" href="${esc(url(l.u))}" target="_blank" rel="noopener">${I(P.link)}${esc(l.t || l.u)}</a>`).join('')
+    + `<a class="tl" href="https://www.youtube.com/channel/${id}" target="_blank" rel="noopener">${I(P.link)}YouTube</a>`;
+  return `<section class="fs" id="cab"><header><div><h2>About</h2>${c.h ? `<span class="sub">${esc(c.h)}</span>` : ''}</div></header>${a.desc ? `<p class="abd${CH[id].abOpen ? ' open' : ''}">${linkify(a.desc)}</p>` : ''}
+    ${facts ? `<p class="abf">${facts}</p>` : ''}${k && k.verdict === 'passed' ? `<p class="abf ok">${I(P.check)}Passed the slop check</p>` : ''}<div class="abl">${links}</div></section>`;
+}
+function creatorLive(id) {
+  const o = CH[id] || {}, h = hidV(), vs = V.filter(v => v.cid === id && !h[v.id] && !muted(v.t) && (!ST.hideW || v.prog < 1)), a = srt(vs.filter(isNew));
+  const more = o.next ? `<div class="morebtn"><button class="b2" data-chmore="${id}"${o.busy ? ' disabled' : ''}>${o.busy ? '<span class="spin"></span>' : ''}Show more</button></div>` : '';
+  let s = sec('New', a.length ? `${a.length} this week` : '', a.length ? bigList(a) : '', markAll(a.length)) + earlier(vs.filter(v => !isNew(v)), { more });
+  if (!vs.length) s += o.st === 'err' ? `<div class="allseen">YouTube didn’t answer. Try again in a moment.</div>`
+    : o.st === 'ok' && FD.st !== 'loading' ? `<div class="allseen">No long videos yet.</div>` : `<div class="allseen"><span class="spin"></span>Loading videos…</div>`;
+  const sh = (o.sh || []).filter(x => !h[x.id] && !muted(x.t)).slice(0, shortsLeft()), pl = (o.pl || []).filter(p => !muted(p.t));
+  if (sh.length) s += `<section class="fs rl" id="csh"><header><div><h2>Shorts</h2><span class="sub">${sh.length}${o.shN && sh.length === (o.sh || []).length ? '+' : ''} Shorts</span></div>${arrows}</header><div class="row shr">${sh.map(scard).join('')}</div></section>`;
+  if (pl.length) s += `<section class="fs rl" id="cpl"><header><div><h2>Playlists</h2><span class="sub">${pl.length}${o.plN ? '+' : ''} playlists</span></div>${arrows}</header><div class="row">${pl.map(plCard).join('')}</div></section>`;
+  return s + aboutSec(id) + (o.st === 'ok' && vs.length ? endNote(id) : '');
+}
+
+/* ---------- pieces ---------- */
+const th = v => `<a class="thb" href="watch.html#v=${v.id}" data-play="${v.id}">${timg(v)}${du(v)}${v.prog ? `<span class="pbar"><i style="width:${Math.round(v.prog * 100)}%"></i></span>` : ''}</a>`;
+function big(v, o = {}) {
+  const f = FOL.has(v.cid), sv = LATER.has(v.id);
+  return `<article class="fr${SEEN.has(v.id) ? ' seen' : ''}" data-id="${v.id}">${th(v)}<div class="fx">
+    <a href="watch.html#v=${v.id}" data-play="${v.id}"><h3>${isNew(v) ? '<span class="nd" aria-label="New"></span>' : ''}${esc(v.t)}</h3></a>
+    ${who ? '' : `<div class="by"><button class="cn" data-who="${v.cid}">${avi(v.cid)}${nm(v.cid)}</button>${f ? '' : `<button class="fl" data-follow="${v.cid}">Follow</button>`}</div>`}
+    <div class="mt">${o.genre && G[v.g] ? `<span class="gd" style="--c:${col(v.g)}"></span>${esc(gName(v.g))} · ` : ''}${v.prog >= 1 ? 'Watched' : `${fN(v.views) && showViews() ? fN(v.views) + ' views · ' : ''}${agoV(v)}`}</div>
+    <div class="acts"><button data-later="${v.id}"${sv ? ' class="done"' : ''}>${I(sv ? P.check : P.later)}<span>${sv ? 'Saved' : 'Save'}</span></button>
+      <button data-seen="${v.id}">${I(IC.seen)}<span>${SEEN.has(v.id) ? 'Mark as new' : 'Mark as seen'}</span></button>
+      <button class="km" data-vm="${v.id}" aria-label="More" data-tip="More">${I(IC.more)}</button></div></div></article>`;
+}
+const small = v => `<article class="cr${v.prog >= 1 ? ' w' : ''}" data-id="${v.id}">${th(v)}<div><a href="watch.html#v=${v.id}" data-play="${v.id}"><h4>${esc(v.t)}</h4></a>
+  <p>${who ? '' : `<button class="cn" data-who="${v.cid}">${nm(v.cid)}</button><br>`}${v.prog >= 1 ? 'Watched' : v.prog ? 'Partly watched' : agoV(v)}</p></div>
+  <button class="mo" data-vm="${v.id}" aria-label="More for this video">${I(IC.more)}</button></article>`;
+const rail = v => `<a class="v" href="watch.html#v=${v.id}" data-id="${v.id}"><div class="th">${timg(v)}${du(v)}</div>
+  <div class="tx"><b>${esc(v.t)}</b><span class="ch">${esc(short(CR[v.cid]))}${FOL.has(v.cid) ? '' : `<button class="fl" data-follow="${v.cid}">Follow</button>`}</span><span class="mt"><span class="gd" style="--c:${col(v.g)};display:inline-block;margin-right:6px"></span>${esc(gName(v.g))} · ${agoV(v)}</span></div></a>`;
+// by day: Today, Yesterday, then the weekday (live: on this PC's calendar)
+const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dayOf = v => { const d = new Date(v.at);
+  if (LIVE) { const n = Math.round((new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return [n, n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? DAYN[d.getDay()] : `${d.getDate()} ${MON[d.getMonth()]}`]; }
+  const n = Math.round((Date.UTC(2026, 11, 22) - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / 864e5);
+  return [n, n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? DAYN[d.getUTCDay()] : `${d.getUTCDate()} December`]; };
+function bigList(vs, o = {}) {
+  if (ST.layout === 'list') return `<div class="crs">${vs.map(small).join('')}</div>`;
+  if (ST.sort !== 'new') return `<div class="rows">${vs.map(v => big(v, o)).join('')}</div>`;
+  const g = []; vs.forEach(v => { const [n, l] = dayOf(v); const last = g[g.length - 1]; if (last && last.n === n) last.v.push(v); else g.push({ n, l, v: [v] }); });
+  return g.map(d => `<div class="day"><div class="dl">${d.l}<small>${d.v.length} new</small></div><div class="rows">${d.v.map(v => big(v, o)).join('')}</div></div>`).join('');
+}
+function smallList(vs, o) { if (ST.layout === 'cards') return `<div class="rows">${vs.map(v => big(v, o)).join('')}</div>`; return `<div class="crs">${vs.map(small).join('')}</div>`; }
+const sec = (h, p, body, act = '') => body ? `<section class="fs"><header><div><h2>${h}</h2>${p ? `<span class="sub">${p}</span>` : ''}</div><div class="tools">${act}</div></header>${body}</section>` : '';
+function earlier(vs, o = {}) {
+  vs = srt(vs); if (!vs.length) return '';
+  const key = 'e' + ST.chip + who, lim = ST.more[key] ? 99 : 8;
+  const m = vs.filter(v => hrs(v) <= 31 * 24), old = vs.filter(v => hrs(v) > 31 * 24);
+  let shown = 0; const take = l => { const r = l.slice(0, Math.max(0, lim - shown)); shown += r.length; return r; };
+  const a = take(m), b = take(old);
+  const body = (a.length ? `${b.length ? '<h3 class="gl">This month</h3>' : ''}${smallList(a, o)}` : '') + (b.length ? `<h3 class="gl">${a.length ? 'Older' : 'Older uploads'}</h3>${smallList(b, o)}` : '')
+    + (vs.length > shown ? `<div class="morebtn"><button class="b2" data-more="${key}">Show ${vs.length - shown} more</button></div>` : o.more || '');
+  return sec('Earlier', `${vs.length} video${vs.length > 1 ? 's' : ''}`, body);
+}
+function spread(vs, n) { const out = [], per = {}; for (const v of vs) { if ((per[v.g] || 0) >= 2) continue; per[v.g] = (per[v.g] || 0) + 1; out.push(v); if (out.length >= n) break; } return out; }
+const markAll = n => n > 1 ? `<button class="tl" data-allseen>${I(P.check)}Mark all seen</button>` : '';
+const endNote = c => `<div class="end"><span class="ok">${I(P.check)}</span><div><b>You’re up to date</b><span>${c ? `That’s all recent uploads from ${esc(short(CR[c]))}.` : 'Older uploads from your creators appear above.'}</span></div></div>`;
+
+/* ---------- Following: head, creators, the bar, the list ---------- */
+function head() {
+  const vis = VIS(), a = vis.filter(v => FOL.has(v.cid) && isNew(v)).length, b = vis.filter(v => !FOL.has(v.cid) && isNew(v)).length;
+  const p = LIVE && FD.st === 'loading' && !a ? '<span class="spin"></span>' : `${a ? `<b>${a} new</b> from creators` : 'Nothing new from creators'}${b ? ` · ${b} in genres` : ''}`;
+  return `<div class="fhd"><div><h1>Following</h1><p>${p}</p></div><button class="b2" data-manage>${I(P.sliders)}<span>Manage</span></button></div>`;
+}
+function strip() {
+  // new first, then latest upload; the order holds while you are here so nothing jumps under the mouse
+  FOL.forEach(id => { if (!ORD.includes(id)) ORD.push(id); });
+  const cs = ORD.filter(id => FOL.has(id) && !MUT.has(id));
+  if (LIVE && !cs.length) return '';
+  return `<div class="cstw" id="cstw"><button class="sa l" data-sa="-1" aria-label="Scroll creators left">${I(P.left)}</button>
+    <div class="cst${who ? ' pick' : ''}" id="cst">${cs.map(id => `<button class="ca${hasNew(id) ? ' new' : ''}" data-who="${id}" aria-pressed="${who === id}" data-tip="${esc(CR[id].n)}${hasNew(id) ? ' · new' : ''}"><span class="ring">${avi(id)}</span><span class="nm">${esc(short(CR[id]))}</span></button>`).join('')}</div>
+    <button class="sa r" data-sa="1" aria-label="Scroll creators right">${I(P.right)}</button></div>`;
+}
+function bar() {
+  const vis = VIS(), n = k => vis.filter(v => (k === 'creators' ? FOL.has(v.cid) : v.g === k) && isNew(v)).length;
+  const gids = new Set(GF); FOL.forEach(i => gids.add(CR[i].g));
+  const gs = [...gids].filter(id => G[id]).sort((a, b) => n(b) - n(a) || [...FOL].filter(i => CR[i].g === b).length - [...FOL].filter(i => CR[i].g === a).length);
+  const on = k => !who && ST.chip === k;
+  const ch = (k, label, c) => `<button class="chip" data-chip="${k}" aria-pressed="${on(k)}">${label}${c ? `<span class="n">${c}</span>` : ''}</button>`;
+  const def = ST.sort === 'new' && !ST.hideW && ST.layout === 'mixed';
+  return `<div class="fbar" id="fbar"><button class="tune${def ? '' : ' on'}" data-tune data-tip="Sort and filter">${I(P.sliders)}<span>${SORTS[ST.sort]}</span></button><span class="vr"></span>
+    <div class="chips" id="chips"><span class="pl"></span>${ch('all', 'All')}${ch('creators', `${I(IC.people)}Your creators`, n('creators'))}${gs.map(g => ch(g, `<i style="--c:${col(g)}"></i>${esc(gName(g))}`, n(g))).join('')}</div></div>`;
+}
+function creatorHead(id) {
+  const c = CR[id], f = FOL.has(id), o = LIVE ? CH[id] : null;
+  // live: the banner the app ships, else the channel's own
+  const bn = !LIVE || (W.creators[id] && W.creators[id].b) ? `img/bn/${id}.webp` : (o && o.d && o.d.banner) || '';
+  const meta = [fN(c.su) ? fN(c.su) + ' subscribers' : '', esc(gName(c.g)), f ? pace(c).toLowerCase() : ''].filter(Boolean).join(' · ');
+  return `<section class="chd"><div class="bn"${bn ? ` style="background-image:url('${esc(bn)}')"` : ''}></div><button class="x" data-who="" aria-label="Show everyone again" data-tip="Show everyone again">${I(P.x)}</button>
+    <div class="bd">${avi(id, 'cav')}<div class="t"><h2>${c.n ? esc(c.n) + (c.vf ? VER : '') : '<span class="spin"></span>'}</h2><p>${meta}</p>${LIVE ? ckLine(id, 1) : ''}</div>
+    <div class="ca2">${f ? `<button class="b2" data-chan="${id}">${I(P.ch)}<span>View channel</span></button><button class="b2 ic" data-cs="${id}" aria-label="Settings for ${esc(short(c))}" data-tip="Settings">${I(IC.more)}</button>`
+      : `<button class="b1" data-follow="${id}">${I(IC.fol)}Follow</button><button class="b2" data-chan="${id}">${I(P.ch)}<span>Channel</span></button>`}</div></div></section>`;
+}
+function feed() {
+  let vis = VIS(); if (ST.hideW) vis = vis.filter(v => v.prog < 1);
+  if (who && LIVE) return creatorHead(who) + creatorLive(who);
+  if (who) {
+    const vs = V.filter(v => v.cid === who && (!ST.hideW || v.prog < 1)), a = srt(vs.filter(isNew));
+    return creatorHead(who) + sec('New', a.length ? `${a.length} this week` : '', a.length ? bigList(a) : '', markAll(a.length)) + earlier(vs.filter(v => !isNew(v))) + endNote(who);
+  }
+  if (ST.chip === 'all' || ST.chip === 'creators') {
+    const fol = vis.filter(v => FOL.has(v.cid)), oth = vis.filter(v => !FOL.has(v.cid) && isNew(v));
+    const a = srt(fol.filter(isNew)), b = ST.chip === 'all' ? spread(srt(oth), 8) : [];
+    const none = LIVE && !FOL.size, wait = LIVE && FD.st === 'loading';
+    return (a.length ? sec('From your creators', `${a.length} new this week`, bigList(a, { genre: 1 }), markAll(a.length))
+      : none ? `<p class="empty">You don’t follow any creators yet.<small>Find them in <a href="search.html">Search</a> or <a href="genres.html">Genres</a> and press Follow. Their new uploads show up here.</small></p>`
+      : wait ? `<div class="allseen"><span class="spin"></span>Loading videos…</div>`
+      : LIVE && FD.err && !fol.length ? `<div class="allseen">YouTube didn’t answer. Try again in a moment.</div>`
+      : `<div class="allseen">${I(P.check)}You’ve seen everything new from your creators.</div>`)
+      + (b.length ? `<section class="fs rl"><header><div><h2>New in your genres</h2><span class="sub">From creators you don’t follow yet${oth.length > b.length ? ` · ${oth.length} this week` : ''}</span></div><div class="tools"><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div></header><div class="row">${b.map(rail).join('')}</div></section>` : '')
+      + earlier(fol.filter(v => !isNew(v)), { genre: 1 }) + (none || wait ? '' : endNote());
+  }
+  const g = ST.chip, all = vis.filter(v => v.g === g), a = srt(all.filter(isNew)), mine = a.filter(v => FOL.has(v.cid)).length;
+  return sec(`New in ${esc(gName(g))}`, a.length ? `${a.length} this week · ${mine} from your creators` : 'Nothing new this week', a.length ? bigList(a) : '', `<a class="tl" href="genres.html#${g}">Open ${esc(gName(g))}${I(IC.chevR)}</a>`)
+    + earlier(all.filter(v => !isNew(v) && FOL.has(v.cid))) + endNote();
+}
+
+/* ---------- Manage: who you follow, and how ---------- */
+function manage() {
+  const segs = [['creators', 'Creators', FOL.size], ['genres', 'Genres', GF.size]];
+  let h = `<div class="mg"><h1>Manage</h1><div class="seg" id="seg"><span class="pl"></span>${segs.map(([k, t, n]) => `<button data-mtab="${k}" aria-pressed="${ST.mtab === k}">${t}<span class="n">${n}</span></button>`).join('')}</div>`;
+  if (ST.mtab === 'creators') {
+    const q = ST.q.trim().toLowerCase(), mg = ST.mg;
+    const cs = [...FOL].filter(id => (!q || CR[id].n.toLowerCase().includes(q)) && (!mg || CR[id].g === mg)).sort((a, b) => latest(CR[b]).localeCompare(latest(CR[a])));
+    const quietOf = id => (NOW - new Date(latest(CR[id]) + 'T12:00:00Z')) / 864e5 > 90;
+    const act = cs.filter(id => !quietOf(id)), quiet = cs.filter(quietOf);
+    // live: checked creators of your genres (the catalog) that uploaded lately
+    const sug = Object.keys(CR).filter(id => !FOL.has(id) && GF.has(CR[id].g) && (!LIVE || (CG[id] && !MUT.has(id) && CR[id].last && ckOk(CK[id]))) && (!q || CR[id].n.toLowerCase().includes(q)) && (!mg || CR[id].g === mg))
+      .sort((a, b) => LIVE ? latest(CR[b]).localeCompare(latest(CR[a])) : 0).slice(0, 6);
+    const row = (id, qt) => { const c = CR[id], n = V.filter(v => v.cid === id && isNew(v)).length, lv = MUT.has(id) ? 'Blocked' : LV[LVL[id] || 'home'][1];
+      const p = qt ? [esc(gName(c.g)), 'last upload ' + agoL(latest(c))] : [n ? `<span class="nwn">${n} new</span>` : '', esc(gName(c.g)), lv];
+      return `<button class="mrow${MUT.has(id) ? ' off' : ''}" data-cs="${id}">${avi(id)}<span style="min-width:0"><span class="h">${c.n ? esc(c.n) : '<span class="spin"></span>'}${c.vf ? VER : ''}</span><span class="p">${p.filter(Boolean).join(' · ')}</span></span>
+        <span class="tr">${qt ? '' : agoL(latest(c))}<span class="mo">${I(IC.more)}</span></span></button>`; };
+    const counts = {}; FOL.forEach(id => { if (G[CR[id].g]) counts[CR[id].g] = (counts[CR[id].g] || 0) + 1; });
+    h += `<div class="mtools"><label class="find">${I(P.search)}<input id="mq" placeholder="Find a creator" value="${esc(ST.q)}" autocomplete="off"></label><button class="b1" data-add>${I(P.plus)}Add</button></div>
+      <div class="mchips"><button class="chip" data-mg="" aria-pressed="${!mg}">All</button>${Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map(g => `<button class="chip" data-mg="${g}" aria-pressed="${mg === g}"><i style="--c:${col(g)}"></i>${esc(gName(g))}<span class="n">${counts[g]}</span></button>`).join('')}</div>
+      ${act.length ? `<section class="msec"><div class="mh"><h2>Uploading</h2><span>${act.length}</span></div><div class="mlist">${act.map(id => row(id)).join('')}</div></section>` : ''}
+      ${quiet.length ? `<section class="msec"><div class="mh"><h2>Quiet for 3+ months</h2><span>${quiet.length}</span></div><p>Nothing new from these lately. Unfollow any you no longer want.</p><div class="mlist">${quiet.map(id => row(id, 1)).join('')}</div></section>` : ''}
+      ${sug.length ? `<section class="msec"><div class="mh"><h2>Uploading in your genres</h2></div><p>You don’t follow these yet. Each one passed the slop check.</p><div class="mlist">${sug.map(id => `<div class="mrow">${avi(id)}<span style="min-width:0"><span class="h">${esc(CR[id].n)}${CR[id].vf ? VER : ''}</span><span class="p">${esc(gName(CR[id].g))}${fN(CR[id].su) ? ' · ' + fN(CR[id].su) + ' subscribers' : ''}</span></span><button class="b1" data-follow="${id}">Follow</button></div>`).join('')}</div></section>` : ''}
+      ${!cs.length && !sug.length ? `<p class="msec" style="color:var(--fg3)">No creator called “${esc(ST.q)}”.</p>` : ''}`;
+  } else {
+    const gl = D.gx.genres;
+    h += `<div class="gx2">${gl.filter(g => GF.has(g.id) || GF0.includes(g.id)).map(g => { const on = GF.has(g.id), subs = W.gsubs[g.id] || [], k = subs.filter(s => !SOFF.has(s[0])).length, n = [...FOL].filter(i => CR[i].g === g.id).length;
+      return `<article class="gc${on ? '' : ' off'}" style="--c:${col(g.id)}"><div class="gtop"><span class="ga"><img src="img/gh/${g.id}-s.webp" alt=""></span><div><h3>${esc(g.n)}</h3><p>${nf(g.nv)} videos · ${n} you follow</p></div><button class="sw" role="switch" aria-checked="${on}" data-gf="${g.id}" aria-label="Follow ${esc(g.n)}"><i></i></button></div>
+        <p class="hint">${k} of ${subs.length} parts on. Parts you turn off never show up.</p><div class="subs">${subs.map(s => `<button class="part" data-sub="${s[0]}" aria-pressed="${!SOFF.has(s[0])}">${I(SOFF.has(s[0]) ? P.plus : P.check)}${esc(s[1])}</button>`).join('')}</div></article>`; }).join('')}</div>
+      <section class="msec"><div class="mh"><h2>More genres</h2><span>${gl.filter(g => !GF0.includes(g.id)).length}</span></div><div class="mlist">${gl.filter(g => !GF0.includes(g.id)).map(g => { const on = GF.has(g.id);
+        return `<div class="mrow" style="--c:${col(g.id)}"><span class="gtop" style="display:contents"><span class="ga" style="width:48px;height:48px;border-radius:11px"><img src="img/gh/${g.id}-s.webp" alt=""></span></span><span style="min-width:0"><span class="h">${esc(g.n)}</span><span class="p">${nf(g.nv)} videos</span></span><button class="${on ? 'b2' : 'b1'}" data-gf="${g.id}">${on ? I(P.check) + 'Following' : 'Follow'}</button></div>`; }).join('')}</div></section>`;
+  }
+  return h + '</div>';
+}
+
+/* ---------- render ---------- */
+const main = $('#main'), vw = $('#view');
+function render(o = {}) {
+  sync();
+  const sl = ($('#cst') || {}).scrollLeft || 0, cl = ($('#chips') || {}).scrollLeft || 0, y = main.scrollTop;
+  const rx = LIVE ? Object.fromEntries($$('#feed .rl').map(r => [$('h2', r).textContent, $('.row', r).scrollLeft])) : {};
+  vw.innerHTML = view === 'manage' ? manage() : head() + strip() + bar() + `<div id="feed">${feed()}</div>`;
+  $$('#feed .rl').forEach(r => { const x = rx[$('h2', r).textContent]; if (x) { const w = $('.row', r); w.style.scrollBehavior = 'auto'; w.scrollLeft = x; w.style.scrollBehavior = ''; } });
+  document.body.classList.remove('fstuck');
+  const s = $('#cst'); if (s) { s.style.scrollBehavior = 'auto'; s.scrollLeft = o.resetStrip ? 0 : sl; s.style.scrollBehavior = ''; s.addEventListener('scroll', stripEdges, { passive: true }); stripEdges();
+    if (o.showWho && who) { const b = $(`.ca[data-who="${who}"]`, s); if (b) { const l = b.offsetLeft - s.clientWidth / 2 + b.offsetWidth / 2; s.scrollTo({ left: l, behavior: 'smooth' }); } } }
+  const c = $('#chips'); if (c) { c.scrollLeft = cl; placePill(c, true); chipFade(); c.addEventListener('scroll', chipFade, { passive: true });
+    c.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && c.scrollWidth > c.clientWidth) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false }); }
+  const sg = $('#seg'); if (sg) placePill(sg, !o.seg);
+  $$('.row').forEach(r => { r.addEventListener('scroll', () => arrowsState(r), { passive: true }); arrowsState(r); });
+  if (o.top) main.scrollTop = 0;
+  else { main.scrollTop = y; if (o.toFeed) { const w = $('#cstw'), b = $('#fbar'); if (w && b) { const t = w.getBoundingClientRect().bottom - main.getBoundingClientRect().top + main.scrollTop + 6 - parseFloat(getComputedStyle(b).top); if (main.scrollTop > t) main.scrollTop = t; } } }
+  if (o.swap) { const f = $('#feed'); if (f) { f.classList.remove('swap'); f.offsetHeight; f.classList.add('swap'); } }
+  stuck(); kf = -1;
+}
+function stripEdges() { const s = $('#cst'); if (!s) return; const l = s.scrollLeft > 4, r = s.scrollLeft + s.clientWidth < s.scrollWidth - 4;
+  s.classList.toggle('l', l); s.classList.toggle('r', r); $('.sa.l').classList.toggle('on', l); $('.sa.r').classList.toggle('on', r); }
+function chipFade() { const c = $('#chips'); if (c) c.classList.toggle('more', c.scrollLeft + c.clientWidth < c.scrollWidth - 4); }
+function arrowsState(row) { const s = row.closest('.rl'); if (!s) return; const [l, r] = s.querySelectorAll('.ar'); l.disabled = row.scrollLeft < 4; r.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }
+function stuck() { const b = $('#fbar'); document.body.classList.toggle('fstuck', !!b && b.getBoundingClientRect().top <= main.getBoundingClientRect().top + parseFloat(getComputedStyle(b).top) + .5 && main.scrollTop > 0); }
+main.addEventListener('scroll', stuck, { passive: true });
+addEventListener('resize', () => { stripEdges(); chipFade(); $$('.row').forEach(arrowsState); });
+// the hash keeps one creator and Manage in history, so Back goes one step
+function route(first) {
+  const h = location.hash.slice(1), nv = h === 'manage' ? 'manage' : '', c = h.startsWith('c/') ? h.slice(2) : '';
+  const nw = c && (CR[c] || (LIVE && /^UC[\w-]{22}$/.test(c))) ? c : '';
+  if (LIVE && nw) openCreator(nw);
+  if (!first && nv === view && nw === who) return;
+  const big = nv !== view; if (!view && !who) feedY = main.scrollTop; view = nv; who = nw; closePop();
+  if (first) { render({ top: 1 }); return; }
+  const back = !view && !who;
+  if (big) { vw.classList.add('out'); setTimeout(() => { render({ top: 1 }); if (back) main.scrollTop = feedY; vw.offsetHeight; vw.classList.remove('out'); stuck(); }, 200); }
+  else { render({ toFeed: !back, swap: 1, showWho: 1 }); if (back) { main.scrollTop = feedY; stuck(); } }
+}
+addEventListener('hashchange', () => route());
+document.addEventListener('navself', () => { if (location.hash) location.hash = ''; else main.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* ---------- snack with Undo (the app's wording) ---------- */
+let snT = null;
+function snack(msg, undo) {
+  const s = $('#snack'); $('span', s).textContent = msg; const b = $('button', s); b.hidden = !undo; s.classList.toggle('nou', !undo);
+  b.onclick = () => { s.classList.remove('on'); undo && (undo(), render()); };
+  s.classList.add('on'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('on'), 4800);
+}
+
+/* ---------- popovers ---------- */
+const pop = $('#pop');
+function openPop(html, anchor, w = 340) {
+  pop.innerHTML = html; pop.style.width = w + 'px'; pop.classList.add('open');
+  const r = anchor.getBoundingClientRect(), wr = $('#win').getBoundingClientRect(), h = Math.min(pop.scrollHeight, innerHeight * .8);
+  let x = Math.min(wr.right - w - 12, Math.max(wr.left + 12, r.left)), y = r.bottom + 8;
+  if (y + h > wr.bottom - 12) y = Math.max(wr.top + 12, r.top - h - 8);
+  pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--o', `${r.left + r.width / 2 - x}px ${y < r.top ? '100%' : '0'}`);
+  pop._a = anchor;
+}
+function closePop() { pop.classList.remove('open'); pop._kind = ''; }
+document.addEventListener('mousedown', e => { if (!e.target.closest('#pop, [data-tune], [data-cs], [data-add]')) closePop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (pop.classList.contains('open')) closePop(); else if (who) history.back(); } });
+function sortPop(a) {
+  pop._kind = 'sort';
+  openPop(`<div class="pl2">Order</div>${Object.entries(SORTS).map(([k, n]) => `<button class="it ni" role="radio" aria-checked="${ST.sort === k}" data-sort="${k}"><span>${n}</span><span class="rd"></span></button>`).join('')}<hr>
+    <button class="it ni" role="switch" data-hidew><span>Hide watched<small>Videos you finished drop out of the list</small></span><span class="sw" aria-checked="${ST.hideW}"><i></i></span></button><hr>
+    <div class="pl2">Layout</div>${Object.entries(LAYS).map(([k, [n, s]]) => `<button class="it ni" role="radio" aria-checked="${ST.layout === k}" data-lay="${k}"><span>${n}<small>${s}</small></span><span class="rd"></span></button>`).join('')}
+    <div class="pft"><button data-reset>Reset</button><button class="go" data-close>Done</button></div>`, a, 320);
+}
+function creatorPop(id, a) {
+  const c = CR[id], m = MUT.has(id); pop._kind = 'cr'; pop._id = id;
+  openPop(`<div class="ph">${avi(id)}<div><h4>${esc(c.n)}${c.vf ? VER : ''}</h4><p>${[fN(c.su) ? fN(c.su) + ' subscribers' : '', pace(c)].filter(Boolean).join(' · ')}</p></div></div>
+    <button class="it" data-chan="${id}">${I(P.ch)}<span>View channel</span></button>${who !== id ? `<button class="it" data-who="${id}">${I(IC.list)}<span>Only ${esc(short(c))} in Following</span></button>` : ''}${LIVE && FOL.has(id) ? `<button class="it" data-regroup="${id}">${I(P.genres)}<span>Genre<small>${G[c.g] ? esc(gName(c.g)) : 'None yet'}</small></span></button>` : ''}<hr>
+    <div class="pl2">When it uploads</div>${Object.entries(LV).map(([k, [ic, n, s]]) => `<button class="it" role="radio" aria-checked="${!m && LVL[id] === k}" data-lvl="${id}:${k}">${I(ic)}<span>${n}<small>${s}</small></span><span class="rd"></span></button>`).join('')}<hr>
+    <button class="it" data-mute="${id}">${I(IC.block)}<span>${m ? 'Unblock' : 'Block'}<small>${m ? 'Its uploads come back' : 'Hidden everywhere, also in search and comments. You keep following'}</small></span></button>
+    <button class="it danger" data-unf="${id}">${I(IC.unf)}<span>Unfollow</span></button>`, a);
+}
+function addPop(a) {
+  pop._kind = 'add';
+  openPop(`<div class="ph"><div><h4>Add a creator</h4><p>Paste a channel link or @handle</p></div></div>
+    <label class="fld">${I(P.link)}<input id="addin" placeholder="youtube.com/@handle" autocomplete="off"></label>
+    <p class="note">It gets a slop check first, in a few seconds. If it passes, it joins the genre it fits.</p><div id="addst"></div>
+    <div class="pft"><button data-close>Cancel</button><button class="go" data-addgo>Check and add</button></div>`, a, 360);
+  setTimeout(() => $('#addin').focus(), 60);
+}
+function addGo() {
+  const v = $('#addin').value.trim(); if (!v) return;
+  $('#addst').innerHTML = `<div class="chk"><i></i>Checking ${esc(v)} for slop…</div>`;
+  if (LIVE) {   // the app's slop check on the real channel (a new one takes up to a minute)
+    const tok = pop._add = {};
+    fetch('/api/check?c=' + encodeURIComponent(v)).then(r => r.ok ? r.json() : Promise.reject()).then(k => {
+      if (pop._add !== tok || pop._kind !== 'add') return; closePop(); tok.shown = 1;
+      if (!k || !/^UC[\w-]{22}$/.test(k.id || '')) throw 0;
+      const id = k.id, c = crOf(id, { n: k.name, h: k.handle }); if (k.name) c.n = k.name; setCk(id, k);
+      if (FOL.has(id)) return snack(`You already follow ${c.n}`);
+      if (k.verdict === 'passed' || k.verdict === 'nofit') { FOL.add(id); LVL[id] = 'home'; render(); snack(`Following ${c.n}. Its new uploads show up here.`, () => FOL.delete(id)); }
+      else snack(`${c.n} didn’t pass the slop check · ${k.verdict === 'rejected' ? shortWhy(k.why) : VDW[k.verdict] || 'failed a check'}`);
+    }).catch(() => { if (pop._add !== tok || (!tok.shown && pop._kind !== 'add')) return; closePop(); snack('Couldn’t find that channel. Paste its link or @handle.'); });
+    return;
+  }
+  const key = v.toLowerCase().replace(/.*@|.*\/|[^a-z0-9]/g, '');
+  const id = Object.keys(CR).find(i => CR[i].n.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(key) && key.length > 2);
+  setTimeout(() => { closePop();
+    if (id && !FOL.has(id)) { FOL.add(id); LVL[id] = 'home'; render(); snack(`Following ${CR[id].n}. Its new uploads show up here.`, () => FOL.delete(id)); }
+    else if (id) snack(`You already follow ${CR[id].n}`);
+    else snack('Couldn’t find that channel. Paste its link or @handle.'); }, 1400);
+}
+// live: put a creator you follow in another genre (its chip, its row in Manage); the app keeps it with the follow
+function genrePop(id, a) {
+  const c = CR[id]; pop._kind = 'cg'; pop._id = id;
+  const gl = [...D.gx.genres].sort((x, y) => GF.has(y.id) - GF.has(x.id));
+  openPop(`<div class="pl2">Genre for ${esc(short(c))}</div>${gl.map(g => `<button class="it ni" role="radio" aria-checked="${c.g === g.id}" data-setg="${id}:${g.id}"><span>${esc(g.n)}</span><span class="rd"></span></button>`).join('')}
+    <div class="pft"><button data-close>Cancel</button></div>`, a, 300);
+}
+function setG(id, g) {
+  const c = CR[id]; c.g = g; V.forEach(v => { if (v.cid === id) v.g = g; });
+  selfW++; GS.set('follows', GS.follows().map(x => x.id === id ? Object.assign({}, x, { g }) : x)); selfW--;
+}
+const refreshPop = () => { if (pop._kind === 'sort') sortPop(pop._a); else if (pop._kind === 'cr' && document.contains(pop._a)) creatorPop(pop._id, pop._a); else closePop(); };
+
+/* ---------- clicks ---------- */
+function setWho(id) { if (id === who) id = ''; location.hash = id ? 'c/' + id : ''; }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t || !t.closest('.win, #pop, .snack')) return;
+  const d = t.dataset;
+  if (d.play) { e.preventDefault(); location.href = 'watch.html#v=' + d.play; return; }
+  if ('manage' in d) { location.hash = 'manage'; return; }
+  if (d.follow) { e.preventDefault(); e.stopPropagation(); const id = d.follow; FOL.add(id); LVL[id] = 'home'; render(); snack(`Following ${short(CR[id])}`, () => FOL.delete(id)); if (pop._kind) refreshPop(); return; }
+  if (d.who !== undefined && !t.closest('#pop')) { e.preventDefault(); setWho(d.who); return; }
+  if (d.who !== undefined) { closePop(); location.hash = 'c/' + d.who; return; }
+  if (d.chip) { ST.chip = d.chip; if (who) { who = ''; history.replaceState(null, '', location.pathname); } render({ toFeed: 1, swap: 1 }); return; }
+  if ('tune' in d) { pop._kind === 'sort' && pop.classList.contains('open') ? closePop() : sortPop(t); return; }
+  if (d.sort) { ST.sort = d.sort; render({ swap: 1 }); sortPop($('[data-tune]')); return; }
+  if ('hidew' in d) { ST.hideW = !ST.hideW; render({ swap: 1 }); sortPop($('[data-tune]')); return; }
+  if (d.lay) { ST.layout = d.lay; render({ swap: 1 }); sortPop($('[data-tune]')); return; }
+  if ('reset' in d) { ST.sort = 'new'; ST.hideW = false; ST.layout = 'mixed'; render({ swap: 1 }); sortPop($('[data-tune]')); return; }
+  if ('close' in d) { closePop(); return; }
+  if (d.cs) { e.preventDefault(); const a = t.querySelector('.mo') || t; pop._kind === 'cr' && pop._id === d.cs && pop.classList.contains('open') ? closePop() : creatorPop(d.cs, a); return; }
+  if (d.lvl) { const [id, k] = d.lvl.split(':'), was = LVL[id]; LVL[id] = k; MUT.delete(id); render(); refreshPop(); snack(`${short(CR[id])}: ${LV[k][1]}`, () => { LVL[id] = was; }); return; }
+  if (d.mute) { const id = d.mute, had = MUT.has(id); had ? MUT.delete(id) : MUT.add(id); closePop(); if (who === id && !had) history.back(); render(); snack(had ? `${short(CR[id])} is back` : `${short(CR[id])} blocked`, () => { had ? MUT.add(id) : MUT.delete(id); }); return; }
+  if (d.unf) { const id = d.unf; FOL.delete(id); closePop(); if (who === id) history.back(); render(); snack(`Unfollowed ${short(CR[id])}`, () => FOL.add(id)); return; }
+  if (d.chan && LIVE) { closePop(); if (who !== d.chan) { location.hash = 'c/' + d.chan; return; }   // the creator's page is the channel: its Shorts, playlists, About
+    const to = $('#csh') || $('#cpl') || $('#cab'); if (to) main.scrollTo({ top: to.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 90, behavior: 'smooth' }); return; }
+  if (d.chan) { closePop(); toast(VSAY.ch); return; }
+  if (d.chmore) { chMore(d.chmore); return; }
+  if (d.regroup) { genrePop(d.regroup, pop._a); return; }
+  if (d.setg) { const [id, g] = d.setg.split(':'), was = CR[id].g; closePop(); if (g === was) return; setG(id, g); render(); snack(`${short(CR[id])} moved to ${gName(g)}`, () => setG(id, was)); return; }
+  if ('add' in d) { pop._kind === 'add' && pop.classList.contains('open') ? closePop() : addPop(t); return; }
+  if ('addgo' in d) { addGo(); return; }
+  if (d.later) { e.preventDefault(); const id = d.later, had = LATER.has(id); had ? LATER.delete(id) : LATER.add(id); render(); snack(had ? 'Removed from Watch later' : 'Saved to Watch later'); return; }
+  if (d.seen) { e.preventDefault(); const id = d.seen, had = SEEN.has(id); seenFx(id, () => { had ? SEEN.delete(id) : SEEN.add(id); render(); }); snack(had ? 'Marked as new' : 'Marked as seen', () => { had ? SEEN.add(id) : SEEN.delete(id); }); return; }
+  if ('allseen' in d) { const ids = $$('#feed .fr').map(x => x.dataset.id).filter(i => isNew(V.find(v => v.id === i))); ids.forEach(i => SEEN.add(i)); render({ swap: 1 }); snack(`${ids.length} marked as seen`, () => ids.forEach(i => SEEN.delete(i))); return; }
+  if (d.more) { ST.more[d.more] = 1; render(); return; }
+  if (d.sa) { const s = $('#cst'); s.scrollBy({ left: +d.sa * (s.clientWidth - 140), behavior: 'smooth' }); return; }
+  if (d.vm) { e.preventDefault(); e.stopPropagation(); const r = t.getBoundingClientRect(); vmenu(d.vm, r.left, r.bottom + 6); return; }
+  if (d.mtab) { ST.mtab = d.mtab; $$('#seg button').forEach(b => b.setAttribute('aria-pressed', b === t)); placePill($('#seg')); setTimeout(() => render({ seg: 1 }), 120); return; }
+  if (d.mg !== undefined && t.classList.contains('chip')) { ST.mg = d.mg; render(); return; }
+  if (d.gf) { const g = d.gf, had = GF.has(g); setGenre(g, !had); render(); snack(had ? `Unfollowed ${gName(g)}` : `Following ${gName(g)}`, () => setGenre(g, had)); return; }
+  if (d.sub) { const s = d.sub; SOFF.has(s) ? SOFF.delete(s) : SOFF.add(s); render(); return; }
+  const ar = t.closest('.ar'); if (ar) { const row = ar.closest('.rl').querySelector('.row'); row.scrollBy({ left: +ar.dataset.d * (row.clientWidth - 40), behavior: 'smooth' }); return; }
+});
+// your genres also live in the sidebar, so it follows along
+function setGenre(gid, on) {
+  on ? GF.add(gid) : GF.delete(gid);
+  const nav = $(`#nav a[data-k="g-${gid}"]`);
+  if (on && !nav) { $('#nav a.more').insertAdjacentHTML('beforebegin', navHTML(gid));
+    $(`#nav a[data-k="g-${gid}"]`).animate([{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  if (!on && nav) nav.remove();
+}
+// a row you mark as seen fades before the list moves on
+function seenFx(id, done) { const r = $(`.fr[data-id="${id}"]`); if (r) { r.classList.add('seen'); setTimeout(done, 260); } else done(); }
+// About: the description opens in place
+document.addEventListener('click', e => { const d = e.target.closest('.abd'); if (!d || e.target.closest('a') || d.classList.contains('open')) return; d.classList.add('open'); if (CH[who]) CH[who].abOpen = 1; });
+document.addEventListener('input', e => { if (e.target.id === 'mq') { ST.q = e.target.value; const p = e.target.selectionStart; render(); const i = $('#mq'); i.focus(); i.setSelectionRange(p, p); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'addin' && e.key === 'Enter') addGo(); });
+
+// ⋯ and right-click on a video
+function vmenu(id, x, y) {
+  const v = V.find(v => v.id === id), c = CR[v.cid], f = FOL.has(v.cid), s = SEEN.has(id), sv = LATER.has(id);
+  openMenu(`<button data-a="play">${I(P.play)}Play</button><button data-a="pip">${I(P.pip)}Play in a floating window</button><hr>
+    <button data-a="seen">${I(IC.seen)}${s ? 'Mark as new' : 'Mark as seen'}</button><button data-a="later">${I(P.later)}${sv ? 'Remove from Watch later' : 'Save to Watch later'}</button><button data-a="link">${I(P.link)}Copy link</button><hr>
+    ${f ? `<button data-a="only">${I(IC.list)}Only ${esc(short(c))}</button>` : `<button data-a="follow">${I(IC.fol)}Follow ${esc(short(c))}</button>`}<button data-a="mute">${I(IC.block)}Block ${esc(short(c))}</button>`, x, y, a => {
+    if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id;
+    else if (a === 'seen') { seenFx(id, () => { s ? SEEN.delete(id) : SEEN.add(id); render(); }); snack(s ? 'Marked as new' : 'Marked as seen', () => { s ? SEEN.add(id) : SEEN.delete(id); }); }
+    else if (a === 'later') { sv ? LATER.delete(id) : LATER.add(id); render(); snack(sv ? 'Removed from Watch later' : 'Saved to Watch later'); }
+    else if (a === 'link') { if (LIVE && navigator.clipboard) navigator.clipboard.writeText('https://www.youtube.com/watch?v=' + id).catch(() => { }); snack('Link copied'); }
+    else if (a === 'only') setWho(v.cid);
+    else if (a === 'follow') { FOL.add(v.cid); LVL[v.cid] = 'home'; render(); snack(`Following ${short(c)}`, () => FOL.delete(v.cid)); }
+    else { MUT.add(v.cid); render(); snack(`${short(c)} blocked`, () => MUT.delete(v.cid)); }
+  });
+}
+document.addEventListener('contextmenu', e => {
+  const r = e.target.closest('.fr[data-id], .cr[data-id], .v[data-id]'); if (r && r.closest('.win')) { e.preventDefault(); e.stopImmediatePropagation(); vmenu(r.dataset.id, e.clientX, e.clientY); return; }
+  const c = e.target.closest('.ca[data-who], .mrow[data-cs]'); if (c) { e.preventDefault(); e.stopImmediatePropagation(); creatorPop(c.dataset.who || c.dataset.cs, c); }
+}, true);
+
+// keys: J and K walk the list, Enter plays, Esc shows everyone again
+let kf = -1;
+addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || e.ctrlKey || e.altKey || e.metaKey || view) return;
+  const k = e.key.toLowerCase(); if (k !== 'j' && k !== 'k' && !(k === 'enter' && kf >= 0)) return;
+  const rs = $$('#feed .fr, #feed .cr'); if (!rs.length) return; e.preventDefault();
+  if (k === 'enter') { location.href = 'watch.html#v=' + rs[kf].dataset.id; return; }
+  kf = Math.max(0, Math.min(rs.length - 1, kf + (k === 'j' ? 1 : -1)));
+  rs.forEach((r, i) => r.classList.toggle('kf', i === kf));
+  const r = rs[kf].getBoundingClientRect(), m = main.getBoundingClientRect(), top = m.top + 140;
+  if (r.top < top || r.bottom > m.bottom - 20) main.scrollBy({ top: r.top - top - 10, behavior: 'smooth' });
+});
+
+const ordAll = () => [...FOL].sort((a, b) => (hasNew(b) - hasNew(a)) || latest(CR[b]).localeCompare(latest(CR[a])));
+if (LIVE) {
+  GS.follows().forEach(c => crOf(c.id, c)); FOL.forEach(id => { if (!LVL[id]) LVL[id] = 'home'; });
+  progAll(); navSync(); avLoad([...FOL]);
+  // your creators' feeds first; then the lengths of their newest videos and what's new in your genres
+  feedLoad([...FOL]).then(() => { FD.st = 'ok'; ORD.length = 0; ORD.push(...ordAll()); later(); fillLoad(); gxLoad(); });
+}
+ORD.push(...ordAll());
+route(true);
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

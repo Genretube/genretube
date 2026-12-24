@@ -14,7 +14,9 @@
         if (!a[0]) return null;
         let L = null;
         try { if (a[1]) { const c = typeof COLLECTIONS !== 'undefined' && COLLECTIONS[a[1]], p = !c && typeof PLAYLISTS !== 'undefined' && PLAYLISTS[a[1]]; L = c ? { n: c.name, v: c.ids } : p ? { n: p.name, v: p.ids() } : null; } } catch (e) { L = null; }
-        if (L && L.v && L.v.includes(a[0])) { try { sessionStorage.setItem('gt.q.' + a[1], JSON.stringify(L)); } catch (e) { /* full */ } return 'watch.html?v=' + a[0] + '&list=' + encodeURIComponent(a[1]); }
+        // Shuffle (#watch/<id>/<list>/shuffle): a new order each time, not the last one Watch kept for this list
+        const shuf = a[2] === 'shuffle';
+        if (L && L.v && L.v.includes(a[0])) { try { sessionStorage.setItem('gt.q.' + a[1], JSON.stringify(L)); if (shuf) sessionStorage.removeItem('gt.qo.' + a[1] + '.shuf'); } catch (e) { /* full */ } return 'watch.html?v=' + a[0] + '&list=' + encodeURIComponent(a[1]) + (shuf ? '&order=shuf' : ''); }
         return 'watch.html?v=' + a[0];
       }
       case 'genres': return 'index.html#genres';
@@ -72,6 +74,8 @@
   // mutes: catalog channels by id, plus channels outside the catalog, kept by name (mutN)
   p.mutedCh = [...new Set((st.mut || []).map(id => byId[id]).filter(Boolean).concat((st.mutN || []).filter(n => typeof n === 'string' && n)))];
   p.hidden = (st.ni || []).slice();
+  // the queue: Watch takes out each video it starts (home-bridge-back.js writes it)
+  if (Array.isArray(st.q)) p.queue = st.q.filter(id => typeof id === 'string');
   const lk = st.likes || {};
   p.disliked = [...new Set((p.disliked || []).concat(Object.keys(lk).filter(k => lk[k] < 0)))].filter(k => !(lk[k] > 0));
   // genres you put creators in (by channel name in this store)

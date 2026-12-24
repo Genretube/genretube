@@ -2,7 +2,7 @@
 <html lang="en" data-pv="following">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script src="gt-sync.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
@@ -371,6 +371,7 @@ h1,h2,h3{text-wrap:balance}.mchips{display:flex;gap:6px;overflow-x:auto;scrollba
 <script src="warm.js" defer></script>
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="vui.css"><script src="vui.js" defer></script>
+<link rel="stylesheet" href="feed8.css">
 </head>
 <body>
 <script src="shell.js"></script>
@@ -497,7 +498,7 @@ function cbar(){
 }
 function creatorHead(c){
   const f=FOL.has(c.id);
-  return `<section class="chd"><div class="bn" style="${c.banner?`background-image:url('${c.banner}')`:`background:linear-gradient(120deg,${GEN[c.g].color},#111)`}"></div><button class="x" data-who="" aria-label="Show everyone again">${I('x')}</button>
+  return `<section class="chd"><div class="bn" style="${c.banner?`background-image:url('${c.banner}')`:`background:linear-gradient(120deg,${GEN[c.g].color},#111)`}"></div><button class="x" data-who="" aria-label="Show everyone again">${I('x')}${I('chevL')}<span>Following</span></button>
   <div class="bd">${av(c,84)}<div class="t"><h2>${esc(c.name)}${c.verified?VER:''}</h2><p>${fN(c.subs)?fN(c.subs)+' subscribers · ':''}${GEN[c.g].name}${f?` · ${pace(c).toLowerCase()}`:''}</p></div></div>
   <div class="acts">${f?`<button class="btn" data-chan="${c.id}">${I('ch')}View channel</button><button class="btn ic" data-cs="${c.id}" aria-label="Settings for ${esc(c.short)}">${I('more')}</button>`:`<button class="btn w" data-follow="${c.id}">${I('fol')}Follow</button><button class="btn" data-chan="${c.id}">${I('ch')}Channel</button>`}</div></section>`;
 }
@@ -530,7 +531,7 @@ const empty=()=>{const gs=new Set(SH.gfol||[]);const pick=PD.ch.filter(c=>c.v===
 /* ---------- manage ---------- */
 function manage(){
   const nC=FOL.size,nG=GF.size;
-  let h=`<div class="mwrap"><div class="mhd"><button class="ib" data-back aria-label="Back to Following">${I('chevL')}</button><h1>Manage</h1></div>
+  let h=`<div class="mwrap"><div class="mhd"><button class="ib" data-back aria-label="Back to Following">${I('chevL')}<span class="bk8">Following</span></button><h1>Manage</h1></div>
   <div class="mseg" role="tablist"><button role="tab" data-mtab="creators" aria-pressed="${ST.mtab==='creators'}">Creators<span class="n">${nC}</span></button><button role="tab" data-mtab="genres" aria-pressed="${ST.mtab==='genres'}">Genres<span class="n">${nG}</span></button></div>`;
   if(ST.mtab==='creators'){
     const q=ST.q.trim().toLowerCase(),mg=ST.mg||'',cs=[...FOL].map(id=>CR[id]).filter(c=>c&&(!q||c.name.toLowerCase().includes(q))&&(!mg||gsOf(c.id).includes(mg))).sort((a,b)=>latest(b).localeCompare(latest(a)));
@@ -651,7 +652,7 @@ function refreshSheet(){ // keep an open sheet in step with the page behind it
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,a');if(!t)return;
+  const t=e.target.closest('button,a,.mrow[data-cs]');if(!t)return;   // a creator's row in Manage is a div: tapping it opens its sheet
   const d=t.dataset;if(t.tagName==='A'){if(t.getAttribute('href')!=='#')return;e.preventDefault();}
   const sh=$('#sheet');
   if('undo' in d){undo&&undo();undo=null;$('#snack').classList.remove('on');render();return;}

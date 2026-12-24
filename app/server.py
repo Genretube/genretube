@@ -58,6 +58,25 @@ POOL4 = ThreadPoolExecutor(2)   # yt-dlp's slower full lookup for likes and heat
 DL_DIR = Path.home() / 'Downloads' / 'genretube'
 
 
+
+WD_UA = 'genretube/1.20 (https://github.com/Genretube/genretube)'
+
+
+def sparql(q):
+    """Wikidata's query service, asked as the app, as the phone does: during an outage it turns away requests that don't
+    name their app (a browser's), and it asks every app to name itself."""
+    if not q or len(q) > 20000:
+        return 400, {'error': 'no query'}
+    u = 'https://query.wikidata.org/sparql?format=json&query=' + quote(q)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': WD_UA, 'Accept': 'application/sparql-results+json'}), timeout=60) as f:
+            return 200, json.loads(f.read())
+    except urllib.error.HTTPError as e:
+        return (e.code if e.code in (429, 503) else 502), {'error': 'Wikidata said %d' % e.code}
+    except Exception as e:
+        return 502, {'error': str(e)}
+
+
 class Quiet:
     def debug(self, m): pass
     def info(self, m): pass
@@ -1417,6 +1436,8 @@ class H(SimpleHTTPRequestHandler):
             m = re.match(r'^/api/topics/([\w-]{11})$', path)
             if m:
                 return self.send_json(200, topics.get(m.group(1), play, transcript))
+            if path == '/api/sparql':
+                return self.send_json(*sparql(qs.get('q', '')))
             if path == '/api/wiki/search':
                 return self.send_json(200, wiki.search(qs.get('q', ''), qs.get('lang', 'en')))
             if path == '/api/wiki/page':

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Home</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<!-- the page shows only once the window is built, and the window stays still between pages -->
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* hero: Pick of the day */
+.hero{position:relative;height:clamp(460px,64vh,660px);overflow:hidden}
+.hv{position:absolute;top:0;right:0;width:76%;height:100%;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40%),linear-gradient(to top,transparent 0,#000 50%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 40%),linear-gradient(to top,transparent 0,#000 50%);mask-composite:intersect}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;z-index:1;pointer-events:none;background:linear-gradient(var(--scrim),transparent)}
+.hv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.07);transition:opacity 1.1s var(--ease),transform 9s var(--settle)}
+.hv img.on{opacity:1;transform:scale(1)}
+.hc{position:absolute;left:var(--pad);bottom:58px;width:min(560px,46%);z-index:2}
+.hc .in{transition:opacity .3s var(--ease),transform .3s var(--ease),filter .3s var(--ease)}
+.hc .in.out{opacity:0;transform:translateY(8px);filter:blur(4px)}
+.eb{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin-bottom:14px}
+.hc h1{font-size:clamp(34px,3.6vw,50px);font-weight:800;letter-spacing:-.04em;line-height:1.02;text-wrap:balance;margin-bottom:16px}
+.hm{font-size:14.5px;color:var(--fg2);display:flex;flex-wrap:wrap;gap:0 8px;margin-bottom:7px}
+.hm b{color:var(--fg);font-weight:600}
+.gpath{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fg2);margin-bottom:6px}
+.gpath i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why{font-size:14px;color:var(--fg);font-weight:550;margin-bottom:24px}
+.hb{display:flex;gap:10px}
+.hn{position:absolute;right:var(--pad);bottom:58px;display:flex;gap:10px;z-index:2}
+.hn button{position:relative;width:120px;text-align:left}
+.hn .t{display:block;width:120px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;opacity:.5;transform:scale(.96);transition:opacity .35s var(--ease),transform .45s var(--spring),box-shadow .35s var(--ease)}
+.hn .t img{width:100%;height:100%;object-fit:cover;display:block}
+.hn button:hover .t{opacity:.85}
+.hn button.on .t{opacity:1;transform:scale(1);box-shadow:0 0 0 2px var(--inv)}
+.hn .pr{display:block;height:2px;margin-top:9px;border-radius:2px;background:var(--f2);overflow:hidden}
+.hn .pr i{display:block;height:100%;width:100%;background:var(--inv);transform-origin:0 50%;transform:scaleX(0)}
+.hn button.on .pr i{animation:fill var(--dwell,10s) linear forwards}
+.hero.hold .hn button.on .pr i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+
+/* genre tiles: the genre's art in its own colour */
+.gp{display:block;min-width:0}
+.gp .gi{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden}
+.gp img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.15) brightness(.62) blur(1.5px);transform:scale(1.04);transition:transform .7s var(--settle),filter .5s var(--ease)}
+.gp:hover img{transform:scale(1.09);filter:grayscale(1) contrast(1.15) brightness(.72) blur(1px)}
+.gp .gi::before{content:"";position:absolute;inset:0;z-index:1;background:var(--c);mix-blend-mode:color;opacity:.95}
+.gp .gi::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%),linear-gradient(to right,rgba(0,0,0,.25),rgba(0,0,0,0) 60%)}
+.gp .gn{position:absolute;left:18px;bottom:15px;right:16px;z-index:2;color:#fff}
+.gp .gn b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:3px}
+.gp .gn span{font-size:12.5px;color:rgba(255,255,255,.7)}
+
+@container (max-width:960px){.hn{display:none}.hc{width:min(560px,78%)}
+  .hv{width:100%;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.22) 0,rgba(0,0,0,.4) 45%,#000 90%),linear-gradient(to top,transparent 0,#000 50%);mask-image:linear-gradient(to right,rgba(0,0,0,.22) 0,rgba(0,0,0,.4) 45%,#000 90%),linear-gradient(to top,transparent 0,#000 50%)}}
+/* the phone's rows: playlists (a 2x2 mosaic of their videos), Genre TV, and a carousel of up to 7 picks */
+.v.pl .th.mos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
+.v.pl .th.mos img{position:static;width:100%;height:100%;object-fit:cover}
+.v.tv .th::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 60%);pointer-events:none}
+.v.tv .tvp{position:absolute;left:12px;bottom:10px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#000}
+.v.tv .tvp svg{width:16px;height:16px}
+.v.tv .tx b{display:flex;align-items:center;gap:8px}
+.v.tv .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.hn.many button,.hn.many .t{width:84px}
+.hn.many{gap:8px}
+.endl{padding:44px var(--pad) 64px;color:var(--fg3);font-size:13.5px}
+.endl a{color:var(--fg2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair)}
+/* live: a shelf (or the pick) still coming in, or a filter with nothing in it yet */
+.spin{display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lw{display:flex;align-items:center;gap:10px;min-height:96px;font-size:13.5px;color:var(--fg3);white-space:nowrap}
+.hc .lw{min-height:0;margin-bottom:24px}
+/* Edit home: a sheet at the window's right; Home beside it follows each change */
+.hero.still .hn button.on .pr i{animation:none}
+.hero[hidden]+#shelves{padding-top:var(--tb)}
+#shelves{transition:opacity .3s var(--ease)}
+#shelves.ehbusy{opacity:.45;pointer-events:none}
+.eh{position:absolute;top:var(--tb);right:0;bottom:0;z-index:7;width:min(420px,100%);display:flex;flex-direction:column;background:var(--navpop);backdrop-filter:blur(40px) saturate(1.7);
+  box-shadow:0 0 0 1px var(--popedge),-18px 0 50px rgba(0,0,0,.35);transform:translateX(calc(100% + 60px));visibility:hidden;transition:transform .45s var(--settle),visibility 0s linear .45s}
+.eh.on{transform:none;visibility:visible;transition:transform .45s var(--settle)}
+.ehh{padding:24px 24px 12px}
+.ehh h2{font-size:21px;font-weight:750;letter-spacing:-.022em;line-height:1.15}
+.ehh p{font-size:13px;color:var(--fg3);margin-top:5px;line-height:1.45}
+.ehl{flex:1;min-height:0;overflow-y:auto;list-style:none;padding:4px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+.ehl>li{position:relative;border-radius:12px;transition:transform .35s var(--settle),opacity .2s var(--ease),background .15s}
+.ehl>li+li::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--hair)}
+.ehl>li:hover{background:var(--fhov)}
+.ehl>li:hover::before,.ehl>li:hover+li::before{opacity:0}
+.ehl>li.drag{opacity:.35}
+.ehr,.ehs{display:flex;align-items:center;gap:12px;padding:11px 12px}
+.ehr{cursor:grab}
+.ehs{padding:0 12px 13px 42px}
+.ehl .ord{width:18px;flex:none;font-size:13px;font-weight:600;color:var(--fg3);text-align:right}
+.ehl .t{flex:1;min-width:0}
+.ehl .t b{display:block;font-size:14px;font-weight:620}
+.ehl .t small{display:block;font-size:12.5px;color:var(--fg3);margin-top:2px;line-height:1.4}
+.ehs .t b{font-size:13.5px;font-weight:560;color:var(--fg2)}
+.ehl li.off .ehr .t,.ehl li.off .ord{opacity:.45}
+.ehl li.off .ehs{display:none}
+.ehl .mv{display:flex;gap:4px;flex:none}
+.ehm{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--fg2);background:var(--f1);transition:background .15s,opacity .15s,transform .3s var(--spring)}
+.ehm:hover{background:var(--f2);color:var(--fg)}
+.ehm:active{transform:scale(.88)}
+.ehm[disabled]{opacity:.25;pointer-events:none}
+.ehm svg{width:15px;height:15px;stroke-width:2.2}
+.ehsw{position:relative;width:44px;height:26px;border-radius:99px;background:var(--f2);box-shadow:inset 0 0 0 1px var(--hair);flex:none;transition:background .25s var(--ease)}
+.ehsw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+.ehsw[aria-checked=true]{background:var(--ok)}
+.ehsw[aria-checked=true]::after{transform:translateX(18px)}
+.ehf{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px 20px;box-shadow:inset 0 1px 0 var(--hair)}
+.ehf .b1,.ehf .b2{height:38px;padding:0 20px;font-size:14px}
+</style>
+</head>
+<body data-page="home" data-label="Home · approved">
+<div class="win" id="win">
+  <div class="main" id="main">
+    <section class="hero" id="hero">
+      <div class="hv" id="hv"></div>
+      <div class="hc"><div class="in" id="hcin"></div></div>
+      <div class="hn" id="hn"></div>
+    </section>
+    <div id="shelves"></div>
+    <p class="endl">That's everything new today. Come back tomorrow, <a href="#">follow another genre</a>, or <a href="#" data-ehopen>edit this page</a>.</p>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script src="phone-run.js"></script>
+<script>
+/* Home. In the Windows app, Home is the phone's Home: the phone app's own code (served under p/, exactly as the phone
+   ships it) builds it out of sight on the same library (store.js keeps the phone's copy), and this page draws the rows it
+   made in the desktop's design: the carousel, Continue watching, the time-of-day row, How long have you got, Because you
+   watched, Series to binge, Genre TV, Made for you, New in your genres, Your genres and Outside your genres. So the two
+   apps pick the same videos with the same rules, and a change to the phone's Home reaches this one by itself.
+   Opened as a file it shows the recorded board. */
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+const YI = id => 'https://i.ytimg.com/vi/' + id + '/';
+const wUrl = (id, t) => 'watch.html#v=' + id + (t >= 1 ? '&t=' + Math.floor(t) : '');
+const MYG = LIVE ? GS.genres().filter(g => G[g]) : [], FOLS = LIVE ? GS.follows().filter(c => /^UC[\w-]{22}$/.test(c.id)) : [];
+const FIRST = LIVE && !MYG.length && !FOLS.length && !GS.history().length;   // nothing picked or watched yet: Home sends you to Genres
+const dayOf = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const j = (u, ms = 20000) => Promise.race([fetch(u).then(r => r.ok ? r.json() : Promise.reject(r.status)), new Promise((_, no) => setTimeout(() => no('slow'), ms))]);
+const SHOWV = !LIVE || GS.pref('views') !== false;
+const gname = g => G[g] ? G[g].name : '';
+const gcol = (g, c) => G[g] ? col(g) : (c || 'var(--fg3)');
+
+// every live video on the page, one shape: {id, t, ch, cid, sec, views, at, pub, g, s, why, pos}
+const LVV = new Map();
+function lvOf(x, why) {
+  const p = String(x.pub || x.up || ''), at = /^\d{4}-\d\d-\d\d$/.test(p) ? Date.parse(p + 'T12:00:00Z') : p ? Date.parse(p) || 0 : 0;
+  const v = { id: x.id, t: x.t || '', ch: x.ch || '', cid: x.cid || '', sec: +(x.sec != null ? x.sec : x.dur) || 0, views: +x.views || 0, at, pub: at ? dayOf(at) : '', g: x.g || '', s: x.s || '', why: why || '', pos: +x.pos || 0 };
+  if (!LVV.has(v.id)) LVV.set(v.id, v);
+  return v;
+}
+const vRec = v => ({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: v.sec || 0, views: v.views || 0, up: v.pub || '' });
+// a video card: the board's own, with YouTube's picture, a link to the video, the phone's reason, and room for the frames you skim
+const SKH = '<div class="sk"></div><div class="skb"><i></i></div>';
+function lcard(v, o = {}) {
+  let h = card({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: v.sec ? clock(v.sec) : '', views: v.views, pub: v.pub }, { p: o.p, src: YI(v.id) + 'hqdefault.jpg' });
+  h = h.replace(`href="watch.html#v=${v.id}"`, `href="${wUrl(v.id, o.t)}"`);
+  if (!h.includes('class="sk"')) h = h.replace(' loading="lazy">', ' loading="lazy">' + SKH);
+  if (!v.sec) h = h.replace('<span class="du"></span>', '');
+  if (o.p == null) h = h.replace(/<span class="mt">[\s\S]*?<\/span><\/div><\/a>$/, `<span class="mt">${esc([o.why || '', v.views && SHOWV ? views(v.views) + ' views' : '', v.pub ? ago(v.pub) : ''].filter(Boolean).join(' · '))}</span></div></a>`);
+  return h;
+}
+
+/* ---------- hero: the phone's carousel, each pick with the reason it was picked ---------- */
+let HERO = LIVE ? [] : D.hero.map((v, i) => ({ ...v, why: ['32 points on Hacker News', 'Viewers call it “so well researched”', '55 points on Hacker News', 'Long-form, honest titles, few dislikes'][i] }));
+let hi = 0;
+const hFB = `this.onerror=null;this.src=this.src.replace('hq720','hqdefault')`;
+function heroDraw() {
+  hi = 0;
+  $('#hv').innerHTML = HERO.map((v, i) => `<img src="${v.live ? YI(v.id) + 'hq720.jpg' : `img/${v.id}-l.webp`}" alt="" class="${i ? '' : 'on'}"${v.live ? ` onerror="${hFB}"` : ''}>`).join('');
+  $('#hn').classList.toggle('many', HERO.length > 4);
+  $('#hn').innerHTML = HERO.length < 2 ? '' : HERO.map((v, i) => `<button class="${i ? '' : 'on'}" data-i="${i}" aria-label="${esc(v.t)}"><span class="t"><img src="${v.live ? YI(v.id) + 'mqdefault.jpg' : `img/${v.id}.webp`}" alt=""></span><span class="pr"><i></i></span></button>`).join('');
+  $('#hcin').innerHTML = heroText(HERO[0]);
+}
+const saveB = v => { const on = LIVE && GS.inList('later', v.id); return `<button class="b2${on ? ' done' : ''}" data-save>${on ? `${I(P.check)}<span>Saved</span>` : `${I(P.plus)}<span>Save</span>`}</button>`; };
+const heroText = v => `<div class="eb">Pick of the day</div><h1>${esc(v.t)}</h1>
+  <div class="hm">${[`<b>${esc(v.ch)}</b>`, v.dur ? `<span>${v.dur}</span>` : '', v.views && SHOWV ? `<span>${views(v.views)} views</span>` : ''].filter(Boolean).join('<span>·</span>')}</div>
+  ${v.gn ? `<div class="gpath" style="--c:${gcol(v.g)}"><i></i>${esc(v.gn)}${v.s ? ' › ' + esc(v.s) : ''}</div>` : ''}
+  ${v.why ? `<p class="why">${esc(v.why)}</p>` : ''}
+  <div class="hb"><button class="b1" data-play>${I(P.play)}Play</button>${saveB(v)}</div>`;
+if (!LIVE) heroDraw();
+function showHero(i) {
+  if (i === hi || !HERO[i]) return; hi = i;
+  $$('#hv img').forEach((im, k) => im.classList.toggle('on', k === i));
+  $$('#hn button').forEach((b, k) => { b.classList.toggle('on', k === i); const p = b.querySelector('.pr i'); p.style.animation = 'none'; p.offsetHeight; p.style.animation = ''; });
+  const t = $('#hcin'); t.classList.add('out');
+  setTimeout(() => { t.innerHTML = heroText(HERO[i]); t.offsetHeight; t.classList.remove('out'); }, 300);
+}
+$('#hn').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showHero(+b.dataset.i); });
+$('#hn').addEventListener('animationend', e => { if (e.animationName === 'fill') showHero((hi + 1) % HERO.length); });
+$('#hero').addEventListener('mouseenter', () => $('#hero').classList.add('hold'));
+$('#hero').addEventListener('mouseleave', () => $('#hero').classList.remove('hold'));
+$('#hero').addEventListener('click', e => {
+  if (e.target.closest('[data-play]')) { location.href = LIVE ? wUrl(HERO[hi].id) : 'watch.html'; return; }
+  const s = e.target.closest('[data-save]'); if (!s) return;
+  const on = !s.classList.contains('done'); s.classList.toggle('done', on);
+  s.innerHTML = on ? `${I(P.check)}<span>Saved</span>` : `${I(P.plus)}<span>Save</span>`;
+  if (LIVE) { on ? GS.addTo('later', vRec(HERO[hi])) : GS.rmFrom('later', HERO[hi].id); toast(on ? 'Saved to Watch later' : 'Removed from Watch later'); }
+  else if (on) toast('Saved to Watch later'); });
+$('#hero').addEventListener('contextmenu', e => { if (e.target.closest('.hn') || !HERO[hi]) return; e.preventDefault();
+  openMenu(VMENU(HERO[hi].ch), e.clientX, e.clientY, a => LIVE ? vAct(a, HERO[hi]) : a === 'play' ? location.href = 'watch.html' : a === 'pip' ? location.href = 'watch.html#pip' : toast(VSAY[a])); });
+
+/* ---------- Home's layout: the phone's Edit home (Settings › Home › Edit Home; pages.js editHomePage) ----------
+   The shelves in the order you want, the ones you never use switched off, the carousel turning by itself or not, and
+   how many picks. Kept on this PC (gt.d.home) and handed to the phone's Home (its own settings, genretube.v1) before
+   every build of this page. */
+const SHELF = {   // the phone's shelves, word for word (app.js, v4.js, v5.js), in its order once v4.js and v5.js put theirs in
+  hero: ['Pick of the day', 'Four picks a day, each with the reason it was picked'],
+  cont: ['Continue watching', 'Videos you started, newest first'],
+  moment: ['A pick for right now', 'Changes with the time of day'],
+  picks: ['How long have you got?', 'Picks that fit the time you have'],
+  because: ['Because you watched', 'Videos like the last one you finished'],
+  fcr: ['From creators you follow', 'Their latest uploads'],
+  likech: ['Channels like the ones you follow', 'Found by what they feature and what their viewers watch'],
+  series: ['Series to binge', 'Multi-part videos, kept in order'],
+  mfy: ['Made for you', 'Playlists genretube puts together from what you watch, new every 6 hours'],
+  new: ['New in your genres', 'Fresh uploads from the genres you follow'],
+  genres: ['Your genres', 'A tile for each genre you follow'],
+  outside: ['Outside your genres', 'Strong videos from genres you do not follow'],
+  lists: ['Your playlists', 'Watch later and the playlists you made'],
+};
+// the phone offers 2, 4 or 6 picks for its narrow screen; a desktop row holds 16 (the default here)
+const PICKN = [4, 8, 16];
+const SH_DEF = () => ({ order: Object.keys(SHELF), off: [], heroAuto: true, pickCount: 16 });
+function homeSet() {
+  const s = Object.assign(SH_DEF(), GS.get('home', null) || {});
+  s.order = (Array.isArray(s.order) ? s.order : []).filter((k, i, a) => SHELF[k] && a.indexOf(k) === i);
+  Object.keys(SHELF).forEach(k => { if (!s.order.includes(k)) s.order.push(k); });   // a shelf added later joins at the end
+  s.off = (Array.isArray(s.off) ? s.off : []).filter(k => SHELF[k]); s.heroAuto = s.heroAuto !== false;
+  s.pickCount = PICKN.includes(+s.pickCount) ? +s.pickCount : 16;
+  return s;
+}
+const homeSave = s => GS.set('home', { order: s.order.slice(), off: s.off.slice(), heroAuto: !!s.heroAuto, pickCount: +s.pickCount });
+
+/* ---------- shelves ---------- */
+const PROG = { Lhx1j6FShA8: .62, Y0HfmYBlF8g: .34, pWZ9ZVRQ0Nw: .78, 'IQqtsm-bBRU': .2, '0V-4lQYNugA': .5, gLkbK8h_9fc: .27 };
+const arrows = `<button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button>`;
+const LENS = [['any', 'Any length', 0, 1e9], ['short', 'Under 20 min', 0, 1200], ['mid', '20–45 min', 1200, 2700], ['long', '45–90 min', 2700, 5400], ['xl', 'Over 90 min', 5400, 1e9]];
+const POOL = LIVE ? [] : [...D.picks, ...D.outside, ...D.fresh, ...D.cont.slice(0, 2), ...D.hero.slice(1, 3)];
+const pickRow = k => { const [, , a, b] = LENS.find(l => l[0] === k); return POOL.filter(v => { const s = secs(v.dur); return s >= a && s < b; }).slice(0, Math.min(8, homeSet().pickCount)); };
+const FR = ['all', 'science', 'history', 'engineering'];
+const freshRow = g => D.fresh.filter(v => g === 'all' || v.g === g);
+const FOLLOWED = ['science', 'history', 'engineering', 'docs', 'food'];
+const sec = (k, title, sub, row, o = {}) => `<section class="sh rv" data-k="${k}"><header><div><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}</div>
+  <div class="tools">${o.chips || ''}${o.all !== false ? `<a class="all" href="${o.href || '#'}">See all</a>` : ''}${arrows}</div></header>${o.under || ''}<div class="row">${row}</div></section>`;
+const LOADING = '<p class="lw"><span class="spin"></span></p>';
+const tiles = gs => gs.map(g => `<a class="gp" href="#" style="--c:${col(g)}"><div class="gi"><img src="img/g/${g}.webp" alt=""><div class="gn"><b>${G[g].name}</b><span>${G[g].count.toLocaleString('en')} videos · ${G[g].creators} creators</span></div></div></a>`).join('');
+const lenChips = `<div class="chips" data-set="len"><span class="pl"></span>${LENS.map(([k, t], i) => `<button class="chip" data-v="${k}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
+const genChips = `<div class="under"><div class="chips" data-set="ng"><span class="pl"></span>${FR.map((g, i) => `<button class="chip" data-v="${g}" aria-pressed="${!i}">${g === 'all' ? '' : `<i style="--c:${col(g)}"></i>`}${g === 'all' ? 'All' : G[g].name}</button>`).join('')}</div></div>`;
+if (!LIVE) $('#shelves').innerHTML =
+  sec('cont', 'Continue watching', `${D.cont.length} in progress`, D.cont.map(v => card(v, { p: PROG[v.id] })).join(''))
+  + sec('picks', 'How long have you got?', 'Picks that fit the time you have', pickRow('any').map(v => card(v)).join(''), { all: false, chips: lenChips })
+  + sec('fresh', 'New in your genres', 'Newest first', freshRow('all').map(v => card(v)).join(''), { under: genChips })
+  + sec('genres', 'Your genres', `${FOLLOWED.length} followed · open one to see everything in it`, tiles(FOLLOWED.concat(['essays', 'outdoors'])))
+  + sec('outside', 'Outside your genres', 'Same bar, different subjects', D.outside.map(v => card(v)).join(''));
+
+function arrowsState(row) { const s = row.closest('.sh'); if (!s) return; const [l, r] = s.querySelectorAll('.ar'); if (!l) return;
+  l.disabled = row.scrollLeft < 4; r.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }
+const wireRows = () => $$('.row').forEach(r => { if (!r._w) { r._w = 1; r.addEventListener('scroll', () => arrowsState(r), { passive: true }); } arrowsState(r); });
+wireRows();
+addEventListener('resize', () => $$('.row').forEach(arrowsState));
+document.addEventListener('click', e => { const a = e.target.closest('.ar'); if (!a) return; const row = a.closest('.sh').querySelector('.row');
+  const pad = parseFloat(getComputedStyle(row).paddingLeft) * 2; row.scrollBy({ left: +a.dataset.d * (row.clientWidth - pad + 18), behavior: 'smooth' }); });
+document.addEventListener('click', e => { const a = e.target.closest('.gp, .all, .endl a'); if (a && a.getAttribute('href') === '#') e.preventDefault(); });
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('seen'); io.unobserve(x.target); } }), { root: $('#main'), rootMargin: '0px 0px -8% 0px' });
+const reveal = () => $$('.rv:not(.seen)').forEach(s => io.observe(s));
+reveal();
+
+// the board's chips (recorded data)
+if (!LIVE) document.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c || c.closest('#eh')) return; const box = c.closest('.chips');
+  box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); placePill(box);
+  const row = box.closest('.sh').querySelector('.row');
+  row.classList.remove('swap'); row.offsetHeight; row.scrollLeft = 0;
+  const vs = box.dataset.set === 'len' ? pickRow(c.dataset.v) : freshRow(c.dataset.v); row.innerHTML = vs.map(v => card(v)).join('');
+  row.classList.add('swap'); arrowsState(row);
+});
+
+// right-click on a live video: the same menu as everywhere, acting on this video
+function vAct(a, v) {
+  if (a === 'play') location.href = wUrl(v.id, v.pos);
+  else if (a === 'pip') location.href = wUrl(v.id, v.pos) + '&pip=1';
+  else if (a === 'later') { GS.addTo('later', vRec(v)); toast('Saved to Watch later'); }
+  else if (a === 'ch' && v.cid) location.href = 'following.html#c/' + v.cid;
+  else if (a === 'link') { try { navigator.clipboard.writeText('https://youtu.be/' + v.id).catch(() => {}); } catch (e) { } toast('Link copied'); }
+  else if (a === 'no') {
+    GS.hideVideo(v.id); $$(`.v[data-id="${v.id}"]`).forEach(x => x.remove()); $$('.row').forEach(arrowsState);
+    const k = HERO.findIndex(x => x.id === v.id); if (k >= 0) { HERO.splice(k, 1); if (HERO.length) heroDraw(); else $('#hero').hidden = true; }
+    toast(VSAY.no);
+  }
+  else toast(VSAY[a]);
+}
+
+// skim: YouTube's own storyboard frames, asked for when you rest on a picture
+const SBM = new Map(); let sbT = 0;
+const sbGet = id => { if (!SBM.has(id)) SBM.set(id, j('/api/play/' + id, 15000).then(d => { const sb = d && d.storyboard; if (!sb || !sb.frags || !sb.frags.length || !sb.cols || !sb.rows) return null;
+  sb.dur = +d.duration || 0; sb.ims = sb.frags.map(f => { const im = new Image(); im.src = f.url; return im; }); return sb; }).catch(() => null)); return SBM.get(id); };
+function sbFrame(sk, sb, f) {
+  const per = sb.cols * sb.rows, d0 = sb.frags[0].d;
+  let n, k;
+  if (d0 && sb.dur) { const t = Math.min(sb.dur - .5, f * sb.dur); n = Math.min(sb.frags.length - 1, Math.floor(t / d0)); k = Math.min(per - 1, Math.floor((t - n * d0) / (d0 / per))); }
+  else { const x = Math.floor(f * sb.frags.length * per); n = Math.floor(x / per); k = x % per; }
+  const im = sb.ims[n], cols = im.naturalWidth && sb.w ? Math.max(1, Math.round(im.naturalWidth / sb.w)) : sb.cols, rows = im.naturalHeight && sb.h ? Math.max(1, Math.round(im.naturalHeight / sb.h)) : sb.rows;
+  const c = Math.min(cols - 1, k % sb.cols), r = Math.min(rows - 1, Math.floor(k / sb.cols));
+  sk.style.backgroundImage = `url("${sb.frags[n].url}")`;
+  sk.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+  sk.style.backgroundPosition = `${cols > 1 ? c / (cols - 1) * 100 : 0}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%`;
+}
+if (LIVE) {
+  document.addEventListener('mouseover', e => { const th = e.target.closest && e.target.closest('.v .th'); if (!th || th._sb !== undefined || !th.querySelector('.sk')) return;
+    clearTimeout(sbT); sbT = setTimeout(() => { if (!th.matches(':hover')) return; th._sb = null; sbGet(th.parentElement.dataset.id).then(sb => { th._sb = sb; }); }, 160); });
+  // runs after the window's own skim (desk.js): the frame under the mouse, from the storyboard
+  document.addEventListener('mousemove', e => { const th = e.target.closest && e.target.closest('.v .th'); if (!th || !th._sb) return;
+    const r = th.getBoundingClientRect(); sbFrame(th.querySelector('.sk'), th._sb, Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width))); });
+  $('#main').addEventListener('contextmenu', e => { const el = e.target.closest('.v[data-id]'); const v = el && LVV.get(el.dataset.id); if (!v) return;
+    e.preventDefault(); e.stopPropagation(); openMenu(VMENU(v.ch), e.clientX, e.clientY, a => vAct(a, v)); });
+}
+
+/* ---------- live: the phone's Home, drawn here ---------- */
+let PR = null, PROWS = [], PRP = null;
+const heroOf = s => { const v = lvOf(s.v, s.why), [gn, sn] = (s.path || '').split(' › ');
+  return { id: v.id, t: v.t, ch: v.ch, cid: v.cid, sec: v.sec, dur: v.sec ? clock(v.sec) : '', views: v.views, pub: v.pub, at: v.at, g: v.g, gn: gn || gname(v.g), s: sn || '', why: s.why, live: 1 }; };
+// a phone playlist (Series, Made for you): its pictures, name and length; it plays in order on the video page
+const ltile = (l, k, i) => `<a class="v pl" href="#" data-pl="${esc(l.key)}" data-k="${k}"><div class="th${l.imgs.length >= 4 ? ' mos' : ''}">${(l.imgs.length >= 4 ? l.imgs.slice(0, 4) : l.imgs.slice(0, 1)).map(s => `<img src="${esc(s)}" alt="" loading="lazy">`).join('')}<span class="du">${esc(l.cnt)}</span></div>
+  <div class="tx"><b>${esc(l.t)}</b><span class="mt">${esc(l.sub)}</span></div></a>`;
+// Genre TV: a channel per genre that keeps going
+const ttile = t => `<a class="v tv" href="#" data-tv="${esc(t.g)}" style="--c:${gcol(t.g, t.c)}"><div class="th"><img src="${esc(t.img)}" alt="" loading="lazy"><span class="tvp">${I(P.play)}</span></div>
+  <div class="tx"><b><i class="dot"></i>${esc(t.n)}</b><span class="mt">${esc(t.sub)}</span></div></a>`;
+// your genres: the phone's picture for each (its best video right now) in the genre's colour
+const gtile = t => `<a class="gp" href="genres.html#${esc(t.g)}" style="--c:${gcol(t.g, t.c)}"><div class="gi"><img src="${esc(t.img)}" alt="" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><div class="gn"><b>${esc(t.n)}</b><span>${esc(t.line)}</span></div></div></a>`;
+const isCont = r => /^continue watching/i.test(r.title);
+function rowCards(r) {
+  return r.cards.map(c => { const v = lvOf(c.v, c.why || c.pre);
+    if (isCont(r)) { const h = GS.history().find(x => x.id === v.id); const p = h && h.dur ? Math.min(.99, h.pos / h.dur) : null; return lcard(v, { p, t: h ? h.pos : 0 }); }
+    return lcard(v, { why: c.why || c.pre }); }).join('');
+}
+function rowHTML(r, i) {
+  const k = 'p' + i, chips = r.chips.length > 1 ? `<div class="chips" data-set="ph"><span class="pl"></span>${r.chips.map(c => `<button class="chip" data-v="${esc(c.t)}" aria-pressed="${c.on}">${esc(c.t)}</button>`).join('')}</div>` : '';
+  const href = r.gts.length ? 'genres.html' : isCont(r) ? 'you.html#history' : /new in your genres/i.test(r.title) ? 'genres.html' : '';
+  const body = r.gts.length ? r.gts.map(gtile).join('') : r.tv.length ? r.tv.map(ttile).join('') : r.lists.length ? r.lists.map(l => ltile(l, k)).join('') : rowCards(r);
+  const long = chips && r.chips.length > 3 && !/how long/i.test(r.title);   // a long chip list (genres) goes under the title
+  const sk = skOf(r.title);   // which of the phone's shelves it is, for Edit home
+  return sec(k, esc(r.title), esc(r.sub), body, { href: href || '#', all: !!href, chips: long ? '' : chips, under: long ? `<div class="under">${chips}</div>` : '' })
+    .replace('<section class="sh rv"', `<section class="sh rv"${sk ? ` data-sk="${sk}"` : ''}`);
+}
+// soft: the same Home drawn again with the phone's newer rows; the carousel stays if it is the same, and only the
+// shelves that changed are drawn again, where they are
+let HEROK = '';
+function draw(rs, soft) {
+  const rows = rs.filter(x => x.k === 'row'), h = rs.find(x => x.k === 'hero'), hk = JSON.stringify(((h && h.slides) || []).map(x => x.id));
+  if (!soft || hk !== HEROK) { if (h && h.slides.length) { HERO = h.slides.map(heroOf); heroDraw(); $('#hero').hidden = false; } else if (!HERO.length) $('#hero').hidden = true; }
+  HEROK = hk;
+  const old = PROWS; PROWS = rows;
+  if (soft && old.length === rows.length && rows.every((r, i) => r.title === old[i].title)) {
+    rows.forEach((r, i) => {
+      if (JSON.stringify(r) === JSON.stringify(old[i])) return;
+      const el = $('#shelves .sh[data-k="p' + i + '"]'); if (!el) return;
+      const t = document.createElement('div'); t.innerHTML = rowHTML(r, i); const n = t.firstElementChild; if (!n) return;
+      n.classList.add('seen'); el.replaceWith(n);
+    });
+  } else $('#shelves').innerHTML = PROWS.map(rowHTML).join('');
+  homePreview();   // your order and the shelves you switched off (the phone puts some back: Your playlists, the time of day's row)
+  $$('#shelves .chips').forEach(placePill); wireRows(); reveal();
+  if (LIVE) $('.endl').hidden = !PROWS.length;   // it closes the page once the rows are in
+}
+// Home as it was drawn last, for this session: back on Home it is there at once, and the phone's newer rows follow
+const HK = 'gt.d.homerows';
+const homeKept = () => { try { const o = JSON.parse(sessionStorage.getItem(HK)); return o && Date.now() - o.at < 30 * 60e3 && Array.isArray(o.rs) && o.rs.length ? o.rs : null; } catch (e) { return null; } };
+const homeKeep = rs => { try { sessionStorage.setItem(HK, JSON.stringify({ at: Date.now(), rs })); } catch (e) { } };
+// a chip on a phone row: pressed in the phone's Home, and the row it gives back is drawn
+if (LIVE) document.addEventListener('click', e => {
+  const c = e.target.closest('.chips[data-set="ph"] .chip'); if (!c || (!PR && !PRP)) return; e.preventDefault();
+  if (!PR) { PRP.then(() => c.click()); return; }
+  const box = c.closest('.chips'), s = box.closest('.sh'), i = +s.dataset.k.slice(1), r = PROWS[i]; if (!r) return;
+  box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); placePill(box);
+  PhoneRun.press(PR, r, c.dataset.v).then(n => { PROWS[i] = n; const row = $('.row', s); row.classList.remove('swap'); row.offsetHeight; row.scrollLeft = 0;
+    row.innerHTML = n.cards.length ? rowCards(n) : '<p class="lw">Nothing this long for you yet.</p>'; row.classList.add('swap'); arrowsState(row); });
+});
+// a playlist or a Genre TV channel: the phone's own queue, played in order on the video page
+if (LIVE) document.addEventListener('click', async e => {
+  const pl = e.target.closest('[data-pl]'), tv = e.target.closest('[data-tv]'); if (!pl && !tv) return; e.preventDefault();
+  if (pl && !PR && PRP) { await PRP; }
+  if (pl && PR) {
+    const L = PhoneRun.listOf(PR.win, pl.dataset.pl); if (!L || !L.ids.length) return toast('This list is empty');
+    const items = L.ids.map(id => PhoneRun.vidOf(PR.win, id)).filter(Boolean).map(v => vRec(lvOf(v)));
+    location.href = PhoneRun.queueTo(pl.dataset.pl, L.n || (pl.querySelector('b') || {}).textContent || 'Playlist', items);
+  } else if (tv) {
+    let u = ''; try { u = await PhoneRun.tv(tv.dataset.tv, (tv.querySelector('b') || {}).textContent || gname(tv.dataset.tv)); } catch (x) { return toast('Genre TV couldn’t start'); }
+    if (!u) return toast('Nothing on this channel yet');
+    location.href = u;
+  }
+});
+
+/* ---------- Edit home: the layout above, on Home itself ----------
+   Settings › Home › Edit Home opens it (home.html#edit-home, as on the phone), and so do "edit this page" at the end of
+   Home and a right-click on a shelf's title. Home beside the panel follows each change at once; closing the panel
+   builds Home again with the phone's code, so a shelf switched back on comes in. */
+// which of the phone's shelves a drawn row is, by its title (Genre TV belongs to Made for you; the time of day's row has four names)
+const SKX = [['cont', /^Continue watching/], ['moment', /^(Good morning\.|Lunch break\?|Dinner time\?|Still up\?) /], ['picks', /^How long have you got\?$/], ['because', /^Because you watched /],
+  ['fcr', /^From creators you follow$/], ['likech', /^Channels like the ones you follow$/], ['series', /^Series to binge$/], ['mfy', /^(Made for you|Playlists to start with|Genre TV)$/],
+  ['new', /^(New in your genres|New uploads)$/], ['genres', /^Your genres$/], ['outside', /^(Outside your genres|Something different)$/], ['lists', /^Your playlists$/]];
+function skOf(t) { const x = SKX.find(([, rx]) => rx.test(t || '')); return x ? x[0] : ''; }
+// the drawn Home in your order, without the shelves you switched off. A row that isn't a shelf of its own (New this week,
+// a genre you made) stays after the shelf it was drawn after
+function homePreview() {
+  const s = homeSet(), box = $('#shelves'), hero = $('#hero');
+  if (s.off.includes('hero')) hero.hidden = true; else if (HERO.length) hero.hidden = false;
+  hero.classList.toggle('still', !s.heroAuto);
+  let at = -1;
+  const els = [...box.children].map((el, i) => { const k = el.dataset.sk; if (!k) return [at + .5, i, el]; el.hidden = s.off.includes(k); at = s.order.indexOf(k); return [at, i, el]; });
+  const want = els.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (want.some((x, i) => x !== els[i])) want.forEach(x => box.appendChild(x[2]));
+}
+// the board's shelves are the phone's too
+if (!LIVE) { $$('#shelves .sh').forEach(el => { const k = { cont: 'cont', picks: 'picks', fresh: 'new', genres: 'genres', outside: 'outside' }[el.dataset.k]; if (k) el.dataset.sk = k; }); homePreview(); }
+const demoPicks = () => { const s = $('#shelves .sh[data-k="picks"]'); if (!s) return; const on = $('.chip[aria-pressed=true]', s), row = $('.row', s);
+  row.innerHTML = pickRow(on ? on.dataset.v : 'any').map(v => card(v)).join(''); arrowsState(row); };
+
+$('#win').insertAdjacentHTML('beforeend', `<aside class="eh" id="eh" aria-label="Edit home"><div class="ehh"><h2>Edit home</h2><p>Put the shelves in the order you want and switch off the ones you never use.</p></div>
+  <ol class="ehl" id="ehl"></ol><div class="ehf"><button class="b2" data-eh="reset">Reset</button><button class="b1" data-eh="done">Done</button></div></aside>`);
+let EHD = false;   // changed since the panel opened
+function ehDraw() {
+  const s = homeSet(), n = s.order.length;
+  $('#ehl').innerHTML = s.order.map((k, i) => {
+    const on = !s.off.includes(k), [name, desc] = SHELF[k];
+    const opt = k === 'hero' ? `<div class="ehs"><span class="t"><b>Change pick by itself</b><small>Moves to the next pick every 10 seconds</small></span><button class="ehsw" role="switch" aria-checked="${s.heroAuto}" aria-label="Change pick by itself" data-eh="auto"></button></div>`
+      : k === 'picks' ? `<div class="ehs"><span class="t"><b>How many picks</b></span><div class="chips" data-set="pickn"><span class="pl"></span>${PICKN.map(x => `<button class="chip" data-v="${x}" aria-pressed="${s.pickCount === x}">${x}</button>`).join('')}</div></div>` : '';
+    return `<li class="${on ? '' : 'off'}" data-k="${k}" draggable="true"><div class="ehr"><span class="ord num">${i + 1}</span><span class="t"><b>${esc(name)}</b><small>${esc(desc)}</small></span>
+      <span class="mv"><button class="ehm" data-mv="-1" aria-label="Move ${esc(name)} up"${i ? '' : ' disabled'}>${I(P.up)}</button><button class="ehm" data-mv="1" aria-label="Move ${esc(name)} down"${i < n - 1 ? '' : ' disabled'}>${I(P.down)}</button></span>
+      <button class="ehsw" role="switch" aria-checked="${on}" aria-label="Show ${esc(name)}" data-eh="on"></button></div>${opt}</li>`;
+  }).join('');
+  requestAnimationFrame(() => $$('#ehl .chips').forEach(c => placePill(c, true)));
+}
+// numbers and the ends after a move; the rows slide to their new places
+function ehSync() { const lis = $$('#ehl>li'); lis.forEach((li, i) => { $('.ord', li).textContent = i + 1; const [u, d] = $$('.ehm', li); u.disabled = !i; d.disabled = i === lis.length - 1; }); }
+function ehFlip(fn) {
+  const lis = $$('#ehl>li'), y0 = new Map(lis.map(li => [li, li.getBoundingClientRect().top])); fn();
+  lis.forEach(li => { const d = y0.get(li) - li.getBoundingClientRect().top; if (!d) return; li.style.transition = 'none'; li.style.transform = `translateY(${d}px)`; li.offsetHeight; li.style.transition = ''; li.style.transform = ''; });
+}
+function ehSave(f) { const s = homeSet(); f(s); homeSave(s); EHD = true; homePreview(); if (!LIVE) demoPicks(); }
+const ehOrder = () => ehSave(s => { s.order = $$('#ehl>li').map(li => li.dataset.k); });
+function ehOpen() { EHD = false; closeMenu(); ehDraw(); $('#eh').classList.add('on'); setTimeout(() => { const b = $('#eh [data-eh="done"]'); if (b) b.focus({ preventScroll: true }); }, 80); }
+function ehClose() { const p = $('#eh'); if (!p.classList.contains('on')) return; p.classList.remove('on'); if (EHD) { EHD = false; homeRebuild(); } }
+$('#eh').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const li = b.closest('li[data-k]'), k = li && li.dataset.k, a = b.dataset.eh;
+  if (b.dataset.mv) {   // the neighbour moves, so the button you pressed keeps its focus
+    const up = b.dataset.mv === '-1', nb = up ? li.previousElementSibling : li.nextElementSibling; if (!nb) return;
+    ehFlip(() => li.parentNode.insertBefore(nb, up ? li.nextElementSibling : li)); ehSync(); ehOrder();
+    if (b.disabled) $$('.ehm', li)[up ? 1 : 0].focus({ preventScroll: true });
+    return;
+  }
+  if (a === 'on') { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); li.classList.toggle('off', !on); ehSave(s => { s.off = on ? s.off.filter(x => x !== k) : s.off.concat(k); }); requestAnimationFrame(() => $$('.chips', li).forEach(c => placePill(c, true))); }
+  else if (a === 'auto') { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); ehSave(s => { s.heroAuto = on; }); }
+  else if (b.closest('[data-set="pickn"]')) { const box = b.parentElement; $$('.chip', box).forEach(x => x.setAttribute('aria-pressed', x === b)); placePill(box); ehSave(s => { s.pickCount = +b.dataset.v; }); }
+  else if (a === 'reset') { ehSave(s => Object.assign(s, SH_DEF())); ehDraw(); toast('Home is back to the default order'); }
+  else if (a === 'done') ehClose();
+});
+// with the mouse: drag a shelf to its place
+let ehDrag = null;
+$('#ehl').addEventListener('dragstart', e => { const li = e.target.closest && e.target.closest('li[data-k]'); if (!li) return; ehDrag = li; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', li.dataset.k); } catch (x) { } });
+$('#ehl').addEventListener('dragover', e => {
+  if (!ehDrag) return; e.preventDefault(); const li = e.target.closest('li[data-k]'); if (!li || li === ehDrag) return;
+  const r = li.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+  if (after ? li.nextElementSibling === ehDrag : li.previousElementSibling === ehDrag) return;
+  ehFlip(() => li.parentNode.insertBefore(ehDrag, after ? li.nextElementSibling : li));
+});
+$('#ehl').addEventListener('drop', e => { if (ehDrag) e.preventDefault(); });
+$('#ehl').addEventListener('dragend', () => { if (!ehDrag) return; ehDrag.classList.remove('drag'); ehDrag = null; ehSync(); ehOrder(); });
+document.addEventListener('mousedown', e => { if ($('#eh').classList.contains('on') && !e.target.closest('#eh, #menu, #toast, [data-ehopen]')) ehClose(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') ehClose(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-ehopen]')) { e.preventDefault(); ehOpen(); } });
+// right-click a shelf's title: move it past the next shelf you see, or switch it off
+$('#shelves').addEventListener('contextmenu', e => {
+  const sh = e.target.closest('.sh[data-sk]'); if (!sh || e.target.closest('.v, .gp, .row, .chip, .ar, .all')) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = sh.dataset.sk, vis = [...new Set($$('#shelves .sh[data-sk]:not([hidden])').map(x => x.dataset.sk))], i = vis.indexOf(k);
+  openMenu(`${i > 0 ? `<button data-a="up">${I(P.up)}Move up</button>` : ''}${i >= 0 && i < vis.length - 1 ? `<button data-a="down">${I(P.down)}Move down</button>` : ''}<button data-a="off">${I(P.no)}Hide this shelf</button><hr><button data-a="edit">${I(P.sliders)}Edit home</button>`,
+    e.clientX, e.clientY, a => {
+      if (a === 'edit') return ehOpen();
+      const s = homeSet();
+      if (a === 'off') {
+        s.off = s.off.filter(x => x !== k).concat(k); homeSave(s); homePreview();
+        return toast('Shelf hidden. Edit home brings it back.', () => { const t = homeSet(); t.off = t.off.filter(x => x !== k); homeSave(t); homePreview(); });
+      }
+      const t = vis[a === 'up' ? i - 1 : i + 1]; if (!t) return;
+      s.order = s.order.filter(x => x !== k); const j = s.order.indexOf(t); s.order.splice(a === 'up' ? j : j + 1, 0, k); homeSave(s); homePreview();
+    });
+});
+if (location.hash === '#edit-home') { history.replaceState(null, '', location.pathname + location.search); setTimeout(ehOpen, 250); }
+
+/* ---------- live: start ---------- */
+const heroWait = () => { $('#hv').innerHTML = $('#hn').innerHTML = ''; $('#hcin').innerHTML = `<div class="eb">Pick of the day</div><p class="lw"><span class="spin"></span>Building your Home…</p>`; };
+// the phone's Home reads its shelves from its own settings (genretube.v1): this PC's are put there before every build
+function homeToPhone() {
+  const s = homeSet();
+  try { const o = JSON.parse(localStorage.getItem('genretube.v1') || '{}') || {}; o.p = Object.assign(o.p || {}, { order: s.order.slice(), off: s.off.slice(), heroAuto: s.heroAuto, heroAutoMig: 2, pickCount: s.pickCount }); localStorage.setItem('genretube.v1', JSON.stringify(o)); } catch (e) { }
+}
+// built: six sections in (as before), or the phone's own end of Home, which comes last (a Home with few shelves has fewer than six)
+const HREADY = d => d.querySelectorAll('section').length >= 6 || [...d.querySelectorAll('.homeend')].some(x => !x.closest('#gtsnap'));
+function homeRun(kept, again) {
+  homeToPhone(); GS.mirror && GS.mirror();
+  const p = PRP = PhoneRun.open('home.html', { ready: HREADY }).then(r => {
+    if (PRP !== p) { r.frame.remove(); return r; }   // a newer build took over
+    PR = r; const rs = PhoneRun.rows(r); $('#shelves').classList.remove('ehbusy');
+    if (!rs.length && (kept || again)) return r;
+    if (!rs.length) { $('#shelves').innerHTML = sec('wait', 'Your Home', 'Home couldn’t be built just now. Try again in a moment.', '', { all: false }); $('#hero').hidden = true; return; }
+    const keep0 = $('#main').scrollTop; draw(rs, !!kept); if (kept || again) $('#main').scrollTop = keep0;
+    homeKeep(rs);
+    // the phone keeps improving its Home for a few seconds (live searches, checks): take the newer rows once, if they changed
+    setTimeout(() => { if (PR !== r) return; const more = PhoneRun.rows(r); if (more.length && JSON.stringify(more) !== JSON.stringify(rs)) { const keep = $('#main').scrollTop; draw(more, true); $('#main').scrollTop = keep; homeKeep(more); } }, 6000);
+    return r;
+  });
+  return p;
+}
+// after Edit home: Home built again by the phone, in the new order (its picture of the last Home still has the old one)
+function homeRebuild() {
+  if (!LIVE) return;
+  try { localStorage.removeItem('gt.homeSnap'); } catch (e) { }
+  if (PR && PR.frame) PR.frame.remove();
+  PR = null; $('#shelves').classList.add('ehbusy');
+  homeRun(null, true);
+}
+if (LIVE) {
+  $('.endl').innerHTML = 'That’s everything new today. Come back tomorrow, <a href="genres.html">follow another genre</a>, or <a href="#" data-ehopen>edit this page</a>.';
+  $('.endl').hidden = true;
+  if (FIRST && !GS.pref('onb')) {
+    // first run: the welcome, as on the phone (genres, your YouTube), every step skippable. Home never waits for it:
+    // with nothing picked it draws from every genre
+    location.replace('welcome.html');
+  } else {
+    const kept = homeKept();
+    if (kept) draw(kept);
+    else { if (homeSet().off.includes('hero')) $('#hero').hidden = true; else heroWait(); $('#shelves').innerHTML = sec('wait', 'Your Home', 'Picking from the genres and creators you follow', LOADING, { all: false }); }
+    homeRun(kept);
+  }
+}
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

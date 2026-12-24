@@ -1,0 +1,1214 @@
+{
+ "items": [
+  {
+   "id": "WH4E2UaiTiQ",
+   "t": "The Secret Pipe Saving Europe’s Most Fairytale Lake",
+   "cid": "UCMOqf8ab-42UUQIdVoKwjlQ",
+   "ch": "Practical Engineering",
+   "dur": "21:45",
+   "g": "engineering",
+   "s": "infrastructure",
+   "place": "Engineering & Making › Infrastructure",
+   "views": 1373661,
+   "pub": "2026-12-15",
+   "src": "N",
+   "desc": "The Olszewski Tube at Lake Bled is an almost entirely unknown bit of infrastructure. I think hypolimnetic withdrawal will remain an important tool in the toolbox for limnologists in the future."
+  },
+  {
+   "id": "vDwLVl_A_Sk",
+   "t": "The Brain of an AI",
+   "cid": "UCdp4_l1vPmpN-gDbUwhaRUQ",
+   "ch": "Branch Education",
+   "dur": "29:09",
+   "g": "engineering",
+   "s": "electronics",
+   "place": "Engineering & Making › Electronics",
+   "views": 615851,
+   "pub": "2026-12-11",
+   "src": "N",
+   "desc": "Have you ever wondered how AI Processors Work?  Well, the key is that they do an absolutely incredible amount of math.  In a single second, an AI cluster performs an exaflop that’s 10^18 math calculations. Printed out at 100 problems per page, the stack would cover all of Manhattan at twice the height of its tallest sk"
+  },
+  {
+   "id": "pxkCeRGgvqM",
+   "t": "The Missing Piece Between SRAM and HBM",
+   "cid": "UC1LpsuAUaKoMzzJSEt5WImw",
+   "ch": "Asianometry",
+   "dur": "18:43",
+   "g": "computing",
+   "s": "chips",
+   "place": "Computing › Chips & hardware",
+   "views": 182501,
+   "pub": "2026-12-17",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "Qltb4iDnizw",
+   "t": "A Pump With No Moving Parts",
+   "cid": "UCEIwxahdLz7bap-VDs9h35A",
+   "ch": "Steve Mould",
+   "dur": "12:17",
+   "g": "science",
+   "s": "physics",
+   "place": "Science › Physics",
+   "views": 1733077,
+   "pub": "2026-12-10",
+   "src": "N",
+   "desc": "A Knudsen Pump uses microscopic channels that kill thew fluid model of a gas in a way that seems to defy the second law of thermodynamics in a Maxwell's Demon sort of way. It happens to aerogel and also solve lilies."
+  },
+  {
+   "id": "3edb4xqo-k4",
+   "t": "Why Solar Won't Work on the Moon",
+   "cid": "UCR1IuLEqb6UEA_zQ81kwXfg",
+   "ch": "Real Engineering",
+   "dur": "31:36",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 915406,
+   "pub": "2026-12-19",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "3dDEkK_QHD0",
+   "t": "The Christmas Goose from A Christmas Carol",
+   "cid": "UCsaGKqPZnGp_7N80hcHySGQ",
+   "ch": "Tasting History with Max Miller",
+   "dur": "24:45",
+   "g": "history",
+   "s": "food-history",
+   "place": "History › Food history",
+   "views": 1185511,
+   "pub": "2026-12-15",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "0r6DrlY6Yqw",
+   "t": "Dot matrix printers could print in full color. Sort of.",
+   "cid": "UCy0tKL1T7wFoYcxCe0xjN6Q",
+   "ch": "Technology Connections",
+   "dur": "23:18",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 2079955,
+   "pub": "2026-11-30",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "QdPBNbWylK8",
+   "t": "The most complicated machine ever sold",
+   "cid": "UCBa659QWEk1AI4Tg--mrJ2A",
+   "ch": "Tom Scott",
+   "dur": "20:03",
+   "g": "engineering",
+   "s": "infrastructure",
+   "place": "Engineering & Making › Infrastructure",
+   "views": 820810,
+   "pub": "2026-12-21",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "NWLjgryF9oM",
+   "t": "10 Years of Map Men Mistakes",
+   "cid": "UCbbQalJ4OaC0oQ0AqRaOJ9g",
+   "ch": "Map Men",
+   "dur": "15:04",
+   "g": "docs",
+   "s": "world",
+   "place": "Documentaries › World affairs",
+   "views": 1528618,
+   "pub": "2026-12-18",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "A_5xGnBny0k",
+   "t": "Stealth is so much weirder than I thought...",
+   "cid": "UCHnyfMqiRRG1u-2MsSQLbXA",
+   "ch": "Veritasium",
+   "dur": "37:27",
+   "g": "science",
+   "s": "physics",
+   "place": "Science › Physics",
+   "views": 10324983,
+   "pub": "2026-12-07",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "j2OwxOGwadU",
+   "t": "This solution defies* expectations",
+   "cid": "UCYO_jab_esuFRV4b17AJtAw",
+   "ch": "3Blue1Brown",
+   "dur": "17:17",
+   "g": "science",
+   "s": "maths",
+   "place": "Science › Maths",
+   "views": 1103216,
+   "pub": "2026-12-16",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "PKdZJl1kkuY",
+   "t": "We Played Hide and Seek Across Italy",
+   "cid": "UCxkM67T_Iele-mRVUiBkRqg",
+   "ch": "Jet Lag: The Game",
+   "dur": "1:24:03",
+   "g": "outdoors",
+   "s": "travel",
+   "place": "Outdoors & travel › Travel",
+   "views": 1855201,
+   "pub": "2026-12-16",
+   "src": "N",
+   "desc": ""
+  },
+  {
+   "id": "i97S466yThI",
+   "t": "Discovery of Methanetetrol - Periodic Table of Videos",
+   "cid": "UCtESv1e7ntJaLJYKIO1FoYw",
+   "ch": "Periodic Videos",
+   "dur": "8:27",
+   "g": "science",
+   "s": "chemistry",
+   "place": "Science › Chemistry",
+   "views": 536368,
+   "pub": "2026-12-20",
+   "src": "G",
+   "desc": "Professor Poliakoff is excited to tell us about the observation of a new molecule - Methanetetrol."
+  },
+  {
+   "id": "71h5lav3Gss",
+   "t": "Spots & Stripes - Numberphile",
+   "cid": "UCoxcjq-8xIDTYp3uz647V5A",
+   "ch": "Numberphile",
+   "dur": "34:08",
+   "g": "science",
+   "s": "maths",
+   "place": "Science › Maths",
+   "views": 102468,
+   "pub": "2026-12-21",
+   "src": "G",
+   "desc": "Tom Crawford on animals with spots and stripes - and a mathematical theory that may describe it (diffusion-drive instability or \"Turing Instability\")."
+  },
+  {
+   "id": "JKVvMnfQrAo",
+   "t": "I asked a darts pro what they hate. Then I built it.",
+   "cid": "UCSju5G2aFaWMqn-_0YBtq5A",
+   "ch": "Stand-up Maths",
+   "dur": "31:13",
+   "g": "science",
+   "s": "maths",
+   "place": "Science › Maths",
+   "views": 974959,
+   "pub": "2026-12-18",
+   "src": "G",
+   "desc": ""
+  },
+  {
+   "id": "rZwuDOaWbCc",
+   "t": "I made a chip. I also made mistakes.",
+   "cid": "UC06HVrkOL33D5lLnCPjr6NQ",
+   "ch": "Breaking Taps",
+   "dur": "22:11",
+   "g": "engineering",
+   "s": "metal",
+   "place": "Engineering & Making › Metalworking & machining",
+   "views": 149219,
+   "pub": "2026-12-17",
+   "src": "G",
+   "desc": "When you tape out a chip, bugs are bound to happen. Unfortunately you can't patch silicon bugs. Let's talk about the problems I found in my custom BTTAPs chip!"
+  },
+  {
+   "id": "QyuKlGEKtY0",
+   "t": "The Incredible Surface Finish Made Possible By A Monocrystalline Diamond Cutter",
+   "cid": "UCworsKCR-Sx6R6-BnIjS2MA",
+   "ch": "Clickspring",
+   "dur": "30:02",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 721580,
+   "pub": "2026-12-02",
+   "src": "G",
+   "desc": "A quick detour into the world of Monocrystalline Diamond cutters, do please enjoy!"
+  },
+  {
+   "id": "wWyB3UKfO0c",
+   "t": "Easily understand two-photon microscopy with this unique \"mesoscope\"",
+   "cid": "UCivA7_KLKWo43tFcCkFvydw",
+   "ch": "Applied Science",
+   "dur": "26:44",
+   "g": "engineering",
+   "s": "workshop",
+   "place": "Engineering & Making › Workshop & restoration",
+   "views": 210628,
+   "pub": "2026-12-02",
+   "src": "G",
+   "desc": ""
+  },
+  {
+   "id": "2h06J7tRbDQ",
+   "t": "Medieval Encyclopaedia - Objectivity 312",
+   "cid": "UCtwKon9qMt5YLVgQt1tvJKg",
+   "ch": "Objectivity",
+   "dur": "9:21",
+   "g": "history",
+   "s": "tech-history",
+   "place": "History › History of technology",
+   "views": 22212,
+   "pub": "2026-12-16",
+   "src": "G",
+   "desc": "We take a look at the oldest English language book in the Royal Society's collection."
+  },
+  {
+   "id": "NrfGzkI8Qu0",
+   "t": "Chinese Bone-in Meat: a Primer",
+   "cid": "UC54SLBnD5k5U3Q6N__UjbAw",
+   "ch": "Chinese Cooking Demystified",
+   "dur": "12:48",
+   "g": "food",
+   "s": "recipes",
+   "place": "Food & cooking › Recipes",
+   "views": 63284,
+   "pub": "2026-12-22",
+   "src": "G",
+   "desc": "Chinese food - especially poultry, like duck or chicken - has... bones. How are you actually supposed to eat it?"
+  },
+  {
+   "id": "1wtqXOAHfks",
+   "t": "Gingerbread house (no special ingredients, tools, or talent)",
+   "cid": "UC9_p50tH3WmMslWRWKnM7dQ",
+   "ch": "Adam Ragusea",
+   "dur": "11:37",
+   "g": "food",
+   "s": "recipes",
+   "place": "Food & cooking › Recipes",
+   "views": 114001,
+   "pub": "2026-12-17",
+   "src": "G",
+   "desc": ""
+  },
+  {
+   "id": "LWdG_shXm5I",
+   "t": "Cooking Lunch on Chesil Beach (With Foraged and Home Grown Ingredients)",
+   "cid": "UCSl5Uxu2LyaoAoMMGp6oTJA",
+   "ch": "Atomic Shrimp",
+   "dur": "50:05",
+   "g": "food",
+   "s": "baking",
+   "place": "Food & cooking › Baking",
+   "views": 59039,
+   "pub": "2026-12-19",
+   "src": "G",
+   "desc": "I've been indoors too long.  I must get out and take the sea air.  It's the middle of December and my plan is to cook a hot meal on the beach, using a load of lovely foraged vegetables, plus some homegrown flavours too."
+  },
+  {
+   "id": "aAzrqFCEwBQ",
+   "t": "The Hidden Reason Oaks Are Struggling in Eastern Forests",
+   "cid": "UCcbf8wnyVJl631LAmAbo7nw",
+   "ch": "Learn Your Land",
+   "dur": "14:23",
+   "g": "docs",
+   "s": "nature",
+   "place": "Documentaries › Nature & farming",
+   "views": 291608,
+   "pub": "2026-11-19",
+   "src": "G",
+   "desc": ""
+  },
+  {
+   "id": "gvCZPp5-jek",
+   "t": "Ego, Arrogance, and Ruin: Battle of Muret (1213)",
+   "cid": "UC8MX9ECowgDMTOnFTE8EUJw",
+   "ch": "HistoryMarche",
+   "dur": "43:26",
+   "g": "history",
+   "s": "military",
+   "place": "History › Military history",
+   "views": 260212,
+   "pub": "2026-11-30",
+   "src": "G",
+   "desc": ""
+  },
+  {
+   "id": "GmwaJnj6pfY",
+   "t": "Making liquid nitrogen from scratch (an absurd amount)",
+   "cid": "UCFhXFikryT4aFcLkLw2LBLA",
+   "ch": "NileRed",
+   "dur": "55:33",
+   "g": "science",
+   "s": "chemistry",
+   "place": "Science › Chemistry",
+   "views": 11927653,
+   "pub": "2025-10-23",
+   "src": "R",
+   "seed": "Making aerogel",
+   "desc": "For as long as I can remember, I've always been fascinated by liquid nitrogen and I've always wanted to be able to make it myself, but I never did because it just seemed too difficult. Recently though, for some unknown reason, I felt that I was ready to try doing it, despite having basically no experience with stuff li"
+  },
+  {
+   "id": "zcWkApGjyGM",
+   "t": "Making Solar Panels with a Microwave",
+   "cid": "UCTD7VWPkRliCUEIdYb7GQGA",
+   "ch": "Dr.Semiconductor",
+   "dur": "13:42",
+   "g": "engineering",
+   "s": "energy",
+   "place": "Engineering & Making › Energy & grid",
+   "views": 428165,
+   "pub": "2026-10-18",
+   "src": "R",
+   "seed": "Making aerogel",
+   "desc": "Here we show some of what is possible out of a garage vs a semiconductor fab (or even a semiconductor shed :P )"
+  },
+  {
+   "id": "3zmkq2uSFi4",
+   "t": "Nobel Prize in Chemistry 2026 - Periodic Table of Videos",
+   "cid": "UCtESv1e7ntJaLJYKIO1FoYw",
+   "ch": "Periodic Videos",
+   "dur": "9:55",
+   "g": "science",
+   "s": "chemistry",
+   "place": "Science › Chemistry",
+   "views": 92340,
+   "pub": "2026-11-15",
+   "src": "R",
+   "seed": "Making aerogel",
+   "desc": "The 2026 Nobel Prize in Chemistry is awarded to Henri Kagan and Kenso Soai for the discovery of non-linear effects and autocatalysis in asymmetric organic synthesis -"
+  },
+  {
+   "id": "rj-G_gmFWtE",
+   "t": "Why Are There So Many Different Transmission Towers?",
+   "cid": "UCMOqf8ab-42UUQIdVoKwjlQ",
+   "ch": "Practical Engineering",
+   "dur": "22:37",
+   "g": "engineering",
+   "s": "energy",
+   "place": "Engineering & Making › Energy & grid",
+   "views": 2089814,
+   "pub": "2026-11-17",
+   "src": "R",
+   "seed": "How the Channel Tunnel Works",
+   "desc": "So much of our modern life is hidden behind shiny enclosures or abstracted away from us without a single hint on the outside about what’s happening on the inside. Electrical transmission lines are the opposite."
+  },
+  {
+   "id": "y1KipwEoRBA",
+   "t": "The Rise and Fall of the Concorde",
+   "cid": "UCR1IuLEqb6UEA_zQ81kwXfg",
+   "ch": "Real Engineering",
+   "dur": "40:09",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 758954,
+   "pub": "2026-10-30",
+   "src": "R",
+   "seed": "How the Channel Tunnel Works",
+   "desc": ""
+  },
+  {
+   "id": "of60wacXiTQ",
+   "t": "Old trams waste power on purpose. Here's why (*this is mostly an excuse for a tram driving contest)",
+   "cid": "UCBa659QWEk1AI4Tg--mrJ2A",
+   "ch": "Tom Scott",
+   "dur": "27:11",
+   "g": "engineering",
+   "s": "trains",
+   "place": "Engineering & Making › Trains & transit",
+   "views": 1243675,
+   "pub": "2026-11-23",
+   "src": "R",
+   "seed": "How the Channel Tunnel Works",
+   "desc": ""
+  },
+  {
+   "id": "qbsb9DpdZ6s",
+   "t": "This algorithm changed how I think about compression | Compression is Intelligence, part 3",
+   "cid": "UCYO_jab_esuFRV4b17AJtAw",
+   "ch": "3Blue1Brown",
+   "dur": "37:25",
+   "g": "science",
+   "s": "maths",
+   "place": "Science › Maths",
+   "views": 2111308,
+   "pub": "2026-11-17",
+   "src": "R",
+   "seed": "This open problem taught me what topology is",
+   "desc": ""
+  },
+  {
+   "id": "VYcKYvGsiYc",
+   "t": "Johannes Kepler's accidental marriage equation",
+   "cid": "UC0QdW-H7_l0zh_CoNhlwoBw",
+   "ch": "ParallaxNick",
+   "dur": "15:43",
+   "g": "science",
+   "s": "maths",
+   "place": "Science › Maths",
+   "views": 3400,
+   "pub": "2025-12-08",
+   "src": "R",
+   "seed": "This open problem taught me what topology is",
+   "desc": ""
+  },
+  {
+   "id": "cW7P3LVV-YA",
+   "t": "The Forgotten Eclipse Pictures - Objectivity 310",
+   "cid": "UCtwKon9qMt5YLVgQt1tvJKg",
+   "ch": "Objectivity",
+   "dur": "8:13",
+   "g": "history",
+   "s": "tech-history",
+   "place": "History › History of technology",
+   "views": 36558,
+   "pub": "2026-10-21",
+   "src": "R",
+   "seed": "Why you can’t touch Stonehenge any more",
+   "desc": ""
+  },
+  {
+   "id": "nHe54mWdVuU",
+   "t": "The Final Days of the Franklin Expedition",
+   "cid": "UC-SrCCzkGq0wmSAuRs7EBFg",
+   "ch": "Miniminuteman",
+   "dur": "59:02",
+   "g": "history",
+   "s": "ancient",
+   "place": "History › Ancient world",
+   "views": 1907009,
+   "pub": "2026-10-25",
+   "src": "R",
+   "seed": "Why you can’t touch Stonehenge any more",
+   "desc": "In this years annual Halloween video we take an adventure deep into the frozen shores of the arctic to explore the fate of the legendary Franklin Expedition. In the mid 1840s, when the world was dominated by empirical powers, brave explorers set out with the hope of finding a Northwest Passage through the seas of the C"
+  },
+  {
+   "id": "wAMK53GV42M",
+   "t": "The Lovely French Château With 95 Fighter Jets In Its Back Garden",
+   "cid": "UC2LVhJH_9cT2XKp0VAfsKOQ",
+   "ch": "The Tim Traveller",
+   "dur": "9:26",
+   "g": "outdoors",
+   "s": "travel",
+   "place": "Outdoors & travel › Travel",
+   "views": 678446,
+   "pub": "2026-11-16",
+   "src": "R",
+   "seed": "We Raced The Entire Length Of Japan",
+   "desc": "Today we are in the French countryside visiting a perfectly normal 17th-century château."
+  },
+  {
+   "id": "TfhL5kBiQVI",
+   "t": "How does Computer Cache, Memory, and Storage Work?",
+   "cid": "UCdp4_l1vPmpN-gDbUwhaRUQ",
+   "ch": "Branch Education",
+   "dur": "27:27",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 554073,
+   "pub": "2026-05-28",
+   "src": "C",
+   "desc": "Your computer has over a dozen different memory and storage locations—from CPU registers to DRAM, SSDs and hard drives—and it needs every single one.  In this video, you’ll see exactly why. We're breaking down the entire explanation of the memory hierarchy into three parts. First, a visual analogy using books and libra"
+  },
+  {
+   "id": "6zq5XtyV3yg",
+   "t": "Where do hills come from?",
+   "cid": "UCbbQalJ4OaC0oQ0AqRaOJ9g",
+   "ch": "Map Men",
+   "dur": "12:16",
+   "g": "docs",
+   "s": "world",
+   "place": "Documentaries › World affairs",
+   "views": 1439634,
+   "pub": "2026-06-29",
+   "src": "C",
+   "desc": ""
+  },
+  {
+   "id": "Ip2RRTeTGOQ",
+   "t": "Priceless Books (feat. John Green) - Objectivity 285",
+   "cid": "UCtwKon9qMt5YLVgQt1tvJKg",
+   "ch": "Objectivity",
+   "dur": "15:48",
+   "g": "history",
+   "s": "tech-history",
+   "place": "History › History of technology",
+   "views": 107000,
+   "pub": "2024-12-08",
+   "src": "C",
+   "desc": "Author John Green joins us at the Royal Society to look at some of the most important books in their collection."
+  },
+  {
+   "id": "1BlfFfvj9C4",
+   "t": "Constructing A Byzantine Sundial-Calendar - Part 5 (Making The Supporting Bridges)",
+   "cid": "UCworsKCR-Sx6R6-BnIjS2MA",
+   "ch": "Clickspring",
+   "dur": "14:22",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 102000,
+   "pub": "2024-12-08",
+   "src": "C",
+   "desc": "Designed and constructed in 2016-2019 as a companion project to the Antikythera mechanism, this video series is an alternative look at the second oldest geared mechanism from antiquity: The Byzantine (London) Sundial-Calendar."
+  },
+  {
+   "id": "LOdoO-Fp6oY",
+   "t": "Sound so loud you can SEE it",
+   "cid": "UCCWeRTgd79JL0ilH0ZywSJA",
+   "ch": "AlphaPhoenix",
+   "dur": "37:51",
+   "g": "science",
+   "s": "physics",
+   "place": "Science › Physics",
+   "views": 1022295,
+   "pub": "2026-07-15",
+   "src": "C",
+   "desc": "Today we're talking about shockwaves! Shockwaves and sound waves, and machines that create an arc that dumps enough energy into a bit of gas it can create shockwaves that travel tens of kilometers per second, make the air molecules split apart, react with each other, and glow! It's pretty amazing! All of the physics in"
+  },
+  {
+   "id": "SDpX7Us28dE",
+   "t": "Making Watch Gears | Pocket Watch Ep. 8",
+   "cid": "UC6DhSUKasPbBLCSdPcGBxww",
+   "ch": "Chronova Engineering",
+   "dur": "11:37",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 177053,
+   "pub": "2026-11-08",
+   "src": "C",
+   "desc": "In this video Mike talks about making watch wheels and pinions."
+  },
+  {
+   "id": "T7rX6KXAZK0",
+   "t": "Recreating a River Habitat for Shy Nano Knifefish",
+   "cid": "UCGzXtNdhjPxvCNWFme1bG0g",
+   "ch": "SerpaDesign",
+   "dur": "10:45",
+   "g": "plants",
+   "s": "houseplants",
+   "place": "Plants & gardening › Houseplants & terrariums",
+   "views": 573859,
+   "pub": "2026-10-17",
+   "src": "E",
+   "desc": "My nano knifefish hid for over a year, so I recreated a river habitat to see them more."
+  },
+  {
+   "id": "iP6n2zTHtUQ",
+   "t": "Some countries have the wrong name.",
+   "cid": "UC4a9LfdavRlVMaSSWFdIciA",
+   "ch": "RobWords",
+   "dur": "21:23",
+   "g": "ideas",
+   "s": "craft",
+   "place": "Ideas › Writing & speaking",
+   "views": 1179066,
+   "pub": "2026-10-24",
+   "src": "E",
+   "desc": "Countries got their English names in all kinds of ways: from who lives there, who \"found\" them, their geography, or their aspirations. But just occasionally a country got its name... by mistake."
+  },
+  {
+   "id": "etYZZHNv40g",
+   "t": "I installed a Tiny Woodstove into my 4x4 Backroad Camper",
+   "cid": "UCofJu853kJKpkg4y5a-9YXg",
+   "ch": "Foresty Forest",
+   "dur": "17:22",
+   "g": "outdoors",
+   "s": "vanlife",
+   "place": "Outdoors & travel › Camping & van life",
+   "views": 573271,
+   "pub": "2026-11-26",
+   "src": "E",
+   "desc": "The moment everyone has been asking about, adding a mini woodstove into my 2006 Tiger camper."
+  },
+  {
+   "id": "R-VDsnhMPCg",
+   "t": "is TouchDesigner as hard as it looks? i found out...",
+   "cid": "UCa_aLyHBN8zuisUpHDjmBbw",
+   "ch": "elliotisacoolguy",
+   "dur": "22:09",
+   "g": "essays",
+   "s": "design-essays",
+   "place": "Video Essays › Design & everyday things",
+   "views": 405612,
+   "pub": "2026-10-30",
+   "src": "E",
+   "desc": "please enjoy this sick man learning TouchDesigner... this is his story... just for you..."
+  },
+  {
+   "id": "B2482h_TNwg",
+   "t": "The $200M Machine that Prints Microchips: The EUV Photolithography System",
+   "cid": "UCdp4_l1vPmpN-gDbUwhaRUQ",
+   "ch": "Branch Education",
+   "dur": "38:31",
+   "g": "engineering",
+   "s": "machines",
+   "place": "Engineering & Making › How machines work",
+   "views": 2400000,
+   "pub": "2025-12-08",
+   "src": "J",
+   "seed": "The Closest Thing We Have to Alien Technology",
+   "desc": "Inside microchips are nanometer-sized transistors and wires, but how are these nanoscopic structures built? Well, in this video, we’ll explore the EUV Photolithography System built by ASML. This 150-million-dollar machine is essentially a microchip photocopier; it takes the design of a microchip and copies it across hu"
+  },
+  {
+   "id": "cDxVYQrxeiQ",
+   "t": "How TSMC Uses Old Fabs to Make New Chips",
+   "cid": "UC1LpsuAUaKoMzzJSEt5WImw",
+   "ch": "Asianometry",
+   "dur": "15:20",
+   "g": "computing",
+   "s": "chips",
+   "place": "Computing › Chips & hardware",
+   "views": 195000,
+   "pub": "2026-09-08",
+   "src": "J",
+   "seed": "The Closest Thing We Have to Alien Technology",
+   "desc": ""
+  },
+  {
+   "id": "Ozj_xU0rSyY",
+   "t": "The Magic of RISC-V Vector Processing",
+   "cid": "UCJXa3_WNNmIpewOtCHf3B0g",
+   "ch": "LaurieWired",
+   "dur": "16:56",
+   "g": "computing",
+   "s": "chips",
+   "place": "Computing › Chips & hardware",
+   "views": 482000,
+   "pub": "2024-12-08",
+   "src": "J",
+   "seed": "The Closest Thing We Have to Alien Technology",
+   "desc": "The 1.0 RISC-V Vector Specification is now Ratified, and the first pieces of silicon using the new spec are starting to hit the shelves.  I go over the utility of Vector Instructions, why you would want them, why you should care, and how to use them in raw assembly code!  We also touch on some complex computer engineer"
+  }
+ ],
+ "shorts": [
+  {
+   "id": "QazQbr7aFWo",
+   "t": "Why does everything important run on Linux?",
+   "cid": "UCHnyfMqiRRG1u-2MsSQLbXA",
+   "ch": "Veritasium",
+   "views": 576222
+  },
+  {
+   "id": "_ak28Nr7JAU",
+   "t": "Could You Have Two Hearts?",
+   "cid": "UCsXVk37bltHxD1rDPwtNM8Q",
+   "ch": "Kurzgesagt – In a Nutshell",
+   "views": 1409340
+  },
+  {
+   "id": "4zelp6bbky4",
+   "t": "What is Wassail?",
+   "cid": "UCsaGKqPZnGp_7N80hcHySGQ",
+   "ch": "Tasting History with Max Miller",
+   "views": 210499
+  },
+  {
+   "id": "zRYDe4JAmeA",
+   "t": "Which Disc Will Spin for Longer?",
+   "cid": "UCEIwxahdLz7bap-VDs9h35A",
+   "ch": "Steve Mould",
+   "views": 69655
+  },
+  {
+   "id": "FRxrnyYaNuc",
+   "t": "16 ants on a circle",
+   "cid": "UCYO_jab_esuFRV4b17AJtAw",
+   "ch": "3Blue1Brown",
+   "views": 381803
+  },
+  {
+   "id": "aKznO1RwMVE",
+   "t": "Cold War Ghosts in Earth Orbit",
+   "cid": "UCR1IuLEqb6UEA_zQ81kwXfg",
+   "ch": "Real Engineering",
+   "views": 81830
+  },
+  {
+   "id": "VUPxowV0fsk",
+   "t": "The Flattest Surface in the World",
+   "cid": "UCdp4_l1vPmpN-gDbUwhaRUQ",
+   "ch": "Branch Education",
+   "views": 791299
+  },
+  {
+   "id": "K56LuXCQ0ik",
+   "t": "Making color changing mercury",
+   "cid": "UCFhXFikryT4aFcLkLw2LBLA",
+   "ch": "NileRed",
+   "views": 11157396
+  },
+  {
+   "id": "2i-S2N7cENw",
+   "t": "What produces most of the oxygen on Earth?",
+   "cid": "UCHnyfMqiRRG1u-2MsSQLbXA",
+   "ch": "Veritasium",
+   "views": 548618
+  },
+  {
+   "id": "hCkyIuXEGGk",
+   "t": "What Happens If We Spin the Earth Twice as Fast?",
+   "cid": "UCsXVk37bltHxD1rDPwtNM8Q",
+   "ch": "Kurzgesagt – In a Nutshell",
+   "views": 401906
+  },
+  {
+   "id": "CTdZHcYrAMA",
+   "t": "Fruitcake from the Civil War",
+   "cid": "UCsaGKqPZnGp_7N80hcHySGQ",
+   "ch": "Tasting History with Max Miller",
+   "views": 215426
+  },
+  {
+   "id": "45SdxNllwBE",
+   "t": "The Assassin's Water Bottle is Really Cool",
+   "cid": "UCEIwxahdLz7bap-VDs9h35A",
+   "ch": "Steve Mould",
+   "views": 43968
+  },
+  {
+   "id": "jDa0PE8k-5o",
+   "t": "The three fruits puzzle",
+   "cid": "UCYO_jab_esuFRV4b17AJtAw",
+   "ch": "3Blue1Brown",
+   "views": 296226
+  },
+  {
+   "id": "vGTg6pOGZkY",
+   "t": "Microchips are tricky",
+   "cid": "UC06HVrkOL33D5lLnCPjr6NQ",
+   "ch": "Breaking Taps",
+   "views": 62882
+  },
+  {
+   "id": "oslcU6TyxxU",
+   "t": "Blind Ranking Numbers (John Urschel)",
+   "cid": "UCoxcjq-8xIDTYp3uz647V5A",
+   "ch": "Numberphile",
+   "views": 191407
+  },
+  {
+   "id": "S2Plm9KZCN4",
+   "t": "When a dragonfly makes a mistake",
+   "cid": "UCCWeRTgd79JL0ilH0ZywSJA",
+   "ch": "AlphaPhoenix",
+   "views": 56895
+  }
+ ],
+ "chans": {
+  "UCMOqf8ab-42UUQIdVoKwjlQ": {
+   "n": "Practical Engineering",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_m1Y4p9FzWjJBIhIwbVt6Z1qGKa8eWUTzE3kizORZMFKf4=s160-c-k-c0x00ffffff-no-rj",
+   "su": 4860000,
+   "fol": true,
+   "rules": [
+    "1 like per 43 views, 0.8x the Engineering & Making median",
+    "97% of its last 30 uploads are 8+ min (median 18 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCdp4_l1vPmpN-gDbUwhaRUQ": {
+   "n": "Branch Education",
+   "av": "https://yt3.googleusercontent.com/3NA84SrZjBn4mqokZwGCNLeqAldLRdGZihlfXcTg_thd20VxdXvE69aswDmEOydcEitGC2DEQlY=s160-c-k-c0x00ffffff-no-rj",
+   "su": 2790000,
+   "fol": true,
+   "rules": [
+    "1 like per 25 views, 1.4x the Engineering & Making median",
+    "80% of its last 30 uploads are 8+ min (median 19 min)",
+    "0.9% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC1LpsuAUaKoMzzJSEt5WImw": {
+   "n": "Asianometry",
+   "av": "https://yt3.googleusercontent.com/t_WHWwjVFb-837gRQ-ExcsjK1q5Z4dZ-mb4I6ItI4aBo3woGH7MkO7RAKf5kiAZUa3148lgNWw=s160-c-k-c0x00ffffff-no-rj",
+   "su": 978000,
+   "fol": true,
+   "rules": [
+    "1 like per 73 views, 0.6x the Computing median",
+    "100% of its last 30 uploads are 8+ min (median 22 min)",
+    "1.8 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCEIwxahdLz7bap-VDs9h35A": {
+   "n": "Steve Mould",
+   "av": "https://yt3.googleusercontent.com/iX-akiHlJYuPDq4YVBO83cfjWW0aQefdewmI326XVhZkzxnS3MrqNVi49J33jLBw5LR_ZVyKFA=s160-c-k-c0x00ffffff-no-rj",
+   "su": 3630000,
+   "fol": true,
+   "rules": [
+    "1 like per 66 views, 0.6x the Science median",
+    "100% of its last 30 uploads are 8+ min (median 14 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCR1IuLEqb6UEA_zQ81kwXfg": {
+   "n": "Real Engineering",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_mzOoa3L9W_0hApabWg66Ryujuw7FGmLt23dOpIoO5mVNaC=s160-c-k-c0x00ffffff-no-rj",
+   "su": 5130000,
+   "fol": true,
+   "rules": [
+    "1 like per 31 views, 1.1x the Engineering & Making median",
+    "100% of its last 30 uploads are 8+ min (median 23 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCsaGKqPZnGp_7N80hcHySGQ": {
+   "n": "Tasting History with Max Miller",
+   "av": "https://yt3.googleusercontent.com/UtovQ9ZNIIMpkeSDjPzxZSlQnVjwxOjBV2tX3kKYupcH8EEeaIQ7dbMwCKXJKFfJYn4CnqPilg=s160-c-k-c0x00ffffff-no-rj",
+   "su": 4550000,
+   "fol": true,
+   "rules": [
+    "1 like per 32 views, 1.0x the History median",
+    "100% of its last 30 uploads are 8+ min (median 25 min)",
+    "1.0 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCy0tKL1T7wFoYcxCe0xjN6Q": {
+   "n": "Technology Connections",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_lG8iUz4mpHBrzJSDYEKT0qe2XmhZUUUzhzcJbz9cE3rQ=s160-c-k-c0x00ffffff-no-rj",
+   "su": 3250000,
+   "fol": true,
+   "rules": [
+    "1 like per 31 views, 1.1x the Engineering & Making median",
+    "100% of its last 30 uploads are 8+ min (median 34 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCBa659QWEk1AI4Tg--mrJ2A": {
+   "n": "Tom Scott",
+   "av": "https://yt3.googleusercontent.com/WxHs0Jf1Jp_4ZU84wxnRL0owNHkzaLUEiD-GIfgCrVjZ0JhgriPTdPfGrkf-U7zwIs5zQl9ccg=s160-c-k-c0x00ffffff-no-rj",
+   "su": 6750000,
+   "fol": false,
+   "rules": [
+    "1 like per 54 views, 0.6x the Engineering & Making median",
+    "100% of its last 30 uploads are 8+ min (median 23 min)",
+    "1.0 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCbbQalJ4OaC0oQ0AqRaOJ9g": {
+   "n": "Map Men",
+   "av": "https://yt3.googleusercontent.com/gdhWgiMWgoBvqWJL9G4VzSIDzstzJOc1NTcqZ9NsQjFmcJ6tqhYGe8LWQGj5Joc9CfySDInvlQ=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1840000,
+   "fol": false,
+   "rules": [
+    "1 like per 21 views, 1.6x the History median",
+    "100% of its last 30 uploads are 8+ min (median 12 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCHnyfMqiRRG1u-2MsSQLbXA": {
+   "n": "Veritasium",
+   "av": "https://yt3.googleusercontent.com/7vCbvtCqtjQ3YLgsJt7Y952MQV1sBvhllSCSxHP8_sVZdcPCBrITfhkN2RdyCuwPnsByq-1GoA=s160-c-k-c0x00ffffff-no-rj",
+   "su": 21500000,
+   "fol": false,
+   "rules": [
+    "1 like per 102 views, 0.4x the Science median",
+    "97% of its last 30 uploads are 8+ min (median 34 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCYO_jab_esuFRV4b17AJtAw": {
+   "n": "3Blue1Brown",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_nFzZFPLxPZRHcE3SSwzdrbuWqfoWYwLAu0_2iO6blQYAU=s160-c-k-c0x00ffffff-no-rj",
+   "su": 8840000,
+   "fol": false,
+   "rules": [
+    "1 like per 64 views, 0.6x the Science median",
+    "97% of its last 30 uploads are 8+ min (median 31 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCxkM67T_Iele-mRVUiBkRqg": {
+   "n": "Jet Lag: The Game",
+   "av": "https://yt3.googleusercontent.com/jQ2gjsdOGOgnQisz845qi_yHbHFVv2Bmi45WbwW1HUT4yEPkNkiAEC8mXVhS0y30-YTNJSJ5cg=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1100000,
+   "fol": false,
+   "rules": [
+    "1 like per 37 views, 0.9x the Engineering & Making median",
+    "93% of its last 15 uploads are 8+ min (median 56 min)",
+    "1.0% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCtESv1e7ntJaLJYKIO1FoYw": {
+   "n": "Periodic Videos",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_mVnp1Lc31B0TPILH30sz-eIQqX9ZML3ORtONYjcoNiQP4=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1640000,
+   "fol": false,
+   "rules": [
+    "1 like per 20 views, 2.0x the Science median",
+    "77% of its last 30 uploads are 8+ min (median 12 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCoxcjq-8xIDTYp3uz647V5A": {
+   "n": "Numberphile",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_nmbQSAGKk1OZCBBf_sPJqLoFfYOVDWRDzALocBjGQtHeI=s160-c-k-c0x00ffffff-no-rj",
+   "su": 4810000,
+   "fol": false,
+   "rules": [
+    "1 like per 76 views, 0.5x the Science median",
+    "90% of its last 30 uploads are 8+ min (median 17 min)",
+    "2.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCSju5G2aFaWMqn-_0YBtq5A": {
+   "n": "Stand-up Maths",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_kH1XY27N-S65HtyJ97eLeiYGSqanZuuVP2NgTzBt081h4=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1360000,
+   "fol": false,
+   "rules": [
+    "1 like per 55 views, 0.7x the Science median",
+    "100% of its last 30 uploads are 8+ min (median 20 min)",
+    "0.8 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UC06HVrkOL33D5lLnCPjr6NQ": {
+   "n": "Breaking Taps",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_mBXzgHSibG4qKDtDGVn1tU4qs6_cBWVv49EkDBA3uKwEQ=s160-c-k-c0x00ffffff-no-rj",
+   "su": 582000,
+   "fol": false,
+   "rules": [
+    "1 like per 35 views, 1.0x the Engineering & Making median",
+    "93% of its last 30 uploads are 8+ min (median 16 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCworsKCR-Sx6R6-BnIjS2MA": {
+   "n": "Clickspring",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_lhO23uQyuPBPuhC-ldlqj80aI8slQLv2Ps8ZboVrrYDm8=s160-c-k-c0x00ffffff-no-rj",
+   "su": 696000,
+   "fol": false,
+   "rules": [
+    "1 like per 20 views, 1.7x the Engineering & Making median",
+    "97% of its last 30 uploads are 8+ min (median 19 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCivA7_KLKWo43tFcCkFvydw": {
+   "n": "Applied Science",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_n0HEYF8o6yxXaIs-UhPQIEEuHIP72m7TQYA5uSY3z0cQ=s160-c-k-c0x00ffffff-no-rj",
+   "su": 893000,
+   "fol": false,
+   "rules": [
+    "1 like per 21 views, 1.7x the Engineering & Making median",
+    "97% of its last 30 uploads are 8+ min (median 22 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCtwKon9qMt5YLVgQt1tvJKg": {
+   "n": "Objectivity",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_kRpIxO5h8nx5sBf-vp2PAvSazs9BrJSe8kfx0kEiFHKQ=s160-c-k-c0x00ffffff-no-rj",
+   "su": 216000,
+   "fol": false,
+   "rules": [
+    "1 like per 13 views, 2.6x the Engineering & Making median",
+    "77% of its last 30 uploads are 8+ min (median 10 min)",
+    "1.0% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC54SLBnD5k5U3Q6N__UjbAw": {
+   "n": "Chinese Cooking Demystified",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_mSW3Mwz-mFpCYN2JefONlgA42q5VXovDtpFaNSlyqrbmI=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1020000,
+   "fol": false,
+   "rules": [
+    "1 like per 25 views, 2.0x the Food & cooking median",
+    "80% of its last 30 uploads are 8+ min (median 11 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UC9_p50tH3WmMslWRWKnM7dQ": {
+   "n": "Adam Ragusea",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_k1Qk7novhk1zSZqL-Ws8Xp3cFPPtvzdhroHp1DMMOO1Go=s160-c-k-c0x00ffffff-no-rj",
+   "su": 2610000,
+   "fol": false,
+   "rules": [
+    "1 like per 59 views, 0.9x the Food & cooking median",
+    "93% of its last 30 uploads are 8+ min (median 16 min)",
+    "1.0 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCSl5Uxu2LyaoAoMMGp6oTJA": {
+   "n": "Atomic Shrimp",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_k6r-552CWkIlfi6TQt_9I6ajOAMdYovNgXT9IKuNlj95g=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1110000,
+   "fol": false,
+   "rules": [
+    "1 like per 39 views, 1.3x the Food & cooking median",
+    "93% of its last 15 uploads are 8+ min (median 22 min)",
+    "1.2% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCcbf8wnyVJl631LAmAbo7nw": {
+   "n": "Learn Your Land",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_l7skSkcnQ5OlSNI3tXo8njVSaN1bfUU9zBmAYNcfzbiQ=s160-c-k-c0x00ffffff-no-rj",
+   "su": 602000,
+   "fol": false,
+   "rules": [
+    "1 like per 26 views, 1.3x the Outdoors & travel median",
+    "80% of its last 30 uploads are 8+ min (median 12 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UC8MX9ECowgDMTOnFTE8EUJw": {
+   "n": "HistoryMarche",
+   "av": "https://yt3.googleusercontent.com/QPyllbkFBL6E7prSUdZemCRYE5m9jlyR8VoNAhKP7839OJBqxwbV_lJ4c-FKwgXCvkvSvE7bfA=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1340000,
+   "fol": false,
+   "rules": [
+    "1 like per 36 views, 0.9x the History median",
+    "100% of its last 30 uploads are 8+ min (median 29 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCFhXFikryT4aFcLkLw2LBLA": {
+   "n": "NileRed",
+   "av": "https://yt3.googleusercontent.com/Dv2Ma7-KpJt-SXQXv7fIEA7qkRNGEDvGPH0e33nEkgy35fI0fz48EAd-U7x3C2rPl4K-TX11=s160-c-k-c0x00ffffff-no-rj",
+   "su": 11100000,
+   "fol": false,
+   "rules": [
+    "1 like per 38 views, 1.0x the Science median",
+    "100% of its last 30 uploads are 8+ min (median 39 min)",
+    "0.9% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCTD7VWPkRliCUEIdYb7GQGA": {
+   "n": "Dr.Semiconductor",
+   "av": "https://yt3.googleusercontent.com/_V2mKewgH9xnFHbtCLNomqVeCV-j1UEcTphURv0MOUHYPrMB_K3kaovdb8FbCOzcJh-sa_i-0g=s160-c-k-c0x00ffffff-no-rj",
+   "su": 143000,
+   "fol": false,
+   "rules": [
+    "1 like per 43 views, 1.1x the Computing median",
+    "75% of its last 4 uploads are 8+ min (median 16 min)",
+    "0.9% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC0QdW-H7_l0zh_CoNhlwoBw": {
+   "n": "ParallaxNick",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_nyiUq4XP-dSfuONa35xTX1cNljS4oaSi_bhCm_F_b88A=s160-c-k-c0x00ffffff-no-rj",
+   "su": 41100,
+   "fol": false,
+   "rules": [
+    "1 like per 13 views, 2.9x the Science median",
+    "70% of its last 30 uploads are 8+ min (median 13 min)",
+    "1.9% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC-SrCCzkGq0wmSAuRs7EBFg": {
+   "n": "Miniminuteman",
+   "av": "https://yt3.googleusercontent.com/rNeseKsKPMwKGfXWylkbzCB9MEmwlWOdxxhZMmG5Ru0TCD6hg_A_RaWoN9NwPWz4HkSXXkfJyg=s160-c-k-c0x00ffffff-no-rj",
+   "su": 3520000,
+   "fol": false,
+   "rules": [
+    "1 like per 21 views, 1.6x the History median",
+    "100% of its last 7 uploads are 8+ min (median 59 min)",
+    "0.6% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC2LVhJH_9cT2XKp0VAfsKOQ": {
+   "n": "The Tim Traveller",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_nyzQTIYlT_DNVhgfRDabUcMM2jB_0oxjgPS8LuzzNZ6fE=s160-c-k-c0x00ffffff-no-rj",
+   "su": 394000,
+   "fol": false,
+   "rules": [
+    "1 like per 23 views, 1.5x the Outdoors & travel median",
+    "53% of its last 30 uploads are 8+ min (median 8 min)",
+    "0.2 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCCWeRTgd79JL0ilH0ZywSJA": {
+   "n": "AlphaPhoenix",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_lAubzuua0Ymk5ZM4jL7_z4yhbKVfzHkKiISlbOH7KoA_Q=s160-c-k-c0x00ffffff-no-rj",
+   "su": 725000,
+   "fol": false,
+   "rules": [
+    "1 like per 26 views, 1.4x the Science median",
+    "90% of its last 30 uploads are 8+ min (median 24 min)",
+    "1.2% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC6DhSUKasPbBLCSdPcGBxww": {
+   "n": "Chronova Engineering",
+   "av": "https://yt3.googleusercontent.com/GzTsfon6Q8WykcPD3WAhpTpFyWz5sZfqR-BtwgB91RzuhuxJjV_taqh_rM4q0jGOEFKAM0PJi5Y=s160-c-k-c0x00ffffff-no-rj",
+   "su": 285000,
+   "fol": false,
+   "rules": [
+    "1 like per 32 views, 1.1x the Engineering & Making median",
+    "97% of its last 30 uploads are 8+ min (median 15 min)",
+    "1.5% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCGzXtNdhjPxvCNWFme1bG0g": {
+   "n": "SerpaDesign",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_n2a3t1wgCk7qP3iCju37cOw1g8AgN1UF4e8CKL4ma75n4=s160-c-k-c0x00ffffff-no-rj",
+   "su": 2040000,
+   "fol": false,
+   "rules": [
+    "1 like per 23 views, 1.2x the Plants & gardening median",
+    "100% of its last 30 uploads are 8+ min (median 14 min)",
+    "0.7% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UC4a9LfdavRlVMaSSWFdIciA": {
+   "n": "RobWords",
+   "av": "https://yt3.googleusercontent.com/s8GHzM7V178VI-DsWe6GgqfUxxpr2eeAsbE5ZmvJkJ9or11eGDcMRRp425NSuGj_ICEk-SwtAg=s160-c-k-c0x00ffffff-no-rj",
+   "su": 1030000,
+   "fol": false,
+   "rules": [
+    "1 like per 27 views, 1.4x the Science median",
+    "100% of its last 13 uploads are 8+ min (median 21 min)",
+    "1.6% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCofJu853kJKpkg4y5a-9YXg": {
+   "n": "Foresty Forest",
+   "av": "https://yt3.googleusercontent.com/au95FkdgN7dWUkv8VNhq-UB66Dyj6yraTPxO47eUWvaMGJzJMNfBunBM6wVMG30qy1_hsolRgg=s160-c-k-c0x00ffffff-no-rj",
+   "su": 470000,
+   "fol": false,
+   "rules": [
+    "1 like per 17 views, 2.1x the Outdoors & travel median",
+    "97% of its last 30 uploads are 8+ min (median 16 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  },
+  "UCa_aLyHBN8zuisUpHDjmBbw": {
+   "n": "elliotisacoolguy",
+   "av": "https://yt3.googleusercontent.com/M1_7yE_luDW6tYl0kBEdfnm20epb7ZOkLUH7wplJQmxfb7jpDLuEmFMQuLATAPDjYxjG37cx1-g=s160-c-k-c0x00ffffff-no-rj",
+   "su": 380000,
+   "fol": false,
+   "rules": [
+    "1 like per 16 views, 1.9x the Video Essays median",
+    "100% of its last 11 uploads are 8+ min (median 24 min)",
+    "1.1% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCJXa3_WNNmIpewOtCHf3B0g": {
+   "n": "LaurieWired",
+   "av": "https://yt3.googleusercontent.com/kZdtzwtGEkHXUw7uaB7JltcEuiuI0Z7PfFsKr6s0suipVxLmn1tKRKeqa40eK6b_EmwZScdU4w=s160-c-k-c0x00ffffff-no-rj",
+   "su": 555000,
+   "fol": false,
+   "rules": [
+    "1 like per 20 views, 2.3x the Computing median",
+    "97% of its last 30 uploads are 8+ min (median 18 min)",
+    "2.2% dislikes on its last 3 long videos (estimate)"
+   ]
+  },
+  "UCsXVk37bltHxD1rDPwtNM8Q": {
+   "n": "Kurzgesagt – In a Nutshell",
+   "av": "https://yt3.googleusercontent.com/ytc/AIdro_n1Ribd7LwdP_qKtqWL3ZDfIgv9M1d6g78VwpHGXVR2Ir4=s160-c-k-c0x00ffffff-no-rj",
+   "su": 25900000,
+   "fol": true,
+   "rules": [
+    "1 like per 63 views, 0.6x the Science median",
+    "90% of its last 30 uploads are 8+ min (median 13 min)",
+    "0.5 long uploads a week over the last 4 weeks"
+   ]
+  }
+ },
+ "just": "The Closest Thing We Have to Alien Technology"
+}

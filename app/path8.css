@@ -1,0 +1,75 @@
+/* The path page, redesign (design-lab/shorts, approved): a path reads like a season. Looks only, phone width.
+   Values copied from the board. Go deeper / Other takes cards stay today's. */
+@media (max-width:720px){
+:root{--m:18px;--l2:rgba(245,245,247,.64);--l3:rgba(245,245,247,.44);--hair:rgba(255,255,255,.08)}
+
+/* banner taller, subject heavy */
+#app .pp-hero .bd{aspect-ratio:auto;height:300px}
+#app .pp-hero .bd:after{background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 25%,transparent 45%,#000)}
+#app .pp-hero .back{left:var(--m);background:rgba(40,40,44,.55);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#app .pp-hero .back svg{width:20px;height:20px}
+#app .pp-hero .tx{margin-top:-56px;z-index:1}
+#app .pp-hero .k{display:flex;align-items:center;gap:7px;font:650 12px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--l2)}
+#app .pp-hero .k i{margin:0}
+#app .pp-hero h1{margin-top:10px;font:800 34px/1.02 var(--font);letter-spacing:-.045em}
+#app .pp-hero .s{margin-top:10px;color:var(--l2);font-size:14px}
+#app .pp-hero .row{gap:10px;margin-top:18px}
+#app .pp-hero .row .btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+#app .pp-hero .row .w{height:50px;gap:8px;background:#fff;color:#000;font:700 16px/1 var(--font)}
+#app .pp-hero .row .w svg{width:20px;height:20px}
+#app .pp-hero .row .btn:not(.w){width:50px;height:50px;padding:0;border-radius:50%;background:rgba(255,255,255,.12);gap:0}
+#app .pp-hero .row .btn:not(.w) svg{width:21px;height:21px}
+#app .pp-hero .row [data-save]{font-size:0}
+#app .pp-hero .row .btn.on:not(.w){background:#fff;color:#000}
+
+/* the ruler in white */
+#app .ruler{padding:0;margin:26px var(--m) 0}
+#app .ruler .bar{height:20px}
+#app .ruler .ln{top:8px;background:rgba(255,255,255,.16);border-radius:0}
+#app .ruler .dn{top:8px;background:#fff;border-radius:0}
+#app .ruler .pt{top:5px;background:#555}
+#app .ruler .pt.w{background:#fff}
+#app .ruler .pt.here{top:1px;width:16px;height:16px;margin-left:-8px;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+#app .ruler .ends{font:650 12px/1 var(--font);color:var(--l3);margin-top:2px}
+
+/* headings */
+#app .sec{margin-top:34px}
+#app .sh{column-gap:8px;padding:0 var(--m) 14px}
+#app .sh h2{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+#app .sh p{font:600 14px/1.2 var(--font);color:var(--l3)}
+
+/* the rows: years down the side like episode numbers, "here" as a band */
+#app .rows{gap:0;padding:0}
+#app .r{position:relative;grid-template-columns:50px 124px minmax(0,1fr);gap:0 12px;padding:10px var(--m);align-items:start}
+#app .rows.wide .r{grid-template-columns:60px 120px minmax(0,1fr)}
+#app .r .th{border-radius:9px}
+#app .r .th .d{font:650 10.5px/1 var(--font);background:rgba(0,0,0,.72);padding:2px 5px}
+#app .th .w i{background:#fff}
+#app .r .tp{font:650 11.5px/1.2 var(--font);color:var(--l3);margin-bottom:0}
+#app .r h4{margin-top:3px;font:600 14px/1.28 var(--font);letter-spacing:-.01em}
+#app .r p{margin-top:3px;font-size:12px;line-height:1.35;color:var(--l3)}
+#app .yr{font:750 13px/1 var(--font);color:var(--l2);text-align:left;padding:6px 0 0;white-space:normal;margin:-10px 0;padding-top:16px}
+#app .rows.wide .yr{line-height:1.15}
+#app .yr:after{right:2px;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.14)}
+#app .r:first-child .yr:after{top:18px}
+#app .r:last-child .yr:after{bottom:auto;height:18px}
+#app .yr:before{right:-1px;top:15px;width:8px;height:8px;background:#000;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+#app .r.done .yr:before{background:#fff;box-shadow:none}
+#app .r.here{background:rgba(255,255,255,.06)}
+#app .r.here .yr{color:#fff}
+#app .r.here .yr:before{right:-4px;top:12px;width:14px;height:14px;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+#app .r.here .tp{color:#fff}
+
+/* building, no video given, no path: same words, left-aligned; the stages as a list; Back as a button */
+#app .wait{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:0 34px;text-align:left;color:var(--l2);font-size:15px;line-height:1.4}
+#app .wait b{margin-bottom:8px;color:#fff;font:800 30px/1.1 var(--font);letter-spacing:-.04em}
+#app .wait .st{flex-direction:column;justify-content:flex-start;gap:0;margin-top:28px;border-top:1px solid var(--hair);font-size:16px}
+#app .wait .st span,#app .wait .st span.ok,#app .wait .st span.on{opacity:1;display:flex;align-items:center;gap:14px;height:54px;border-bottom:1px solid var(--hair);font:600 16px/1 var(--font);color:var(--l3)}
+#app .wait .st span::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;box-sizing:border-box;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+#app .wait .st span.ok{color:var(--l2)}
+#app .wait .st span.ok::before{box-shadow:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
+#app .wait .st span.on{color:#fff}
+#app .wait .st span.on::before{box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);border:2px solid transparent;border-top-color:#fff;animation:p8spin 1s linear infinite}
+#app .wait a{display:inline-flex;align-items:center;margin-top:26px;height:46px;padding:0 20px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font:700 15px/1 var(--font)}
+@keyframes p8spin{to{transform:rotate(360deg)}}
+}

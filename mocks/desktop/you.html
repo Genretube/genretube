@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · You</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+@font-face{font-family:Literata;font-weight:200 900;font-style:normal;font-display:block;src:url(img/literata.woff2) format('woff2')}
+.view{transition:opacity .2s var(--ease),transform .3s var(--ease),filter .2s var(--ease)}
+.view.out{opacity:0;transform:translateY(10px);filter:blur(6px)}
+
+/* ---------- the head of every part of You ---------- */
+.yh{display:flex;align-items:flex-end;gap:18px;padding:calc(var(--tb) + 20px) var(--pad) 0}
+.yh h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.yh p{font-size:13.5px;color:var(--fg3);margin-top:6px}
+.yh .tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.yh.hub{align-items:center;gap:20px}
+.yav{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(155deg,var(--f2),var(--f1));box-shadow:inset 0 0 0 1px var(--hair)}
+.yav svg{width:36px;height:36px;stroke-width:1.25;color:var(--fg2)}
+.sv{display:inline-flex;align-items:center;gap:2px;font-size:13.5px;color:var(--fg3);margin-top:6px;transition:color .2s}
+.sv:hover{color:var(--fg)}
+.sv svg{width:15px;height:15px;stroke-width:2}
+.pill{height:36px;padding:0 15px 0 12px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:620;background:var(--f1);white-space:nowrap;transition:background .2s var(--ease),color .2s var(--ease),transform .35s var(--spring)}
+.pill:hover{background:var(--f2)}
+.pill:active{transform:scale(.95)}
+.pill svg{width:17px;height:17px;stroke-width:1.9}
+.pill[aria-pressed=true]{background:var(--inv);color:var(--invfg)}
+.yh .b1{height:36px;font-size:13.5px;padding:0 16px 0 12px}
+.yh .b1 svg{fill:none;stroke:currentColor;stroke-width:2.2}
+.note1{margin:14px var(--pad) 0;font-size:13.5px;color:var(--fg2);display:flex;align-items:center;gap:10px}
+.note1 svg{width:17px;height:17px;color:var(--fg3)}
+.find{width:300px;display:flex;align-items:center;gap:9px;height:36px;padding:0 13px;border-radius:99px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s,width .4s var(--settle)}
+.find:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.find svg{width:16px;height:16px;color:var(--fg3)}
+.find input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px}
+.find input::placeholder{color:var(--fg3)}
+.tl{height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg2);display:inline-flex;align-items:center;gap:5px;transition:background .2s,color .2s}
+.tl:hover{background:var(--f1);color:var(--fg)}
+.tl svg{width:15px;height:15px;stroke-width:2.2}
+.mo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;opacity:0;color:var(--fg2);transition:opacity .2s,background .2s,color .2s}
+.mo:hover{background:var(--f1);color:var(--fg)}
+.mo svg{width:18px;height:18px}
+.mo.dots svg{stroke-width:3}
+.empty{padding:70px var(--pad);text-align:center;color:var(--fg3);font-size:14px}
+.empty b{display:block;font-size:18px;font-weight:700;color:var(--fg);letter-spacing:-.015em;margin-bottom:6px}
+.morebtn{padding:18px 0 0}
+.morebtn .b2{height:36px;font-size:13.5px;padding:0 18px}
+mark{background:color-mix(in srgb,var(--fg) 18%,transparent);color:inherit;border-radius:3px}
+
+/* ---------- You: history and playlists on shelves, then two quiet lists ---------- */
+.sh .row .v .mt .w{color:var(--fg3)}
+.plt{display:block;min-width:0}
+.stk{position:relative;padding-top:12px}
+.stk .s1,.stk .s2{position:absolute;top:6px;left:6%;right:6%;height:24px;border-radius:9px 9px 0 0;background:var(--f2) center/cover;filter:blur(7px) brightness(.5) saturate(1.4);clip-path:inset(0 round 9px 9px 0 0)}
+.stk .s2{top:0;left:12%;right:12%;filter:blur(7px) brightness(.32) saturate(1.4)}
+body.t-light .stk .s1{filter:blur(7px) brightness(.85) saturate(1.2)}
+body.t-light .stk .s2{filter:blur(7px) brightness(1.05) saturate(1.1);opacity:.7}
+.cv{position:relative;z-index:1;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair),0 -1px 0 rgba(0,0,0,.25)}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--settle)}
+.plt:hover .cv img{transform:scale(1.04)}
+.cv.empty{display:grid;place-items:center;color:var(--fg3);padding:0}
+.cv.empty svg{width:30px;height:30px;stroke-width:1.5}
+.cv .cnt{display:flex;align-items:center;gap:5px}
+.cv .cnt svg{width:14px;height:14px;stroke-width:2.2}
+.hp{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#000;opacity:0;transform:scale(.8);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity .2s var(--ease),transform .35s var(--spring)}
+.hp svg{width:22px;height:22px;fill:currentColor;stroke:none;margin-left:3px}
+.plt:hover .hp{opacity:1;transform:none}
+.hp:hover{transform:scale(1.08)!important}
+.plt b{display:block;font-size:14.5px;font-weight:620;letter-spacing:-.006em;margin-top:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plt .s{display:block;font-size:12.5px;color:var(--fg3);margin-top:3px}
+.yg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;padding:40px var(--pad) 90px}
+@container (max-width:980px){.yg{grid-template-columns:1fr}}
+.yg section{margin-bottom:28px}
+.yg h2{font-size:18px;font-weight:750;letter-spacing:-.02em;margin-bottom:6px}
+.yl{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto 16px;align-items:center;gap:14px;width:calc(100% + 20px);min-height:64px;padding:10px;margin:0 -10px;border-radius:14px;text-align:left;transition:background .2s var(--ease)}
+.yl:hover{background:var(--fhov)}
+.yl+.yl::before{content:"";position:absolute;left:64px;right:10px;top:0;height:1px;background:var(--hair);transition:opacity .2s}
+.yl:hover::before,.yl:hover+.yl::before{opacity:0}
+.yl .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--f1)}
+.yl .ic svg{width:19px;height:19px}
+.yl .t{display:block;font-size:14.5px;font-weight:620;letter-spacing:-.006em}
+.yl small{display:block;font-size:12.5px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yl .v2{font-size:13px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.yl>svg.cv2{width:16px;height:16px;color:var(--fg3);stroke-width:2}
+.spk{display:flex;align-items:flex-end;gap:3px;height:24px}
+.spk i{width:5px;border-radius:2px;background:var(--fg3)}
+.spk i.on{background:var(--fg)}
+.spin{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- History: by day, the day stays beside its videos ---------- */
+#hlist{padding:6px var(--pad) 90px}
+.day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 18px;border-top:1px solid var(--hair);padding:6px 0 10px}
+.day:first-child{border-top:0}
+.dl{position:sticky;top:calc(var(--tb) + 14px);align-self:start;padding:16px 0 0;font-size:13.5px;font-weight:700;color:var(--fg2)}
+.dl small{display:block;font-size:12px;font-weight:500;color:var(--fg3);margin-top:3px}
+.crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:0 24px;margin:0 -10px}
+.cr{position:relative;display:grid;grid-template-columns:176px minmax(0,1fr) 32px;gap:14px;align-items:start;padding:8px 10px;border-radius:14px;transition:background .2s var(--ease),opacity .25s var(--ease),transform .3s var(--settle)}
+.cr:hover{background:var(--fhov)}
+.cr:hover .mo,.pr:hover .mo,.nt:hover .mo,.lr2:hover .mo,.mo:focus-visible{opacity:1}
+.cr.gone{opacity:0;transform:scale(.97)}
+.thb{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.thb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle)}
+.cr:hover .thb img,.pr:hover .thb img,.svr:hover .thb img{transform:scale(1.03)}
+.thb .du{right:6px;bottom:6px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}
+.pbar i{display:block;height:100%;background:#fff}
+.cr h4,.pr h4,.svr h4{font-size:14.5px;font-weight:620;line-height:1.3;letter-spacing:-.008em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.cr p{font-size:12.5px;color:var(--fg3);margin-top:5px;line-height:1.5}
+.cn{display:inline-flex;align-items:center;gap:7px;font-weight:550;color:var(--fg2)}
+.cn img,.cn .na{width:18px;height:18px;border-radius:50%;flex:none;object-fit:cover}
+.na{display:grid;place-items:center;background:var(--f2);color:var(--fg2);font-size:10px;font-weight:750}
+
+/* ---------- a playlist ---------- */
+.plh{position:relative;isolation:isolate;padding:calc(var(--tb) + 30px) var(--pad) 26px}
+.plbg{position:absolute;left:-80px;right:-80px;top:-80px;height:calc(100% + 40px);z-index:-1;background:center/cover;filter:blur(80px) saturate(1.7);opacity:.5;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+body.t-light .plbg{opacity:.32}
+.plin{display:grid;grid-template-columns:min(400px,36%) minmax(0,1fr);gap:38px;align-items:end}
+.plin .cv{box-shadow:0 26px 60px rgba(0,0,0,.42),inset 0 0 0 1px var(--hair)}
+.plin .cv.empty{background:linear-gradient(155deg,var(--f2),var(--f1))}
+.plin .cv.empty svg{width:44px;height:44px}
+.plt2 h1{font-size:clamp(30px,3.6cqw,48px);font-weight:800;letter-spacing:-.042em;line-height:1.04;text-wrap:balance}
+.plt2 .meta{font-size:14px;color:var(--fg2);margin-top:12px}
+.plt2 .nt2{font-size:13.5px;color:var(--fg3);margin-top:6px;max-width:560px;line-height:1.45}
+.pla{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pla .ic{width:44px;padding:0;justify-content:center}
+.pla .ic svg{stroke-width:3}
+.pla .b1[disabled],.pla .b2[disabled]{opacity:.4;pointer-events:none}
+.pltools{display:flex;align-items:center;gap:10px;padding:8px var(--pad) 8px}
+.pltools .sp{flex:1}
+.plfn{font-size:13px;color:var(--fg3)}
+.pltools .pill{height:32px;font-size:13px;padding:0 13px 0 10px}
+.pltools .pill svg{width:16px;height:16px}
+.plr{list-style:none;padding:0 var(--pad) 90px}
+.pr{position:relative;display:grid;grid-template-columns:22px 30px 168px minmax(0,1fr) auto 60px 32px;align-items:center;gap:0 14px;height:106px;padding:0 8px 0 4px;margin:0 -8px 0 -26px;border-radius:14px;background:transparent;transition:background .2s var(--ease)}
+.pr:hover{background:var(--fhov)}
+.pr+.pr::before{content:"";position:absolute;left:236px;right:8px;top:0;height:1px;background:var(--hair);transition:opacity .2s}
+.pr:hover::before,.pr:hover+.pr::before,.plr.dragging .pr::before{opacity:0}
+.pr[hidden]{display:none}
+.gr{width:22px;height:40px;display:grid;place-items:center;color:var(--fg3);cursor:grab;opacity:0;transition:opacity .2s;touch-action:none}
+.gr svg{width:16px;height:16px;stroke-width:3.2}
+.pr:hover .gr{opacity:1}
+.nc{position:relative;width:30px;height:30px;display:grid;place-items:center}
+.nc .n{font-size:14px;font-weight:600;color:var(--fg3);font-variant-numeric:tabular-nums;transition:opacity .15s}
+.nc .pp{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .15s,background .2s}
+.nc .pp svg{width:16px;height:16px;fill:currentColor;stroke:none;margin-left:2px}
+.pr:hover .nc .n{opacity:0}
+.pr:hover .nc .pp{opacity:1}
+.nc .pp:hover{background:var(--f1)}
+.pr .thb{width:168px}
+.pr .tt{min-width:0}
+.pr p{font-size:12.5px;color:var(--fg3);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .xr{font-size:13px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.pr .d2{font-size:13px;color:var(--fg3);font-variant-numeric:tabular-nums;text-align:right}
+.plr.dragging .pr:not(.drag){transition:transform .22s var(--settle),background .2s}
+.pr.drag{z-index:5;cursor:grabbing;background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 18px 44px rgba(0,0,0,.4)}
+.pr.drag .gr{opacity:1;cursor:grabbing}
+.plr.dragging{user-select:none}
+.plr .empty{padding:60px 0}
+
+/* ---------- all playlists ---------- */
+.pll{padding:22px var(--pad) 90px}
+.lr2{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr) 32px;gap:22px;align-items:center;padding:10px;margin:0 -10px;border-radius:16px;transition:background .2s var(--ease)}
+.lr2:hover{background:var(--fhov)}
+.lr2+.lr2::before{content:"";position:absolute;left:252px;right:10px;top:0;height:1px;background:var(--hair);transition:opacity .2s}
+.lr2:hover::before,.lr2:hover+.lr2::before{opacity:0}
+.lr2 .stk{padding-top:9px}
+.lr2 .stk .s1{top:4px;height:18px}.lr2 .stk .s2{height:18px}
+.lr2 h3{font-size:17px;font-weight:680;letter-spacing:-.016em}
+.lr2 p{font-size:13px;color:var(--fg2);margin-top:5px}
+.lr2 p.s{color:var(--fg3);margin-top:2px}
+.lr2 .mo svg{stroke-width:3}
+
+/* ---------- Your stats ---------- */
+.seg{position:relative;display:inline-flex;padding:3px;border-radius:99px;background:var(--f1)}
+.seg .pl{position:absolute;top:3px;left:0;height:34px;border-radius:99px;background:var(--inv);transition:transform .45s var(--spring),width .45s var(--spring)}
+.seg button{position:relative;z-index:1;height:34px;padding:0 18px;border-radius:99px;font-size:13.5px;font-weight:650;transition:color .3s}
+.seg button[aria-pressed=true]{color:var(--invfg)}
+.stseg{padding:22px var(--pad) 0}
+.big{padding:30px var(--pad) 0}
+.big b{display:block;font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.big span{display:block;font-size:14px;color:var(--fg2);margin-top:12px}
+.chart{position:relative;display:flex;align-items:flex-end;gap:var(--gap,8px);height:196px;margin:30px var(--pad) 0;padding:0 46px 28px 0}
+.chart .gl2{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--hair)}
+.chart .gl2 em{position:absolute;right:0;top:-8px;font-style:normal;font-size:11.5px;color:var(--fg3);font-variant-numeric:tabular-nums}
+.chart .base{position:absolute;left:0;right:46px;bottom:28px;height:1px;background:var(--hair)}
+.bar{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:default}
+.bar i{display:block;width:100%;max-width:40px;min-height:2px;border-radius:5px 5px 1px 1px;background:color-mix(in srgb,var(--fg) 34%,transparent);transform-origin:bottom;animation:grow .7s var(--settle) both;animation-delay:calc(var(--k) * 14ms);transition:background .2s}
+.bar:hover i{background:color-mix(in srgb,var(--fg) 60%,transparent)}
+.bar.now i{background:var(--fg)}
+.bar>span{position:absolute;top:calc(100% + 9px);font-size:11.5px;color:var(--fg3);white-space:nowrap}
+.bar.now>span{color:var(--fg);font-weight:650}
+@keyframes grow{from{transform:scaleY(0)}}
+.sttabs{display:flex;align-items:center;gap:12px;padding:44px var(--pad) 8px}
+.sttabs h2{font-size:21px;font-weight:750;letter-spacing:-.022em;margin-right:8px}
+.stl{padding:4px var(--pad) 90px}
+.sr{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:16px;min-height:70px;padding:10px;margin:0 -10px;border-radius:14px;transition:background .2s}
+.sr .tm{text-align:right;font-size:14px;font-weight:620;font-variant-numeric:tabular-nums}
+.sr .tm small{font-weight:450}
+.sr:hover{background:var(--fhov)}
+.sr>img,.sr>.na{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--f2)}
+.sr>.na{font-size:17px}
+.sr b{display:block;font-size:14.5px;font-weight:620}
+.sr small{display:block;font-size:12.5px;color:var(--fg3);margin-top:2px}
+.shb{height:6px;border-radius:3px;margin-top:9px;max-width:560px}
+.shb i{display:block;height:100%;border-radius:3px;background:var(--fg2)}
+.svr{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:16px;padding:8px 10px;margin:0 -10px;border-radius:14px;transition:background .2s}
+.svr:hover{background:var(--fhov)}
+.svr p{font-size:12.5px;color:var(--fg3);margin-top:5px}
+.svr .xr{font-size:13px;color:var(--fg2);text-align:right}
+
+/* ---------- Notebook ---------- */
+.ng{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0 44px;padding:30px var(--pad) 0}
+.ng+.ng{border-top:1px solid var(--hair);margin-top:24px}
+.nsrc{position:sticky;top:calc(var(--tb) + 16px);align-self:start}
+.nsrc h3{font-size:15px;font-weight:650;line-height:1.32;letter-spacing:-.01em;margin-top:12px}
+.nsrc p{font-size:12.5px;color:var(--fg3);margin-top:6px;line-height:1.5}
+.nts{min-width:0;max-width:760px}
+.nt{position:relative;padding:22px 0 20px;border-top:1px solid var(--hair)}
+.nt:first-child{border-top:0;padding-top:2px}
+.nt q{display:block;font-family:Literata,Georgia,serif;font-size:20px;font-weight:400;line-height:1.58;letter-spacing:-.004em;text-wrap:pretty}
+.nt .yn{font-size:14px;color:var(--fg2);margin-top:12px;line-height:1.5}
+.nt .yn b{color:var(--fg);font-weight:650}
+.r3{display:flex;align-items:center;gap:10px;margin-top:14px}
+.tc{height:30px;padding:0 12px 0 9px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;background:var(--f1);font-variant-numeric:tabular-nums;transition:background .2s,transform .35s var(--spring)}
+.tc:hover{background:var(--f2)}
+.tc:active{transform:scale(.94)}
+.tc svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.tc.rd svg{fill:none;stroke:currentColor;stroke-width:1.9}
+.r3 .mo svg{stroke-width:3}
+.nt.gone{opacity:0;transition:opacity .25s}
+.nend{height:90px}
+
+/* ---------- popovers and the Undo bar ---------- */
+.pop{position:fixed;z-index:20;width:340px;max-height:min(620px,80vh);overflow-y:auto;scrollbar-width:thin;padding:8px;border-radius:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;transform:scale(.97) translateY(-6px);transform-origin:var(--o,24px 0);pointer-events:none;transition:opacity .16s var(--ease),transform .28s var(--settle)}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.ph{padding:8px 10px 8px}
+.ph h4{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ph p{font-size:12.5px;color:var(--fg3);margin-top:3px;line-height:1.45}
+.pl2{font-size:11.5px;font-weight:700;color:var(--fg3);letter-spacing:.04em;text-transform:uppercase;padding:12px 10px 4px}
+.it{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:40px;padding:7px 10px;border-radius:10px;text-align:left;font-size:13.5px;font-weight:550;transition:background .15s}
+.it.av{grid-template-columns:32px minmax(0,1fr) auto}
+.it.av>img{width:32px;height:32px;border-radius:50%}
+.it.tv{grid-template-columns:72px minmax(0,1fr) auto}
+.it.tv>img{width:72px;aspect-ratio:16/9;border-radius:6px;object-fit:cover}
+.it:hover{background:var(--fhov)}
+.it small{display:block;font-size:12px;font-weight:450;color:var(--fg3);margin-top:1px;line-height:1.4}
+.it .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg3);transition:box-shadow .2s}
+.it[aria-checked=true] .rd{box-shadow:inset 0 0 0 5.5px var(--fg)}
+.sw{position:relative;width:40px;height:24px;border-radius:99px;background:var(--f2);transition:background .3s var(--ease);flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .4s var(--spring)}
+.sw[aria-checked=true]{background:var(--ok)}
+.sw[aria-checked=true] i{transform:translateX(16px)}
+.sm2{height:30px;padding:0 13px;border-radius:99px;font-size:12.5px;font-weight:650;background:var(--f1);transition:background .2s}
+.sm2:hover{background:var(--inv);color:var(--invfg)}
+.pop hr{border:0;height:1px;background:var(--hair);margin:6px 4px}
+.pop .note{font-size:12.5px;color:var(--fg3);padding:8px 10px 4px;line-height:1.45}
+.pft{display:flex;gap:8px;padding:10px 4px 4px}
+.pft button{flex:1;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s}
+.pft button:hover{background:var(--f2)}
+.pft .go{background:var(--inv);color:var(--invfg)}
+.pft .go:hover{background:var(--inv)}
+.pft .bad{background:#e5483d;color:#fff}
+.pft .bad:hover{background:#f0574c}
+.pop .fld{display:flex;align-items:center;gap:9px;height:40px;margin:6px 6px 0;padding:0 12px;border-radius:10px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+.pop .fld:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.pop .fld svg{width:16px;height:16px;color:var(--fg3)}
+.pop .fld input,.pop textarea{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px}
+.pop textarea{display:block;width:calc(100% - 12px);margin:6px 6px 0;padding:10px 12px;min-height:86px;resize:vertical;border-radius:10px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);line-height:1.45}
+.pop textarea:focus{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.wds{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px 4px}
+.wd{height:30px;padding:0 9px 0 12px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:var(--f2);transition:background .2s,opacity .2s}
+.wd svg{width:14px;height:14px;stroke-width:2.2;color:var(--fg2)}
+.wd:hover{background:var(--b2h)}
+.sl3{display:flex;width:calc(100% - 12px);margin:6px 6px 0}
+.sl3 button{flex:1;padding:0}
+.sln{padding:16px 10px 0;font-size:13.5px;color:var(--fg2)}
+.sln b{font-size:30px;font-weight:800;letter-spacing:-.035em;color:var(--fg);margin-right:6px;font-variant-numeric:tabular-nums}
+.snack{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:44px;padding:0 6px 0 18px;display:flex;align-items:center;gap:14px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35);font-size:13.5px;font-weight:600;transition:opacity .25s var(--ease),transform .45s var(--spring);pointer-events:none;white-space:nowrap}
+.snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.snack button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;background:var(--f2)}
+.snack button:hover{background:var(--inv);color:var(--invfg)}
+.snack.nou{padding-right:18px}
+
+@container (max-width:900px){
+  .yh{flex-wrap:wrap}
+  .yh .tools{margin-left:0;width:100%}
+  .find{flex:1;width:auto}
+  .day{grid-template-columns:1fr}
+  .dl{position:static;padding:14px 0 4px}
+  .crs{grid-template-columns:1fr}
+  .plin{grid-template-columns:1fr;gap:22px}
+  .plin .stk{max-width:360px}
+  .pr{grid-template-columns:22px 30px 132px minmax(0,1fr) 52px 32px}
+  .pr .xr{display:none}
+  .pr+.pr::before{left:196px}
+  .ng{grid-template-columns:1fr}
+  .nsrc{position:static;display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:18px}
+  .nsrc h3{margin-top:0}
+  .lr2{grid-template-columns:150px minmax(0,1fr) 32px}
+  .lr2+.lr2::before{left:182px}
+}
+</style>
+</head>
+<body data-page="you" data-label="You · approved">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<div class="pop" id="pop"></div>
+<div class="snack" id="snack"><span></span><button>Undo</button></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* ---------- model: everything here is saved on this computer ---------- */
+// Opened through live.py (as the Windows app runs it), everything comes from what the app keeps on this computer (store.js):
+// history, lists, notes, hidden things and settings. Opened as a file, the recorded board (you.json) shows.
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+let Y = D.you, YV = Y.v;
+const IC = { more: 'M5 12h.01M12 12h.01M19 12h.01', chevR: 'M9.5 6l6 6-6 6', list: P.lists, trash: 'M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5h10L18 7M9.5 7V4.5h5V7',
+  stats: 'M5 20.5V12M10 20.5V5M15 20.5v-7.5M20 20.5V9', quote: 'M10 7H6.5a1 1 0 0 0-1 1v3.5a1 1 0 0 0 1 1H9v.5c0 1.8-1.2 3.2-3 3.8M18.5 7H15a1 1 0 0 0-1 1v3.5a1 1 0 0 0 1 1h2.5v.5c0 1.8-1.2 3.2-3 3.8',
+  eyeoff: 'M3.5 3.5l17 17M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.1 3.8M6.4 7.4C3.9 9.1 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.5 4.6-1.3M9.9 10a3 3 0 0 0 4.2 4.2',
+  shield: 'M12 3.5l7.5 3v5.6c0 4.4-3.1 7.5-7.5 8.4-4.4-.9-7.5-4-7.5-8.4V6.5zM9 12.2l2.2 2.2 3.9-4.1', update: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4',
+  shuffle: 'M3.5 7.5h2.8c2.8 0 4.2 1.6 5.6 4.5s2.8 4.5 5.6 4.5h3M17.5 13.5l3 3-3 3M3.5 16.5h2.8c1.4 0 2.4-.4 3.2-1.1M13.4 8.6c.9-.7 2-1.1 3.5-1.1h3.6M17.5 4.5l3 3-3 3',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', copy: 'M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  book: 'M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13', folder: 'M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4.3l2 2.3H19a1.5 1.5 0 0 1 1.5 1.5v8.2A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z',
+  sort: 'M7 4.5v15M3.5 16l3.5 3.5 3.5-3.5M17 19.5v-15M13.5 8 17 4.5 20.5 8', block: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM6 6l12 12' };
+const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const S = { hist: Y.hist.map(h => ({ ...h })), pause: false, later: [...Y.later], fav: [...Y.fav], pls: Y.pls.map(p => ({ ...p, v: [...p.v] })),
+  dl: Y.dl.map(x => ({ ...x })), notes: Y.notes.map(n => ({ ...n })), mutW: [...Y.mutW], mut: [...Y.mut], ni: [...Y.ni], slop: 1,
+  wlDone: 'keep', wlch: new Set(Y.wlch), hq: '', hmore: false, plSort: 'own', range: 7, stab: 'ch', smore: false, upd: 0 };
+const vget = id => YV[id];
+const sec = v => secs(v.dur);
+const nf = n => n.toLocaleString('en');
+const plural = (n, w) => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
+const hm = s => { s = Math.round(s); const h = s / 3600 | 0, m = Math.round(s % 3600 / 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${Math.max(1, m)} min`; };
+const stT = s => s < 60 ? (s ? 'under a minute' : 'none') : hm(s);
+const size = mb => mb >= 1000 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB';
+// days are this computer's days when live; the recorded board counts in UTC
+const dDay = t => LIVE ? t.getDay() : t.getUTCDay(), dDate = t => LIVE ? t.getDate() : t.getUTCDate(), dMon = t => LIVE ? t.getMonth() : t.getUTCMonth(), dYear = t => LIVE ? t.getFullYear() : t.getUTCFullYear();
+const dateOf = d => new Date(TODAY - d * 864e5);
+const dLabel = d => { const t = dateOf(d); return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? DAYN[dDay(t)] : d < 14 ? 'Last week'
+  : dYear(t) === dYear(TODAY) ? (dMon(t) === dMon(TODAY) ? 'Earlier in ' + MON[dMon(t)] : MON[dMon(t)]) : `${MON[dMon(t)]} ${dYear(t)}`; };
+const isoDay = t => `${dYear(t)}-${String(dMon(t) + 1).padStart(2, '0')}-${String(dDate(t)).padStart(2, '0')}`;
+const dWord = d => d === 0 ? 'today' : d === 1 ? 'yesterday' : d < 7 ? 'on ' + DAYN[dDay(dateOf(d))] : d < 14 ? 'last week' : ago(isoDay(dateOf(d)));
+const wt = h => sec(vget(h.id)) * Math.min(1, h.p) * (Y.again[h.id] || 1);       // watch time, in seconds
+const dayT = d => Y.hist.filter(h => h.d === d).reduce((a, h) => a + wt(h), 0);
+const stSum = r => Y.hist.filter(h => !r || h.d < r).reduce((a, h) => a + wt(h), 0);
+let SINCE = Math.max(...Y.hist.map(h => h.d));
+const fullDate = d => `${dDate(dateOf(d))} ${MON[dMon(dateOf(d))]} ${dYear(dateOf(d))}`;
+const AVS = {};   // live: the channels with a picture here (the board's own, and the ones you follow)
+const avi = (cid, name = '') => { const src = LIVE ? AVS[cid] : cid && `img/av/${cid}.webp`;
+  return src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="na">${esc((name.match(/[A-Za-z0-9]/) || ['·'])[0].toUpperCase())}</span>`; };
+// where a video opens: the Watch page with it, from a moment if there is one
+const wurl = (id, t) => LIVE && id ? `watch.html#v=${encodeURIComponent(id)}${t ? '&t=' + Math.floor(t) : ''}` : 'watch.html';
+const watched = h => h.p >= 1 ? ((Y.again[h.id] || 1) > 1 ? `Watched ${Y.again[h.id] === 2 ? 'twice' : Y.again[h.id] + ' times'}` : 'Watched') : `${Math.round(h.p * 100)}% watched`;
+const hl = (s, ws) => { let o = esc(s); ws.forEach(w => { const e = esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); o = o.replace(new RegExp('(' + e + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); }); return o; };
+const PL = id => id === 'later' ? { id, n: 'Watch later', v: S.later, sys: 1 } : id === 'fav' ? { id, n: LIVE ? S.favN : 'Liked videos', v: S.fav, sys: 1 }
+  : id === 'dl' ? { id, n: 'Downloads', v: S.dl.map(x => x.id), sys: 1, dl: 1 } : S.pls.find(p => p.id === id);
+const allPl = () => [PL('later'), PL('fav'), ...S.pls];
+const CH3 = ['Relaxed', 'Balanced', 'Strict'], SLK = ['relaxed', 'balanced', 'strict'];
+const SLD = ['Hides only channels that fail two or more checks. More shows up, some of it junk.', 'Hides every channel that fails a check. Recommended.', 'Also hides channels with a warning, like weak likes or bait-ish titles. Less shows up.'];
+const wlNote = () => (S.wlDone === 'finish' ? 'Videos leave once you finish them.' : 'Watched videos stay until you remove them.') + (S.wlch.size ? ` New uploads from ${plural(S.wlch.size, 'channel')} come in by themselves.` : '');
+const arrows = `<button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button>`;
+
+/* ---------- live: the page's model, read again from the store whenever it changes ---------- */
+const YI = id => `https://i.ytimg.com/vi/${id}/`;
+const RAW = {};   // the store's own record of each video, handed back as it is when the page adds one to a list
+const lv = x => ({ id: x.id, t: x.t || '', ch: x.ch || '', cid: x.cid || '', dur: +x.dur ? clock(+x.dur) : '', views: +x.views || 0, pub: x.up || '', src: YI(x.id) + 'hqdefault.jpg' });
+const midnight = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
+const PREF = { pause: 'histPaused', words: 'mutedWords', check: 'check', wlDone: 'laterDone', wlch: 'laterAuto' };   // settings this page keeps (GS.pref)
+// downloads (the app's own, as on the phone): the engine's list, asked again while one is going
+let DLS = [];
+const dlOn = () => !!(window.GTNative && GTNative.dlStart);
+function dlLoad() {
+  if (!LIVE || !dlOn()) return;
+  fetch('/api/downloads').then(r => r.json()).then(l => {
+    const k = x => JSON.stringify(x.map(d => [d.id, d.state, d.pct]));
+    const was = k(DLS); DLS = Array.isArray(l) ? l : [];
+    if (k(DLS) !== was) { pull(); if (R === 'pl/dl' || R === 'you') render(true); }
+    clearTimeout(dlLoad.t); if (DLS.some(d => d.state === 'downloading' || d.state === 'queued')) dlLoad.t = setTimeout(dlLoad, 1500);
+  }).catch(() => { });
+}
+setTimeout(dlLoad, 0);
+// a whole playlist for the road: the app takes two at a time, the rest wait their turn
+async function dlAll(ids, q) {
+  snack(`Downloading ${plural(ids.length, 'video')}${q === 'audio' ? ', sound only' : ' in ' + q + 'p'}. They’re in You, Downloads.`);
+  for (const id of ids) { try { await fetch(`/api/download/${id}?h=${q === 'audio' ? 0 : q}`).then(r => r.json()); } catch (e) { } }
+  dlLoad();
+}
+function pull() {
+  if (!LIVE) return;
+  const V = {}, put = x => { if (x && x.id && !V[x.id]) { V[x.id] = lv(x); RAW[x.id] = x; } };
+  const d0 = midnight(TODAY);
+  // progress: 90% watched counts as watched, as everywhere in the app
+  const hist = GS.history().map(x => { put(x); const dur = +x.dur || 0, r = dur ? Math.min(1, (+x.pos || 0) / dur) : 0;
+    return { id: x.id, d: Math.max(0, Math.round((d0 - midnight(x.at || Date.now())) / 864e5)), p: r >= .9 ? 1 : r, at: x.at || 0 }; });
+  const L = GS.lists(), ids = k => ((L[k] || {}).items || []).map(x => { put(x); return x.id; });
+  const notes = [];
+  GS.allNotes().forEach(e => { if (!e || !e.v) return; put(e.v); (e.notes || []).forEach((n, i) => notes.push({ id: e.v.id + '.' + i, vid: e.v.id, i, t: n.t, q: n.text || '', at: n.at })); });
+  const hd = GS.hidden(), fol = GS.follows();
+  Object.keys(AVS).forEach(k => delete AVS[k]);
+  Object.entries(D.fw.creators).forEach(([id, c]) => { if (c.av) AVS[id] = `img/av/${id}.webp`; });
+  fol.forEach(c => { if (c.av) AVS[c.id] = c.av; });
+  Object.keys(hd.v || {}).forEach(id => { if (!V[id]) V[id] = lv({ id }); });
+  DLS.forEach(d => { if (!V[d.id]) { V[d.id] = lv({ id: d.id, t: d.title, ch: d.channel, dur: d.duration }); V[d.id].src = d.thumb; } });
+  YV = V;
+  Y = { v: V, hist, again: {}, gfol: GS.genres(), slop: D.you.slop, fol, hidV: Object.keys(hd.v || {}) };
+  Object.assign(S, { hist, later: ids('later'), fav: ids('fav'), favN: (L.fav || {}).n || 'Favourites', pls: Object.keys(L).filter(k => k !== 'later' && k !== 'fav').map(k => ({ id: k, n: L[k].n, v: ids(k) })),
+    dl: DLS.map(d => ({ id: d.id, mb: d.mb || 0, st: d.state, pct: d.pct || 0 })), notes, mut: Object.keys(hd.c || {}), ni: Object.keys(hd.v || {}), pause: !!GS.pref(PREF.pause), mutW: (GS.pref(PREF.words) || []).slice(),
+    slop: Math.max(0, SLK.indexOf(GS.pref(PREF.check) || 'balanced')), wlDone: GS.pref(PREF.wlDone) || 'keep', wlch: new Set(GS.pref(PREF.wlch) || []) });
+  SINCE = hist.length ? Math.max(...hist.map(h => h.d)) : 0;
+}
+// the settings on this page, written back after a change (or an Undo)
+function persist() { if (!LIVE) return; W(() => { GS.pref(PREF.pause, S.pause); GS.pref(PREF.words, S.mutW.slice()); GS.pref(PREF.check, SLK[S.slop]); GS.pref(PREF.wlDone, S.wlDone); GS.pref(PREF.wlch, [...S.wlch]); }); }
+// the page's own writes: it redraws itself, so the store's change event is let by
+let quiet = 0;
+const W = fn => { quiet++; try { return fn(); } finally { quiet--; } };
+const chanName = id => ((Y.fol || []).find(c => c.id === id) || {}).n || (D.fw.creators[id] || {}).n || '';
+const copyText = t => { try { navigator.clipboard.writeText(t).catch(() => {}); } catch (e) { } };
+// a list in the store: its videos in a new order, one put back where it was
+function listSet(k, fn) { W(() => { const L = GS.lists(); if (L[k]) { fn(L[k].items); GS.set('lists', L); } }); }
+const plFirst = (p, shuf) => { const l = p.v.filter(vget); return shuf ? l[Math.floor(Math.random() * l.length)] : l[0]; };
+// Shuffle: the whole list in a new order, handed to Watch as a queue it plays through (&list=, as Home's mixes)
+// Shuffle, or Play all (inOrder: from the first one not watched yet): Watch gets the whole list as its queue
+function plShuf(p, inOrder) {
+  let it = (((GS.lists()[p.id] || {}).items) || []).filter(x => x && x.id && vget(x.id));
+  if (!it.length) { const f = plFirst(p, !inOrder); return f ? wurl(f) : ''; }
+  if (inOrder) { const f = plFirst(p), i = it.findIndex(x => x.id === f); if (i > 0) it = it.slice(i); }
+  else for (let i = it.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [it[i], it[r]] = [it[r], it[i]]; }
+  const key = (inOrder ? 'all-' : 'shuf-') + p.id;
+  W(() => { let q = {}; try { q = GS.get('queues', {}) || {}; } catch (e) { q = {}; } q[key] = { n: p.n, items: it, at: Date.now() };
+    Object.keys(q).sort((a, b) => q[b].at - q[a].at).slice(20).forEach(x => delete q[x]); GS.set('queues', q); });
+  return wurl(it[0].id) + '&list=' + encodeURIComponent(key);
+}
+
+/* ---------- You ---------- */
+function ycard(h) {
+  const v = vget(h.id), left = Math.max(1, Math.round(sec(v) * (1 - h.p) / 60));
+  return `<a class="v" href="${wurl(v.id)}" data-id="${v.id}" data-ctx="hist"><div class="th"><img src="${v.src}" alt="" loading="lazy">
+    ${SK.has(v.id) ? `<div class="sk" style="background-image:url(img/sk/${v.id}.webp)"></div><div class="skb"><i></i></div>` : ''}
+    <span class="du">${v.dur}</span><div class="pg"><i style="width:${Math.round(Math.min(1, h.p) * 100)}%"></i></div></div>
+    <div class="tx"><b>${esc(v.t)}</b><span class="ch">${esc(v.ch)}</span><span class="mt">${h.p >= 1 ? `<span class="w">Watched ${dWord(h.d)}</span>` : `<span class="left">${left} min left</span>`}</span></div></a>`;
+}
+function cover(p, big) {
+  const c = p.v[0] && vget(p.v[0]), n = p.v.length, bg = c ? ` style="background-image:url('${c.src}')"` : '';
+  return `<div class="stk"><span class="s2"${bg}></span><span class="s1"${bg}></span><div class="cv${c ? '' : ' empty'}">${c ? `<img src="${c.src}" alt="" loading="lazy">` : I(IC.list)}
+    ${n && !big ? `<span class="du cnt">${I(IC.list)}${n}</span><span class="hp" data-plplay="${p.id}" aria-label="Play all" data-tip="Play all">${I(P.play)}</span>` : ''}</div></div>`;
+}
+const plTile = p => `<a class="plt" href="#pl/${p.id}" data-pl="${p.id}">${cover(p)}<b>${esc(p.n)}</b><span class="s">${p.v.length ? plural(p.v.length, 'video') : 'No videos yet'} · ${p.sys ? 'Built in' : 'Private'}</span></a>`;
+function yl(go, ic, t, s, right = '') {
+  const tag = /^#|\.html/.test(go) ? ['a', `href="${go}"`] : ['button', `data-yl="${go}"`];
+  return `<${tag[0]} class="yl" ${tag[1]}><span class="ic">${I(ic)}</span><span style="min-width:0"><span class="t">${t}</span>${s ? `<small>${s}</small>` : ''}</span><span class="v2">${right}</span>${I(IC.chevR, 'i cv2')}</${tag[0]}>`;
+}
+function spark() { const xs = [6, 5, 4, 3, 2, 1, 0].map(dayT), mx = Math.max(...xs, 1);
+  return `<span class="spk" aria-hidden="true">${xs.map((x, i) => `<i class="${i === 6 ? 'on' : ''}" style="height:${Math.max(3, Math.round(x / mx * 24))}px"></i>`).join('')}</span>`; }
+const pauseBtn = () => `<button class="pill" data-hpause aria-pressed="${S.pause}">${I(S.pause ? P.play : P.pause)}${S.pause ? 'History paused' : 'Pause history'}</button>`;
+function hub() {
+  const hv = S.hist.slice(0, 12), dlmb = S.dl.reduce((a, x) => a + x.mb, 0), w = stSum(7);
+  const shelf = (h, body, tools) => `<section class="sh rl"><header><div><h2>${h}</h2></div><div class="tools">${tools}</div></header>${body}</section>`;
+  const ver = 'Version ' + ((window.GTApp && window.GTNative && GTNative.version()) || '1.0');
+  const upd = S.upd === 1 ? '<span class="spin"></span>Checking…' : S.upd === 2 ? ver + ' · up to date' : S.upd && S.upd.v ? 'Version ' + esc(S.upd.v) + ' is ready' : ver;
+  return `<div class="yh hub"><span class="yav">${I(P.ch)}</span><div><h1>You</h1><button class="sv" data-settings>Saved on this computer${I(IC.chevR)}</button></div>
+    <div class="tools">${pauseBtn()}<button class="pill" data-export>${I(P.dl)}Export my data</button></div></div>
+  ${shelf('History', hv.length ? `<div class="row">${hv.map(ycard).join('')}</div>` : `<p class="note1">${S.pause ? 'History is paused.' : 'Nothing watched yet'}</p>`, `<a class="all" href="#history">View all</a>${hv.length ? arrows : ''}`)}
+  ${shelf('Playlists', `<div class="row">${allPl().map(plTile).join('')}</div>`, `<button class="tl" data-newpl>${I(P.plus)}New playlist</button><a class="all" href="#lists">View all</a>${arrows}`)}
+  <div class="yg"><div>
+    <section><h2>Library</h2>
+      ${yl('#pl/dl', P.dl, 'Downloads', S.dl.length ? `${plural(S.dl.length, 'video')} · ${size(dlmb)}` : 'Nothing downloaded')}
+      ${yl('#stats', IC.stats, 'Your stats', w ? `${stT(w)} this week` : '', spark())}
+      ${yl('#notes', IC.quote, 'Notebook', S.notes.length ? plural(S.notes.length, LIVE ? 'note' : 'saved quote') : '')}</section>
+    <section><h2>App</h2>
+      ${yl('settings', P.sliders, 'Settings', '')}
+      ${yl('upd', IC.update, 'Check for updates', upd)}</section></div>
+    <section><h2>Your taste</h2>
+      ${yl('genres.html', P.genres, 'Your genres', Y.gfol.map(g => G[g] && G[g].name).filter(Boolean).join(', '))}
+      ${yl('mut', IC.block, 'Blocked channels', S.mut.length ? plural(S.mut.length, 'channel') : 'None')}
+      ${yl('words', IC.eyeoff, 'Muted words', S.mutW.length ? S.mutW.map(w => '“' + esc(w) + '”').join(', ') : 'None')}
+      ${yl('ni', P.x, 'Not interested', S.ni.length ? plural(S.ni.length, 'hidden video') : 'None')}
+      ${yl('slop', IC.shield, 'Slop filter', `${CH3[S.slop]} · ${nf(Y.slop[SLK[S.slop]])} kept off Home, marked in search`)}</section></div>`;
+}
+
+/* ---------- History ---------- */
+const hrow = (h, ws) => { const v = vget(h.id);
+  return `<article class="cr" data-id="${v.id}" data-ctx="hist"><a class="thb" href="${wurl(v.id)}"><img src="${v.src}" alt="" loading="lazy"><span class="du">${v.dur}</span><span class="pbar"><i style="width:${Math.round(Math.min(1, h.p) * 100)}%"></i></span></a>
+    <div style="min-width:0"><a href="${wurl(v.id)}"><h4>${ws.length ? hl(v.t, ws) : esc(v.t)}</h4></a><p><span class="cn">${avi(v.cid, v.ch)}${ws.length ? hl(v.ch, ws) : esc(v.ch)}</span><br>${watched(h)}</p></div>
+    <button class="mo" data-hrm="${v.id}" aria-label="Remove from history" data-tip="Remove from history">${I(P.x)}</button></article>`; };
+function histList() {
+  const ws = S.hq.toLowerCase().split(/\s+/).filter(Boolean);
+  const l = S.hist.filter(h => { const v = vget(h.id), s = (v.t + ' ' + v.ch).toLowerCase(); return ws.every(w => s.includes(w)); });
+  if (!l.length) return `<div class="empty"><b>${ws.length ? 'Nothing matches' : 'No history'}</b>${ws.length ? 'Try another word.' : S.pause ? 'History is paused, so new videos aren’t saved.' : 'Videos you watch show up here.'}</div>`;
+  const shown = S.hmore || ws.length || !l.some(h => h.d < 14) ? l : l.filter(h => h.d < 14), rest = l.length - shown.length, g = [];
+  shown.forEach(h => { const k = dLabel(h.d), last = g[g.length - 1]; if (last && last.k === k) last.h.push(h); else g.push({ k, h: [h] }); });
+  return g.map(x => `<div class="day"><div class="dl">${x.k}<small>${plural(x.h.length, 'video')} · ${hm(x.h.reduce((a, h) => a + wt(h), 0))}</small></div><div class="crs">${x.h.map(h => hrow(h, ws)).join('')}</div></div>`).join('')
+    + (rest ? `<div class="morebtn"><button class="b2" data-hmore>Show ${plural(rest, 'older video')}</button></div>` : '');
+}
+const histPage = () => `<div class="yh"><div><h1>History</h1><p>${plural(S.hist.length, 'video')} · saved on this computer</p></div>
+  <div class="tools"><label class="find">${I(P.search)}<input id="hq" placeholder="Search your history" value="${esc(S.hq)}" autocomplete="off"></label>${pauseBtn()}${S.hist.length ? `<button class="pill" data-hclear>${I(IC.trash)}Clear all</button>` : ''}</div></div>
+  ${S.pause ? `<p class="note1">${I(P.pause)}History is paused. New videos you watch aren’t saved, and recommendations don’t use them.</p>` : ''}<div id="hlist">${histList()}</div>`;
+
+/* ---------- a playlist ---------- */
+const SORTS = { own: 'Your order', short: 'Shortest first', long: 'Longest first', fresh: 'Newest upload' };
+const dlTag = id => { const d = S.dl.find(x => x.id === id) || {}; return d.st === 'downloading' ? 'Downloading ' + (d.pct || 0) + '%' : d.st === 'queued' ? 'Waiting' : d.st === 'failed' ? 'Didn’t finish' : size(d.mb || 0); };
+function plRows(p) {
+  const dl = id => (S.dl.find(x => x.id === id) || {}).mb || 0, own = S.plSort === 'own';
+  let vs = p.v.map(vget).filter(Boolean);
+  if (!own) vs = [...vs].sort(S.plSort === 'short' ? (a, b) => sec(a) - sec(b) : S.plSort === 'long' ? (a, b) => sec(b) - sec(a) : (a, b) => (b.pub || '').localeCompare(a.pub || ''));
+  if (!vs.length) return p.dl && LIVE && !dlOn() ? `<div class="empty"><b>No downloads yet</b>Downloading isn’t in the Windows app yet.</div>`
+    : `<div class="empty"><b>Nothing here yet</b>${p.dl ? 'Right-click any video, then Download.' : 'Right-click any video, then Add to a playlist.'}${p.id === 'later' ? `<div class="morebtn"><button class="b2" data-wlrules>Add new uploads by themselves</button></div>` : ''}</div>`;
+  return vs.map((v, i) => `<li class="pr" data-id="${v.id}" data-ctx="pl" data-plq="${esc((v.t + ' ' + v.ch).toLowerCase())}">
+    ${own && vs.length > 1 ? `<span class="gr" data-grip aria-label="Drag to change the order" data-tip="Drag to change the order">${I(IC.grip)}</span>` : '<span></span>'}
+    <span class="nc"><span class="n">${i + 1}</span><button class="pp" data-pplay aria-label="Play">${I(P.play)}</button></span>
+    <a class="thb" href="${wurl(v.id)}"><img src="${v.src}" alt="" loading="lazy"></a>
+    <div class="tt"><a href="${wurl(v.id)}"><h4>${esc(v.t)}</h4></a><p><span class="cn">${avi(v.cid, v.ch)}${esc(v.ch)}</span>${v.pub ? ` · ${v.views ? views(v.views) + ' views · ' : ''}${ago(v.pub)}` : ''}</p></div>
+    <span class="xr">${p.dl ? dlTag(v.id) : ''}</span><span class="d2">${v.dur}</span>
+    <button class="mo dots" data-vm="${v.id}" aria-label="More for this video">${I(IC.more)}</button></li>`).join('');
+}
+function plPage(id) {
+  const p = PL(id); if (!p) return `<div class="yh"><div><h1>Playlist not found</h1><p>It may have been deleted.</p></div></div>`;
+  const vs = p.v.map(vget).filter(Boolean), tot = vs.reduce((a, v) => a + sec(v), 0), c = vs[0], used = S.dl.reduce((a, x) => a + x.mb, 0), n = vs.length;
+  const meta = n ? `${plural(n, 'video')} · ${hm(tot)} · ${p.dl ? size(used) + ' on this computer' : p.sys ? 'Built in' : 'Only you can see it'}` : `No videos yet · ${p.sys ? 'Built in' : 'Only you can see it'}`;
+  const note = p.id === 'later' && n ? wlNote() : p.dl ? (LIVE ? 'Saved in genretube on this computer, so they play with no internet connection.' : 'Saved in Downloads\\genretube, so they play with no internet connection.') : '';
+  return `<section class="plh"><div class="plbg" style="${c ? `background-image:url('${c.src}')` : ''}"></div><div class="plin">${cover(p, 1)}<div class="plt2"><h1>${esc(p.n)}</h1><p class="meta">${meta}</p>${note ? `<p class="nt2">${note}</p>` : ''}
+    <div class="pla">${n ? `<button class="b1" data-plplay="${p.id}">${I(P.play)}Play all</button>${n > 1 ? `<button class="b2" data-shuf>${I(IC.shuffle)}Shuffle</button>` : ''}` : ''}
+    ${LIVE && dlOn() && n && !p.dl ? `<button class="b2" data-dlall="${p.id}">${I(P.dl)}Download all</button>` : ''}
+    ${p.id === 'later' ? `<button class="b2" data-wlrules>${I(P.sliders)}Rules</button>` : ''}${p.dl && !LIVE ? `<button class="b2" data-folder>${I(IC.folder)}Open folder</button>` : ''}
+    <button class="b2 ic" data-plm="${p.id}" aria-label="Playlist options" data-tip="More">${I(IC.more)}</button></div></div></div></section>
+  ${n ? `<div class="pltools">${n > 5 ? `<label class="find">${I(P.search)}<input id="plq" placeholder="Search ${n} videos" autocomplete="off"></label><span class="plfn" id="plfn"></span>` : ''}<span class="sp"></span>
+    ${n > 1 ? `<button class="pill" data-plsort>${I(IC.sort)}${SORTS[S.plSort]}</button>` : ''}</div>` : ''}
+  <ol class="plr" id="plr">${plRows(p)}</ol>`;
+}
+
+/* ---------- all playlists ---------- */
+const lrow = p => { const vs = p.v.map(vget).filter(Boolean), tot = vs.reduce((a, v) => a + sec(v), 0);
+  return `<article class="lr2" data-pl="${p.id}"><a href="#pl/${p.id}">${cover(p)}</a><a href="#pl/${p.id}" style="min-width:0"><h3>${esc(p.n)}</h3><p>${vs.length ? `${plural(vs.length, 'video')} · ${hm(tot)}` : 'No videos yet'}</p><p class="s">${p.sys ? 'Built in' : 'Private'}</p></a>
+    <button class="mo" data-plm="${p.id}" aria-label="Playlist options">${I(IC.more)}</button></article>`; };
+const listsPage = () => `<div class="yh"><div><h1>Playlists</h1><p>${plural(allPl().length, 'playlist')} · saved on this computer</p></div><div class="tools"><button class="b1" data-newpl>${I(P.plus)}New playlist</button></div></div>
+  <div class="pll">${allPl().map(lrow).join('')}</div>`;
+
+/* ---------- Your stats ---------- */
+function chart(r) {
+  let bins;
+  if (r) bins = [...Array(r)].map((_, i) => { const d = r - 1 - i, dt = dateOf(d);
+    const lab = r === 7 ? (d ? DAYN[dDay(dt)].slice(0, 3) : 'Today') : d === 0 ? 'Today' : d % 7 === 0 ? `${dDate(dt)} ${MON[dMon(dt)].slice(0, 3)}` : '';
+    return { t: dayT(d), lab, tip: `${d === 0 ? 'Today' : d === 1 ? 'Yesterday' : DAYN[dDay(dt)] + ' ' + dDate(dt) + ' ' + MON[dMon(dt)]}`, now: d === 0 }; });
+  else { const nw = Math.ceil((SINCE + 1) / 7); bins = [...Array(nw)].map((_, i) => { const lo = (nw - 1 - i) * 7, hi = Math.min(lo + 6, SINCE), dt = dateOf(hi); let t = 0; for (let d = lo; d <= hi; d++) t += dayT(d);
+    return { t, lab: lo === 0 ? 'This week' : nw <= 12 || i % Math.ceil(nw / 10) === 0 ? `${dDate(dt)} ${MON[dMon(dt)].slice(0, 3)}` : '', tip: lo === 0 ? 'This week' : `Week of ${dDate(dt)} ${MON[dMon(dt)]}`, now: lo === 0 }; }); }
+  const mx = Math.max(...bins.map(b => b.t), 60), step = (mx > 3600 ? [3600, 7200, 10800, 18000, 36000, 72000] : [900, 1800, 3600]).find(s => mx / s <= 4) || 72000, top = Math.ceil(mx / step) * step, H = 196 - 28;
+  const lines = [...Array(top / step)].map((_, k) => `<span class="gl2" style="bottom:${28 + (k + 1) * step / top * H}px"><em>${(k + 1) * step >= 3600 ? (k + 1) * step / 3600 + ' h' : (k + 1) * step / 60 + ' min'}</em></span>`).join('');
+  return `<div class="chart" style="--gap:${r === 30 ? 5 : 10}px">${lines}<span class="base"></span>${bins.map((b, k) => `<span class="bar${b.now ? ' now' : ''}" data-tip="${esc(b.tip)} · ${stT(b.t)}"><i style="height:${b.t / top * 100}%;--k:${k}"></i>${b.lab ? `<span>${b.lab}</span>` : ''}</span>`).join('')}</div>`;
+}
+function statsPage() {
+  const r = S.range, hs = Y.hist.filter(h => !r || h.d < r), tot = hs.reduce((a, h) => a + wt(h), 0), chs = {};
+  hs.forEach(h => { const v = vget(h.id), k = v.cid || v.ch, o = chs[k] = chs[k] || { v, t: 0, n: 0 }; o.t += wt(h); o.n++; });
+  const cl = Object.values(chs).sort((a, b) => b.t - a.t), vl = hs.map(h => ({ h, v: vget(h.id), t: wt(h) })).sort((a, b) => b.t - a.t), days = r || SINCE + 1;
+  const segs = [[1, 'Today'], [7, 'Last 7 days'], [30, 'Last 30 days'], [0, 'All time']];
+  const list = S.stab === 'ch' ? cl : vl, lim = S.smore ? 999 : 10, top = (list[0] || {}).t || 1;
+  const body = S.stab === 'ch' ? cl.slice(0, lim).map(o => `<div class="sr">${avi(o.v.cid, o.v.ch)}<div style="min-width:0"><b>${esc(o.v.ch)}</b><div class="shb"><i style="width:${Math.max(1.5, o.t / top * 100)}%"></i></div></div><span class="tm">${stT(o.t)}<small>${plural(o.n, 'video')}</small></span></div>`).join('')
+    : vl.slice(0, lim).map(({ h, v, t }) => `<article class="svr" data-id="${v.id}" data-ctx="stat"><a class="thb" href="${wurl(v.id)}"><img src="${v.src}" alt="" loading="lazy"><span class="du">${v.dur}</span></a><div style="min-width:0"><a href="${wurl(v.id)}"><h4>${esc(v.t)}</h4></a><p><span class="cn">${avi(v.cid, v.ch)}${esc(v.ch)}</span></p></div><span class="xr">${(Y.again[h.id] || 1) > 1 ? `Watched ${Y.again[h.id] === 2 ? 'twice' : Y.again[h.id] + ' times'} · ` : ''}${stT(t)}${(Y.again[h.id] || 1) > 1 ? ' in all' : ''}</span></article>`).join('');
+  return `<div class="yh"><div><h1>Your stats</h1><p>Counted on this computer since ${fullDate(SINCE)}</p></div></div>
+  <div class="stseg"><div class="seg" id="seg"><span class="pl"></span>${segs.map(([k, t]) => `<button data-range="${k}" aria-pressed="${S.range === k}">${t}</button>`).join('')}</div></div>
+  <div class="big"><b>${tot ? hm(tot) : 'None yet'}</b><span>${plural(hs.length, 'video')} · ${plural(cl.length, 'channel')}${r !== 1 && tot ? ` · about ${hm(tot / days)} a day` : ''}</span></div>
+  ${r === 1 ? '' : chart(r)}
+  <div class="sttabs"><h2>Most watched</h2><div class="chips" id="stc"><span class="pl"></span><button class="chip" data-stab="ch" aria-pressed="${S.stab === 'ch'}">Channels</button><button class="chip" data-stab="v" aria-pressed="${S.stab === 'v'}">Videos</button></div></div>
+  <div class="stl">${body || '<p class="note1" style="margin:0">Nothing yet.</p>'}${list.length > lim ? `<div class="morebtn"><button class="b2" data-smore>Show all ${list.length}</button></div>` : ''}</div>`;
+}
+
+/* ---------- Notebook ---------- */
+const noteH = n => `<article class="nt" data-nid="${n.id}"><q>${esc(n.q)}</q>${n.n ? `<p class="yn"><b>Your note:</b> ${esc(n.n)}</p>` : ''}
+  <div class="r3">${n.read ? `<a class="tc rd" href="${wurl(n.vid)}">${I(IC.book)}From Read · ${esc(n.read)}</a>` : `<a class="tc" href="${wurl(n.vid, n.t)}" data-tip="Play from here">${I(P.play)}${clock(n.t)}</a>`}<button class="mo" data-nm="${n.id}" aria-label="Note options">${I(IC.more)}</button></div></article>`;
+function notesPage() {
+  const by = {}; S.notes.forEach(n => (by[n.vid] = by[n.vid] || []).push(n));
+  return `<div class="yh"><div><h1>Notebook</h1><p>${plural(S.notes.length, 'note')} · highlights from what you watched and read</p></div><div class="tools">${S.notes.length ? `<button class="pill" data-ncopy>${I(IC.copy)}Copy all</button>` : ''}</div></div>
+  ${Object.entries(by).map(([vid, ns]) => { const v = vget(vid);
+    return `<section class="ng"><div class="nsrc"><a class="thb" href="${wurl(vid)}"><img src="${v.src}" alt=""><span class="du">${v.dur}</span></a><div><h3>${esc(v.t)}</h3><p><span class="cn">${avi(v.cid, v.ch)}${esc(v.ch)}</span><br>${plural(ns.length, 'note')}</p></div></div>
+      <div class="nts">${ns.sort((a, b) => (a.read ? 1e9 : a.t) - (b.read ? 1e9 : b.t)).map(noteH).join('')}</div></section>`; }).join('')
+    || `<div class="empty"><b>No notes yet</b>${LIVE ? 'Notes you write while watching show up here.' : 'Select text while reading, or use the quote button on a video’s transcript.'}</div>`}<div class="nend"></div>`;
+}
+
+/* ---------- render and the parts of You (the hash keeps them in history, so Back goes one step) ---------- */
+const main = $('#main'), vw = $('#view');
+let R = null, hubY = 0;
+const navKey = r => r === 'history' ? 'history' : r === 'pl/later' ? 'later' : r === 'pl/dl' ? 'dl' : r === 'lists' || r.startsWith('pl/') ? 'lists' : 'you';
+function page() { return R === 'history' ? histPage() : R === 'lists' ? listsPage() : R === 'stats' ? statsPage() : R === 'notes' ? notesPage() : R.startsWith('pl/') ? plPage(R.slice(3)) : hub(); }
+function render(keep) {
+  const y = main.scrollTop; vw.innerHTML = page();
+  $$('.row').forEach(r => { r.addEventListener('scroll', () => arrowsState(r), { passive: true }); arrowsState(r); });
+  $$('.seg, .chips').forEach(c => placePill(c, true));
+  if (keep) main.scrollTop = y;
+}
+function arrowsState(row) { const s = row.closest('.rl'); if (!s) return; const a = s.querySelectorAll('.ar'); if (a.length < 2) return; a[0].disabled = row.scrollLeft < 4; a[1].disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }
+function route(first) {
+  const h = decodeURIComponent(location.hash.slice(1)); if (!first && h === R) return;
+  if (R === '') hubY = main.scrollTop;
+  const back = h === ''; R = h; closePop(); closeMenu(); S.hq = ''; S.hmore = false; S.plSort = 'own'; S.smore = false;
+  navOn(navKey(R), first);
+  if (first) { render(); return; }
+  vw.classList.add('out');
+  setTimeout(() => { render(); main.scrollTop = back ? hubY : 0; vw.offsetHeight; vw.classList.remove('out'); }, 190);
+}
+addEventListener('hashchange', () => route());
+document.addEventListener('navself', () => main.scrollTo({ top: 0, behavior: 'smooth' }));
+addEventListener('resize', () => $$('.row').forEach(arrowsState));
+
+/* ---------- Undo bar ---------- */
+let snT = null;
+function snack(msg, undo) {
+  const s = $('#snack'); $('span', s).textContent = msg; const b = $('button', s); b.hidden = !undo; s.classList.toggle('nou', !undo);
+  b.onclick = () => { s.classList.remove('on'); if (undo) { undo(); persist(); pull(); render(true); } };
+  s.classList.add('on'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('on'), 4800);
+}
+
+/* ---------- popovers ---------- */
+const pop = $('#pop');
+function openPop(html, anchor, w = 340, kind = '') {
+  pop.innerHTML = html; pop.style.width = w + 'px'; pop.style.maxHeight = ''; pop.classList.add('open'); pop._kind = kind; pop._a = anchor;
+  const r = anchor.getBoundingClientRect(), wr = $('#win').getBoundingClientRect(), h = Math.min(pop.scrollHeight, innerHeight * .8);
+  let x = Math.min(wr.right - w - 12, Math.max(wr.left + 12, r.right - w > r.left + 40 && r.width > w ? r.right - w - 10 : r.left)), y;
+  // below the button if it fits, or if there is more room below than above; a long one scrolls inside
+  const below = wr.bottom - 12 - (r.bottom + 8), above = r.top - 8 - (wr.top + 12);
+  if (h <= below || below >= above) { y = r.bottom + 8; pop.style.maxHeight = Math.min(h, below) + 'px'; }
+  else { const hh = Math.min(h, above); y = r.top - 8 - hh; pop.style.maxHeight = hh + 'px'; }
+  pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--o', `${Math.min(w, Math.max(0, r.left + r.width / 2 - x))}px ${y < r.top ? '100%' : '0'}`);
+  $$('.seg', pop).forEach(c => placePill(c, true));
+  const f = $('input, textarea', pop); if (f) setTimeout(() => { f.focus(); f.select && f.select(); }, 60);
+}
+function closePop() { pop.classList.remove('open'); pop._kind = ''; }
+document.addEventListener('mousedown', e => { if (!e.target.closest('#pop, #menu, [data-yl], [data-wlrules], [data-plsort], [data-newpl], [data-hclear], [data-plm]')) closePop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+const refreshPop = () => { const k = pop._kind, a = pop._a; if (!k || !document.contains(a)) return closePop(); POPS[k] && POPS[k](a); };
+const POPS = {
+  mut: a => openPop(`<div class="ph"><h4>Blocked channels</h4><p>Hidden everywhere: Home, Following, search, Up next and comments.</p></div>
+    ${S.mut.length ? S.mut.map(id => `<div class="it av">${avi(id, chanName(id))}<span class="nm">${esc(chanName(id) || 'Channel')}</span><button class="sm2" data-unmute="${id}">Unblock</button></div>`).join('') : '<p class="note">No blocked channels.</p>'}`, a, 340, 'mut'),
+  words: a => openPop(`<div class="ph"><h4>Muted words</h4><p>Hide any video with these in its title.</p></div>
+    <div class="wds">${S.mutW.map(w => `<button class="wd" data-mwrm="${esc(w)}" aria-label="Unmute ${esc(w)}">${esc(w)}${I(P.x)}</button>`).join('') || '<span class="note" style="padding:0 2px">No muted words.</span>'}</div>
+    <label class="fld">${I(P.plus)}<input id="mw" placeholder="Add a word, like “reaction”" autocomplete="off"></label>
+    <div class="pft"><button data-close>Done</button><button class="go" data-mwadd>Add</button></div>`, a, 360, 'words'),
+  ni: a => openPop(`<div class="ph"><h4>Not interested</h4><p>Videos you hid. Bring one back if you change your mind.</p></div>
+    ${S.ni.length ? S.ni.map(id => { const v = vget(id); return `<div class="it tv"><img src="${v.src}" alt=""><span style="min-width:0"><span class="nm" style="display:block">${esc(v.t || 'Hidden video')}</span><small>${esc(v.ch)}</small></span><button class="sm2" data-niback="${id}">Show</button></div>`; }).join('') : '<p class="note">Nothing hidden.</p>'}`, a, 400, 'ni'),
+  slop: a => openPop(`<div class="ph"><h4>Slop filter</h4></div><div class="seg sl3"><span class="pl"></span>${CH3.map((l, j) => `<button data-slop="${j}" aria-pressed="${S.slop === j}">${l}</button>`).join('')}</div>
+    <div class="sln"><b>${nf(Y.slop[SLK[S.slop]])}</b>of ${nf(Y.slop.nch)} channels hidden</div><p class="note">${SLD[S.slop]}</p>`, a, 360, 'slop'),
+  wl: a => { const fol = (LIVE ? Y.fol.map(c => [c.id, c]) : D.fw.fol.map(id => [id, D.fw.creators[id]])).filter(x => x[1] && x[1].n).sort((x, y) => x[1].n.localeCompare(y[1].n));
+    openPop(`<div class="ph"><h4>Watch later rules</h4></div><div class="pl2">When you finish a video</div>
+      ${[['keep', 'Keep it', 'It stays until you remove it'], ['finish', 'Remove it', 'Finished means 90% watched. Opening it for a moment, or a preview, never removes it.']].map(([k, t, d]) => `<button class="it" role="radio" aria-checked="${S.wlDone === k}" data-wldone="${k}"><span>${t}<small>${d}</small></span><span class="rd"></span></button>`).join('')}
+      <hr><div class="pl2">Add new uploads by themselves</div>
+      ${fol.map(([id, c]) => `<button class="it av" role="switch" data-wlch="${id}">${avi(id, c.n)}<span class="nm">${esc(c.n)}</span><span class="sw" aria-checked="${S.wlch.has(id)}"><i></i></span></button>`).join('')}
+      <p class="note">Only videos uploaded after you turn a channel on. Never Shorts. A video you remove isn’t added again.</p>`, a, 380, 'wl'); },
+  sort: a => openPop(`<div class="pl2">Order</div>${Object.entries(SORTS).map(([k, n]) => `<button class="it" role="radio" aria-checked="${S.plSort === k}" data-sort="${k}"><span>${n}${k === 'own' ? '<small>Drag rows to change it</small>' : ''}</span><span class="rd"></span></button>`).join('')}`, a, 280, 'sort'),
+  clear: a => openPop(`<div class="ph"><h4>Clear all history?</h4><p>All ${plural(S.hist.length, 'video')} leave your history. ${LIVE ? 'Your stats start over. Your playlists and notes stay.' : 'Your playlists, notes and stats stay.'}</p></div>
+    <div class="pft"><button data-close>Cancel</button><button class="bad" data-hclearok>Clear all</button></div>`, a, 320, 'clear'),
+  name: (a, o) => openPop(`<div class="ph"><h4>${o.t}</h4>${o.p ? `<p>${o.p}</p>` : ''}</div><label class="fld">${I(IC.edit)}<input id="pln" placeholder="Name" value="${esc(o.v || '')}" autocomplete="off" maxlength="60"></label>
+    <div class="pft"><button data-close>Cancel</button><button class="go" data-plnok>${o.ok}</button></div>`, a, 320, 'name'),
+  note: (a, n) => openPop(`<div class="ph"><h4>Your note</h4>${LIVE ? '' : `<p>${esc(n.q.length > 90 ? n.q.slice(0, 88) + '…' : n.q)}</p>`}</div><textarea id="ntx" placeholder="Write a note">${esc((LIVE ? n.q : n.n) || '')}</textarea>
+    <div class="pft"><button data-close>Cancel</button><button class="go" data-ntok="${n.id}">Save</button></div>`, a, 360, 'note'),
+};
+let nameDo = null;
+function askName(a, o, done) { nameDo = done; POPS.name(a, o); }
+
+/* ---------- menus: a video, a playlist, a note ---------- */
+function vmenu(id, ctx, x, y) {
+  const v = vget(id), plId = ctx === 'pl' ? R.slice(3) : '', p = plId && PL(plId), inL = S.later.includes(id);
+  let h = `<button data-a="play">${I(P.play)}Play</button><button data-a="pip">${I(P.pip)}Play in a floating window</button><hr>`;
+  if (plId !== 'later') h += `<button data-a="later">${I(P.later)}${inL ? 'Remove from Watch later' : 'Save to Watch later'}</button>`;
+  h += `<button data-a="list">${I(P.lists)}Add to a playlist</button><button data-a="link">${I(P.link)}Copy link</button>`;
+  if (ctx === 'hist') h += `<hr><button data-a="hrm">${I(P.x)}Remove from history</button>`;
+  if (p) { h += '<hr>'; if (S.plSort === 'own' && p.v.length > 1) h += `<button data-a="top">${I(P.up)}Move to the top</button><button data-a="bottom">${I(P.down)}Move to the bottom</button>`;
+    h += `<button data-a="prm">${I(p.dl ? IC.trash : P.x)}${p.dl ? 'Delete download' : 'Remove from ' + esc(p.n)}</button>`; }
+  openMenu(h, x, y, a => {
+    if (a === 'play') location.href = wurl(id);
+    else if (a === 'pip') location.href = LIVE ? wurl(id) : 'watch.html#pip';
+    else if (a === 'later' && LIVE) { const undo = toggleIn('later', id); render(true); snack(inL ? 'Removed from Watch later' : 'Saved to Watch later', undo); }
+    else if (a === 'later') { inL ? S.later.splice(S.later.indexOf(id), 1) : S.later.unshift(id); render(true); snack(inL ? 'Removed from Watch later' : 'Saved to Watch later', () => { inL ? S.later.unshift(id) : S.later.splice(S.later.indexOf(id), 1); }); }
+    else if (a === 'list') setTimeout(() => addMenu(id, x, y), 30);
+    else if (a === 'link') { if (LIVE) copyText('https://www.youtube.com/watch?v=' + id); snack('Link copied'); }
+    else if (a === 'hrm') removeHist(id);
+    else if ((a === 'top' || a === 'bottom') && LIVE) { listSet(p.id, l => { const i = l.findIndex(z => z.id === id), [it] = l.splice(i, 1); a === 'top' ? l.unshift(it) : l.push(it); }); pull(); flipList(() => render(true)); }
+    else if (a === 'top' || a === 'bottom') { const l = p.dl ? S.dl : p.v, i = l.findIndex(z => (z.id || z) === id), [it] = l.splice(i, 1); a === 'top' ? l.unshift(it) : l.push(it); flipList(() => render(true)); }
+    else if (a === 'prm') removeFromPl(p, id);
+  });
+}
+// live: a video into a list or out of it; gives back the Undo, which puts it back where it was
+function toggleIn(k, id) {
+  const items = () => (GS.lists()[k] || {}).items || [], had = GS.inList(k, id), at = items().findIndex(z => z.id === id), rec = items()[at];
+  W(() => had ? GS.rmFrom(k, id) : GS.addTo(k, RAW[id] || { id })); pull();
+  return () => { if (had) { if (!GS.inList(k, id)) listSet(k, l => l.splice(Math.min(at, l.length), 0, rec)); } else W(() => GS.rmFrom(k, id)); };
+}
+// live: notes have no remove or edit of their own in the store, so the page changes the notes it keeps there
+function noteDo(n, fn) { return W(() => { const N = GS.get('notes', {}), e = N[n.vid]; if (!e) return null; const j = e.notes.findIndex(x => x.at === n.at && x.t === n.t); if (j < 0) return null;
+  const r = fn(e, j); if (!e.notes.length) delete N[n.vid]; GS.set('notes', N); return r; }); }
+function noteDel(n) {
+  const got = noteDo(n, (e, j) => ({ v: e.v, rec: e.notes.splice(j, 1)[0] })); pull();
+  return () => { if (!got) return; W(() => { const N = GS.get('notes', {}), e = N[n.vid] || (N[n.vid] = { v: got.v, notes: [] }); e.notes.push(got.rec); e.notes.sort((a, b) => a.t - b.t); GS.set('notes', N); }); };
+}
+function addMenu(id, x, y) {
+  const ls = [PL('later'), PL('fav'), ...S.pls];
+  openMenu(`${ls.map(p => `<button data-a="${p.id}">${I(p.v.includes(id) ? P.check : P.lists)}${esc(p.n)}</button>`).join('')}<hr><button data-a="new">${I(P.plus)}New playlist</button>`, x, y, a => {
+    if (a === 'new') { const an = document.querySelector(`[data-id="${id}"]`) || $('.yh'); askName(an, { t: 'New playlist', p: 'The video goes in first.', ok: 'Create' }, n => {
+      if (LIVE) { W(() => GS.addTo(GS.newList(n), RAW[id] || { id })); pull(); } else { const p = { id: 'u' + Date.now(), n, v: [id] }; S.pls.push(p); } render(true); snack(`Added to “${n}”`); }); return; }
+    if (LIVE) { const p = PL(a), had = p.v.includes(id), undo = toggleIn(a, id); render(true); snack(had ? `Removed from “${p.n}”` : `Added to “${p.n}”`, undo); return; }
+    const p = PL(a), had = p.v.includes(id); had ? p.v.splice(p.v.indexOf(id), 1) : p.v.push(id); render(true);
+    snack(had ? `Removed from “${p.n}”` : `Added to “${p.n}”`, () => { had ? p.v.push(id) : p.v.splice(p.v.indexOf(id), 1); });
+  });
+}
+function plMenu(id, x, y, anchor) {
+  const p = PL(id), mine = !p.sys;
+  let h = `<button data-a="play"${p.v.length ? '' : ' disabled'}>${I(P.play)}Play all</button><button data-a="shuf">${I(IC.shuffle)}Shuffle</button><button data-a="pip">${I(P.pip)}Play in a floating window</button>`;
+  if (id === 'later') h += `<hr><button data-a="rules">${I(P.sliders)}Watch later rules</button>`;
+  if (id === 'dl' && !LIVE) h += `<hr><button data-a="folder">${I(IC.folder)}Open folder</button>`;
+  if (mine) h += `<hr><button data-a="ren">${I(IC.edit)}Rename</button><button data-a="del">${I(IC.trash)}Delete playlist</button>`;
+  openMenu(h, x, y, a => {
+    if ((a === 'play' || a === 'shuf' || a === 'pip') && LIVE) { const f = plFirst(p), u = a === 'shuf' ? plShuf(p) : a === 'play' ? plShuf(p, true) : f ? wurl(f) : ''; if (u) location.href = u; }
+    else if (a === 'play' || a === 'shuf') location.href = 'watch.html';
+    else if (a === 'pip') location.href = 'watch.html#pip';
+    else if (a === 'rules') POPS.wl(anchor);
+    else if (a === 'folder') snack('Opened Downloads\\genretube');
+    else if (a === 'ren' && LIVE) askName(anchor, { t: 'Rename playlist', v: p.n, ok: 'Save' }, n => { const was = p.n; W(() => GS.renameList(id, n)); pull(); render(true); snack(`Renamed to “${n}”`, () => W(() => GS.renameList(id, was))); });
+    else if (a === 'ren') askName(anchor, { t: 'Rename playlist', v: p.n, ok: 'Save' }, n => { const was = p.n; p.n = n; render(true); snack(`Renamed to “${n}”`, () => { p.n = was; }); });
+    else if (a === 'del' && LIVE) { const L = GS.lists(), at = Object.keys(L).indexOf(id), was = L[id];
+      W(() => GS.dropList(id)); pull(); if (R === 'pl/' + id) history.back(); else render(true);
+      // Undo puts it back in its place among the lists
+      snack(`Deleted “${p.n}”`, () => W(() => { const L2 = GS.lists(); if (L2[id] || !was) return; const out = {}; Object.keys(L2).forEach((k, j) => { if (j === at) out[id] = was; out[k] = L2[k]; }); if (!out[id]) out[id] = was; GS.set('lists', out); })); }
+    else if (a === 'del') { const i = S.pls.indexOf(p); S.pls.splice(i, 1); if (R === 'pl/' + id) history.back(); else render(true); snack(`Deleted “${p.n}”`, () => S.pls.splice(i, 0, p)); }
+  });
+}
+function noteMenu(nid, x, y, anchor) {
+  const n = S.notes.find(z => z.id === nid);
+  openMenu(`<button data-a="copy">${I(IC.copy)}Copy</button><button data-a="edit">${I(IC.edit)}${n.n || LIVE ? 'Edit your note' : 'Add a note'}</button><hr><button data-a="del">${I(IC.trash)}Delete</button>`, x, y, a => {
+    if (a === 'copy') { if (LIVE) copyText(n.q); snack('Copied'); }
+    else if (a === 'edit') POPS.note(anchor, n);
+    else if (LIVE) { const el = $(`.nt[data-nid="${nid}"]`); if (el) el.classList.add('gone'); let undo = null; setTimeout(() => { undo = noteDel(n); render(true); }, 220); snack('Note deleted', () => undo && undo()); }
+    else { const i = S.notes.indexOf(n), el = $(`.nt[data-nid="${nid}"]`); if (el) el.classList.add('gone'); setTimeout(() => { S.notes.splice(i, 1); render(true); }, 220); snack('Note deleted', () => S.notes.splice(i, 0, n)); }
+  });
+}
+
+/* ---------- actions ---------- */
+function removeHist(id) {
+  const i = S.hist.findIndex(h => h.id === id), h = S.hist[i], el = $(`.cr[data-id="${id}"], .v[data-id="${id}"]`);
+  if (el) el.classList.add('gone'); el && (el.style.opacity = 0);
+  if (LIVE) { const H = GS.history(), at = H.findIndex(x => x.id === id), rec = H[at];
+    setTimeout(() => { W(() => GS.forget(id)); pull(); R === 'history' ? ($('#hlist').innerHTML = histList()) : render(true); }, 220);
+    snack('Removed from history', () => W(() => { const H2 = GS.history().slice(); if (rec && !H2.some(x => x.id === id)) { H2.splice(Math.min(at, H2.length), 0, rec); GS.set('history', H2); } }));
+    return; }
+  setTimeout(() => { S.hist.splice(i, 1); R === 'history' ? ($('#hlist').innerHTML = histList()) : render(true); }, 220);
+  snack('Removed from history', () => S.hist.splice(i, 0, h));
+}
+function removeFromPl(p, id) {
+  const l = p.dl ? S.dl : p.v, i = l.findIndex(z => (z.id || z) === id), it = l[i], el = $(`.pr[data-id="${id}"]`);
+  if (el) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 200, fill: 'forwards' });
+  if (LIVE && p.dl) { fetch('/api/dldel/' + id).catch(() => { }); setTimeout(() => { DLS = DLS.filter(d => d.id !== id); pull(); flipList(() => render(true)); }, 200); snack('Download deleted'); return; }
+  if (LIVE) { let undo = null; setTimeout(() => { undo = toggleIn(p.id, id); flipList(() => render(true)); }, 200); snack(`Removed from ${p.n}`, () => undo && undo()); return; }
+  setTimeout(() => { l.splice(i, 1); flipList(() => render(true)); }, 200);
+  snack(p.dl ? 'Download deleted' : `Removed from ${p.n}`, () => l.splice(i, 0, it));
+}
+// live: everything you keep, as one file
+function exportData() {
+  const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('gt.d.')) o[k.slice(5)] = GS.get(k.slice(5)); }
+  const name = `genretube-data-${isoDay(new Date())}.json`, a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'genretube for Windows', saved: new Date().toISOString(), data: o }, null, 1)], { type: 'application/json' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  snack(`Saved ${name} to Downloads`);
+}
+// rows that move slide to their new place
+function flipList(fn) {
+  const before = new Map($$('#plr .pr').map(r => [r.dataset.id, r.getBoundingClientRect().top])); fn();
+  $$('#plr .pr').forEach(r => { const b = before.get(r.dataset.id); if (b == null) return; const d = b - r.getBoundingClientRect().top; if (Math.abs(d) > 1) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+}
+function checkUpdate() {
+  if (S.upd && S.upd.url) {   // a newer one was found: the second click installs it (the app closes and opens again)
+    const lab = document.querySelector('[data-yl="upd"] small');
+    if (S.upd.inApp && window.gtUpdate && lab) { if (!S.upd.busy) { S.upd.busy = 1; gtUpdate(S.upd.v, lab, null, () => { S.upd.busy = 0; render(true); }); } }
+    else GTApp.open(S.upd.url);
+    return;
+  }
+  S.upd = 1; render(true);
+  if (!window.GTApp) { setTimeout(() => { S.upd = 2; render(true); snack('You have the latest version'); }, 1300); return; }
+  GTApp.checkUpdate().then(u => {
+    if (u && u.url) { S.upd = u; render(true); snack(u.inApp ? 'Version ' + u.v + ' is ready. Click again to update.' : 'Version ' + u.v + ' is ready. Click again to download it.'); }
+    else if (u && u.none) { S.upd = 2; render(true); snack('You have the latest version'); }
+    else { S.upd = 0; render(true); snack('Could not reach GitHub. Try again later.'); }
+  });
+}
+
+document.addEventListener('click', e => {
+  const pp = e.target.closest('[data-plplay]'); if (pp && pp.closest('.win')) { e.preventDefault(); const p = LIVE && PL(pp.dataset.plplay), f = p && plFirst(p); if (!LIVE) location.href = wurl(f); else if (f) location.href = plShuf(p, true) || wurl(f); return; }
+  const t = e.target.closest('button, a'); if (!t || !t.closest('.win, #pop')) return;
+  const d = t.dataset;
+  if ('shuf' in d && LIVE) { const p = R.startsWith('pl/') && PL(R.slice(3)), u = p && plShuf(p); if (u) location.href = u; return; }
+  if ('pplay' in d || 'shuf' in d) { const r = t.closest('[data-id]'), p = LIVE && R.startsWith('pl/') && PL(R.slice(3)), f = 'pplay' in d ? r && r.dataset.id : p && plFirst(p, true); if (!LIVE || f) location.href = wurl(f); return; }
+  if ('dlall' in d) {
+    const p = PL(d.dlall); if (!p) return; const have = new Set(DLS.map(x => x.id)), ids = p.v.filter(id => !have.has(id));
+    if (!ids.length) { snack('All of these are downloaded'); return; }
+    e.stopPropagation(); const r = t.getBoundingClientRect();
+    openMenu(['1080p', '720p', 'Audio only'].map(q => `<button data-a="${q}">${I(P.dl)}${q}</button>`).join(''), r.left, r.bottom + 6, a => dlAll(ids, a === 'Audio only' ? 'audio' : parseInt(a, 10)));
+    return;
+  }
+  if ('hpause' in d) { S.pause = !S.pause; persist(); render(true); snack(S.pause ? 'History paused' : 'History is on again', () => { S.pause = !S.pause; }); return; }
+  if ('export' in d) { if (LIVE) exportData(); else snack('Saved genretube-data-2026-12-22.json to Downloads'); return; }
+  if ('settings' in d) { location.href = 'settings.html'; return; }
+  if (d.yl) { e.preventDefault(); const k = d.yl;
+    if (k === 'settings') { location.href = 'settings.html'; return; }
+    if (k === 'upd') { if (S.upd !== 1) checkUpdate(); return; }
+    if (pop._kind === k && pop.classList.contains('open')) { closePop(); return; } POPS[k](t); return; }
+  if (d.slop !== undefined) { const was = S.slop; S.slop = +d.slop; persist(); $$('#pop .sl3 button').forEach(b => b.setAttribute('aria-pressed', b === t)); placePill($('#pop .sl3'));
+    setTimeout(() => { render(true); const a = $('[data-yl="slop"]'); if (a) POPS.slop(a); }, 160); if (was !== S.slop) snack(`Slop filter: ${CH3[S.slop]}`); return; }
+  if (d.mwrm) { const w = d.mwrm, i = S.mutW.indexOf(w); S.mutW.splice(i, 1); persist(); render(true); refreshPop(); snack(`“${w}” unmuted`, () => S.mutW.splice(i, 0, w)); return; }
+  if ('mwadd' in d) { addWord(); return; }
+  if (d.niback) { if (LIVE) { W(() => GS.unhide('v', d.niback)); pull(); } else { const i = S.ni.indexOf(d.niback); S.ni.splice(i, 1); } render(true); refreshPop(); snack('It can show up again'); return; }
+  if ('close' in d) { closePop(); return; }
+  if ('hclear' in d) { pop._kind === 'clear' && pop.classList.contains('open') ? closePop() : POPS.clear(t); return; }
+  if ('hclearok' in d && LIVE) { const old = GS.history().slice(); W(() => GS.clearHistory()); pull(); closePop(); render(true);
+    snack('History cleared', () => W(() => { const cur = GS.history(); GS.set('history', cur.concat(old.filter(o => !cur.some(c => c.id === o.id)))); })); return; }
+  if ('hclearok' in d) { const old = S.hist; S.hist = []; closePop(); render(true); snack('History cleared', () => { S.hist = old; }); return; }
+  if ('hmore' in d) { S.hmore = true; $('#hlist').innerHTML = histList(); return; }
+  if (d.hrm) { e.preventDefault(); removeHist(d.hrm); return; }
+  if ('newpl' in d) { askName(t, { t: 'New playlist', ok: 'Create' }, n => { let id; if (LIVE) { id = W(() => GS.newList(n)); pull(); } else { id = 'u' + Date.now(); S.pls.push({ id, n, v: [] }); } location.hash = 'pl/' + id; snack(`Created “${n}”`); }); return; }
+  if ('plnok' in d) { const n = $('#pln').value.trim(); if (!n) { $('#pln').focus(); return; } closePop(); nameDo && nameDo(n); return; }
+  if (d.plm) { e.preventDefault(); const r = t.getBoundingClientRect(); plMenu(d.plm, r.left, r.bottom + 6, t); return; }
+  if ('wlrules' in d) { pop._kind === 'wl' && pop.classList.contains('open') ? closePop() : POPS.wl(t); return; }
+  if (d.wldone) { S.wlDone = d.wldone; persist(); render(true); refreshPop(); return; }
+  if (d.wlch) { const id = d.wlch; S.wlch.has(id) ? S.wlch.delete(id) : S.wlch.add(id); persist(); $('.sw', t).setAttribute('aria-checked', S.wlch.has(id)); const n = $('.nt2'); if (n && R === 'pl/later') n.textContent = wlNote(); return; }
+  if ('folder' in d) { snack('Opened Downloads\\genretube'); return; }
+  if ('plsort' in d) { pop._kind === 'sort' && pop.classList.contains('open') ? closePop() : POPS.sort(t); return; }
+  if (d.sort) { S.plSort = d.sort; flipList(() => { $('#plr').innerHTML = plRows(PL(R.slice(3))); }); $('[data-plsort]').innerHTML = `${I(IC.sort)}${SORTS[S.plSort]}`; POPS.sort($('[data-plsort]')); filterPl(); return; }
+  if (d.vm) { e.preventDefault(); const r = t.getBoundingClientRect(); vmenu(d.vm, 'pl', r.left, r.bottom + 6); return; }
+  if (d.range !== undefined) { S.range = +d.range; S.smore = false; $$('#seg button').forEach(b => b.setAttribute('aria-pressed', b === t)); placePill($('#seg')); setTimeout(() => render(true), 140); return; }
+  if (d.stab) { S.stab = d.stab; S.smore = false; $$('#stc button').forEach(b => b.setAttribute('aria-pressed', b === t)); placePill($('#stc')); setTimeout(() => { const y = main.scrollTop; render(); main.scrollTop = y; }, 140); return; }
+  if ('smore' in d) { S.smore = true; render(true); return; }
+  if ('ncopy' in d) { if (LIVE) copyText(Object.values(S.notes.reduce((o, n) => { const v = vget(n.vid); (o[n.vid] = o[n.vid] || [v.t + (v.ch ? ' · ' + v.ch : '')]).push(clock(n.t) + '  ' + n.q); return o; }, {})).map(l => l.join('\n')).join('\n\n'));
+    snack(`${plural(S.notes.length, 'note')} copied`); return; }
+  if (d.nm) { e.preventDefault(); const r = t.getBoundingClientRect(); noteMenu(d.nm, r.left, r.bottom + 6, t); return; }
+  // live: the note's own words change (an empty one is deleted)
+  if (d.ntok && LIVE) { const n = S.notes.find(z => z.id === d.ntok), v = $('#ntx').value.trim(); closePop(); if (!n) return;
+    if (!v) { const undo = noteDel(n); render(true); snack('Note deleted', undo); return; }
+    const was = n.q; noteDo(n, (e, j) => { e.notes[j].text = v; }); pull(); render(true); snack('Note saved', () => noteDo(Object.assign({}, n), (e, j) => { e.notes[j].text = was; })); return; }
+  if (d.ntok) { const n = S.notes.find(z => z.id === d.ntok), was = n.n, v = $('#ntx').value.trim(); n.n = v || undefined; closePop(); render(true); snack(v ? 'Note saved' : 'Note removed', () => { n.n = was; }); return; }
+  if (d.unmute) { if (LIVE) { W(() => GS.unhide('c', d.unmute)); pull(); } else { const i = S.mut.indexOf(d.unmute); S.mut.splice(i, 1); } render(true); refreshPop(); return; }
+  const ar = t.closest('.ar'); if (ar) { const row = ar.closest('.rl').querySelector('.row'); row.scrollBy({ left: +ar.dataset.d * (row.clientWidth - 40), behavior: 'smooth' }); return; }
+});
+function addWord() { const i = $('#mw'), w = i.value.trim().toLowerCase(); if (!w) return; if (!S.mutW.includes(w)) S.mutW.push(w); persist(); render(true); POPS.words(pop._a = $('[data-yl="words"]')); snack(`Videos with “${w}” in the title are hidden`); }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'mw') addWord();
+  if (e.target.id === 'pln') $('[data-plnok]').click();
+});
+// search: history re-renders its list; a playlist hides rows in place, so the numbers stay
+function filterPl() { const i = $('#plq'); if (!i) return; const ws = i.value.toLowerCase().split(/\s+/).filter(Boolean), rs = $$('#plr .pr'); let n = 0;
+  rs.forEach(r => { const ok = ws.every(w => r.dataset.plq.includes(w)); r.hidden = !ok; if (ok) n++; }); $('#plfn').textContent = ws.length ? `${n} of ${rs.length}` : ''; }
+document.addEventListener('input', e => {
+  if (e.target.id === 'hq') { S.hq = e.target.value; $('#hlist').innerHTML = histList(); }
+  if (e.target.id === 'plq') filterPl();
+});
+
+// right-click: our menu for videos here, the playlist menu on a playlist, the note menu on a note
+document.addEventListener('contextmenu', e => {
+  const v = e.target.closest('[data-ctx][data-id]'); if (v && v.closest('.win')) { e.preventDefault(); e.stopImmediatePropagation(); vmenu(v.dataset.id, v.dataset.ctx, e.clientX, e.clientY); return; }
+  const p = e.target.closest('[data-pl]'); if (p && p.closest('.win')) { e.preventDefault(); e.stopImmediatePropagation(); plMenu(p.dataset.pl, e.clientX, e.clientY, p); return; }
+  const n = e.target.closest('.nt[data-nid]'); if (n) { e.preventDefault(); e.stopImmediatePropagation(); noteMenu(n.dataset.nid, e.clientX, e.clientY, $('.mo', n)); }
+}, true);
+
+/* ---------- drag a row to change the order ---------- */
+let dg = null;
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-grip]'); if (!g || e.button !== 0) return; e.preventDefault();
+  if ($('#plq') && $('#plq').value.trim()) { snack('Clear the search to change the order'); return; }
+  const row = g.closest('.pr'), list = $('#plr'), rows = $$('.pr:not([hidden])', list);
+  dg = { row, rows, i: rows.indexOf(row), y0: e.clientY, tops: rows.map(r => r.offsetTop), h: row.offsetHeight, to: rows.indexOf(row) };
+  row.classList.add('drag'); list.classList.add('dragging'); try { g.setPointerCapture(e.pointerId); } catch (x) {} $('#tip').classList.remove('on');
+});
+document.addEventListener('pointermove', e => {
+  if (!dg) return; const dy = e.clientY - dg.y0, { rows, i, h } = dg;
+  const lo = dg.tops[0] - dg.tops[i], hi = dg.tops[rows.length - 1] - dg.tops[i], y = Math.max(lo - 8, Math.min(hi + 8, dy));
+  dg.row.style.transform = `translateY(${y}px) scale(1.01)`;
+  const c = dg.tops[i] + y + h / 2; let to = 0; dg.tops.forEach((t, j) => { if (j !== i && t + h / 2 < c) to++; }); dg.to = to;
+  rows.forEach((r, j) => { if (j === i) return; const s = j > i && j <= to ? -h : j < i && j >= to ? h : 0; r.style.transform = s ? `translateY(${s}px)` : ''; });
+  const m = main.getBoundingClientRect(); if (e.clientY > m.bottom - 50) main.scrollBy(0, 12); else if (e.clientY < m.top + 90) main.scrollBy(0, -12);
+});
+document.addEventListener('pointerup', () => {
+  if (!dg) return; const { row, rows, i, to } = dg, list = $('#plr'), p = PL(R.slice(3)); dg = null;
+  const ids = rows.map(r => r.dataset.id), [m] = ids.splice(i, 1); ids.splice(to, 0, m);
+  const from = row.getBoundingClientRect().top;
+  if (LIVE) {   // the store keeps the new order; Undo puts the old one back
+    const ord = l => l.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)), back = [...ids]; back.splice(to, 1); back.splice(i, 0, m);
+    listSet(p.id, ord); pull(); list.classList.remove('dragging'); rows.forEach(r => r.style.transform = ''); list.innerHTML = plRows(PL(p.id)); filterPl();
+    const nr = $(`.pr[data-id="${m}"]`, list); if (nr) nr.animate([{ transform: `translateY(${from - nr.getBoundingClientRect().top}px) scale(1.01)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (to !== i) snack('Order saved', () => listSet(p.id, l => l.sort((a, b) => back.indexOf(a.id) - back.indexOf(b.id))));
+    return;
+  }
+  if (p.dl) S.dl.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); else { p.v.sort((a, b) => ids.indexOf(a) - ids.indexOf(b)); }
+  list.classList.remove('dragging'); rows.forEach(r => r.style.transform = '');
+  list.innerHTML = plRows(p); filterPl();
+  const nr = $(`.pr[data-id="${m}"]`, list); if (nr) nr.animate([{ transform: `translateY(${from - nr.getBoundingClientRect().top}px) scale(1.01)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (to !== i) snack('Order saved', () => { if (p.dl) S.dl.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); const back = [...ids]; back.splice(to, 1); back.splice(i, 0, m); p.dl ? S.dl.sort((a, b) => back.indexOf(a.id) - back.indexOf(b.id)) : p.v.sort((a, b) => back.indexOf(a) - back.indexOf(b)); });
+});
+
+/* ---------- live: another window of the app changed something (the player saving where you are, a list...) ---------- */
+// the page is drawn again only when what it shows changed, and not while you're typing, dragging or in a menu
+const sig = () => JSON.stringify([S.hist.map(h => h.id + (h.p * 20 | 0)), S.later, S.fav, S.pls, S.notes.map(n => n.id + n.q.length), S.mut, S.ni, S.mutW, S.slop, S.pause, S.wlDone, [...S.wlch], Y.gfol, Object.keys(AVS).length]);
+let shown = '', gsT = 0;
+function freshen() {
+  if (!LIVE || quiet || dg) return;
+  if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || $('#menu').classList.contains('open')) { clearTimeout(gsT); gsT = setTimeout(freshen, 1500); return; }
+  pull(); const s = sig(); if (s === shown) return; shown = s; render(true); if (pop.classList.contains('open')) refreshPop();
+}
+if (LIVE) {
+  document.addEventListener('gtstore', () => { if (quiet) return; clearTimeout(gsT); gsT = setTimeout(freshen, 250); });
+  addEventListener('focus', () => { clearTimeout(gsT); gsT = setTimeout(freshen, 50); });
+  const _r = render; render = keep => { _r(keep); shown = sig(); };   // eslint-disable-line no-func-assign
+}
+pull();
+route(true);
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

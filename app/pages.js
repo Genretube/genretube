@@ -89,7 +89,7 @@ function plTile(key, o = {}) {
   const ids = (o.coll ? L.ids : L.ids()).filter(id => vid(id));
   const cover = ids[0] ? img(ids[0], true) : '';
   return `<article class="plt"${o.coll ? ` style="--g:${genre(L.g).hue}"` : ''}><a class="th" href="#list/${key}" tabindex="-1" aria-hidden="true">${cover ? `<img src="${cover}" alt="" loading="lazy">` : ''}<span class="cnt">${I('lib')}${ids.length} video${ids.length === 1 ? '' : 's'}</span></a>
-    <h3><a href="#list/${key}">${L.name}</a></h3><p>${o.coll ? `${gdot(L.g)}${genre(L.g).name} · ${totalLen(ids)}` : (L.sys ? L.desc : `${totalLen(ids)} · ${L.desc || 'Your playlist'}`)}</p></article>`;
+    <h3><a href="#list/${key}">${L.name}</a></h3><p>${o.coll ? `${gdot(L.g)}${genre(L.g).name} · ${totalLen(ids)}` : (L.sys ? L.desc : `${totalLen(ids)} · ${L.desc || 'Your playlist'}`)}</p><p class="pcn">${ids.length} video${ids.length === 1 ? '' : 's'}</p></article>`;
 }
 function collRow(gid, sid) {
   const ks = Object.keys(COLLECTIONS).filter(k => COLLECTIONS[k].g === gid && (!sid || COLLECTIONS[k].s === sid)); if (!ks.length) return '';
@@ -423,6 +423,8 @@ async function wytFill() {
       ? `<div class="srow"><span class="lt"><b>Checking your ${n} subscriptions</b><span>They're sorted into genres in the background. You'll get a note to pick which ones to follow.</span></span></div>`
       : `<button class="lrow" data-wsubs><span class="li">${I('plus')}</span><span class="lt"><b>Bring my subscriptions</b><span>Each channel is checked for slop first. Nothing is followed until you choose.</span></span>${I('chevR')}</button>`);
 }
+// back from Google's page: the step's row changes in place (it used to reload the whole page to find out)
+if (window.GTSignIn) GTSignIn.on(() => { if (document.getElementById('wyt')) wytFill(); });
 function welcomePage(step) {
   const chosen = GENRES.filter(g => S.follow.has(g.id));
   const steps = ['Genres', 'Your YouTube', 'Sub-genres', 'How you watch'];
@@ -440,12 +442,11 @@ function welcomePage(step) {
   }
   else if (step === 3) body = `<h1>Narrow it down</h1><p class="lead">Sub-genres you follow come first in each genre. Skip this if you want everything.</p>
       ${chosen.map(g => `<section class="wsub"><h2>${gdot(g.id)}${g.name}</h2><div class="chips">${g.subs.map(([k, n, c]) => `<button class="chip" data-fsub="${k}" data-stay aria-pressed="${S.subs.has(k)}">${S.subs.has(k) ? I('check') : I('plus')}${n}<span class="n">${c}</span></button>`).join('')}</div></section>`).join('') || `<p class="hint">Go back and pick at least one genre.</p>`}`;
-  else body = `<h1>How do you like to watch?</h1><p class="lead">Three choices that shape every page. All of them are in Settings later.</p>
+  else body = `<h1>How do you like to watch?</h1><p class="lead">Four choices that shape every page. All of them are in Settings later.</p>
       <div class="panel">${srow('How long do you usually have?', null, `<div class="chips">${LENS.map(([k, l]) => `<button class="chip" data-pref="defLen" data-val="${k}" aria-pressed="${S.p.defLen === k}">${l}</button>`).join('')}</div>`, { cls: 'wrap' })}
       ${srow('Skip sponsor segments', 'Jumps past paid promotions automatically', `<button class="sw" role="switch" aria-checked="${S.p.sb.sponsor === 'skip'}" aria-label="Skip sponsor segments" data-sbtoggle></button>`)}
       ${srow('Community titles', 'Replaces clickbait titles with plain ones', sw('dearrow', 'Community titles'))}
-      ${srow('Hide videos under ten minutes', 'Keeps everything long-form', `<button class="sw" role="switch" aria-checked="${S.p.minLen >= 10}" aria-label="Hide videos under ten minutes" data-minlen></button>`)}</div>
-      <button hidden class="lrow imp" data-fake="Choose subscriptions.csv from Google Takeout"><span class="li">${I('ext')}</span><span class="lt"><b>Already use YouTube?</b><span>Import your subscriptions and we'll match them to genres</span></span>${I('chevR')}</button>`;
+      ${srow('Hide videos under ten minutes', 'Keeps everything long-form', `<button class="sw" role="switch" aria-checked="${S.p.minLen >= 10}" aria-label="Hide videos under ten minutes" data-minlen></button>`)}</div>`;
   const can = step !== 1 || chosen.length > 0;
   return `<div class="welcome col"><div class="wtop"><a class="wm" href="#home">${MARK}<span>genretube</span></a><ol class="steps">${steps.map((s, i) => `<li${i + 1 === step ? ' aria-current="step"' : ''}${i + 1 < step ? ' class="done"' : ''}><span class="num">${i + 1}</span>${s}</li>`).join('')}</ol><a class="skipw" href="#home" data-wdone>Skip</a></div>
     <div class="wbody">${body}</div>
@@ -511,8 +512,8 @@ function videoMenu(id) {
     + (own && pos > 0 ? mi('pltop', 'up', 'Move to top', id, ` data-pl="${inList}"`) : '') + (own && pos >= 0 && pos < own.ids.length - 1 ? mi('plbot', 'down', 'Move to bottom', id, ` data-pl="${inList}"`) : '')
     + (own ? mi('plrm', 'trash', `Remove from ${esc(S.p.lists[inList].name)}`, id, ` data-pl="${inList}"`) : '')
     + (window.GTNative ? '' : mi('dl', 'dl', 'Download', id)) + mi('share', 'share', 'Share', id)
-    + '<hr>' + mi('hide', 'eyeoff', 'Not interested', id) + mi('mutech', 'ban', `Don’t recommend ${esc(v.ch)}`, id) + mi('mutesub', 'x', `Mute ${esc(subName(v.g, v.s))}`, id)
-    + '<hr>' + mi('why', 'info', 'Why am I seeing this?', id) + mi('report', 'flag', 'Looks like slop: hide it', id);
+    + '<hr>' + mi('hide', 'eyeoff', 'Not interested', id) + mi('mutech', 'ban', `Don’t recommend ${esc(v.ch)}`, id) + mi('mutesub', 'x', `Mute ${esc(subName(v.g, v.s))}`, id) + mi('report', 'flag', 'Looks like slop: hide it', id)
+    + '<hr>' + mi('why', 'info', 'Why am I seeing this?', id);
 }
 function whyMenu(id) {
   const v = vid(id), g = genre(v.g), f = S.follow.has(v.g), fs = S.subs.has(v.s), fc = S.creators.has(v.ch);

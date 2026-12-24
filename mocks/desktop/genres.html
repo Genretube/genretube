@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Genres</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<!-- the page shows only once the window is built, and the window stays still between pages -->
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* ---------- the Genres tab: every genre as a list, yours first ---------- */
+.main{container-name:pg}
+.view{transition:opacity .22s var(--ease),transform .3s var(--ease),filter .22s var(--ease)}
+.view.out{opacity:0;transform:translateY(10px);filter:blur(6px)}
+.gix{padding:calc(var(--tb) + 20px) var(--pad) 72px}
+.gix>header h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.gix>header p{font-size:13.5px;color:var(--fg3);margin-top:6px}
+.glg{padding:32px 0 10px}
+.glg h3{font-size:15px;font-weight:700;letter-spacing:-.012em}
+.glg p{font-size:12.5px;color:var(--fg3);margin-top:2px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 24px;margin:0 -10px}
+.gr{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:14px;height:64px;padding:0 10px;border-radius:12px;transition:background .2s var(--ease)}
+.gr:hover{background:var(--fhov)}
+.gr:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fg2)}
+.gr:active .ga{transform:scale(.92)}
+.ga{position:relative;width:44px;height:44px;border-radius:10px;overflow:hidden;transition:transform .35s var(--spring);box-shadow:0 0 0 1px var(--hair)}
+.ga img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.15) brightness(.7)}
+.ga::after{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:color;opacity:.95}
+.gt{min-width:0}
+.gt b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt small{display:block;font-size:12.5px;color:var(--fg3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr:hover .gt,.gr:focus-within .gt{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 52px),transparent calc(100% - 38px));mask-image:linear-gradient(to right,#000 calc(100% - 52px),transparent calc(100% - 38px))}
+.gadd{position:absolute;right:12px;top:17px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--f1);opacity:0;transform:scale(.8);transition:opacity .2s var(--ease),transform .35s var(--spring),background .2s}
+.gadd svg{width:15px;height:15px;stroke-width:2.2}
+.gr:hover .gadd,.gadd:focus-visible{opacity:1;transform:none}
+.gadd:hover{background:var(--inv);color:var(--invfg)}
+.gadd:active{transform:scale(.86)}
+.gr.new .ga{display:grid;place-items:center;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+.gr.new .ga::after{display:none}
+.gr.new .ga svg{width:18px;height:18px}
+
+/* ---------- the open genre: picture, name, counts, actions ---------- */
+.gd{min-width:0;padding-bottom:72px;container:pane/inline-size}
+.gh{position:relative;height:clamp(400px,58vh,540px)}
+.ghv{position:absolute;top:0;right:0;width:84%;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to top,transparent 0,#000 48%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to top,transparent 0,#000 48%);mask-composite:intersect}
+.ghv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s var(--ease),transform 8s var(--settle)}
+.ghv img.on{opacity:1;transform:scale(1)}
+.gh::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;pointer-events:none;background:linear-gradient(var(--scrim),transparent)}
+.glow{position:absolute;left:0;top:20%;width:74%;height:110%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.2;pointer-events:none}
+body.t-light .glow{opacity:.13}
+.ghc{position:absolute;left:var(--pad);bottom:46px;width:min(600px,64%);z-index:2}
+.ghc h1{font-size:clamp(42px,6.8cqw,68px);font-weight:800;letter-spacing:-.045em;line-height:1;margin-bottom:14px}
+.ghc .st{font-size:15px;color:var(--fg2);display:flex;flex-wrap:wrap;gap:0 8px;margin-bottom:26px}
+.ghc .st b{color:var(--fg);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.b2.done svg{stroke-width:2.4}
+
+/* ---------- sub-genre chips: they jump to their rail and follow the scroll ---------- */
+.gbar{position:sticky;top:var(--tb);z-index:3;padding:12px var(--pad)}
+.gbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--barsolid);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 -1px 0 var(--hair);opacity:0;transition:opacity .35s var(--ease)}
+body.gstuck .gbar::before{opacity:1}
+body.gstuck .tb::before{opacity:1;box-shadow:none}
+.gbar .chips{overflow-x:auto;scrollbar-width:none;--fe:0px;--fs:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fs),#000 calc(100% - var(--fe)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fs),#000 calc(100% - var(--fe)),transparent);transition:--fe .25s,--fs .25s}
+@property --fe{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fs{syntax:'<length>';inherits:false;initial-value:0px}
+.gbar .chips.more{--fe:56px}
+.gbar .chips.less{--fs:40px}
+.gbar .chips::-webkit-scrollbar{display:none}
+.chip .n{font-size:12px;font-weight:600;color:var(--fg3);transition:color .3s var(--ease)}
+.chip[aria-pressed=true] .n{color:var(--invfg);opacity:.55}
+.chip.add{background:transparent;box-shadow:inset 0 0 0 1px var(--hair);color:var(--fg2)}
+.chip.add:hover{color:var(--fg);background:var(--f1)}
+.chip.add svg{width:14px;height:14px;stroke-width:2.2;margin-left:-3px}
+.chip.mine{animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+.gd .sh{padding-top:30px;scroll-margin-top:calc(var(--tb) + 64px)}
+/* live: the loader beside a rail's count while YouTube is asked (Search's) */
+.spin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sh .sub .spin{margin-left:8px;vertical-align:-1px}
+.phw{display:flex;align-items:center;justify-content:center;min-height:240px}.phw .spin{width:18px;height:18px}
+@container pane (max-width:860px){.acts [data-q]{width:44px;padding:0;justify-content:center}.acts [data-q] span{display:none}}
+
+/* creators: faces in a line, biggest first */
+.cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px calc(var(--pad) - 10px) 6px;scroll-behavior:smooth}
+.cs::-webkit-scrollbar{display:none}
+.ca{flex:none;width:116px;padding:10px 6px 8px;border-radius:14px;text-align:center;transition:background .2s var(--ease)}
+.ca:hover{background:var(--fhov)}
+.ca img{width:76px;height:76px;border-radius:50%;display:block;margin:0 auto 10px;object-fit:cover;box-shadow:0 0 0 1px var(--hair);transition:transform .4s var(--spring)}
+.ca:hover img{transform:scale(1.05)}
+.ca:active img{transform:scale(.95)}
+.ca b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:12.5px;font-weight:600;line-height:1.3}
+
+/* the name popover for a new genre or sub-genre (the app's wording) */
+.npop{position:fixed;z-index:20;width:360px;padding:18px 18px 16px;border-radius:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;transform:scale(.97) translateY(-6px);transform-origin:var(--o,24px 0);pointer-events:none;transition:opacity .16s var(--ease),transform .28s var(--settle)}
+.npop.open{opacity:1;transform:none;pointer-events:auto}
+.npop h4{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.npop p{font-size:12.5px;color:var(--fg3);margin-top:3px}
+.npop label{display:flex;align-items:center;gap:9px;height:40px;margin-top:14px;padding:0 12px;border-radius:10px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s}
+.npop label:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.npop label svg{width:16px;height:16px;color:var(--fg3)}
+.npop input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px}
+.npop input::placeholder{color:var(--fg3)}
+.npop .wb{display:flex;gap:8px;margin-top:14px}
+.npop .wb button{flex:1;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s var(--ease),opacity .2s}
+.npop .wb button:hover{background:var(--f2)}
+.npop .wb .go{background:var(--inv);color:var(--invfg)}
+.npop .wb .go:hover{background:var(--inv)}
+.npop .wb .go[disabled]{opacity:.4;pointer-events:none}
+
+.snack{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:44px;padding:0 6px 0 18px;display:flex;align-items:center;gap:14px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 12px 30px rgba(0,0,0,.35);font-size:13.5px;font-weight:600;transition:opacity .25s var(--ease),transform .45s var(--spring);pointer-events:none;white-space:nowrap}
+.snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.snack button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;background:var(--f2)}
+.snack button:hover{background:var(--inv);color:var(--invfg)}
+
+/* ---------- small window ---------- */
+@container pg (max-width:900px){
+  .gh{height:clamp(340px,50vh,440px)}
+  .ghv{width:100%;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.25) 0,rgba(0,0,0,.45) 45%,#000 90%),linear-gradient(to top,transparent 0,#000 50%);mask-image:linear-gradient(to right,rgba(0,0,0,.25) 0,rgba(0,0,0,.45) 45%,#000 90%),linear-gradient(to top,transparent 0,#000 50%)}
+  .ghc{width:min(600px,84%)}
+}
+</style>
+</head>
+<body data-page="genres" data-label="Genres · approved">
+<div class="win" id="win">
+  <div class="main" id="main"><div class="view" id="view"></div></div>
+</div>
+<div class="npop" id="npop"></div>
+<div class="snack" id="snack"><span></span><button>Undo</button></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script src="phone-run.js"></script>
+<script>
+/* Opened through live.py (as the Windows app runs it), a genre fills live: each sub-genre asks the app's engine for what
+   YouTube has now (/api/genrefeed, as the phone's genre pages do), keeps the videos whose channels passed the slop check,
+   and asks again while new channels are still being checked. Your genres are the app's own (store.js).
+   Opened as a file, it is the recorded board: the catalog's videos and the five genres the sidebar shows. */
+const X = Object.fromEntries(D.gx.genres.map(g => [g.id, g]));
+const CR = D.gx.creators;
+const nf = n => n.toLocaleString('en');
+const plural = (n, w) => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+let FOL = LIVE ? GS.genres().filter(id => X[id]) : ['science', 'history', 'engineering', 'docs', 'food'];   // file: the five the sidebar already shows
+let cur = null, mine = {}, idxTop = 0;                                // cur: '' = the list, 'science' = a genre
+const main = $('#main'), view = $('#view');
+
+/* ---------- live: a sub-genre's videos from all of YouTube, three asked at a time (the phone's gfLive) ---------- */
+const LG = {}, GQ = []; let gN = 0, gfT = 0;
+const YI = id => 'https://i.ytimg.com/vi/' + id + '/';
+const hid = () => LIVE ? GS.hidden() : { v: {}, c: {} };
+// the app's settings (store.js), live only: muted words, view counts, and the slop filter (strict also keeps out channels in doubt)
+const pf = k => LIVE ? GS.pref(k) : undefined;
+let MWk = '', MWr = null;
+const muted = t => { const w = pf('mutedWords') || [], k = JSON.stringify(w); if (k !== MWk) { MWk = k; const l = w.map(x => String(x).trim()).filter(Boolean); MWr = l.length ? new RegExp(l.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i') : null; } return !!MWr && MWr.test(t || ''); };
+const CKG = {};   // each creator's slop check, as the app keeps it
+const ckOk = id => { const k = CKG[id]; return !k || k.verdict === 'passed' && !(pf('check') === 'strict' && k.doubt) || k.verdict !== 'passed' && k.verdict !== 'rejected' && pf('check') !== 'strict'; };
+function ckLoad(ids) { ids = [...new Set(ids)].filter(id => id && !(id in CKG)); ids.forEach(id => CKG[id] = null);
+  for (let i = 0; i < ids.length; i += 60) fetch('/api/autocheck?ids=' + ids.slice(i, i + 60).join(',')).then(r => r.json()).then(m => { let bad = 0; Object.entries(m || {}).forEach(([id, k]) => { if (k && k.verdict) { CKG[id] = k; if (!ckOk(id)) bad = 1; } }); if (bad && cur) refresh(cur); }).catch(() => { }); }
+const okV = v => { const h = hid(); return !h.v[v.id] && !h.c[v.cid] && !muted(v.t) && ckOk(v.cid); };
+const busy = o => !!o && (o.st === 'wait' || o.st === 'loading');
+const spin = on => on ? '<span class="spin"></span>' : '';
+const daysAgo = d => (TODAY - new Date(d + 'T12:00:00Z')) / 864e5;
+const liveV = (x, gid, sid) => { const v = { id: x.id, t: x.t || '', ch: x.ch || '', cid: x.cid, dur: clock(x.dur || 0), views: x.views || 0, pub: String(x.pub).slice(0, 10), g: gid, s: sid, av: x.av || '', live: 1 };
+  VID[v.id] = VID[v.id] || v; return v; };
+function gfLive(gid, sid) {
+  const k = gid + '/' + sid; let o = LG[k];
+  if (o) { if (o.st === 'ok' && o.pend && o.tries < 4 && Date.now() - o.at > 12000) { o.st = 'wait'; o.tries++; GQ.push([gid, sid]); gfPump(); } return o; }
+  o = LG[k] = { st: 'wait', l: [], tries: 0, pend: false, at: 0 }; GQ.push([gid, sid]); gfPump(); return o;
+}
+function gfPump() {
+  while (gN < 3 && GQ.length) {
+    const [gid, sid] = GQ.shift(), o = LG[gid + '/' + sid]; o.st = 'loading'; gN++;
+    fetch(`/api/genrefeed?g=${encodeURIComponent(gid)}&s=${encodeURIComponent(sid)}`).then(r => r.json()).then(d => {
+      const all = (d && d.videos) || [];
+      // only channels that passed: the rest are being checked now, so the phone asks again in 15 s (four times at most)
+      o.l = all.filter(x => x.state === 'ok' && x.id && x.cid && x.pub && !(x.dur > 0 && x.dur < 61) && AILG[x.id] !== 'Made with AI' && !AITG.test(x.t || '') && !(x.views != null && x.views < 1000)).map(x => liveV(x, gid, sid));
+      o.pend = all.some(x => x.state === 'checking'); o.at = Date.now(); o.st = 'ok'; ckLoad(o.l.map(v => v.cid)); ailG(o, gid);
+      if (o.pend && o.tries < 4) setTimeout(() => { if (cur === gid) gfLive(gid, sid); }, 15000);
+    }).catch(() => { o.st = 'err'; }).finally(() => { gN--; gfDone(gid); gfPump(); });
+  }
+}
+// YouTube's "Made with AI" label: such videos leave the genre (the slop check's quick pass let AI-made farms through)
+const AILG = (LIVE && (() => { try { return JSON.parse(localStorage.getItem('gt.ail') || '{}') || {}; } catch (e) { return {}; } })()) || {};
+const AITG = /\b(ai[- ](generated|made|voice\w*|narrat\w*|story|stories)|made with ai)\b/i;
+function ailG(o, gid) {
+  const ids = o.l.map(v => v.id).filter(id => !(id in AILG)).slice(0, 40); if (!ids.length) return;
+  fetch('/api/ailabel?ids=' + ids.join(',')).then(r => r.json()).then(m => {
+    ids.forEach(id => { AILG[id] = (m && m[id]) || ''; });
+    try { localStorage.setItem('gt.ail', JSON.stringify(AILG)); } catch (e) { }
+    const n = o.l.length; o.l = o.l.filter(v => AILG[v.id] !== 'Made with AI'); if (o.l.length !== n) gfDone(gid);
+  }).catch(() => {});
+}
+const gfStart = gid => { ckLoad([...X[gid].top, ...X[gid].subs.flatMap(s => s.v.map(v => v.cid)), ...X[gid].new.map(v => v.cid)]); X[gid].subs.forEach(s => gfLive(gid, s.id)); };
+function gfDone(gid) { if (cur !== gid) return; clearTimeout(gfT); gfT = setTimeout(() => refresh(gid), 80); }
+// the sections that changed take their new videos in place: same scroll, no second entrance
+function refresh(gid) {
+  if (cur !== gid || !$(`.gd[data-g="${gid}"]`)) return;
+  const put = (el, html) => { if (!el) return;
+    const t = document.createElement('div'); t.innerHTML = html; const nw = t.firstElementChild, seen = el.matches('.seen') || !!el.querySelector('.seen');
+    const or = el.querySelector('.row, .cs'), x = or ? or.scrollLeft : 0;
+    let s;
+    if (el.matches('section')) { if (nw) el.replaceWith(nw); else el.remove(); s = nw; } else { el.innerHTML = html; s = el.querySelector('section'); }
+    if (!s) return;
+    if (seen) s.classList.add('seen'); else io.observe(s);
+    const r = s.querySelector('.row, .cs'); if (!r) return;
+    r.style.scrollBehavior = 'auto'; r.scrollLeft = x; r.style.scrollBehavior = '';
+    r.addEventListener('scroll', () => arrowsState(r), { passive: true }); arrowsState(r); };
+  const root = $(`.gd[data-g="${gid}"]`);
+  put($('[data-k="new"]', root), freshSec(gid));
+  put($('[data-k="cr"]', root), crSec(gid));
+  X[gid].subs.forEach(s => put($('#s-' + s.id, root), subSec(gid, s)));
+}
+// a video as the app keeps it (store.js)
+const gsV = v => ({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: typeof v.dur === 'string' ? secs(v.dur) : v.dur || 0, views: v.views || 0, up: v.pub || '' });
+
+/* ---------- the Genres tab: the list ---------- */
+const row = g => { const f = FOL.includes(g.id);
+  return `<a class="gr" href="#${g.id}" data-g="${g.id}" style="--c:${col(g.id)}"><span class="ga"><img src="img/gh/${g.id}-s.webp" alt=""></span>
+    <span class="gt"><b>${esc(g.n)}</b><small>${nf(g.cr)} creators · ${nf(g.nv)} videos</small></span>
+    <button class="gadd" data-fol="${g.id}" aria-label="${f ? `Remove ${esc(g.n)} from` : `Add ${esc(g.n)} to`} your genres" data-tip="${f ? 'Remove from your genres' : 'Add to your genres'}">${I(f ? P.check : P.plus)}</button></a>`; };
+function index() {
+  const all = D.gx.genres, yours = FOL.map(id => X[id]), rest = all.filter(g => !FOL.includes(g.id));
+  return `<div class="gix"><header><h1>Genres</h1><p>${nf(1282)} creators that passed the slop check · ${nf(23555)} videos</p></header>
+    <div class="glg"><h3>Your genres</h3><p>${yours.length ? `${yours.length} of ${all.length} · they fill your Home` : 'Pick a few, they fill your Home'}</p></div>
+    <div class="glist">${yours.map(row).join('')}</div>
+    <div class="glg"><h3>Made by you</h3><p>Only you see these</p></div>
+    <div class="glist"><a class="gr new" href="#" data-new="g"><span class="ga">${I(P.plus)}</span><span class="gt"><b>New genre</b><small>Pick creators, like a playlist</small></span></a></div>
+    <div class="glg"><h3>More to explore</h3></div>
+    <div class="glist">${rest.map(row).join('')}</div></div>`;
+}
+
+/* ---------- a genre's own page ---------- */
+const arrows = `<button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button>`;
+const sec = (id, title, sub, body, o = {}) => `<section class="sh rv" ${id ? `id="${id}"` : ''}><header><div><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}</div>
+  <div class="tools">${o.all !== false ? `<a class="all" href="${o.all || '#'}">See all</a>` : ''}${arrows}</div></header>${body}</section>`;
+// every video opens Watch on itself; a live one shows YouTube's picture (the wide one, else the standard one)
+const gcard = v => card(v, { src: v.live || LIVE ? YI(v.id) + 'hq720.jpg' : `img/gx/${v.id}.webp` }).replace('href="watch.html"', `href="watch.html#v=${v.id}"`).replace(/(<span class="mt">)[^<]*? views · /, (m, a) => pf('views') === false ? a : m)
+  .replace('loading="lazy">', v.live || LIVE ? `loading="lazy" onerror="this.onerror=null;this.src='${YI(v.id)}hqdefault.jpg'">` : 'loading="lazy">');
+// Genre TV: live, the phone's channel for the genre (tv.js); the recorded board plays its hero
+const tvGo = async gid => { if (!LIVE) { location.href = 'watch.html#v=' + tvId(gid); return; }
+  let u = ''; try { u = await PhoneRun.tv(gid, X[gid].n); } catch (e) { u = ''; } if (u) location.href = u; else toast('Genre TV couldn’t start'); };
+const ldAny = gid => LIVE && X[gid].subs.some(s => busy(LG[gid + '/' + s.id]));
+// New this week: live, what YouTube and the catalog have from the last seven days, newest first
+function freshList(gid) {
+  const g = X[gid]; if (!LIVE) return g.new;
+  const seen = new Set(), all = [], take = v => { if (!seen.has(v.id) && okV(v)) { seen.add(v.id); all.push(v); } };
+  g.subs.forEach(s => (LG[gid + '/' + s.id] || { l: [] }).l.forEach(take)); g.new.forEach(take); g.subs.forEach(s => s.v.forEach(take));
+  return all.filter(v => v.pub && daysAgo(v.pub) <= 7).sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, 16);
+}
+function freshSec(gid) { const g = X[gid], l = freshList(gid);
+  return l.length >= 3 ? sec('', 'New this week', `${plural(l.length, 'video')} from ${g.n.toLowerCase()} creators${spin(ldAny(gid))}`, `<div class="row">${l.map(gcard).join('')}</div>`, { all: false }) : ''; }
+// Creators: the catalog's, biggest first; live, then the ones whose videos YouTube has now and that passed the check
+function crList(gid) {
+  const g = X[gid], h = hid(), seen = new Set(), out = [];
+  const add = (id, n, img) => { if (seen.has(id) || h.c[id] || !ckOk(id)) return; seen.add(id); out.push({ id, n, img }); };
+  g.top.forEach(id => add(id, CR[id].n, `img/av/${id}.webp`));
+  if (LIVE) g.subs.forEach(s => (LG[gid + '/' + s.id] || { l: [] }).l.forEach(v => add(v.cid, v.ch, (v.av || '').replace(/=s\d+-/, '=s176-'))));
+  return out;
+}
+const crSec = gid => { const g = X[gid];
+  return sec('', 'Creators', `${nf(g.cr)} in ${esc(g.n)}, biggest first${spin(ldAny(gid))}`,
+    `<div class="cs">${crList(gid).map(c => `<a class="ca" href="following.html#c/${c.id}" data-cr="${c.id}" title="${esc(c.n)}"><img src="${esc(c.img)}" alt="" loading="lazy"${LIVE ? ` onerror="this.onerror=null;this.style.visibility='hidden'"` : ''}><b>${esc(c.n)}</b></a>`).join('')}</div>`, { all: false }); };
+// a sub-genre's rail: live, what YouTube has now that passed the check (most watched first), then the catalog's
+function subVids(gid, s) {
+  const o = LIVE ? LG[gid + '/' + s.id] : null, seen = new Set(), out = [], take = v => { if (!seen.has(v.id) && okV(v)) { seen.add(v.id); out.push(v); } };
+  if (o) [...o.l].sort((a, b) => b.views - a.views).forEach(take);
+  s.v.forEach(take);
+  return out;
+}
+const subSec = (gid, s) => sec('s-' + s.id, esc(s.n), `${nf(s.nv)} videos${spin(LIVE && busy(LG[gid + '/' + s.id]))}`, `<div class="row">${subVids(gid, s).map(gcard).join('')}</div>`,
+  LIVE ? { all: 'search.html#q=' + encodeURIComponent(s.n) } : {});
+// Genre TV starts on the newest video in the genre (live: YouTube's, checked); the recorded board on its hero
+const tvId = gid => (LIVE && (freshList(gid)[0] || {}).id) || X[gid].hero;
+function page(gid) {
+  const g = X[gid], f = FOL.includes(gid), subs = g.subs;
+  const chips = `<div class="chips" id="chips"><span class="pl"></span><button class="chip" data-to="" aria-pressed="true">All</button>
+    ${(mine[gid] || []).map(n => `<button class="chip" data-mine="1">${esc(n)}<span class="n">Yours</span></button>`).join('')}
+    ${subs.map(s => `<button class="chip" data-to="s-${s.id}" aria-pressed="false">${esc(s.n)}<span class="n">${nf(s.nv)}</span></button>`).join('')}
+    <button class="chip add" data-new="s">${I(P.plus)}Sub-genre</button></div>`;
+  const fresh = LIVE ? '' : freshSec(gid), crs = LIVE ? '' : crSec(gid), rails = LIVE ? '' : subs.map(s => subSec(gid, s)).join('');
+  return `<div class="gd" data-g="${gid}"><div class="gh" id="gh" style="--c:${col(gid)}"><div class="ghv" id="ghv"><img src="img/gh/${gid}.webp" alt=""></div><div class="glow"></div>
+    <div class="ghc"><h1>${esc(g.n)}</h1>
+      <div class="st" id="gst">${LIVE && PGN[gid] && PGN[gid].stats ? pgStats(PGN[gid].stats) : `<b>${nf(g.cr)} creators</b><span>·</span><span>${nf(g.nv)} videos</span><span>·</span><span>${g.nsub} sub-genres</span>`}</div>
+      <div class="acts"><button class="b1" data-tv>${I(P.play)}Genre TV</button>
+        <button class="b2${f ? ' done' : ''}" data-fol="${gid}">${I(f ? P.check : P.plus)}<span>${f ? 'In your genres' : 'Add to your genres'}</span></button>
+        <button class="b2" data-q data-tip="Search in ${esc(g.n)}">${I(P.search)}<span>Search in ${esc(g.n)}</span></button></div></div></div>
+    <div class="gbar" id="gbar">${LIVE ? `<div class="chips" id="chips">${pgChips(PGN[gid] ? PGN[gid].chips : [])}</div>` : chips}</div>${LIVE ? `<div id="phg">${PGN[gid] ? PGN[gid].rows.map(r => pgSec(gid, r)).join('') : '<p class="phw"><span class="spin"></span></p>'}</div>` : fresh + crs + rails}</div>`;
+}
+
+/* ---------- live: a genre's page is the phone's (index.html#g/<id>, its own code on the same library), drawn here ---------- */
+const PGN = {};   // what the phone's page for each genre showed last
+let PGR = null, PGmo = null;
+const ptx = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
+function pgCard(c) {
+  const v = c.v, x = { id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: v.sec ? clock(v.sec) : '', views: v.views || 0, pub: v.pub || '', live: 1 };
+  if (!VID[v.id]) VID[v.id] = x;
+  let h = gcard(x); if (!v.sec) h = h.replace('<span class="du"></span>', '');
+  const mt = c.mt || [x.views && pf('views') !== false ? views(x.views) + ' views' : '', x.pub ? ago(x.pub) : ''].filter(Boolean).join(' · ');
+  return h.replace(/<span class="mt">[\s\S]*?<\/span><\/div><\/a>$/, `<span class="mt">${esc(mt)}</span></div></a>`);
+}
+const pgCrs = l => `<div class="cs">${l.map(c => `<a class="ca" href="following.html#c/${c.id}" data-cr="${c.id}" title="${esc(c.n)}"><img src="${esc((c.img || '').replace(/=s\d+-/, '=s176-'))}" alt="" loading="lazy" onerror="this.onerror=null;this.style.visibility='hidden'"><b>${esc(c.n)}</b></a>`).join('')}</div>`;
+const sidOf = h => (/#g\/[\w-]+\/([\w-]+)/.exec(h || '') || [])[1] || '';
+function pgSec(gid, r) {
+  const sid = sidOf(r.href);
+  if (r.crs.length) return sec('', esc(r.title), esc(r.sub), pgCrs(r.crs), { all: false }).replace('<section class="sh rv"', '<section class="sh rv" data-k="cr"');
+  const body = `<div class="row">${r.cards.map(pgCard).join('')}</div>`;
+  return sid ? sec('s-' + sid, esc(r.title), esc(r.sub), body, { all: 'search.html#q=' + encodeURIComponent(r.title) }) : sec('', esc(r.title), esc(r.sub), body, { all: false });
+}
+const pgStats = t => t ? t.split(' · ').map((x, i) => i ? `<span>·</span><span>${esc(x)}</span>` : `<b>${esc(x)}</b>`).join('') : '';
+const pgChips = l => `<span class="pl"></span><button class="chip" data-to="" aria-pressed="true">All</button>${l.map(c => `<button class="chip" data-to="s-${c.sid}" aria-pressed="false">${esc(c.n)}${c.c ? `<span class="n">${esc(c.c)}</span>` : ''}</button>`).join('')}`;
+function pgRead() {
+  const d = PGR.doc, hero = d && d.querySelector('.gn-hero');
+  const chips = d ? [...d.querySelectorAll('.gn-chips a.chip')].map(a => ({ sid: sidOf(a.getAttribute('href')), n: [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), c: ptx(a.querySelector('.n')) })).filter(c => c.sid) : [];
+  const rows = PhoneRun.rows(PGR);
+  return { stats: hero ? ptx(hero.querySelector('p')) : '', chips, rows, sig: JSON.stringify(rows.map(r => [r.title, r.cards.map(c => c.v.id), r.crs.length])) };
+}
+// first time: the whole page; after that only the rows that changed, in place (same scroll)
+function pgDraw(gid, first) {
+  if (cur !== gid || !PGR || !$(`.gd[data-g="${gid}"]`)) return;
+  const was = PGN[gid], now = pgRead();
+  if (!now.rows.length) return;
+  if (!first && was && was.sig === now.sig) return;
+  PGN[gid] = now;
+  if (now.stats) $('#gst').innerHTML = pgStats(now.stats);
+  if (now.chips.length && (first || !was || JSON.stringify(was.chips) !== JSON.stringify(now.chips))) { $('#chips').innerHTML = pgChips(now.chips); placePill($('#chips'), true); chipFade(); }
+  const box = $('#phg'), old = was && !first ? was.rows.map(r => r.title).join('|') : '';
+  if (first || old !== now.rows.map(r => r.title).join('|')) {
+    const y = main.scrollTop; box.innerHTML = now.rows.map(r => pgSec(gid, r)).join(''); if (!first) main.scrollTop = y;
+    $$('.rv', box).forEach(x => first ? io.observe(x) : x.classList.add('seen'));
+    $$('.row, .cs', box).forEach(r => { r.addEventListener('scroll', () => arrowsState(r), { passive: true }); arrowsState(r); });
+    return;
+  }
+  now.rows.forEach((r, i) => {
+    const o = was.rows[i]; if (o && JSON.stringify(o.cards.map(c => c.v.id)) === JSON.stringify(r.cards.map(c => c.v.id)) && o.crs.length === r.crs.length) return;
+    const el = $$('#phg > section')[i]; if (!el) return;
+    const t = document.createElement('div'); t.innerHTML = pgSec(gid, r); const nw = t.firstElementChild; nw.classList.add('seen');
+    const or = el.querySelector('.row, .cs'), x = or ? or.scrollLeft : 0; el.replaceWith(nw);
+    const rr = nw.querySelector('.row, .cs'); if (rr) { rr.style.scrollBehavior = 'auto'; rr.scrollLeft = x; rr.style.scrollBehavior = ''; rr.addEventListener('scroll', () => arrowsState(rr), { passive: true }); arrowsState(rr); }
+  });
+}
+function pgLoad(gid) {
+  if (PGmo) PGmo.disconnect(); if (PGR) { PGR.frame.remove(); PGR = null; }
+  PhoneRun.open('index.html#g/' + gid, { min: 3, quiet: 500 }).then(r => {
+    if (cur !== gid) { r.frame.remove(); return; }
+    PGR = r; pgDraw(gid, true);
+    // the phone's page keeps filling (what YouTube has now, as channels pass their checks): the changed rows follow
+    const m = r.doc && (r.doc.querySelector('main') || r.doc.body); let t = 0;
+    if (m) { PGmo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => pgDraw(gid, false), 500); }); PGmo.observe(m, { childList: true, subtree: true }); }
+  });
+}
+
+/* ---------- switching between the list and a genre (the hash keeps history, so Back goes one step) ---------- */
+function route(first) {
+  const h = location.hash.slice(1), to = X[h] ? h : '';
+  if (to === cur) return;
+  const was = cur;
+  if (was === '') idxTop = main.scrollTop;
+  cur = to; navMark();
+  if (to && LIVE) pgLoad(to); else if (LIVE && PGR) { if (PGmo) PGmo.disconnect(); PGR.frame.remove(); PGR = null; }
+  const render = () => {
+    view.innerHTML = to ? page(to) : index();
+    document.body.classList.remove('gstuck');
+    main.scrollTop = to ? 0 : idxTop; $('#tb').classList.toggle('solid', main.scrollTop > 40);
+    if (to) { const im = $('#ghv img'); const on = () => requestAnimationFrame(() => im.classList.add('on')); im.complete ? on() : im.addEventListener('load', on, { once: true }); wire(); }
+  };
+  if (first) { render(); return; }
+  view.classList.add('out');
+  setTimeout(() => { render(); view.offsetHeight; view.classList.remove('out'); }, 200);
+}
+// the sidebar marks the genre when it is one of yours, otherwise Genres
+function navMark() {
+  const k = cur && FOL.includes(cur) ? 'g-' + cur : 'genres', a = $(`#nav a[data-k="${k}"]`);
+  $$('#nav a').forEach(x => x.classList.toggle('on', x === a)); placeInd(a);
+}
+// Back: a genre opened straight from a link still goes back to the list
+window.onBack = () => { if (cur && history.length < 2) { history.replaceState(null, '', location.pathname); route(); return true; } return false; };
+// Genres in the sidebar, while a genre is open, goes to the list
+document.addEventListener('navself', () => { if (cur) location.hash = ''; });
+
+/* ---------- rails, chips and the bar that stays ---------- */
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('seen'); io.unobserve(x.target); } }), { root: main, rootMargin: '0px 0px -6% 0px' });
+function arrowsState(row) { const s = row.closest('.sh'); const [l, r] = s.querySelectorAll('.ar');
+  l.disabled = row.scrollLeft < 4; r.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }
+function chipFade() { const c = $('#chips'); if (!c) return; c.classList.toggle('more', c.scrollLeft + c.clientWidth < c.scrollWidth - 4); c.classList.toggle('less', c.scrollLeft > 4); }
+function wire() {
+  $$('.gd .rv').forEach(s => io.observe(s));
+  $$('.gd .row, .gd .cs').forEach(r => { r.addEventListener('scroll', () => arrowsState(r), { passive: true }); arrowsState(r); });
+  const c = $('#chips'); placePill(c, true); chipFade();
+  c.addEventListener('scroll', chipFade, { passive: true });
+  c.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && c.scrollWidth > c.clientWidth) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false });
+  spy();
+}
+const press = to => { const c = $('#chips'); if (!c) return; const b = $(`.chip[data-to="${to}"]`, c); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+  $$('.chip', c).forEach(x => x.setAttribute('aria-pressed', x === b)); placePill(c);
+  const l = b.offsetLeft - 40, rr = b.offsetLeft + b.offsetWidth - c.clientWidth + 60;
+  if (c.scrollLeft > l) c.scrollTo({ left: l, behavior: 'smooth' }); else if (c.scrollLeft < rr) c.scrollTo({ left: rr, behavior: 'smooth' }); };
+let jumping = 0;
+function spy() {
+  const bar = $('#gbar'); if (!bar) return;
+  const mt = main.getBoundingClientRect().top, top = parseFloat(getComputedStyle(bar).top), line = mt + bar.getBoundingClientRect().height + top + 40;
+  document.body.classList.toggle('gstuck', bar.getBoundingClientRect().top <= mt + top + .5 && main.scrollTop > 0);
+  if (jumping) return;
+  let on = ''; $$('.gd .sh[id]').forEach(s => { if (s.getBoundingClientRect().top <= line) on = s.id; });
+  if (main.scrollTop + main.clientHeight >= main.scrollHeight - 4) { const l = $$('.gd .sh[id]').pop(); if (l) on = l.id; }
+  press(on);
+}
+main.addEventListener('scroll', spy, { passive: true });
+addEventListener('resize', () => { $$('.gd .row, .gd .cs').forEach(arrowsState); chipFade(); });
+
+/* ---------- following a genre: in the list the row moves to Your genres; the sidebar gets it too ---------- */
+let snT = null;
+function snack(msg, undo) {
+  const s = $('#snack'); $('span', s).textContent = msg; const b = $('button', s); b.hidden = !undo;
+  b.onclick = () => { s.classList.remove('on'); undo && undo(); };
+  s.classList.add('on'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('on'), 4600);
+}
+const navHTML = gid => `<a href="#" data-k="g-${gid}" aria-label="${esc(G[gid].name)}" data-tip="${esc(G[gid].name)}" data-tip-side=""><span class="dot"><i style="--c:${col(gid)}"></i></span><span class="lbl">${esc(G[gid].name)}</span></a>`;
+const markBtn = () => { const b = cur && $('.gd [data-fol]'); if (!b) return; const on = FOL.includes(cur);
+  b.classList.toggle('done', on); b.innerHTML = `${I(on ? P.check : P.plus)}<span>${on ? 'In your genres' : 'Add to your genres'}</span>`; };
+let selfW = 0;
+function follow(gid, quiet) {
+  const on = !FOL.includes(gid), g = X[gid];
+  // live, your genres are the app's (store.js): Home, the sidebar and every other window follow them
+  if (LIVE) { selfW = 1; GS.toggleGenre(gid); selfW = 0; FOL = GS.genres().filter(id => X[id]); }
+  else if (on) FOL.push(gid); else FOL.splice(FOL.indexOf(gid), 1);
+  if (cur === '') {
+    const before = Object.fromEntries($$('.gr[data-g]').map(r => { const b = r.getBoundingClientRect(); return [r.dataset.g, [b.left, b.top]]; }));
+    view.innerHTML = index();
+    $$('.gr[data-g]').forEach(r => { const b = before[r.dataset.g]; if (!b) return; const n = r.getBoundingClientRect(), dx = b[0] - n.left, dy = b[1] - n.top;
+      if (Math.abs(dx) + Math.abs(dy) > 1) r.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.9,.25,1.06)' }); });
+  } else if (gid === cur) markBtn();
+  const nav = $(`#nav a[data-k="g-${gid}"]`);
+  if (on && !nav) { $('#nav a.more').insertAdjacentHTML('beforebegin', navHTML(gid));
+    $(`#nav a[data-k="g-${gid}"]`).animate([{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  if (!on && nav) nav.remove();
+  navMark();
+  if (!quiet) snack(on ? `${g.n} is now in your genres` : `Removed ${g.n} from your genres`, () => follow(gid, true));
+}
+// live: the sidebar shows your genres (desk.js draws the recorded five), and follows changes made in another window
+function navSync() {
+  const have = $$('#nav a[data-k^="g-"]').map(a => a.dataset.k.slice(2));
+  if (have.join() === FOL.join()) return;
+  $$('#nav a[data-k^="g-"]').forEach(a => a.remove());
+  $('#nav a.more').insertAdjacentHTML('beforebegin', FOL.map(navHTML).join(''));
+  navMark();
+}
+document.addEventListener('gtstore', e => {
+  if (!LIVE) return; const k = e.detail && e.detail.key;
+  if (k === 'genres' && !selfW) { FOL = GS.genres().filter(id => X[id]); navSync(); if (cur === '') view.innerHTML = index(); else markBtn(); }
+  if ((k === 'hidden' || k === 'prefs') && cur) refresh(cur);   // Not for me or a setting, here or elsewhere: the rails follow
+});
+
+/* ---------- new genre / new sub-genre: name first ---------- */
+function namePop(kind, anchor) {
+  const p = $('#npop'), g = X[cur];
+  p.innerHTML = `<h4>${kind === 's' ? `New sub-genre in ${esc(g.n)}` : 'New genre'}</h4><p>${kind === 's' ? 'Then pick its creators. It sits next to the others.' : 'Name it, then add creators.'}</p>
+    <label>${I('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}<input id="nin" maxlength="40" autocomplete="off" placeholder="${kind === 's' ? 'Name, like “Roman roads”' : 'Name, like “Psych rock”'}"></label>
+    <div class="wb"><button data-x>Cancel</button><button class="go" data-go disabled>Next: add creators</button></div>`;
+  const r = anchor.getBoundingClientRect(), W = 360, wr = $('#win').getBoundingClientRect();
+  let x = Math.min(wr.right - W - 12, Math.max(wr.left + 12, r.left)), y = r.bottom + 8;
+  p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.setProperty('--o', `${r.left + 20 - x}px 0`);
+  p.dataset.kind = kind; p.classList.add('open'); setTimeout(() => $('#nin').focus(), 60);
+}
+const closePop = () => $('#npop').classList.remove('open');
+$('#npop').addEventListener('input', () => { $('#npop [data-go]').disabled = !$('#nin').value.trim(); });
+$('#npop').addEventListener('keydown', e => { if (e.key === 'Enter' && $('#nin').value.trim()) $('#npop [data-go]').click(); if (e.key === 'Escape') closePop(); });
+$('#npop').addEventListener('click', e => {
+  if (e.target.closest('[data-x]')) return closePop();
+  if (!e.target.closest('[data-go]')) return;
+  const n = $('#nin').value.trim(), kind = $('#npop').dataset.kind; closePop();
+  if (kind === 's') { (mine[cur] = mine[cur] || []).push(n);
+    $('#chips .chip[data-to=""]').insertAdjacentHTML('afterend', `<button class="chip mine" data-mine="1">${esc(n)}<span class="n">Yours</span></button>`); placePill($('#chips')); chipFade(); }
+  toast('Picking creators gets its own board');
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('#npop, [data-new]')) closePop(); });
+
+/* ---------- clicks ---------- */
+const searchIn = gid => { const q = $('#q'); q.placeholder = `Search in ${X[gid].n}`; q.focus(); };
+document.addEventListener('click', e => {
+  const t = e.target;
+  const fb = t.closest('[data-fol]'); if (fb) { e.preventDefault(); e.stopPropagation(); follow(fb.dataset.fol); return; }
+  const nw = t.closest('[data-new]'); if (nw) { e.preventDefault(); e.stopPropagation(); namePop(nw.dataset.new, nw); return; }
+  const gr = t.closest('.gr[data-g]'); if (gr) { e.preventDefault(); location.hash = gr.dataset.g; return; }
+  const ch = t.closest('#chips .chip'); if (ch) {
+    if (ch.dataset.mine) { toast('Picking creators gets its own board'); return; }
+    const to = ch.dataset.to; jumping = 1; press(to);
+    if (!to) main.scrollTo({ top: 0, behavior: 'smooth' });
+    else { const s = $('#' + to), bar = $('#gbar'); main.scrollTo({ top: s.offsetTop - bar.offsetHeight - parseFloat(getComputedStyle(bar).top) + 6, behavior: 'smooth' }); }
+    setTimeout(() => { jumping = 0; }, 700); return; }
+  if (t.closest('[data-tv]')) { tvGo(cur); return; }
+  if (t.closest('[data-q]')) { searchIn(cur); return; }
+  const a = t.closest('.ar'); if (a) { const r = a.closest('.sh').querySelector('.row, .cs');
+    const pad = parseFloat(getComputedStyle(r).paddingLeft) * 2; r.scrollBy({ left: +a.dataset.d * (r.clientWidth - pad + 18), behavior: 'smooth' }); return; }
+  // a creator opens their page (Following), live "See all" searches the sub-genre
+  if (t.closest('.all') && !LIVE) { e.preventDefault(); toast('Each page gets its own board'); }
+});
+
+// right-click a video: Play opens it, Go to opens its channel; live, Watch later and Not for me are kept by the app
+document.addEventListener('contextmenu', e => {
+  const c = e.target.closest('.v[data-id]'); if (!c || !c.closest('.win')) return; e.preventDefault(); e.stopImmediatePropagation();
+  const id = c.dataset.id, x = VID[id] || {};
+  openMenu(VMENU(x.ch || ''), e.clientX, e.clientY, a => {
+    if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id;
+    else if (a === 'ch' && x.cid) location.href = 'following.html#c/' + x.cid;
+    else if (LIVE && a === 'later') { GS.addTo('later', gsV(x)); toast(VSAY.later); }
+    else if (LIVE && a === 'no') { GS.hideVideo(id); toast(VSAY.no); }
+    else if (LIVE && a === 'link') { if (navigator.clipboard) navigator.clipboard.writeText('https://www.youtube.com/watch?v=' + id).catch(() => {}); toast(VSAY.link); }
+    else toast(VSAY[a]);
+  });
+}, true);
+$('#q').addEventListener('blur', () => { if (!$('#q').value) $('#q').placeholder = 'Search videos, creators, genres'; });
+
+// right-click a genre: the things you can do with it
+document.addEventListener('contextmenu', e => {
+  const gr = e.target.closest('.gr[data-g]'); if (!gr) return; e.preventDefault();
+  const gid = gr.dataset.g, g = X[gid], f = FOL.includes(gid);
+  openMenu(`<button data-a="open">${I(P.genres)}Open</button><button data-a="tv">${I(P.play)}Genre TV</button><hr>
+    <button data-a="fol">${I(f ? P.x : P.plus)}${f ? 'Remove from your genres' : 'Add to your genres'}</button><button data-a="q">${I(P.search)}Search in ${esc(g.n)}</button>`, e.clientX, e.clientY, a => {
+    if (a === 'open') location.hash = gid;
+    else if (a === 'tv') tvGo(gid);
+    else if (a === 'fol') follow(gid);
+    else searchIn(gid);
+  });
+});
+
+// keyboard: arrows walk the list, Enter opens
+document.addEventListener('keydown', e => {
+  if (cur !== '' || !/^Arrow/.test(e.key) || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || e.altKey) return;
+  const rs = $$('.gr'), i = rs.indexOf(document.activeElement); e.preventDefault();
+  const n = rs[i < 0 ? 0 : Math.max(0, Math.min(rs.length - 1, i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1)))];
+  n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+
+addEventListener('hashchange', () => route());
+if (LIVE) navSync();
+route(true);
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

@@ -113,10 +113,11 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
   .r h4{font-size:14px;line-height:19px}
 }
 </style>
+<link rel="stylesheet" href="path8.css">
 </head>
 <body>
 <div id="app"></div>
-<script src="gt-store.js"></script><script src="paths.js"></script>
+<script src="gt-store.js"></script><script src="gt-sync.js"></script><script src="paths.js"></script>
 <script>
 'use strict';
 /* The path page: the whole path for one video. Read from this device's store (paths.js);
@@ -194,7 +195,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
           <p class="s num">${p.span ? esc(p.span) + ' · ' : ''}${list.length} video${list.length === 1 ? '' : 's'} · ${tot(list)}${left < list.length ? ` · ${list.length - left} watched` : ''}</p>
           <div class="row"><button class="btn w" data-play>${ic('play')}${left < list.length && left ? 'Keep going' : 'Play the path'}</button>
             <button class="btn ic" data-shuf aria-label="Shuffle">${ic('shuf')}</button>
-            <button class="btn${saved ? ' on' : ''}" data-save>${ic(saved ? 'saved' : 'save')}${saved ? 'Saved' : 'Save'}</button></div></div></section>
+            <button class="btn${saved ? ' on' : ''}" data-save aria-label="${saved ? 'Saved' : 'Save'}">${ic(saved ? 'saved' : 'save')}${saved ? 'Saved' : 'Save'}</button></div></div></section>
       ${ruler}
       <section class="sec"><div class="sh"><h2>${esc(A[1])}</h2><p>${esc(A[2])}</p></div><div class="rows${p.axis !== 'time' ? ' wide' : ''}">${rows}</div></section>
       ${p.axis === 'time' && p.deep.length ? `<section class="sec"><div class="sh"><h2>Go deeper</h2><p>The niche side</p></div><div class="rail">${p.deep.map(e => card(e)).join('')}</div></section>` : ''}

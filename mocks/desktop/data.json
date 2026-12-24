@@ -1,0 +1,1584 @@
+{
+ "genres": [
+  {
+   "id": "history",
+   "name": "History",
+   "color": "#B4532F",
+   "count": 1470,
+   "creators": 81,
+   "new": 94
+  },
+  {
+   "id": "computing",
+   "name": "Computing",
+   "color": "#2F5D8A",
+   "count": 2216,
+   "creators": 125,
+   "new": 124
+  },
+  {
+   "id": "engineering",
+   "name": "Engineering & Making",
+   "color": "#5B6B2E",
+   "count": 3723,
+   "creators": 161,
+   "new": 260
+  },
+  {
+   "id": "essays",
+   "name": "Video Essays",
+   "color": "#7A3B6E",
+   "count": 2406,
+   "creators": 177,
+   "new": 20
+  },
+  {
+   "id": "comedy",
+   "name": "Comedy",
+   "color": "#A33B4C",
+   "count": 474,
+   "creators": 35,
+   "new": 16
+  },
+  {
+   "id": "science",
+   "name": "Science",
+   "color": "#1F7A72",
+   "count": 4105,
+   "creators": 196,
+   "new": 260
+  },
+  {
+   "id": "ideas",
+   "name": "Ideas",
+   "color": "#8A6A1F",
+   "count": 778,
+   "creators": 53,
+   "new": 59
+  },
+  {
+   "id": "games",
+   "name": "Games",
+   "color": "#3D4FA0",
+   "count": 1247,
+   "creators": 90,
+   "new": 43
+  },
+  {
+   "id": "docs",
+   "name": "Documentaries",
+   "color": "#5E4A3A",
+   "count": 973,
+   "creators": 56,
+   "new": 117
+  },
+  {
+   "id": "food",
+   "name": "Food & cooking",
+   "color": "#9A5A2B",
+   "count": 428,
+   "creators": 29,
+   "new": 21
+  },
+  {
+   "id": "outdoors",
+   "name": "Outdoors & travel",
+   "color": "#3F6E4E",
+   "count": 870,
+   "creators": 41,
+   "new": 53
+  },
+  {
+   "id": "music",
+   "name": "Music",
+   "color": "#7A2F4A",
+   "count": 505,
+   "creators": 28,
+   "new": 11
+  },
+  {
+   "id": "sports",
+   "name": "Sports",
+   "color": "#2F6A8A",
+   "count": 275,
+   "creators": 22,
+   "new": 5
+  },
+  {
+   "id": "plants",
+   "name": "Plants & gardening",
+   "color": "#4C7A2F",
+   "count": 642,
+   "creators": 52,
+   "new": 181
+  },
+  {
+   "id": "art",
+   "name": "Art & design",
+   "color": "#8A4F7D",
+   "count": 684,
+   "creators": 29,
+   "new": 52
+  },
+  {
+   "id": "health",
+   "name": "Health & fitness",
+   "color": "#3F7A6A",
+   "count": 611,
+   "creators": 23,
+   "new": 127
+  },
+  {
+   "id": "money",
+   "name": "Money & business",
+   "color": "#7A7A2F",
+   "count": 613,
+   "creators": 24,
+   "new": 126
+  },
+  {
+   "id": "learn",
+   "name": "Languages & learning",
+   "color": "#4A5AA0",
+   "count": 195,
+   "creators": 9,
+   "new": 42
+  },
+  {
+   "id": "home",
+   "name": "Home & DIY",
+   "color": "#7A5A3A",
+   "count": 349,
+   "creators": 14,
+   "new": 102
+  },
+  {
+   "id": "cars",
+   "name": "Cars & vehicles",
+   "color": "#5A5A6A",
+   "count": 547,
+   "creators": 21,
+   "new": 188
+  },
+  {
+   "id": "animals",
+   "name": "Animals & pets",
+   "color": "#6A7A3A",
+   "count": 444,
+   "creators": 17,
+   "new": 58
+  }
+ ],
+ "hero": [
+  {
+   "id": "PhW2BjFQCZM",
+   "t": "The Los Angeles Aqueduct is Wild",
+   "ch": "Practical Engineering",
+   "dur": "22:59",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Infrastructure",
+   "views": 5100000,
+   "pub": "2026-04-08",
+   "why": "On Hacker News 1 times, 32 points",
+   "sig": 12.2
+  },
+  {
+   "id": "YpKej05RgsY",
+   "t": "18. Egypt - Fall of the Pharaohs",
+   "ch": "Fall of Civilizations",
+   "dur": "3:58:13",
+   "g": "history",
+   "gn": "History",
+   "s": "Ancient world",
+   "views": 15143572,
+   "pub": "2024-04-30",
+   "why": "Viewers call it “so well researched”",
+   "sig": 7.6
+  },
+  {
+   "id": "MiUHjLxm3V0",
+   "t": "The Closest Thing We Have to Alien Technology",
+   "ch": "Veritasium",
+   "dur": "55:00",
+   "g": "science",
+   "gn": "Science",
+   "s": "Physics",
+   "views": 69000000,
+   "pub": "2026-01-07",
+   "why": "55 points on Hacker News",
+   "sig": 15.5
+  },
+  {
+   "id": "_y9JuojAIg0",
+   "t": "We Finally Know More About Humanity’s First Civilization",
+   "ch": "Kurzgesagt – In a Nutshell",
+   "dur": "17:31",
+   "g": "science",
+   "gn": "Science",
+   "s": "Space & astronomy",
+   "views": 13116020,
+   "pub": "2026-10-08",
+   "why": "Long-form, honest titles, few dislikes",
+   "sig": 4.5
+  }
+ ],
+ "cont": [
+  {
+   "id": "Lhx1j6FShA8",
+   "t": "We Raced The Entire Length Of Japan",
+   "ch": "Jet Lag: The Game",
+   "dur": "1:22:41",
+   "g": "outdoors",
+   "gn": "Outdoors & travel",
+   "s": "Travel",
+   "views": 2439798,
+   "pub": "2026-08-26",
+   "why": "Long-form, honest titles, few dislikes",
+   "sig": 6.9
+  },
+  {
+   "id": "Y0HfmYBlF8g",
+   "t": "Making aerogel",
+   "ch": "NileRed",
+   "dur": "43:56",
+   "g": "science",
+   "gn": "Science",
+   "s": "Chemistry",
+   "views": 40000000,
+   "pub": "2020-12-07",
+   "why": "Chemistry",
+   "sig": 6.9
+  },
+  {
+   "id": "pWZ9ZVRQ0Nw",
+   "t": "Why are there no bridges in East London?",
+   "ch": "Map Men",
+   "dur": "13:17",
+   "g": "docs",
+   "gn": "Documentaries",
+   "s": "World affairs",
+   "views": 8600000,
+   "pub": "2022-12-08",
+   "why": "Liked 1.6x more than most of Documentaries",
+   "sig": 8.4
+  },
+  {
+   "id": "IQqtsm-bBRU",
+   "t": "This open problem taught me what topology is",
+   "ch": "3Blue1Brown",
+   "dur": "27:26",
+   "g": "science",
+   "gn": "Science",
+   "s": "Maths",
+   "views": 2600000,
+   "pub": "2025-12-08",
+   "why": "514 points on Hacker News",
+   "sig": 9.5
+  },
+  {
+   "id": "0V-4lQYNugA",
+   "t": "Why you can't touch Stonehenge any more",
+   "ch": "Tom Scott",
+   "dur": "26:25",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Infrastructure",
+   "views": 3925358,
+   "pub": "2026-11-09",
+   "why": "Viewers call it “thank you”",
+   "sig": 6.1
+  },
+  {
+   "id": "gLkbK8h_9fc",
+   "t": "How the Channel Tunnel Works",
+   "ch": "Wendover Productions",
+   "dur": "23:27",
+   "g": "docs",
+   "gn": "Documentaries",
+   "s": "World affairs",
+   "views": 2385158,
+   "pub": "2026-09-04",
+   "why": "Long-form, honest titles, few dislikes",
+   "sig": 5.2
+  }
+ ],
+ "picks": [
+  {
+   "id": "k3Q9UWWiPsQ",
+   "t": "The \"Perpetual Motion\" Pump That Actually Works",
+   "ch": "Steve Mould",
+   "dur": "16:31",
+   "g": "science",
+   "gn": "Science",
+   "s": "Space & astronomy",
+   "views": 4485642,
+   "pub": "2026-08-31",
+   "why": "Viewers call it “so well explained”",
+   "sig": 5.4
+  },
+  {
+   "id": "n_1wzYQwnts",
+   "t": "Every US Electrical Outlet Explained",
+   "ch": "Practical Engineering",
+   "dur": "21:33",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Infrastructure",
+   "views": 1606426,
+   "pub": "2026-09-15",
+   "why": "On Hacker News 1 times, 32 points",
+   "sig": 13
+  },
+  {
+   "id": "hX21ctsGhNc",
+   "t": "Why a Language Map of the World is Impossible",
+   "ch": "Map Men",
+   "dur": "16:00",
+   "g": "docs",
+   "gn": "Documentaries",
+   "s": "World affairs",
+   "views": 5872518,
+   "pub": "2026-09-21",
+   "why": "Liked 1.6x more than most of Documentaries",
+   "sig": 8.3
+  },
+  {
+   "id": "fK8I8b5NJHQ",
+   "t": "Potted Meat - How to Preserve Leftovers in the 18th Century",
+   "ch": "Tasting History with Max Miller",
+   "dur": "27:26",
+   "g": "history",
+   "gn": "History",
+   "s": "Food history",
+   "views": 2100000,
+   "pub": "2026-09-08",
+   "why": "Viewers call it “thank you”",
+   "sig": 7.9
+  },
+  {
+   "id": "v29ou094luc",
+   "t": "The science of singing sand",
+   "ch": "Atomic Frontier",
+   "dur": "9:17",
+   "g": "science",
+   "gn": "Science",
+   "s": "Physics",
+   "views": 2452505,
+   "pub": "2024-03-02",
+   "why": "Liked 1.4x more than most of Science",
+   "sig": 7.2
+  },
+  {
+   "id": "HSRmfNDk87s",
+   "t": "How Runway Numbers Work",
+   "ch": "CGP Grey",
+   "dur": "19:37",
+   "g": "essays",
+   "gn": "Video Essays",
+   "s": "Design & everyday things",
+   "views": 4207288,
+   "pub": "2025-04-14",
+   "why": "Viewers call it “thank you”",
+   "sig": 7.5
+  },
+  {
+   "id": "UkQfhwrlfJ4",
+   "t": "Primitive Technology: Hut with Underfloor Heating (Ondol/Hypocaust)",
+   "ch": "Primitive Technology",
+   "dur": "14:51",
+   "g": "outdoors",
+   "gn": "Outdoors & travel",
+   "s": "Wilderness & survival",
+   "views": 4479043,
+   "pub": "2026-03-12",
+   "why": "Liked 1.3x more than most of Outdoors & travel",
+   "sig": 8.4
+  }
+ ],
+ "fresh": [
+  {
+   "id": "uwGBBAv8PBI",
+   "t": "SpaceX Finally Catch A Starship!!!!",
+   "ch": "Scott Manley",
+   "dur": "24:47",
+   "g": "science",
+   "gn": "Science",
+   "s": "Space & astronomy",
+   "views": 699794,
+   "pub": "2026-11-15",
+   "why": "Viewers call it “thank you”",
+   "sig": 6.8
+  },
+  {
+   "id": "p5xloHaYmvU",
+   "t": "Was Japan Really Like Medieval Europe?",
+   "ch": "Kings and Generals",
+   "dur": "17:18",
+   "g": "history",
+   "gn": "History",
+   "s": "Medieval",
+   "views": 239372,
+   "pub": "2026-11-26",
+   "why": "Viewers call it “rewatching”",
+   "sig": 6.8
+  },
+  {
+   "id": "NBXu6Z9Fw_M",
+   "t": "It's getting harder to balance the power grid. Here's why.",
+   "ch": "Tom Scott",
+   "dur": "16:21",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Energy & grid",
+   "views": 3378886,
+   "pub": "2026-11-02",
+   "why": "Viewers call it “thank you”",
+   "sig": 6.1
+  },
+  {
+   "id": "zqzk43bSdDI",
+   "t": "We've been asking: “What if AI solved the Riemann Hypothesis?”",
+   "ch": "3Blue1Brown",
+   "dur": "13:39",
+   "g": "science",
+   "gn": "Science",
+   "s": "Maths",
+   "views": 3922337,
+   "pub": "2026-11-22",
+   "why": "50 points on Hacker News",
+   "sig": 7.6
+  },
+  {
+   "id": "k5yf-bbHjsY",
+   "t": "Making 2,000 Years Of Mustard",
+   "ch": "Tasting History with Max Miller",
+   "dur": "28:31",
+   "g": "history",
+   "gn": "History",
+   "s": "Food history",
+   "views": 2400000,
+   "pub": "2026-10-08",
+   "why": "Viewers call it “thank you”",
+   "sig": 7.9
+  },
+  {
+   "id": "mxpuV33vpNk",
+   "t": "JWST May Have Discovered a New Cosmic Object: The Black Hole Star",
+   "ch": "PBS Space Time",
+   "dur": "15:16",
+   "g": "science",
+   "gn": "Science",
+   "s": "Space & astronomy",
+   "views": 2800000,
+   "pub": "2026-09-08",
+   "why": "Viewers call it “thank you”",
+   "sig": 7.3
+  },
+  {
+   "id": "TumxO2glmPQ",
+   "t": "Why robots still can't pick strawberries",
+   "ch": "Tom Scott",
+   "dur": "31:10",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Robotics",
+   "views": 2327952,
+   "pub": "2026-10-12",
+   "why": "Viewers call it “thank you”",
+   "sig": 7.7
+  }
+ ],
+ "next": [
+  {
+   "id": "B2482h_TNwg",
+   "t": "The $200M Machine that Prints Microchips: The EUV Photolithography System",
+   "ch": "Branch Education",
+   "dur": "38:31",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "How machines work",
+   "views": 2400000,
+   "pub": "2025-12-08",
+   "why": "Liked 1.4x more than most of Engineering & Making",
+   "sig": 15.6
+  },
+  {
+   "id": "cDxVYQrxeiQ",
+   "t": "How TSMC Uses Old Fabs to Make New Chips",
+   "ch": "Asianometry",
+   "dur": "15:20",
+   "g": "computing",
+   "gn": "Computing",
+   "s": "Chips & hardware",
+   "views": 195000,
+   "pub": "2026-09-08",
+   "why": "On Hacker News 8 times, 324 points",
+   "sig": 14.6
+  },
+  {
+   "id": "dX9CGRZwD-w",
+   "t": "How are Microchips Made? CPU Manufacturing Process Steps",
+   "ch": "Branch Education",
+   "dur": "27:48",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "How machines work",
+   "views": 12000000,
+   "pub": "2024-12-08",
+   "why": "Liked 1.4x more than most of Engineering & Making",
+   "sig": 13.6
+  },
+  {
+   "id": "h9Z4oGN89MU",
+   "t": "How do Graphics Cards Work? Exploring GPU Architecture",
+   "ch": "Branch Education",
+   "dur": "28:30",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "How machines work",
+   "views": 8000000,
+   "pub": "2024-12-08",
+   "why": "Liked 1.4x more than most of Engineering & Making",
+   "sig": 13.5
+  },
+  {
+   "id": "aoag03mSuXQ",
+   "t": "The Internet Was Weeks Away From Disaster And No One Knew",
+   "ch": "Veritasium",
+   "dur": "53:00",
+   "g": "science",
+   "gn": "Science",
+   "s": "Physics",
+   "views": 16000000,
+   "pub": "2026-03-09",
+   "why": "165 points on Hacker News",
+   "sig": 16.1
+  },
+  {
+   "id": "Ozj_xU0rSyY",
+   "t": "The Magic of RISC-V Vector Processing",
+   "ch": "LaurieWired",
+   "dur": "16:56",
+   "g": "computing",
+   "gn": "Computing",
+   "s": "Chips & hardware",
+   "views": 482000,
+   "pub": "2024-12-08",
+   "why": "On Hacker News 3 times, 771 points",
+   "sig": 19.9
+  },
+  {
+   "id": "tz23G_UXCGA",
+   "t": "Something is jamming GPS over Europe. Here's what we found",
+   "ch": "Veritasium",
+   "dur": "34:17",
+   "g": "science",
+   "gn": "Science",
+   "s": "Physics",
+   "views": 12000000,
+   "pub": "2026-06-08",
+   "why": "On Hacker News 21 times, 477 points",
+   "sig": 14.5
+  },
+  {
+   "id": "aa6YISbAJEA",
+   "t": "The Incredible Evolution of Computers",
+   "ch": "Branch Education",
+   "dur": "33:39",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "How machines work",
+   "views": 934747,
+   "pub": "2026-02-17",
+   "why": "Liked 1.4x more than most of Engineering & Making",
+   "sig": 13.1
+  },
+  {
+   "id": "ksn5yrsC3Wg",
+   "t": "The Crystal That Could Destroy All Medicine",
+   "ch": "Veritasium",
+   "dur": "33:25",
+   "g": "science",
+   "gn": "Science",
+   "s": "Biology & medicine",
+   "views": 10000000,
+   "pub": "2026-05-09",
+   "why": "On Hacker News 21 times, 477 points",
+   "sig": 13.6
+  },
+  {
+   "id": "tL9Lw250spc",
+   "t": "Why does every mammal get 1 billion heartbeats in their life?",
+   "ch": "Veritasium",
+   "dur": "35:32",
+   "g": "science",
+   "gn": "Science",
+   "s": "Physics",
+   "views": 7000000,
+   "pub": "2026-08-08",
+   "why": "On Hacker News 21 times, 477 points",
+   "sig": 13.2
+  }
+ ],
+ "outside": [
+  {
+   "id": "DAX2_mPr9W8",
+   "t": "I was right about dishwasher pods, and now I can prove it",
+   "ch": "Technology Connections",
+   "dur": "41:27",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "How machines work",
+   "views": 3600000,
+   "pub": "2025-12-08",
+   "why": "567 points on Hacker News",
+   "sig": 20.8
+  },
+  {
+   "id": "68zOvCLwcL8",
+   "t": "Is Laufey jazz?",
+   "ch": "Adam Neely",
+   "dur": "33:45",
+   "g": "music",
+   "gn": "Music",
+   "s": "Jazz",
+   "views": 2000000,
+   "pub": "2023-12-08",
+   "why": "Liked 1.5x more than most of Music",
+   "sig": 9.2
+  },
+  {
+   "id": "wqGxqxePihE",
+   "t": "They Tore Down a Highway and Made it a River (and traffic got better)",
+   "ch": "Not Just Bikes",
+   "dur": "22:05",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Trains & transit",
+   "views": 2300000,
+   "pub": "2025-12-08",
+   "why": "Viewers call it “thank you”",
+   "sig": 5.4
+  },
+  {
+   "id": "mbb-KjhMmOI",
+   "t": "The Fourth Miracle Part 1 of 4 - Revealing The Catastrophe",
+   "ch": "Baumgartner Restoration",
+   "dur": "33:32",
+   "g": "engineering",
+   "gn": "Engineering & Making",
+   "s": "Workshop & restoration",
+   "views": 483836,
+   "pub": "2026-09-14",
+   "why": "Liked 1.5x more than most of Engineering & Making",
+   "sig": 8.9
+  },
+  {
+   "id": "l4w6808wJcU",
+   "t": "Grey Grades State Flags",
+   "ch": "CGP Grey",
+   "dur": "18:53",
+   "g": "essays",
+   "gn": "Video Essays",
+   "s": "Design & everyday things",
+   "views": 21017345,
+   "pub": "2023-04-02",
+   "why": "Viewers call it “thank you”",
+   "sig": 7.8
+  },
+  {
+   "id": "X1QgbYxe9GI",
+   "t": "Is Saffron a scam?",
+   "ch": "Ethan Chlebowski",
+   "dur": "30:56",
+   "g": "food",
+   "gn": "Food & cooking",
+   "s": "Recipes",
+   "views": 883940,
+   "pub": "2026-06-25",
+   "why": "Long-form, honest titles, few dislikes",
+   "sig": 5.9
+  }
+ ],
+ "un": {
+  "ver": [
+   {
+    "id": "WbM7GP7QoEM",
+    "t": "Scientists Said This Wave Was Impossible",
+    "ch": "Veritasium",
+    "dur": "28:04",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 13114328,
+    "pub": "2026-11-25"
+   },
+   {
+    "id": "NiCgcUTL9_Q",
+    "t": "Fiber Optics are so much cooler than I thought",
+    "ch": "Veritasium",
+    "dur": "34:32",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 17000000,
+    "pub": "2026-11-08"
+   },
+   {
+    "id": "uXuQF_PPg5U",
+    "t": "Randomness is a lie. Let me explain",
+    "ch": "Veritasium",
+    "dur": "38:48",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 5896049,
+    "pub": "2026-11-18"
+   },
+   {
+    "id": "KfODG5REyss",
+    "t": "I finally saw quantum physics with my own eyes... (It's spookier than I expected)",
+    "ch": "Veritasium",
+    "dur": "1:05:56",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 24220485,
+    "pub": "2026-11-04"
+   },
+   {
+    "id": "eyZEqSPeMwg",
+    "t": "Relativity is so much weirder than we thought...",
+    "ch": "Veritasium",
+    "dur": "34:28",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 8853508,
+    "pub": "2026-10-23"
+   },
+   {
+    "id": "J1WoNuemKOg",
+    "t": "We sent a camera to space to film the solar eclipse",
+    "ch": "Veritasium",
+    "dur": "22:45",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 2800000,
+    "pub": "2026-09-08"
+   },
+   {
+    "id": "wt4p2oalmRY",
+    "t": "Is spider web really stronger than steel?",
+    "ch": "Veritasium",
+    "dur": "26:58",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 10000000,
+    "pub": "2026-08-08"
+   },
+   {
+    "id": "GK2pZ_oVU1o",
+    "t": "The Scariest Chart in Electrical Engineering",
+    "ch": "Veritasium",
+    "dur": "39:44",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 7000000,
+    "pub": "2026-08-08"
+   }
+  ],
+  "phy": [
+   {
+    "id": "o4TdHrMi6do",
+    "t": "A laser pointer at 2 billion fps makes the speed of light look... kinda weird",
+    "ch": "AlphaPhoenix",
+    "dur": "29:22",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 6011546,
+    "pub": "2025-10-17"
+   },
+   {
+    "id": "ln0zZcQXv38",
+    "t": "Creating Logic using Waves: Photonic Gates",
+    "ch": "Huygens Optics",
+    "dur": "17:43",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 324672,
+    "pub": "2026-11-05"
+   },
+   {
+    "id": "YNqTamaKMC8",
+    "t": "What if we could see Spacetime? An immersive experience",
+    "ch": "ScienceClic English",
+    "dur": "12:10",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 5866111,
+    "pub": "2024-03-04"
+   },
+   {
+    "id": "NtZaP8VMv0c",
+    "t": "NASA tested my chain theory in space",
+    "ch": "Steve Mould",
+    "dur": "15:03",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 15000000,
+    "pub": "2025-12-08"
+   },
+   {
+    "id": "P-4pbFcERnk",
+    "t": "What Happens If You Keep Slowing Down?",
+    "ch": "Veritasium",
+    "dur": "30:09",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 12000000,
+    "pub": "2026-02-07"
+   },
+   {
+    "id": "85-p9EIEVUA",
+    "t": "It missed us by 9 days",
+    "ch": "Physics Girl",
+    "dur": "11:18",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 8600000,
+    "pub": "2022-12-08"
+   },
+   {
+    "id": "J-neAb97aVU",
+    "t": "The Man Who Saved Quantum Physics When the Schrodinger Equation Failed",
+    "ch": "Parth G",
+    "dur": "12:57",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 159000,
+    "pub": "2023-12-08"
+   },
+   {
+    "id": "nCg3aXn5F3M",
+    "t": "The Code That Revolutionized Orbital Simulation",
+    "ch": "braintruffle",
+    "dur": "28:18",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 537250,
+    "pub": "2025-12-11"
+   }
+  ],
+  "sci": [
+   {
+    "id": "kL9BTbIGxLg",
+    "t": "i’m so bad at billiards that i ended up in the hyperbolic plane",
+    "ch": "2swap",
+    "dur": "11:23",
+    "g": "science",
+    "gn": "Science",
+    "s": "Maths",
+    "views": 4880946,
+    "pub": "2026-09-20"
+   },
+   {
+    "id": "NJLXdsO1GBI",
+    "t": "Where Do New Viruses Come From?",
+    "ch": "Stated Clearly",
+    "dur": "10:10",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 4700000,
+    "pub": "2020-12-07"
+   },
+   {
+    "id": "e0xNxt9w1ew",
+    "t": "The Carrington Event: The Day The Sun Went Mad",
+    "ch": "ParallaxNick",
+    "dur": "27:07",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 18138,
+    "pub": "2026-10-31"
+   },
+   {
+    "id": "4r9zmSYNKXo",
+    "t": "No, Animals Do Not “Keep Evolving Into Crabs”",
+    "ch": "Biblaridion",
+    "dur": "15:33",
+    "g": "science",
+    "gn": "Science",
+    "s": "Animals & evolution",
+    "views": 545832,
+    "pub": "2026-09-19"
+   },
+   {
+    "id": "d6Pcp944sRI",
+    "t": "Making purple gold",
+    "ch": "NileRed",
+    "dur": "53:20",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 33000000,
+    "pub": "2024-12-08"
+   },
+   {
+    "id": "DoQ5RXflnuY",
+    "t": "The Future of Microscopy (and end of our Journey)",
+    "ch": "Journey to the Microcosmos",
+    "dur": "10:42",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 146878,
+    "pub": "2024-10-28"
+   },
+   {
+    "id": "EURpmKn49ps",
+    "t": "Growing Neurons from Stem Cells",
+    "ch": "Cortical Labs",
+    "dur": "8:14",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 16624,
+    "pub": "2024-07-22"
+   },
+   {
+    "id": "lUrEewYLIQg",
+    "t": "The 7,800 RPM Motor that Powers Everything You Do｜ATP Synthase",
+    "ch": "Clockwork",
+    "dur": "20:15",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 305000,
+    "pub": "2021-12-08"
+   }
+  ],
+  "new": [
+   {
+    "id": "NOM9XUR7tf0",
+    "t": "How Did Life Draw Its First Line?",
+    "ch": "OMNI",
+    "dur": "56:18",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 4645,
+    "pub": "2026-12-18"
+   },
+   {
+    "id": "XwN7sMTxU7E",
+    "t": "Recreating the experiments that changed chemistry (Part 2) | with Andrew Szydlo",
+    "ch": "The Royal Institution",
+    "dur": "35:23",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 11224,
+    "pub": "2026-12-06"
+   },
+   {
+    "id": "BI7HXyCxjWo",
+    "t": "The World’s Hardest Veterinary Program",
+    "ch": "Kyle Hill",
+    "dur": "17:59",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 57015,
+    "pub": "2026-12-06"
+   },
+   {
+    "id": "0gi8ClsEf1E",
+    "t": "What Really Happens When You Crack Your Knuckles?",
+    "ch": "Institute of Human Anatomy",
+    "dur": "11:37",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 66031,
+    "pub": "2026-12-06"
+   },
+   {
+    "id": "gC9FTicGS3k",
+    "t": "How Artificial Cells Will Transform the Economy, with Kate Adamala",
+    "ch": "StarTalk",
+    "dur": "59:25",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 172584,
+    "pub": "2026-12-06"
+   },
+   {
+    "id": "Ws9Z6tTkOGc",
+    "t": "The Biggest Updates on Rare, Lost, and Extinct Species",
+    "ch": "All.About.Nature",
+    "dur": "34:53",
+    "g": "science",
+    "gn": "Science",
+    "s": "Animals & evolution",
+    "views": 2869,
+    "pub": "2026-12-19"
+   }
+  ],
+  "cls": [
+   {
+    "id": "Y0HfmYBlF8g",
+    "t": "Making aerogel",
+    "ch": "NileRed",
+    "dur": "43:56",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 40000000,
+    "pub": "2020-12-07"
+   },
+   {
+    "id": "YNMkADpvO4w",
+    "t": "Simulating the Evolution of Aggression",
+    "ch": "Primer",
+    "dur": "13:17",
+    "g": "science",
+    "gn": "Science",
+    "s": "Animals & evolution",
+    "views": 25000000,
+    "pub": "2019-12-08"
+   },
+   {
+    "id": "HxwhCmO90UQ",
+    "t": "Why is this Space Telescope so Tiny?",
+    "ch": "Huygens Optics",
+    "dur": "19:42",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 2300000,
+    "pub": "2021-12-08"
+   },
+   {
+    "id": "mNj6Z5CbUB0",
+    "t": "Claimeven - Connect 4 Strategy",
+    "ch": "2swap",
+    "dur": "10:43",
+    "g": "science",
+    "gn": "Science",
+    "s": "Maths",
+    "views": 462904,
+    "pub": "2023-10-02"
+   },
+   {
+    "id": "kPDzK_z9m78",
+    "t": "Comet Hale-Bopp - Deep Sky Videos",
+    "ch": "DeepSkyVideos",
+    "dur": "11:37",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 40876,
+    "pub": "2023-12-20"
+   },
+   {
+    "id": "FUH61gx149c",
+    "t": "How Webb's Cryocooler Works - MIRI is less than 7 Kelvin!",
+    "ch": "Launch Pad Astronomy",
+    "dur": "13:55",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 135000,
+    "pub": "2022-12-08"
+   },
+   {
+    "id": "X3TAROotFfM",
+    "t": "Human digestive system - How it works! (Animation)",
+    "ch": "Thomas Schwenke",
+    "dur": "14:15",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 35000000,
+    "pub": "2020-12-07"
+   },
+   {
+    "id": "85-p9EIEVUA",
+    "t": "It missed us by 9 days",
+    "ch": "Physics Girl",
+    "dur": "11:18",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 8600000,
+    "pub": "2022-12-08"
+   }
+  ],
+  "u30": [
+   {
+    "id": "NtZaP8VMv0c",
+    "t": "NASA tested my chain theory in space",
+    "ch": "Steve Mould",
+    "dur": "15:03",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 15000000,
+    "pub": "2025-12-08"
+   },
+   {
+    "id": "WbM7GP7QoEM",
+    "t": "Scientists Said This Wave Was Impossible",
+    "ch": "Veritasium",
+    "dur": "28:04",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 13114328,
+    "pub": "2026-11-25"
+   },
+   {
+    "id": "9szhjhO9epA",
+    "t": "We Made A Giant Zipper To Explain How It Works",
+    "ch": "Veritasium",
+    "dur": "20:45",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 9900000,
+    "pub": "2026-04-08"
+   },
+   {
+    "id": "J1WoNuemKOg",
+    "t": "We sent a camera to space to film the solar eclipse",
+    "ch": "Veritasium",
+    "dur": "22:45",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 2800000,
+    "pub": "2026-09-08"
+   },
+   {
+    "id": "kL9BTbIGxLg",
+    "t": "i’m so bad at billiards that i ended up in the hyperbolic plane",
+    "ch": "2swap",
+    "dur": "11:23",
+    "g": "science",
+    "gn": "Science",
+    "s": "Maths",
+    "views": 4880946,
+    "pub": "2026-09-20"
+   },
+   {
+    "id": "YNqTamaKMC8",
+    "t": "What if we could see Spacetime? An immersive experience",
+    "ch": "ScienceClic English",
+    "dur": "12:10",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 5866111,
+    "pub": "2024-03-04"
+   },
+   {
+    "id": "4r9zmSYNKXo",
+    "t": "No, Animals Do Not “Keep Evolving Into Crabs”",
+    "ch": "Biblaridion",
+    "dur": "15:33",
+    "g": "science",
+    "gn": "Science",
+    "s": "Animals & evolution",
+    "views": 545832,
+    "pub": "2026-09-19"
+   },
+   {
+    "id": "lUrEewYLIQg",
+    "t": "The 7,800 RPM Motor that Powers Everything You Do｜ATP Synthase",
+    "ch": "Clockwork",
+    "dur": "20:15",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 305000,
+    "pub": "2021-12-08"
+   }
+  ],
+  "lng": [
+   {
+    "id": "d6Pcp944sRI",
+    "t": "Making purple gold",
+    "ch": "NileRed",
+    "dur": "53:20",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 33000000,
+    "pub": "2024-12-08"
+   },
+   {
+    "id": "KfODG5REyss",
+    "t": "I finally saw quantum physics with my own eyes... (It's spookier than I expected)",
+    "ch": "Veritasium",
+    "dur": "1:05:56",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 24220485,
+    "pub": "2026-11-04"
+   },
+   {
+    "id": "jLX1-tNnvEo",
+    "t": "Making an atomic trampoline",
+    "ch": "NileRed",
+    "dur": "58:01",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 19000000,
+    "pub": "2024-12-08"
+   },
+   {
+    "id": "ID-K64Jk6JM",
+    "t": "Turning air into alcohol",
+    "ch": "NileRed",
+    "dur": "1:30:12",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 13704218,
+    "pub": "2026-08-05"
+   },
+   {
+    "id": "uYRdX1Q7l78",
+    "t": "Our helium supply is disrupted. You should be worried.",
+    "ch": "ParallaxNick",
+    "dur": "45:39",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 10301,
+    "pub": "2026-07-16"
+   },
+   {
+    "id": "tMP5Pbx8I4s",
+    "t": "Turning Waves Into Particles",
+    "ch": "Huygens Optics",
+    "dur": "45:55",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 196000,
+    "pub": "2025-12-08"
+   },
+   {
+    "id": "aoag03mSuXQ",
+    "t": "The Internet Was Weeks Away From Disaster And No One Knew",
+    "ch": "Veritasium",
+    "dur": "53:00",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 16000000,
+    "pub": "2026-03-09"
+   },
+   {
+    "id": "Swq8pmNgUQ4",
+    "t": "A Night at the Nobel Prize",
+    "ch": "Periodic Videos",
+    "dur": "47:34",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 35000,
+    "pub": "2025-12-08"
+   }
+  ],
+  "deep": [
+   {
+    "id": "e0xNxt9w1ew",
+    "t": "The Carrington Event: The Day The Sun Went Mad",
+    "ch": "ParallaxNick",
+    "dur": "27:07",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 18138,
+    "pub": "2026-10-31"
+   },
+   {
+    "id": "JNxQq3KFEM4",
+    "t": "Make Glow in the Dark Powder - The Science",
+    "ch": "NurdRage",
+    "dur": "38:18",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 101670,
+    "pub": "2024-12-24"
+   },
+   {
+    "id": "EURpmKn49ps",
+    "t": "Growing Neurons from Stem Cells",
+    "ch": "Cortical Labs",
+    "dur": "8:14",
+    "g": "science",
+    "gn": "Science",
+    "s": "Biology & medicine",
+    "views": 16624,
+    "pub": "2024-07-22"
+   },
+   {
+    "id": "Q0lqBgO2xs4",
+    "t": "Skeletons without Spines – Wildlife on the Planet Furaha",
+    "ch": "Biblaridion",
+    "dur": "13:30",
+    "g": "science",
+    "gn": "Science",
+    "s": "Animals & evolution",
+    "views": 135553,
+    "pub": "2026-01-27"
+   },
+   {
+    "id": "SS2AbZVdk2A",
+    "t": "How a Lens creates an Image.",
+    "ch": "Huygens Optics",
+    "dur": "22:40",
+    "g": "science",
+    "gn": "Science",
+    "s": "Physics",
+    "views": 143000,
+    "pub": "2023-12-08"
+   },
+   {
+    "id": "iTcKalx_HFA",
+    "t": "A Galaxy with NO STARS - Deep Sky Videos",
+    "ch": "DeepSkyVideos",
+    "dur": "14:46",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 54665,
+    "pub": "2026-02-19"
+   },
+   {
+    "id": "iKlLo0dY1Xo",
+    "t": "Bath Bombs - Periodic Table of Videos",
+    "ch": "Periodic Videos",
+    "dur": "15:01",
+    "g": "science",
+    "gn": "Science",
+    "s": "Chemistry",
+    "views": 103964,
+    "pub": "2025-10-30"
+   },
+   {
+    "id": "bpGx61xNYhc",
+    "t": "The Butterfly Effect in Cat Purrs",
+    "ch": "Not David",
+    "dur": "18:29",
+    "g": "science",
+    "gn": "Science",
+    "s": "Maths",
+    "views": 135688,
+    "pub": "2023-12-29"
+   }
+  ],
+  "fol": [
+   {
+    "id": "AbNJtcEoqL8",
+    "t": "Runaway Truck Ramps Are Weird",
+    "ch": "Practical Engineering",
+    "dur": "17:39",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Infrastructure",
+    "views": 1995551,
+    "pub": "2026-12-01"
+   },
+   {
+    "id": "N_6k_jd5pnA",
+    "t": "How Does Tap to Pay Work? The Hidden Circuit in Your Credit Card",
+    "ch": "Branch Education",
+    "dur": "30:18",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Electronics",
+    "views": 786826,
+    "pub": "2026-09-21"
+   },
+   {
+    "id": "fqZ9olqIEwM",
+    "t": "Sodium Ion Batteries are Here. Now What?",
+    "ch": "Asianometry",
+    "dur": "21:11",
+    "g": "computing",
+    "gn": "Computing",
+    "s": "Chips & hardware",
+    "views": 92701,
+    "pub": "2026-12-06"
+   },
+   {
+    "id": "0r6DrlY6Yqw",
+    "t": "Dot matrix printers could print in full color. Sort of.",
+    "ch": "Technology Connections",
+    "dur": "23:18",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "How machines work",
+    "views": 1774155,
+    "pub": "2026-11-30"
+   },
+   {
+    "id": "or7HNFrK3Lg",
+    "t": "Something Is Very Wrong Inside Neptune",
+    "ch": "Kurzgesagt – In a Nutshell",
+    "dur": "14:00",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 6710668,
+    "pub": "2026-12-01"
+   },
+   {
+    "id": "ddIkCLz1d_U",
+    "t": "Sumerian Roast Lamb from the Royal Death Pits of Ur",
+    "ch": "Tasting History with Max Miller",
+    "dur": "25:28",
+    "g": "history",
+    "gn": "History",
+    "s": "Food history",
+    "views": 819427,
+    "pub": "2026-12-01"
+   },
+   {
+    "id": "FaxbxdI64UM",
+    "t": "We Can See Forces Now",
+    "ch": "Steve Mould",
+    "dur": "14:25",
+    "g": "science",
+    "gn": "Science",
+    "s": "Space & astronomy",
+    "views": 2462479,
+    "pub": "2026-11-30"
+   },
+   {
+    "id": "_wpj-7r_Exs",
+    "t": "A New Way to Achieve Nuclear Fusion",
+    "ch": "Real Engineering",
+    "dur": "23:57",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Energy & grid",
+    "views": 809951,
+    "pub": "2026-12-05"
+   }
+  ],
+  "diff": [
+   {
+    "id": "h6GWikWlAQA",
+    "t": "Making RAM at Home",
+    "ch": "Dr.Semiconductor",
+    "dur": "18:29",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Electronics",
+    "views": 3172791,
+    "pub": "2026-04-20"
+   },
+   {
+    "id": "JfZxOuc9Qwk",
+    "t": "What Happened to the World's Largest Tube TV?",
+    "ch": "Shank Mods",
+    "dur": "35:46",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Electronics",
+    "views": 5439417,
+    "pub": "2024-12-22"
+   },
+   {
+    "id": "6x_NMytSA90",
+    "t": "Attempting to Make the World's Smallest* Electric Motor",
+    "ch": "Chronova Engineering",
+    "dur": "16:27",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Metalworking & machining",
+    "views": 3500000,
+    "pub": "2025-12-08"
+   },
+   {
+    "id": "kU_gH36GG58",
+    "t": "The masterful design of the two-liter plastic soda bottle",
+    "ch": "engineerguy",
+    "dur": "12:55",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "How machines work",
+    "views": 760234,
+    "pub": "2025-04-11"
+   },
+   {
+    "id": "eKyYPSpiC9g",
+    "t": "Great Art Explained: The Last Supper by Leonardo da Vinci",
+    "ch": "Great Art Explained",
+    "dur": "36:12",
+    "g": "history",
+    "gn": "History",
+    "s": "19th-century Europe",
+    "views": 1000000,
+    "pub": "2025-12-08"
+   },
+   {
+    "id": "CQmFXgXsMEc",
+    "t": "The Explosive Paper (feat. Veritasium) - Objectivity 298",
+    "ch": "Objectivity",
+    "dur": "13:11",
+    "g": "history",
+    "gn": "History",
+    "s": "History of technology",
+    "views": 102779,
+    "pub": "2025-07-10"
+   },
+   {
+    "id": "nIwdhPOVOUk",
+    "t": "How Amateurs created the world’s most popular Processor (History of ARM Part 1)",
+    "ch": "LowSpecGamer",
+    "dur": "18:11",
+    "g": "history",
+    "gn": "History",
+    "s": "History of technology",
+    "views": 1069148,
+    "pub": "2023-01-27"
+   },
+   {
+    "id": "qMR3IXF2sWw",
+    "t": "Home made GPU escalated quickly",
+    "ch": "bitluni",
+    "dur": "22:43",
+    "g": "engineering",
+    "gn": "Engineering & Making",
+    "s": "Electronics",
+    "views": 1859055,
+    "pub": "2026-07-04"
+   }
+  ]
+ }
+}

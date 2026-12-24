@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Search</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>@view-transition{navigation:auto}</style>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+body{--warn:#e5ad55}
+body.t-light{--warn:#94600f}
+.view{transition:opacity .2s var(--ease),transform .3s var(--ease),filter .2s var(--ease)}
+.view.out{opacity:0;transform:translateY(10px);filter:blur(6px)}
+.spin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--f2);border-top-color:var(--fg2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- head: what you searched, then the tabs ---------- */
+.srh{padding:calc(var(--tb) + 22px) var(--pad) 0}
+.srh h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
+.srh p{font-size:13.5px;color:var(--fg3);margin-top:6px}
+.srbar{display:flex;align-items:center;gap:12px;margin-top:20px}
+.fbtn{height:32px;padding:0 14px 0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--f1);flex:none;transition:background .2s,color .2s}
+.fbtn:hover{background:var(--f2)}
+.fbtn svg{width:16px;height:16px}
+.fbtn.on{background:var(--inv);color:var(--invfg)}
+.fbtn em{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:inline-grid;place-items:center;font-size:11px;font-weight:750;background:var(--invfg);color:var(--inv)}
+.srbar .vr{width:1px;height:20px;background:var(--hair);flex:none}
+.srbar .chips{min-width:0;overflow-x:auto;scrollbar-width:none;padding:9px;margin:-9px}
+.srbar .chips .pl{top:9px}
+/* For you: the phone's pill, a ring of colour that spins and glows once your order is ready */
+@property --fya{syntax:'<angle>';inherits:false;initial-value:0deg}
+.chip.fy::before,.chip.fy::after{content:'';position:absolute;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--fya),#ff7a59,#ffd36e,#5ce1e6,#7b8cff,#d77bff,#ff7a59);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .4s var(--ease)}
+.chip.fy::before{inset:-1.5px;padding:1.5px;opacity:.4}
+.chip.fy::after{inset:-7px;padding:7px;filter:blur(5px);opacity:0}
+.chip.fy[aria-pressed=true]::before{opacity:.85}
+.chip.fyw{opacity:.45;cursor:progress}
+.chip.fyw::before{opacity:0}
+.chip.fyg::before{animation:fyspin 1.6s linear 2,fyring 3.4s ease-out both}
+.chip.fyg::after{animation:fyspin 1.6s linear 2,fyglow 3.4s ease-out both}
+@keyframes fyspin{to{--fya:360deg}}
+@keyframes fyring{0%,72%{opacity:1}100%{opacity:.4}}
+@keyframes fyglow{0%{opacity:0}14%{opacity:.85}70%{opacity:.55}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.chip.fyg::before,.chip.fyg::after{animation:none}}
+
+/* Shorts: a rail inside All, a wall of them in the Shorts tab (the Feed board's Shorts) */
+.srs{padding:20px 0 24px}
+.shh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.shh h2{font-size:21px;font-weight:750;letter-spacing:-.022em}
+.shh .tools{margin-left:auto;display:flex;gap:8px}
+.srail{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:2px 0 6px;--fl:0px;--fr:64px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .3s,--fr .3s}
+@property --fl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fr{syntax:'<length>';inherits:false;initial-value:64px}
+.srail.st{--fl:64px}
+.srail.en{--fr:0px}
+.srail::-webkit-scrollbar{display:none}
+.sc{position:relative;display:block;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--thumb);scroll-snap-align:start;box-shadow:inset 0 0 0 1px var(--hair)}
+.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle)}
+.sc:hover img{transform:scale(1.05)}
+.sc::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.sc .tx2{position:absolute;left:12px;right:12px;bottom:11px;z-index:1;color:#fff}
+.sc .bdg{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 8px;border-radius:99px;background:rgba(0,0,0,.62);backdrop-filter:blur(12px);color:#fff;font-size:11.5px;font-weight:600}
+.sc .bdg svg{width:13px;height:13px;stroke-width:2}
+.sc .bdg .spin{width:10px;height:10px;border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.sc .bdg.bad{color:#f2bb63}
+.sc .bdg.in{animation:vdin .45s var(--ease)}
+.sc img{transition:transform .7s var(--settle),opacity .5s var(--ease),filter .5s var(--ease)}
+.sc.slop img{opacity:.38;filter:saturate(.3)}
+.sc.slop:hover img{opacity:.85;filter:none}
+.sc.slop b{opacity:.62}
+.sc small.ps{color:#f2bb63;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.shh .cnt{font-size:13px;color:var(--fg3);font-variant-numeric:tabular-nums}
+.shx{height:32px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:600;color:var(--fg2);transition:background .2s var(--ease),color .2s}
+.shx:hover{background:var(--f1);color:var(--fg)}
+.shx.sure{background:var(--f2);color:var(--fg)}
+.sgh{font-size:13px;color:var(--fg3);padding:2px 0 14px}
+.sc b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:650;line-height:1.28;letter-spacing:-.01em}
+.sc small{display:block;margin-top:5px;font-size:12px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;padding:6px 0 10px}
+
+/* rest on a picture: the video previews without sound (the Feed board's preview) */
+.thb .pf{opacity:0;transform:scale(1.02);transition:opacity .7s var(--ease)}
+.thb .pf.on{opacity:1;animation:kb 7s linear both}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.09)}}
+.thb .mu{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 7px;border-radius:99px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);color:#fff;font-size:11.5px;font-weight:600;opacity:0;transform:translateY(-4px);transition:opacity .3s var(--ease),transform .4s var(--settle)}
+.thb .mu svg{width:13px;height:13px;stroke-width:2}
+.thb .pvb{position:absolute;left:0;right:0;bottom:0;z-index:2;height:3px;background:rgba(255,255,255,.22);opacity:0;transition:opacity .3s}
+.thb .pvb i{display:block;height:100%;width:0;background:#fff}
+.thb .du{z-index:2}
+.sr.pv .mu{opacity:1;transform:none}
+.sr.pv .pvb{opacity:1}
+.sr.pv .pvb i{animation:pvp 21s linear both}
+@keyframes pvp{to{width:100%}}
+.sr.pv .thb .t0{opacity:0}
+.sr.slop.pv .thb img{opacity:1;filter:none}
+
+/* ---------- the results ---------- */
+.srb{padding:14px var(--pad) 70px;max-width:1260px}
+.yst{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--fg2);overflow:hidden;max-height:40px;padding:8px 0 10px;transition:max-height .4s var(--ease),opacity .3s,padding .4s var(--ease)}
+.yst.done{max-height:0;opacity:0;padding:0}
+.yst b{font-weight:650;color:var(--fg)}
+.yst button{color:var(--fg);font-weight:650;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.msent{min-height:64px;align-items:center}
+.note{font-size:13px;color:var(--fg3);padding:6px 0 12px;line-height:1.5}
+.note a,.note button,.foot button{color:var(--fg);font-weight:650;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.rs{display:flex;flex-direction:column;margin:0 -12px}
+.sr{position:relative;display:grid;grid-template-columns:clamp(240px,31%,370px) minmax(0,1fr) 34px;gap:20px;padding:10px 12px;border-radius:16px;transition:background .2s var(--ease)}
+.sr:hover{background:var(--fhov)}
+.thb{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--thumb);box-shadow:inset 0 0 0 1px var(--hair)}
+.thb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--settle),opacity .5s var(--ease),filter .5s var(--ease)}
+.sr:hover .thb img{transform:scale(1.03)}
+.thb .du{right:7px;bottom:7px}
+.sr .rt{min-width:0;padding-top:2px}
+.sr h3{font-size:17px;font-weight:640;line-height:1.3;letter-spacing:-.012em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .5s var(--ease)}
+.sr .mt{font-size:12.5px;color:var(--fg3);margin-top:5px}
+.cn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:550;color:var(--fg2);transition:opacity .5s var(--ease)}
+.cn img{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
+.sr .sn{font-size:13px;color:var(--fg3);line-height:1.5;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .5s var(--ease)}
+.sr .sn b{color:var(--fg2);font-weight:620}
+.vd{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:12.5px;font-weight:550;color:var(--fg3);min-height:18px}
+.vd svg{width:15px;height:15px;flex:none;stroke-width:2}
+.vd.bad{color:var(--warn)}
+.vd.fy{color:var(--fg2)}
+.vd.in{animation:vdin .45s var(--ease)}
+@keyframes vdin{from{opacity:0;transform:translateY(4px)}}
+.sr.slop .thb img{opacity:.4;filter:saturate(.35)}
+.sr.slop h3,.sr.slop .sn,.sr.slop .cn{opacity:.5}
+.sr.slop:hover .thb img{opacity:.85;filter:none}
+.sr.slop:hover h3,.sr.slop:hover .sn,.sr.slop:hover .cn{opacity:.9}
+.mo{width:34px;height:34px;border-radius:99px;display:grid;place-items:center;color:var(--fg2);opacity:0;transition:opacity .15s,background .15s}
+.mo svg{width:20px;height:20px;stroke-width:2.6}
+.sr:hover .mo,.chr:hover .mo,.mo:focus-visible{opacity:1}
+.mo:hover{background:var(--f2);color:var(--fg)}
+
+/* ---------- a sub-genre and channels ---------- */
+.sgr{display:grid;grid-template-columns:clamp(240px,31%,370px) minmax(0,1fr);gap:20px;align-items:center;padding:10px 12px;margin:0 -12px;border-radius:16px;transition:background .2s}
+.sgr:hover{background:var(--fhov)}
+.sgr .art{height:76px;border-radius:12px;background:center/cover;box-shadow:inset 0 0 0 1px var(--hair);position:relative;overflow:hidden}
+.sgr .art::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%)}
+.sgr b{display:block;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.sgr small{display:block;font-size:12.5px;color:var(--fg3);margin-top:3px}
+.chr{position:relative;display:grid;grid-template-columns:clamp(240px,31%,370px) minmax(0,1fr) auto 34px;gap:20px;align-items:center;padding:12px;margin:0 -12px;border-radius:16px;transition:background .2s}
+.chr:hover{background:var(--fhov)}
+.chr .cav{justify-self:center;width:112px;height:112px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--hair)}
+.chr .cav img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--settle)}
+.chr:hover .cav img{transform:scale(1.04)}
+.chr b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.chr small{display:block;font-size:12.5px;color:var(--fg3);margin-top:4px;line-height:1.5}
+.chr .d{max-width:560px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
+.chr .ps,.cl .ps{display:flex;align-items:center;gap:6px;color:var(--warn);font-weight:550;margin-top:8px}
+.chr .ps svg,.cl .ps svg{width:14px;height:14px;stroke-width:2}
+.fol{height:34px;padding:0 16px 0 12px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;background:var(--inv);color:var(--invfg);transition:background .25s,color .25s,transform .35s var(--spring)}
+.fol svg{width:16px;height:16px;stroke-width:2.4}
+.fol:active{transform:scale(.94)}
+.fol[aria-pressed=true]{background:var(--f1);color:var(--fg)}
+.fol[aria-pressed=true]:hover{background:var(--f2)}
+.rel{margin:18px 0 22px;padding:16px 0 10px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.rel h2,.sh2{font-size:15px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.rel h2 button{margin-left:auto;font-size:13px;font-weight:600;color:var(--fg3)}
+.rel h2 button:hover{color:var(--fg)}
+.cl{display:grid;grid-template-columns:56px minmax(0,1fr) auto 34px;gap:16px;align-items:center;padding:9px 12px;margin:0 -12px;border-radius:14px;transition:background .2s}
+.cl:hover{background:var(--fhov)}
+.cl:hover .mo{opacity:1}
+.cl .cav{width:56px;height:56px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--hair)}
+.cl .cav img{width:100%;height:100%;object-fit:cover}
+.cl b{display:block;font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl small{display:block;font-size:12.5px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl .ps{margin-top:3px}
+.cl.slop .cav,.cl.slop b{opacity:.5}
+.cl .fol{height:30px;font-size:12.5px;padding:0 13px 0 10px;background:var(--f1);color:var(--fg)}
+.cl .fol:hover{background:var(--f2)}
+.ver{width:15px;height:15px;color:var(--fg3);vertical-align:-2px;margin-left:5px}
+.more{display:flex;justify-content:center;padding:18px 0 4px}
+.more .b2{height:38px;font-size:13.5px;padding:0 20px}
+.foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--hair);display:grid;gap:8px;font-size:13px;color:var(--fg3)}
+.empty{padding:60px 0 30px;font-size:15px;color:var(--fg2)}
+.empty small{display:block;font-size:13px;color:var(--fg3);margin-top:6px}
+
+/* ---------- popovers and the Undo bar ---------- */
+.pop{position:fixed;z-index:20;width:320px;max-height:min(620px,80vh);overflow-y:auto;scrollbar-width:thin;padding:8px;border-radius:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);color:var(--fg);
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;transform:scale(.97) translateY(-6px);transform-origin:var(--o,24px 0);pointer-events:none;transition:opacity .16s var(--ease),transform .28s var(--settle)}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.ph{padding:8px 10px 8px}
+.ph h4{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ph p{font-size:12.5px;color:var(--fg3);margin-top:3px;line-height:1.45}
+.pl2{font-size:11.5px;font-weight:700;color:var(--fg3);letter-spacing:.04em;text-transform:uppercase;padding:12px 10px 4px}
+.it{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:38px;padding:6px 10px;border-radius:10px;text-align:left;font-size:13.5px;font-weight:550;transition:background .15s}
+.it:hover{background:var(--fhov)}
+.it .rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg3);transition:box-shadow .2s}
+.it[aria-checked=true] .rd{box-shadow:inset 0 0 0 5.5px var(--fg)}
+.it small{display:block;font-size:12px;font-weight:450;color:var(--fg3);margin-top:1px;line-height:1.4}
+.pop hr{border:0;height:1px;background:var(--hair);margin:6px 4px}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.fcols>div+div{box-shadow:-1px 0 0 var(--hair);padding-left:8px}
+.pop .note{font-size:12.5px;padding:8px 10px 4px;line-height:1.45}
+.pop .fld{display:flex;align-items:center;gap:9px;height:40px;margin:6px 6px 0;padding:0 12px;border-radius:10px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair)}
+.pop .fld:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.pop .fld svg{width:16px;height:16px;color:var(--fg3)}
+.pop .fld input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px}
+.pft{display:flex;gap:8px;padding:10px 4px 4px}
+.pft button{flex:1;height:34px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f1);transition:background .2s,opacity .2s}
+.pft button:hover{background:var(--f2)}
+.pft button:disabled{opacity:.4;pointer-events:none}
+.pft .go{background:var(--inv);color:var(--invfg)}
+.pft .go:hover{background:var(--inv)}
+.chk{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--fg2);padding:10px 10px 2px}
+.snack{position:fixed;left:50%;bottom:44px;z-index:21;transform:translate(-50%,20px);opacity:0;height:44px;padding:0 6px 0 18px;display:flex;align-items:center;gap:14px;border-radius:99px;color:var(--fg);
+  background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 16px 40px rgba(0,0,0,.4);font-size:13.5px;font-weight:550;pointer-events:none;transition:opacity .2s var(--ease),transform .35s var(--settle)}
+.snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.snack button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;background:var(--f2)}
+.snack button:hover{background:var(--inv);color:var(--invfg)}
+.snack.nou{padding-right:18px}
+
+@media (max-width:980px){.sr,.sgr{grid-template-columns:clamp(200px,38%,320px) minmax(0,1fr) 34px}.sgr{grid-template-columns:clamp(200px,38%,320px) minmax(0,1fr)}.chr{grid-template-columns:clamp(200px,38%,320px) minmax(0,1fr) auto}.chr .mo{display:none}.sr .sn{display:none}}
+</style>
+</head>
+<body data-page="search" data-label="Search · new">
+<div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
+<div class="pop" id="pop"></div>
+<div class="snack" id="snack"><span></span><button>Undo</button></div>
+<script src="data.js"></script>
+<script src="gt-sync.js"></script><script src="store.js"></script>
+<script src="desk.js"></script>
+<script>
+/* Search results. Opened through live.py (as the Windows app runs it), every search is live: the phone app's own engine asks
+   YouTube, checks each new channel for slop, and loads the next results as you scroll.
+   Opened as a file, "ancient egypt" is a recorded real search (search.json, from fetch_search.py), and any other search
+   shows matches from genretube's own catalog. */
+const SR = D.sr, Y = D.you, CR = D.fw.creators;
+const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
+const IC = { more: 'M5 12h.01M12 12h.01M19 12h.01', warn: 'M12 4.5 2.8 20h18.4zM12 10v4.5M12 17.2h.01', ver: 'M12 3.2l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.9 2.6.9 2.6-2.2 1.6-.9 2.6-2.7-.1L12 20.8l-2.2-1.6-2.7.1-.9-2.6L4 15.1l.9-2.6L4 9.9l2.2-1.6.9-2.6 2.7.1zM8.8 12.2l2.2 2.2 4.2-4.4',
+  chevR: 'M9.5 6l6 6-6 6', mute: 'M11 5 6.5 9H3v6h3.5L11 19zM22 9l-6 6M16 9l6 6' };
+const words = t => String(t || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const FYSTOP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'what', 'how', 'why', 'who', 'into', 'about', 'video', 'videos', 'full', 'episode']);
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const wre = w => new RegExp('(^|[^\\p{L}\\p{N}])' + reEsc(w), 'iu');
+const nf = n => n.toLocaleString('en-US');
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const subsN = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 2).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K' : '' + n;
+const AGO = s => { const m = /(\d+)\s+(second|minute|hour|day|week|month|year)/.exec(s || ''); return m ? +m[1] * { second: 1 / 864e2, minute: 1 / 1440, hour: 1 / 24, day: 1, week: 7, month: 30.4, year: 365 }[m[2]] : 9999; };
+const daysSince = d => Math.round((TODAY - new Date(d + 'T12:00:00Z')) / 864e5);
+const subName = (g, s) => { const x = D.gx.genres.find(z => z.id === g); const y = x && x.subs.find(z => z.id === s); return y ? y.n : ''; };
+// the app's short reasons for a probable slop mark (gt.js shortWhy)
+function shortWhy(w) { w = String(w || ''); const m = [[/attack a political side/i, 'one-sided political outrage'], [/edgelord|brain-rot/i, 'edgelord or brain-rot bait'], [/^shorts only/i, 'Shorts only, no long videos'], [/mostly short videos/i, 'mostly short videos'], [/too little to judge/i, 'too new or small to judge'], [/fake verified/i, 'fake “verified” name'], [/labels \d+ of \d+.*made with ai/i, 'YouTube labels it “Made with AI”'], [/"ai" is in its name|ai channel name/i, 'AI in its name'], [/description says ai/i, 'its description says AI makes it'], [/comments say it is ai/i, 'comments say AI voice'], [/ai analysed|ai reveals|ai-made/i, '“AI reveals” videos'], [/sleep|marathon|relax/i, 'sleep or relax farm'], [/mystery|shock-list/i, 'mystery-bait titles'], [/same label|template/i, 'mass-produced titles'], [/uploads a week/i, 'uploads too fast'], [/title bait|clickbait/i, 'clickbait titles'], [/dislike/i, 'many dislikes'], [/like per/i, 'few likes']];
+  for (const [r, t] of m) if (r.test(w)) return t; return w.replace(/\s*[(:].*$/, '').slice(0, 40) || 'failed a check'; }
+const slopWhy = x => x.flag ? shortWhy(x.flag) : x.check && x.check.verdict && x.check.verdict !== 'passed' ? shortWhy(x.check.why) : '';
+// the app's settings (store.js), live only: slop filter (strict also marks channels in doubt), Shorts a day, muted words, view counts, hidden
+const pf = k => LIVE ? GS.pref(k) : undefined;
+let MWk = '', MWr = null;
+const muted = t => { const w = pf('mutedWords') || [], k = JSON.stringify(w); if (k !== MWk) { MWk = k; const l = w.map(x => String(x).trim()).filter(Boolean); MWr = l.length ? new RegExp(l.map(reEsc).join('|'), 'i') : null; } return !!MWr && MWr.test(t || ''); };
+const showViews = () => pf('views') !== false;
+const strict = () => pf('check') === 'strict';
+const hidden = () => LIVE ? GS.hidden() : { v: {}, c: {} };
+// Shorts in today's history count against the day's allowance
+function shortsLeft(cap) { const m = new Date(); m.setHours(0, 0, 0, 0); return Math.max(0, cap - GS.history().filter(h => h.at >= +m && h.dur > 0 && h.dur <= 60).length); }
+
+/* ---------- where each picture lives on this board ---------- */
+const SRC = {};
+['hero', 'cont', 'picks', 'fresh', 'outside', 'next'].flatMap(k => D[k] || []).concat(Object.values(D.un || {}).flat()).forEach(v => { SRC[v.id] = `img/${v.id}.webp`; });
+D.fw.vids.forEach(v => { SRC[v.id] = SRC[v.id] || `img/f/${v.id}.webp`; });
+if (!LIVE) D.gx.genres.forEach(g => g.new.concat(...g.subs.map(s => s.v)).forEach(v => { SRC[v.id] = SRC[v.id] || `img/gx/${v.id}.webp`; }));   // the app has YouTube's own (img/gx is not packed)
+Object.values(Y.v).forEach(v => { SRC[v.id] = SRC[v.id] || v.src; });
+SR.vids.forEach(v => { SRC[v.id] = `img/s/${v.id}.webp`; VID[v.id] = VID[v.id] || { id: v.id, ch: v.ch }; });
+// live results use YouTube's own pictures: the wide thumbnail, three frames from the video for the preview, the Short's tall cover
+const LOCF = new Set(SR.vids.map(v => v.id)), LOCS = new Set((SR.shorts || []).map(s => s.id)), AV = {};
+const YI = id => 'https://i.ytimg.com/vi/' + id + '/';
+const thImg = id => SRC[id] ? `<img class="t0" src="${SRC[id]}" alt="" loading="lazy">` : `<img class="t0" src="${YI(id)}hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='${YI(id)}hqdefault.jpg'">`;
+const pfImg = (id, k) => LOCF.has(id) ? `<img class="pf" data-src="img/s/${id}-${k}.webp" alt="">` : `<img class="pf" data-src="${YI(id)}sd${k}.jpg" alt="" onerror="this.onerror=null;this.src='${YI(id)}hq${k}.jpg'">`;
+const scImg = id => LOCS.has(id) ? `<img src="img/s/${id}.webp" alt="" loading="lazy">` : `<img src="${YI(id)}oar2.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='${YI(id)}hqdefault.jpg'">`;
+const avImg = (cid, lazy) => `<img src="${AV[cid] || 'img/av/' + cid + '.webp'}" alt=""${lazy ? ' loading="lazy"' : ''} onerror="this.onerror=null;this.style.visibility='hidden'">`;
+
+/* ---------- what you watch: For you uses it ---------- */
+const PROF = (() => { const ch = new Map(), g = new Map(), tok = new Map(); let n = 0;
+  Y.hist.forEach(h => { const v = Y.v[h.id]; if (!v) return; n++; ch.set(v.cid, (ch.get(v.cid) || 0) + 1); g.set(v.g, (g.get(v.g) || 0) + 1);
+    words(v.t).forEach(w => { if (w.length > 3 && !FYSTOP.has(w)) tok.set(w, (tok.get(w) || 0) + 1); }); });
+  return { ch, g, tok, n: Math.max(1, n), fol: new Set(D.fw.fol), gfol: new Set(Y.gfol) }; })();
+const SUBS = Object.fromEntries(SR.chans.map(c => [c.id, c.subs]));
+Object.entries(CR).forEach(([id, c]) => { SUBS[id] = SUBS[id] || c.su; });
+
+/* ---------- state ---------- */
+const S = { q: '', tab: 'all', f: { sort: 'rel', date: 'any', len: 'any' }, hide: false, more: false, loadingMore: false, fol: new Set(D.fw.fol), pend: new Set(), fy: 'wait', fyAt: 0, sim: false };
+const pop = $('#pop'), view = $('#view'), main = $('#main');
+const real = () => S.q.toLowerCase().trim() === SR.q;
+// YouTube's answer for this search: live, or recorded (file mode, "ancient egypt" only). null: genretube's catalog instead
+const RAW = () => LIVE ? (LV[lvKey()] && LV[lvKey()].st !== 'err' ? LV[lvKey()] : null) : real() ? SR : null;
+const allChans = () => [...SR.chans, ...Object.values(LV).flatMap(o => o.chans)];
+const fakeName = t => /[._ ]verified\b|\u2714|\u2713/i.test(String(t || ''));
+// a video, the same shape whether it came from YouTube or from the catalog
+const ytV = x => ({ id: x.id, t: x.t, ch: x.ch, cid: x.cid, dur: x.dur || 0, views: x.views || 0, age: AGO(x.ago), agoT: x.ago, snip: x.snip || '', why: slopWhy(x) || (strict() && x.check && x.check.doubt ? doubtWhy(x.check.why) : ''), ok: !!(x.check && x.check.verdict === 'passed' && !x.check.doubt && !x.flag), g: x.g || (x.check && x.check.g), s: x.s || (x.check && x.check.s), yt: 1 });
+const catV = v => ({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: typeof v.dur === 'string' ? secs(v.dur) : v.dur || 0, views: v.views || 0, age: v.pub ? daysSince(v.pub) : 9999, agoT: v.pub ? ago(v.pub) : '', snip: '', why: '', ok: true, g: v.g, s: '' });
+function catalog(q) {   // genretube's own videos and creators that fit every word you typed
+  const rs = words(q).map(wre); if (!rs.length) return { vs: [], chs: [] };
+  const seen = new Set(), vs = [];
+  [...Object.values(VID), ...Object.values(Y.v)].forEach(v => { if (!v.t || seen.has(v.id) || !SRC[v.id] || !v.cid) return; seen.add(v.id); const h = v.t + ' ' + v.ch;
+    if (rs.every(r => r.test(h))) vs.push({ v: catV(v), n: rs.filter(r => r.test(v.t)).length }); });
+  vs.sort((a, b) => b.n - a.n || b.v.views - a.v.views);
+  const chs = Object.entries(CR).filter(([, c]) => rs.every(r => r.test(c.n))).map(([id, c]) => ({ id, name: c.n, handle: '', subs: c.su, desc: '', check: { verdict: 'passed' }, cat: c }));
+  return { vs: vs.map(x => x.v), chs };
+}
+function subsFor(q) { const rs = words(q).map(wre); const out = []; D.gx.genres.forEach(g => g.subs.forEach(s => { if (rs.length && rs.every(r => r.test(s.n + ' ' + g.n))) out.push([g, s]); })); return out.slice(0, 2); }
+
+/* ---------- the list you see, after the filters ---------- */
+function results() {
+  const r0 = RAW(), R = r0 ? { vs: r0.vids.map(ytV).filter(v => v.dur >= 61), chs: r0.chans } : catalog(S.q);
+  if (LIVE) { const h = hidden(); R.vs = R.vs.filter(v => !h.v[v.id] && !h.c[v.cid] && !muted(v.t)); R.chs = R.chs.filter(c => !h.c[c.id]); }
+  const f = S.f; let l = R.vs.slice();
+  if (f.date !== 'any') { const lim = { week: 7, month: 31, year: 365 }[f.date]; l = l.filter(v => v.age <= lim); }
+  if (f.len !== 'any') l = l.filter(v => f.len === 'short' ? v.dur < 1200 : f.len === 'mid' ? v.dur >= 1200 && v.dur <= 3600 : v.dur > 3600);
+  if (f.sort === 'new') l.sort((a, b) => a.age - b.age); else if (f.sort === 'views') l.sort((a, b) => b.views - a.views);
+  if (S.tab === 'unw') l = l.filter(v => !Y.hist.some(h => h.id === v.id && h.p >= .9));
+  if (S.tab === 'recent') l = l.filter(v => v.age <= 31).sort((a, b) => a.age - b.age);
+  const chs = R.chs.map(c => ({ ...c, why: slopWhy(c) }));
+  return { all: R.vs, l, chs };
+}
+const isSlop = v => !!v.why && !S.pend.has(v.cid);
+
+/* ---------- For you: slop-checked videos about what you searched, smaller channels first, tuned to what you watch ---------- */
+function forYou(l) {
+  const ws = words(S.q).filter(w => w.length > 1 && !FYSTOP.has(w)); if (!ws.length) return [];
+  const rs = ws.map(wre), out = [];
+  l.forEach(v => { if (!v.ok || isSlop(v)) return;
+    const t = v.t.toLowerCase(); let n = 0; rs.forEach(r => { n += r.test(t) ? 1 : r.test(v.snip) ? .6 : 0; }); const fit = Math.max(n / rs.length, v.yt ? .7 : 0);
+    const su = SUBS[v.cid] || 0, fol = PROF.fol.has(v.cid), cw = PROF.ch.get(v.cid) || 0; let s = 4 * fit, r = '';
+    const reach = v.views && su ? Math.min(3, v.views / Math.max(su, 2e4)) : .4; s += .6 * Math.log2(1 + reach * 2);
+    if (!fol) { if (su && su < 3e5) { s += .9; r = 'A deep cut'; } else if (su && su < 1e6) s += .5; else if (su >= 5e6) s -= 1.6; else if (su >= 2e6) s -= .6; }
+    if (fol) { s += 2; r = 'A creator you follow'; } else if (cw) { s += Math.min(2, Math.log2(1 + cw)); r = 'A creator you watch'; }
+    const gs = (PROF.g.get(v.g) || 0) / PROF.n; s += 2 * gs + (PROF.gfol.has(v.g) ? .5 : 0);
+    let tk = 0; words(v.t).forEach(w => { const k = w.length > 3 && !FYSTOP.has(w) && PROF.tok.get(w); if (k) tk += Math.log(1 + k); }); s += Math.min(1.2, tk * .25);
+    if (!r && G[v.g] && gs > .15) r = 'Like the ' + G[v.g].name + ' videos you watch';
+    if (v.age < 730) s += .5 * (1 - v.age / 730);
+    out.push({ v, s, r: r || (G[v.g] ? G[v.g].name + (subName(v.g, v.s) ? ' › ' + subName(v.g, v.s) : '') : '') }); });
+  out.sort((a, b) => b.s - a.s);
+  // no creator twice in a row
+  const res = [], late = []; out.forEach(x => { if (res.length && res[res.length - 1].v.cid === x.v.cid) late.push(x); else res.push(x); });
+  return res.concat(late);
+}
+
+/* ---------- drawing ---------- */
+const hiSnip = (s, ws) => { let h = esc(s.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().replace(/\s*\.\.\.$/, '…')); ws.forEach(w => { if (w.length > 1) h = h.replace(new RegExp('(^|[^\\p{L}\\p{N}])(' + reEsc(w) + '[\\p{L}]*)', 'giu'), '$1<b>$2</b>'); }); return h; };
+function vdLine(v, note) {
+  if (S.pend.has(v.cid)) return `<p class="vd"><span class="spin"></span><span>Checking this channel…</span></p>`;
+  if (v.why) return `<p class="vd bad">${I(IC.warn)}<span>Probable slop · ${esc(v.why)}</span></p>`;
+  if (note) return `<p class="vd fy"><span>${esc(note)}</span></p>`;
+  return '';
+}
+function row(v, note) {
+  const ws = words(S.q);
+  return `<a class="sr v${isSlop(v) ? ' slop' : ''}" href="watch.html#v=${v.id}" data-id="${v.id}" data-cid="${v.cid}">
+    <span class="thb">${thImg(v.id)}${v.yt ? [1, 2, 3].map(k => pfImg(v.id, k)).join('') + `<span class="mu">${I(IC.mute)}Preview</span><span class="pvb"><i></i></span>` : ''}<span class="du">${clock(v.dur)}</span></span>
+    <span class="rt"><h3>${esc(v.t)}</h3><p class="mt">${showViews() ? views(v.views) + ' views' + (v.agoT ? ' · ' : '') : ''}${v.agoT ? esc(v.agoT) : ''}</p>
+      <span class="cn">${avImg(v.cid, 1)}${esc(v.ch)}</span>
+      ${v.snip ? `<p class="sn">${hiSnip(v.snip, ws)}</p>` : ''}${vdLine(v, note)}</span>
+    <button class="mo" data-vm aria-label="More" data-tip="More">${I(IC.more)}</button></a>`;
+}
+// following a channel here is following it everywhere (the shared store), as on its own page
+if (LIVE && window.GS) S.fol = new Set(GS.follows().map(c => c.id));
+const folSet = (c, on) => { if (on) S.fol.add(c.id); else S.fol.delete(c.id);
+  if (LIVE && window.GS) GS.follow({ id: c.id, n: c.name || c.n || '', av: c.av || c.thumb || c.pic || '', h: c.handle || c.h || '' }, on); };
+const folBtn = id => { const on = S.fol.has(id); return `<button class="fol" data-fol="${id}" aria-pressed="${on}">${I(on ? P.check : P.plus)}${on ? 'Following' : 'Follow'}</button>`; };
+const verB = c => c.verified || (c.cat && c.cat.vf) ? `<svg class="ver" viewBox="0 0 24 24" aria-label="Verified"><path d="${IC.ver}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>` : '';
+const chMeta = c => [c.handle, c.subs ? subsN(c.subs) + ' subscribers' : ''].filter(Boolean).join(' · ') || (c.cat ? G[c.cat.g].name + ' › ' + subName(c.cat.g, c.cat.s) : '');
+const psLine = c => c.why ? `<small class="ps">${I(IC.warn)}Probable slop · ${esc(c.why)}</small>` : '';
+const chTop = c => `<div class="chr${c.why ? ' slop' : ''}"><a class="cav" href="following.html#c/${c.id}" data-chan="${c.id}">${avImg(c.id)}</a>
+  <div><b>${esc(c.name)}${verB(c)}</b><small>${esc(chMeta(c))}</small>${c.desc ? `<small class="d">${esc(c.desc.replace(/\s*\.\.\.$/, '…'))}</small>` : ''}${psLine(c)}</div>${folBtn(c.id)}<button class="mo" data-cm="${c.id}" aria-label="More" data-tip="More">${I(IC.more)}</button></div>`;
+const chRow = c => `<div class="cl${c.why ? ' slop' : ''}"><a class="cav" href="following.html#c/${c.id}" data-chan="${c.id}">${avImg(c.id, 1)}</a>
+  <div><b>${esc(c.name)}${verB(c)}</b><small>${esc(chMeta(c))}</small>${psLine(c)}</div>${folBtn(c.id)}<button class="mo" data-cm="${c.id}" aria-label="More" data-tip="More">${I(IC.more)}</button></div>`;
+const sgRow = ([g, s]) => { const gg = G[g.id]; return `<a class="sgr" href="genres.html#${g.id}"><span class="art" style="--c:${col(g.id)};background-image:url(img/gh/${g.id}.webp)"></span>
+  <span><b>${esc(s.n)}</b><small>Sub-genre in ${esc(gg.name)} · ${nf(s.nv)} videos</small></span></a>`; };
+// Shorts from YouTube's answer, as the phone shows them: the picture, the title and the views
+// the same count as the Feed board: 15 a day (the app's recommended "Shorts a day"), 4 watched today
+// live: the app's "Shorts a day" (Settings), less the Shorts watched today; Hide is 0, No limit is -1
+const SHCAP = (() => { const c = pf('shortsCap'); return c == null ? 15 : +c; })();
+const SHLIM = LIVE ? SHCAP : 15, SHLEFT = !LIVE ? 11 : SHCAP < 0 ? Infinity : shortsLeft(SHCAP), SHLINE = SHLEFT === Infinity ? '' : `${SHLEFT} of ${SHLIM} left to watch today`;
+// a Short is checked like a video: its channel gets the app's slop check, and YouTube's own label on the Short counts too
+// and a Short counts as slop when the trained check rates its channel 99% slop-like (doubt), which videos don't (Raman, 23 Dec)
+const doubtWhy = w => { const m = /(\d+)% slop-like/.exec(w || ''); return 'the trained check rates it ' + (m ? m[1] + '% ' : '') + 'slop-like'; };
+const shWhy = s => s.label ? 'YouTube labels it “Made with AI”' : slopWhy(s) || (s.check && s.check.doubt ? doubtWhy(s.check.why) : '');
+// a Short is still being checked while its channel is looked up, checked, or YouTube's label on it is read
+const shPend = s => (s.cid && S.pend.has(s.cid)) || (S.spend && S.spend.has(s.id));
+const shSlop = s => !!shWhy(s) && !shPend(s);
+const SHALL = () => { const r = RAW(); return r && !S.shOff && SHLIM !== 0 ? (r.shorts || []).filter(s => !hidden().v[s.id] && !(s.cid && hidden().c[s.cid]) && !muted(s.t)) : []; };
+const SHORTS = () => (S.hide ? SHALL().filter(s => !shSlop(s)) : SHALL()).slice(0, SHLEFT);
+const scard = s => { const pend = shPend(s), w = !pend && shWhy(s);
+  return `<a class="sc${w ? ' slop' : ''}" href="watch.html#v=${s.id}&short=1" data-short="${s.id}" data-cid="${s.cid || ''}">${scImg(s.id)}${pend ? `<span class="bdg"><span class="spin"></span>Checking…</span>` : w ? `<span class="bdg bad">${I(IC.warn)}Probable slop</span>` : ''}
+    <span class="tx2"><b>${esc(s.t)}</b><small${w ? ' class="ps"' : ''}>${w ? esc(w) : [s.ch ? esc(s.ch) : '', s.views && showViews() ? views(s.views) + ' views' : ''].filter(Boolean).join(' · ')}</small></span></a>`; };
+const shRail = l => l.length >= 3 ? `<section class="srs" aria-label="Shorts"><div class="shh"><h2>Shorts</h2><span class="cnt">${SHLINE}</span><div class="tools"><button class="shx" data-shhide>Hide Shorts</button><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div></div>
+  <div class="srail">${l.slice(0, 12).map(scard).join('')}</div></section>` : '';
+const chipHTML = () => { const T = [['all', 'All'], ['fy', 'For you'], ...(SHORTS().length ? [['shorts', 'Shorts']] : []), ['videos', 'Videos'], ['channels', 'Channels'], ['unw', 'Unwatched'], ['recent', 'Recently uploaded']];
+  return `<div class="chips" id="tabs"><span class="pl"></span>${T.map(([k, t]) => `<button class="chip${k === 'fy' ? ' fy' + (S.fy === 'wait' ? ' fyw' : S.fy === 'glow' ? ' fyg' : '') : ''}" data-tab="${k}" aria-pressed="${S.tab === k}"${k === 'fy' && S.fy === 'wait' ? ' data-tip="Ordering these for you…"' : ''}>${t}</button>`).join('')}</div>`; };
+const nFilt = () => (S.f.sort !== 'rel') + (S.f.date !== 'any') + (S.f.len !== 'any') + S.hide;
+
+function render(keepScroll) {
+  const top = main.scrollTop, R = results(), q = S.q, r0 = RAW(), isReal = !!r0, ws = words(q), o = LIVE ? LV[lvKey()] : null, busy = !!(o && o.st === 'loading');
+  const pvId = pvRow && pvRow.dataset.id, rl = $('.srail', view), rlx = rl ? rl.scrollLeft : 0; stopPv();
+  const nslopV = R.l.filter(isSlop).length, nslopC = R.chs.filter(c => c.why).length;
+  const vl = S.hide ? R.l.filter(v => !isSlop(v)) : R.l;
+  const cl = S.hide ? R.chs.filter(c => !c.why) : R.chs;
+  // a channel leads only as YouTube does it: one that passed, whose name is what you searched, and that has an audience
+  const rs = ws.map(wre), named = c => rs.length && rs.every(r => r.test(c.name + ' ' + (c.handle || '')));
+  const topC = cl.find(c => named(c) && !c.why && (c.cat || (c.check && c.check.verdict === 'passed' && c.subs >= 2e4)));
+  const relC = cl.filter(c => c !== topC && named(c) && !c.why && c.subs >= 1000).slice(0, 3);
+  const n = LIVE || S.more ? 1e9 : 12, shown = vl.slice(0, n);
+  const pend = S.pend.size;
+  const ystat = busy ? `<p class="yst"><span class="spin"></span><span>Searching YouTube…</span></p>`
+    : o && o.st === 'err' ? `<p class="yst"><span>YouTube didn’t answer, so these are from genretube only. <button data-retry>Try again</button></span></p>`
+    : isReal ? `<p class="yst${pend ? '' : ' done'}" id="yst"><span class="spin"></span><span>Checking <b id="ystn">${plural(pend, 'new channel')}</b> for slop · marks appear as each finishes</span></p>` : '';
+  // more results load by themselves as you scroll, well before you reach the end (as on the phone)
+  const more = (LIVE ? o && o.st === 'ok' && o.next : vl.length > n || S.loadingMore) ? `<div class="more msent" id="msent"><span class="spin"></span></div>` : '';
+  const list = l => l.length ? `<div class="rs">${l.map(v => row(v)).join('')}</div>` : '';
+  let body = '';
+  if (!isReal && !LIVE) body = `<p class="note">On this board only “${esc(SR.q)}” has YouTube’s results. These are from genretube. <a href="#q=${encodeURIComponent(SR.q)}">Search ${esc(SR.q)}</a></p>`;
+  // as in YouTube's app and the phone: a few videos, a row of Shorts, more videos, the other channels, more videos
+  if (S.tab === 'all') body += (topC ? chTop(topC) : '') + subsFor(q).map(sgRow).join('') + ystat + list(shown.slice(0, 2)) + shRail(SHORTS()) + list(shown.slice(2, 6))
+    + (relC.length ? `<section class="rel"><h2>More channels<button data-tab="channels">See all ${R.chs.length}</button></h2>${relC.map(chRow).join('')}</section>` : '') + list(shown.slice(6)) + more;
+  else if (S.tab === 'shorts') body += `<p class="sgh">${SHLINE}</p><div class="sgrid">${SHORTS().map(scard).join('')}</div>`;
+  else if (S.tab === 'channels') body += cl.map(chRow).join('') + (o && o.cst === 'loading' ? `<p class="yst"><span class="spin"></span><span>Searching YouTube channels…</span></p>` : '');
+  else if (S.tab === 'fy') {
+    const rk = forYou(vl);
+    body += S.fy === 'wait' ? `<p class="yst"><span class="spin"></span>Ordering these for you…</p>` : rk.length ? `<div class="rs">${rk.map(x => row(x.v, x.r)).join('')}</div>` : '';
+  }
+  else body += ystat + list(shown) + more;
+  const hasBody = S.tab === 'shorts' ? SHORTS().length : S.tab === 'channels' ? cl.length || (o && o.cst === 'loading') : S.tab === 'fy' ? S.fy === 'wait' || forYou(vl).length : vl.length || busy;
+  if (!hasBody) body += `<p class="empty">No results for “${esc(q)}”${nFilt() && S.tab !== 'channels' ? ' with these filters.<small>Try removing one.</small>' : S.tab === 'recent' ? ' from the last month.' : '.'}</p>`;
+  const nh = S.tab === 'channels' ? nslopC : S.tab === 'shorts' ? SHALL().filter(shSlop).length : nslopV;
+  const foot = `<div class="foot">${S.hide && nh ? `<p>${plural(nh, 'probable slop result')} hidden. <button data-unhide>Show them</button></p>` : ''}<p>Can’t find a channel? <button data-add>Add it</button>, genretube checks it for slop first.</p></div>`;
+  const nv = R.all.length, nc = R.chs.length, ns = SHALL().length;
+  const and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
+  view.innerHTML = `<header class="srh"><h1>${esc(q)}</h1><p${nv + nc + ns ? '' : ' hidden'}>${isReal ? and([nv ? plural(nv, 'video') : '', ns ? ns + ' Shorts' : '', nc ? plural(nc, 'channel') : ''].filter(Boolean)) + ' from YouTube' : and([nv ? plural(nv, 'video') : '', nc ? plural(nc, 'creator') : ''].filter(Boolean)) + ' in genretube'}</p>
+    <div class="srbar"><button class="fbtn${nFilt() ? ' on' : ''}" data-filt aria-label="Search filters">${I(P.sliders)}Filters${nFilt() ? `<em>${nFilt()}</em>` : ''}</button><span class="vr"></span>${chipHTML()}</div></header>
+    <div class="srb">${body}${foot}</div>`;
+  placePill($('#tabs'), true); railArrows();
+  const rl2 = $('.srail', view); if (rl2 && rlx) { rl2.scrollLeft = rlx; rl2.dispatchEvent(new Event('scroll')); }
+  if (keepScroll) main.scrollTop = top;
+  // the picture you rest on keeps previewing when new results come in
+  if (pvId) { const r = $(`.sr[data-id="${pvId}"]`, view), el = document.elementFromPoint(MX, MY); if (r && el && el.closest('.sr .thb') && el.closest('.sr') === r) startPv(r); }
+  watchMore();
+}
+let mIO = null;
+function watchMore() {
+  if (mIO) mIO.disconnect(); const s = $('#msent'); if (!s) return;
+  mIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) loadMore(); }, { root: main, rootMargin: '0px 0px 1400px 0px' });
+  mIO.observe(s);
+}
+function loadMore() {
+  if (LIVE) { const o = LV[lvKey()]; if (o && o.st === 'ok' && o.next && !o.busy) lvPage(o, o.next); return; }
+  if (S.loadingMore || S.more) return; S.loadingMore = true; setTimeout(() => { S.loadingMore = false; S.more = true; render(true); }, 700);
+}
+let MX = -1, MY = -1; addEventListener('mousemove', e => { MX = e.clientX; MY = e.clientY; }, { passive: true });
+function railArrows() { $$('.srs', view).forEach(s => { const r = $('.srail', s), [l, n] = $$('.ar', s); const f = () => { l.disabled = r.scrollLeft < 4; n.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4; r.classList.toggle('st', !l.disabled); r.classList.toggle('en', n.disabled); }; r.addEventListener('scroll', f, { passive: true }); f(); }); }
+
+/* ---------- rest on a picture: it previews without sound ---------- */
+let pvRow = null, pvT = null, pvI = null;
+function startPv(r) {
+  stopPv(); const fs = $$('.pf', r); if (!fs.length) return; pvRow = r;
+  fs.forEach(f => { if (!f.src) f.src = f.dataset.src; });
+  let k = 0; r.classList.add('pv'); fs[0].classList.add('on');
+  pvI = setInterval(() => { fs[k].classList.remove('on'); k = (k + 1) % fs.length; fs[k].classList.remove('on'); fs[k].offsetHeight; fs[k].classList.add('on'); }, 7000);
+}
+function stopPv() { clearTimeout(pvT); clearInterval(pvI); if (pvRow) { pvRow.classList.remove('pv'); $$('.pf', pvRow).forEach(f => f.classList.remove('on')); pvRow = null; } }
+view.addEventListener('mouseover', e => {
+  const th = e.target.closest('.sr .thb'), r = th && th.closest('.sr');
+  if (!r) { if (pvRow) { clearTimeout(pvT); stopPv(); } return; }
+  if (r === pvRow) return;
+  clearTimeout(pvT); stopPv(); pvT = setTimeout(() => { if (th.matches(':hover')) startPv(r); }, 650);
+});
+view.addEventListener('mouseleave', () => { clearTimeout(pvT); stopPv(); });
+
+/* ---------- a new search: new channels get checked as you look ---------- */
+let simT = [];
+function start(q) {
+  simT.forEach(clearTimeout); simT = [];
+  S.q = q; S.tab = 'all'; S.more = false; S.pend = new Set(); S.spend = null; S.fy = 'ready';
+  if (LIVE) lvUse();
+  else if (real()) {
+    // the channels the app had never seen: their marks appear one by one, as on the phone
+    const fresh = [...new Set(SR.vids.slice(0, 12).map(v => v.cid))].filter(c => !CR[c]).slice(0, 7);
+    fresh.forEach(c => S.pend.add(c)); S.fy = 'wait';
+    fresh.forEach((c, i) => simT.push(setTimeout(() => settle(c), 900 + i * 520 + (i * 137 % 300))));
+    const shf = [...new Set((SR.shorts || []).slice(0, SHLEFT).map(x => x.cid))].filter(c => c && !CR[c] && !fresh.includes(c));
+    shf.forEach((c, i) => { S.pend.add(c); simT.push(setTimeout(() => settle(c), 1200 + i * 330 + (i * 89 % 200))); });
+  }
+  render(); main.scrollTop = 0; fyCheck();
+}
+// a check finished (or a Short's label came in): its marks appear in place, without redrawing the page
+function settle(cid) {
+  S.pend.delete(cid);
+  const r = RAW(); if (!r) return;
+  $$(`.sr[data-cid="${cid}"]`, view).forEach(row => { const x = r.vids.find(y => y.id === row.dataset.id); if (!x) return; const v = ytV(x), old = $('.vd', row);
+    const nw = vdLine(v); if (old) old.remove(); if (nw) { $('.rt', row).insertAdjacentHTML('beforeend', nw); $('.vd', row).classList.add('in'); }
+    row.classList.toggle('slop', !!v.why); });
+  (r.shorts || []).filter(s => s.cid === cid).forEach(redrawS);
+  // a channel row can change place (only a channel that passed leads), so the page is redrawn for those
+  if (r.chans.some(c => c.id === cid) && !r.vids.some(x => x.cid === cid)) { clearTimeout(rdT); rdT = setTimeout(() => render(true), 250); }
+  const n = S.pend.size, st = $('#yst'); if (st) { if (n) $('#ystn').textContent = plural(n, 'new channel'); else st.classList.add('done'); }
+  fyCheck();
+}
+let rdT = 0;
+function redrawS(s) {
+  $$(`.sc[data-short="${s.id}"]`, view).forEach(c => { if (S.hide && shSlop(s)) { c.remove(); return; }
+    c.outerHTML = scard(s); });
+  $$(`.sc[data-short="${s.id}"] .bdg`, view).forEach(b => b.classList.add('in'));
+  railArrows();
+}
+// once the first results are all checked, For you is ready: its pill lights up for a moment
+function fyCheck() {
+  const o = LIVE && LV[lvKey()];
+  if (S.pend.size || S.fy !== 'wait' || (o && o.st === 'loading')) return;
+  if (o) o.fy = 'ready';
+  simT.push(setTimeout(() => { if (S.fy !== 'wait') return; S.fy = 'glow'; if (S.tab === 'fy') render(true); else { const c = $('#tabs [data-tab="fy"]'); if (c) { c.classList.remove('fyw'); c.classList.add('fyg'); c.removeAttribute('data-tip'); } }
+    simT.push(setTimeout(() => { S.fy = 'ready'; const c = $('#tabs [data-tab="fy"]'); if (c) c.classList.remove('fyg'); }, 3400)); }, 500));
+}
+
+/* ---------- live: the app's engine asks YouTube, checks new channels, and loads more as you scroll ---------- */
+// one answer per search and filter set; the filters YouTube can apply are sent to it, the rest apply here (as on the phone)
+const LV = {}, CK = {}, POLL = new Set();
+const lvParams = () => { const f = S.f; return '&sort=' + ({ new: 'date', views: 'views' }[f.sort] || '') + '&date=' + (f.date === 'any' ? '' : f.date) + '&len=' + ({ mid: 'long', long: 'long' }[f.len] || ''); };
+const lvKey = () => S.q.toLowerCase().trim() + lvParams();
+const isCh = id => /^UC[\w-]{22}$/.test(id || '');
+function lvUse() {
+  const k = lvKey(); let o = LV[k];
+  if (!o) { o = LV[k] = { k, q: S.q.trim(), p: lvParams(), st: 'loading', vids: [], shorts: [], yc: [], cs: [], chans: [], cst: 'loading', next: null, busy: 0, empty: 0, pend: new Set(), spend: new Set(), fy: 'wait' }; lvPage(o); lvChans(o); }
+  S.pend = o.pend; S.spend = o.spend; S.fy = o.fy;
+}
+const lvShow = o => { if (LV[lvKey()] === o) render(true); };
+// page 1 is YouTube's mixed results (videos, Shorts, channels); after it, YouTube's Videos filter (V:), whose pages hold about
+// 20 videos where the mixed ones hold 25 Shorts and 4 or 5 videos. Three empty pages in a row, or the same page again, is the end
+function lvPage(o, c) {
+  const vf = c && c.startsWith('V:'), ct = vf ? c.slice(2) : c; o.busy = 1;
+  Promise.race([fetch('/api/vsearch?q=' + encodeURIComponent(o.q) + o.p + (vf ? '&type=video' : '') + (ct ? '&c=' + encodeURIComponent(ct) : '')).then(r => r.json()),
+    new Promise((_, no) => setTimeout(() => no('slow'), c ? 12000 : 20000))]).then(d => {
+    if (d.error) throw 0;
+    if (c && o.next !== c) return;   // a late answer for a page already given up on
+    const seen = new Set(o.vids.map(x => x.id));
+    const add = (d.videos || []).filter(x => x.id && (x.dur || 0) >= 61 && !seen.has(x.id) && seen.add(x.id));
+    add.forEach(x => { x.flag = x.flag || (fakeName(x.ch) ? 'fake verified name' : null); if (x.av && x.cid) AV[x.cid] = x.av; VID[x.id] = VID[x.id] || { id: x.id, t: x.t, ch: x.ch, cid: x.cid }; });
+    o.vids.push(...add);
+    // YouTube's Shorts, in its order; ads and bait titles never show (the phone's rule)
+    const shn = []; (d.shorts || []).forEach(x => { if (x.id && !o.shorts.some(y => y.id === x.id) && !(/(^|\s)#ad\b|#sponsored|\bsponsored\b|\bpaid partnership\b/i.test(x.t || '') || (x.bait || 0) >= .6)) { o.shorts.push(x); shn.push(x); } });
+    if (!c) { o.yc = (d.channels || []).filter(x => isCh(x.id)); o.yc.forEach(x => { x.flag = x.flag || (fakeName(x.name) ? 'fake verified name' : null); if (x.av) AV[x.id] = x.av; }); lvMerge(o); }
+    o.empty = c && !add.length ? o.empty + 1 : 0;
+    const nx = d.next && d.next !== ct && o.empty < 3 ? d.next : null;
+    o.next = !c ? 'V:' : nx ? 'V:' + nx : null; o.st = 'ok'; o.busy = 0;
+    lvChecks(o, add, shn, c ? [] : o.yc); lvShorts(o, shn);
+    lvShow(o); fyCheck();
+  }).catch(e => { o.busy = 0; if (c) { if (e !== 'slow') o.next = null; } else o.st = 'err'; lvShow(o); fyCheck(); });
+}
+function lvChans(o) {
+  fetch('/api/csearch?q=' + encodeURIComponent(o.q)).then(r => r.json()).then(d => {
+    o.cs = (Array.isArray(d) ? d : []).filter(x => isCh(x.id)).map(x => Object.assign(x, { av: x.av || x.thumb, flag: x.flag || (fakeName(x.name) ? 'fake verified name' : null) }));
+    o.cs.forEach(x => { if (x.av) AV[x.id] = x.av; }); o.cst = 'ok'; lvMerge(o); lvChecks(o, [], [], o.cs); lvShow(o);
+  }).catch(() => { o.cst = 'err'; lvShow(o); });
+}
+// YouTube's own channel cards first, then the channel search
+function lvMerge(o) { const seen = new Set(); o.chans = [...o.yc, ...o.cs].filter(c => !seen.has(c.id) && seen.add(c.id)); o.chans.forEach(c => { if (c.subs) SUBS[c.id] = SUBS[c.id] || c.subs; }); }
+// channels nobody has checked yet are checked now, first in the queue, and marked as each check finishes
+function lvChecks(o, vs, shs, chs) {
+  const ids = [];
+  const want = (x, cid) => { if (!isCh(cid) || x.check || x.flag) return; if (CK[cid]) { x.check = CK[cid]; return; } o.pend.add(cid); if (!POLL.has(cid) && !ids.includes(cid)) ids.push(cid); };
+  vs.forEach(x => want(x, x.cid)); shs.forEach(x => want(x, x.cid)); chs.slice(0, 8).forEach(x => want(x, x.id));
+  for (let i = 0; i < ids.length; i += 60) { const b = ids.slice(i, i + 60); b.forEach(id => POLL.add(id)); acPoll(b, 0); }
+}
+function acPoll(ids, n) {
+  fetch('/api/autocheck?ids=' + ids.join(',') + (n && n % 4 ? '' : '&first=1')).then(r => r.json()).then(m => {
+    const left = [];
+    ids.forEach(id => { const k = m[id]; if (k && typeof k === 'object' && k.verdict) ckDone(id, k); else if (k === 'pending' && n < 90) left.push(id); else ckDone(id, null); });
+    if (left.length) setTimeout(() => acPoll(left, n + 1), n < 5 ? 2500 : 5000);
+  }).catch(() => { if (n < 90) setTimeout(() => acPoll(ids, n + 1), 5000); else ids.forEach(id => ckDone(id, null)); });
+}
+function ckDone(cid, k) {
+  POLL.delete(cid); if (k) CK[cid] = k;
+  Object.values(LV).forEach(o => { if (k) [...o.vids, ...o.shorts, ...o.chans].forEach(x => { if ((x.cid || x.id) === cid && !x.check) x.check = k; }); o.pend.delete(cid); });
+  settle(cid);
+}
+// a Short is checked like a video: who made it (YouTube's search cards for Shorts don't say), that channel's slop check,
+// and YouTube's own "Made with AI" label on the Short. Only the Shorts you can still watch today are checked
+function lvShorts(o, shs) {
+  const l = shs.filter(s => o.shorts.indexOf(s) < SHLEFT); if (!l.length) return;
+  l.forEach(s => o.spend.add(s.id));
+  const own = l.filter(s => !s.cid).map(s => s.id);
+  const a = own.length ? fetch('/__owner?ids=' + own.join(',')).then(r => r.json()).then(m => { l.forEach(s => { const w = m[s.id]; if (w && w.cid) { s.cid = w.cid; s.ch = s.ch || w.ch; } }); }).catch(() => {}) : Promise.resolve();
+  const b = fetch('/api/ailabel?ids=' + l.map(s => s.id).join(',')).then(r => r.json()).then(m => { l.forEach(s => { if (m[s.id] === 'Made with AI') s.label = true; }); }).catch(() => {});
+  a.then(() => { lvChecks(o, [], l.filter(s => s.cid), []); return b; }).then(() => {
+    l.forEach(s => o.spend.delete(s.id));
+    if (LV[lvKey()] === o) { l.forEach(redrawS); const st = $('#yst'), n = S.pend.size; if (st && n) { st.classList.remove('done'); $('#ystn').textContent = plural(n, 'new channel'); } }
+  });
+}
+
+/* ---------- routes: #q=<what you searched> ---------- */
+function route(first) {
+  const q = (new URLSearchParams(location.hash.slice(1)).get('q') || SR.q).trim();
+  if (first) { start(q); return; }
+  view.classList.add('out'); setTimeout(() => { start(q); view.classList.remove('out'); }, 180);
+}
+addEventListener('hashchange', () => route());
+document.addEventListener('navself', () => main.scrollTo({ top: 0, behavior: 'smooth' }));
+const swap = (fn) => { view.classList.add('out'); setTimeout(() => { fn(); render(); main.scrollTop = 0; view.classList.remove('out'); }, 160); };
+
+/* ---------- popovers ---------- */
+function openPop(html, anchor, w = 320, kind = '') {
+  pop.innerHTML = html; pop.style.width = w + 'px'; pop.style.maxHeight = ''; pop.classList.add('open'); pop._kind = kind; pop._a = anchor;
+  const r = anchor.getBoundingClientRect(), wr = $('#win').getBoundingClientRect(), h = Math.min(pop.scrollHeight, innerHeight * .8);
+  const x = Math.min(wr.right - w - 12, Math.max(wr.left + 12, r.left));
+  const below = wr.bottom - 12 - (r.bottom + 8), above = r.top - 8 - (wr.top + 12); let y;
+  if (h <= below || below >= above) { y = r.bottom + 8; pop.style.maxHeight = Math.min(h, below) + 'px'; }
+  else { const hh = Math.min(h, above); y = r.top - 8 - hh; pop.style.maxHeight = hh + 'px'; }
+  pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--o', `${Math.min(w, Math.max(0, r.left + r.width / 2 - x))}px ${y < r.top ? '100%' : '0'}`);
+}
+function closePop() { pop.classList.remove('open'); pop._kind = ''; }
+document.addEventListener('mousedown', e => { if (!e.target.closest('#pop, #menu, [data-filt], [data-add]')) closePop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+function filtPop(a) {
+  const grp = (k, lab, opts) => `<div class="pl2">${lab}</div>${opts.map(([v, t]) => `<button class="it" role="radio" aria-checked="${S.f[k] === v}" data-sset="${k}|${v}"><span>${t}</span><span class="rd"></span></button>`).join('')}`;
+  openPop(`<div class="fcols"><div>${grp('sort', 'Sort by', [['rel', 'Best match'], ['new', 'Newest'], ['views', 'Most viewed']])}<hr>
+    ${grp('date', 'Uploaded', [['any', 'Any time'], ['week', 'This week'], ['month', 'This month'], ['year', 'This year']])}</div>
+    <div>${grp('len', 'Length', [['any', 'Any length'], ['short', 'Under 20 minutes'], ['mid', '20 to 60 minutes'], ['long', 'Over an hour']])}<hr>
+    <div class="pl2">Probable slop</div>${[[false, 'Mark it'], [true, 'Hide it']].map(([v, t]) => `<button class="it" role="radio" aria-checked="${S.hide === v}" data-shide="${v ? 1 : 0}"><span>${t}</span><span class="rd"></span></button>`).join('')}</div></div>
+    <div class="pft"><button data-freset${nFilt() ? '' : ' disabled'}>Reset filters</button></div>`, a, 500, 'filt');
+}
+function addPop(a) {
+  openPop(`<div class="ph"><h4>Add a creator</h4><p>Paste a channel link or @handle</p></div>
+    <label class="fld">${I(P.link)}<input id="addin" placeholder="youtube.com/@handle" autocomplete="off"></label>
+    <p class="note">It gets a slop check first, in a few seconds. If it passes, it joins the genre it fits.</p><div id="addst"></div>
+    <div class="pft"><button data-close>Cancel</button><button class="go" data-addgo>Check and add</button></div>`, a, 360, 'add');
+  setTimeout(() => $('#addin').focus(), 60);
+}
+function addGo() {
+  const v = $('#addin').value.trim(); if (!v) return;
+  $('#addst').innerHTML = `<div class="chk"><span class="spin"></span>Checking ${esc(v)} for slop…</div>`;
+  const key = v.toLowerCase().replace(/.*@|.*\/|[^a-z0-9]/g, '');
+  const c = key.length > 2 && [...allChans(), ...Object.entries(CR).map(([id, x]) => ({ id, name: x.n, check: { verdict: 'passed' } }))].find(x => (x.handle || '').toLowerCase().replace(/[^a-z0-9]/g, '') === key || x.name.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(key));
+  setTimeout(() => { closePop();
+    if (!c) return snack('Couldn’t find that channel. Paste its link or @handle.');
+    const w = slopWhy(c); if (w) return snack(`${c.name} didn’t pass: ${w}`);
+    if (S.fol.has(c.id)) return snack(`You already follow ${c.name}`);
+    folSet(c, true); render(true); snack(`Following ${c.name}. Its new uploads show up in Following.`, () => { folSet(c, false); render(true); }); }, 1400);
+}
+
+/* ---------- Undo bar ---------- */
+let snT = null;
+function snack(msg, undo) {
+  const s = $('#snack'); $('span', s).textContent = msg; const b = $('button', s); b.hidden = !undo; s.classList.toggle('nou', !undo);
+  b.onclick = () => { s.classList.remove('on'); if (undo) undo(); };
+  s.classList.add('on'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('on'), 4800);
+}
+
+/* ---------- clicks ---------- */
+const CMENU = n => `<button data-a="open">${I(P.ch)}Go to ${esc(n)}</button><button data-a="link">${I(P.link)}Copy link</button><hr><button data-a="block">${I(P.no)}Block this channel</button>`;
+// live, a filter YouTube can apply asks YouTube again
+function refilter() { if (LIVE) lvUse(); render(true); filtPop($('[data-filt]')); fyCheck(); }
+document.addEventListener('click', e => {
+  const t = e.target;
+  const tab = t.closest('[data-tab]'); if (tab) { if (tab.dataset.tab === S.tab) return; const k = tab.dataset.tab; S.tab = k; S.more = false;
+    if (tab.closest('.rel')) { swap(() => {}); return; }
+    $$('#tabs .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.tab === k)); placePill($('#tabs'));
+    setTimeout(() => { view.classList.add('out'); setTimeout(() => { render(); main.scrollTop = 0; view.classList.remove('out'); }, 150); }, 60); return; }
+  if (t.closest('[data-filt]')) { pop._kind === 'filt' ? closePop() : filtPop(t.closest('[data-filt]')); return; }
+  const ss = t.closest('[data-sset]'); if (ss) { const [k, v] = ss.dataset.sset.split('|'); S.f[k] = v; S.more = false; refilter(); return; }
+  const sh = t.closest('[data-shide]'); if (sh) { S.hide = sh.dataset.shide === '1'; render(true); filtPop($('[data-filt]')); return; }
+  if (t.closest('[data-freset]')) { S.f = { sort: 'rel', date: 'any', len: 'any' }; S.hide = false; refilter(); return; }
+  if (t.closest('[data-retry]')) { delete LV[lvKey()]; start(S.q); return; }
+  if (t.closest('[data-unhide]')) { S.hide = false; render(true); snack('Probable slop shows again, marked'); return; }
+  if (t.closest('[data-add]')) { e.preventDefault(); pop._kind === 'add' ? closePop() : addPop(t.closest('[data-add]')); return; }
+  if (t.closest('[data-close]')) { closePop(); return; }
+  const hx = t.closest('[data-shhide]'); if (hx) {
+    if (!hx.dataset.sure) { hx.dataset.sure = 1; hx.textContent = 'Hide everywhere?'; hx.classList.add('sure'); setTimeout(() => { if (hx.isConnected) { delete hx.dataset.sure; hx.textContent = 'Hide Shorts'; hx.classList.remove('sure'); } }, 4000); return; }
+    S.shOff = true; if (LIVE) GS.pref('shortsCap', '0'); if (S.tab === 'shorts') S.tab = 'all'; render(true); toast('Shorts are hidden everywhere. Settings › Feed and Shorts brings them back.'); return; }
+  if (t.closest('[data-short]')) { e.preventDefault(); location.href = 'watch.html#v=' + t.closest('[data-short]').dataset.short + '&short=1'; return; }
+  const ar = t.closest('.srs .ar'); if (ar) { const r = $('.srail', ar.closest('.srs')); r.scrollBy({ left: +ar.dataset.d * (r.clientWidth - 60), behavior: 'smooth' }); return; }
+  if (t.closest('[data-addgo]')) { addGo(); return; }
+    const fb = t.closest('[data-fol]'); if (fb) { const id = fb.dataset.fol, c = [...allChans(), ...Object.entries(CR).map(([i, x]) => ({ id: i, name: x.n }))].find(x => x.id === id), nm = c ? c.name : 'this channel';
+    const cc = c || { id, name: nm };
+    if (S.fol.has(id)) { folSet(cc, false); render(true); snack(`Unfollowed ${nm}`, () => { folSet(cc, true); render(true); }); }
+    else { folSet(cc, true); render(true); snack(`Following ${nm}. Its new uploads show up in Following.`, () => { folSet(cc, false); render(true); }); }
+    return; }
+  if (t.closest('[data-chan]')) { e.preventDefault(); location.href = 'following.html#c/' + t.closest('[data-chan]').dataset.chan; return; }
+  const vm = t.closest('[data-vm]'); if (vm) { e.preventDefault(); e.stopPropagation(); const r = vm.getBoundingClientRect(); rowMenu(vm.closest('.sr'), r.right, r.bottom + 4); return; }
+  const cm = t.closest('[data-cm]'); if (cm) { e.stopPropagation(); const id = cm.dataset.cm, c = allChans().find(x => x.id === id) || { name: (CR[id] || {}).n || '' }, r = cm.getBoundingClientRect();
+    openMenu(CMENU(c.name), r.right, r.bottom + 4, a => { if (a === 'open') location.href = 'following.html#c/' + id; else if (a === 'link') toast('Link copied'); else toast(`${c.name} is blocked. It won’t show up anywhere.`); }); return; }
+});
+// ⋯ and right-click on a result: Play opens the video, Go to opens the channel's page
+function rowMenu(row, x, y) {
+  const id = row.dataset.id, v = VID[id] || {}, cid = row.dataset.cid || v.cid;
+  openMenu(VMENU(v.ch || ''), x, y, a => { if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id; else if (a === 'ch' && cid) location.href = 'following.html#c/' + cid; else toast(VSAY[a]); });
+}
+document.addEventListener('contextmenu', e => { const r = e.target.closest('.sr[data-id]'); if (!r) return; e.preventDefault(); e.stopImmediatePropagation(); rowMenu(r, e.clientX, e.clientY); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'addin') addGo(); });
+addEventListener('resize', () => placePill($('#tabs'), true));
+
+// settings or a block changed here or in another window: the results follow (live)
+document.addEventListener('gtstore', e => { const k = e.detail && e.detail.key; if (LIVE && S.q && (k === 'prefs' || k === 'hidden')) render(true); });
+route(true);
+</script>
+<i id="ready" hidden></i>
+</body>
+</html>

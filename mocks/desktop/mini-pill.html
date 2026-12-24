@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-noengine>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Small mini player</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="desk.css">
+<style>
+.tagx{position:fixed;left:24px;top:14px;z-index:5;display:flex;align-items:center;gap:9px;height:30px;padding:0 13px 0 8px;border-radius:99px;font-size:12.5px;color:#f5f5f7;background:rgba(10,10,14,.55);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.tagx img{width:18px;height:18px;border-radius:5px}
+.tagx span{color:rgba(255,255,255,.6)}
+.hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:rgba(255,255,255,.75);font-size:14px;line-height:1.6;pointer-events:none}
+.hint b{display:block;color:#fff;font-size:22px;font-weight:760;letter-spacing:-.02em;margin-bottom:6px}
+
+/* ---------- the small mini player: a pill that stays on top, anywhere you put it ---------- */
+.pill{position:fixed;z-index:30;display:flex;align-items:center;gap:10px;height:48px;width:262px;padding:0 8px 0 7px;border-radius:24px;color:#fff;
+  background:rgba(16,16,20,.66);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 14px 44px rgba(0,0,0,.42);
+  cursor:grab;user-select:none;touch-action:none;transition:box-shadow .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.pill.drag{cursor:grabbing;transform:scale(1.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 22px 60px rgba(0,0,0,.5)}
+/* the record: the cover on a disc that turns while it plays */
+.disc{position:relative;width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;animation:spin 9s linear infinite;animation-play-state:paused;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.4)}
+.pill.on .disc{animation-play-state:running}
+.disc img{width:100%;height:100%;object-fit:cover;display:block}
+.disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.13) 2px 2.6px);mix-blend-mode:multiply}
+.disc::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#16161a;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* title, and the line being sung in place of the artist */
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.txt b{font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln{position:relative;height:16px;overflow:hidden;font-size:12px;color:rgba(255,255,255,.72);-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}
+.ln span{position:absolute;left:0;top:0;white-space:nowrap;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s}
+.ln span.in{transform:translateY(100%);opacity:0;filter:blur(3px)}
+.ln span.out{transform:translateY(-100%);opacity:0;filter:blur(3px)}
+.ln span.sung{color:#fff}
+.ln em{display:inline-block;font-style:normal}
+/* right side: bars while it plays; the controls when the mouse is on it */
+.end{position:relative;width:84px;height:34px;flex:none}
+.bars{position:absolute;right:7px;top:50%;margin-top:-7px;display:flex;align-items:flex-end;gap:2.5px;height:14px;transition:opacity .2s}
+.bars i{width:3px;height:4px;border-radius:2px;background:#fff}
+.pill.on .bars i{animation:eq .9s ease-in-out infinite alternate}
+.pill.on .bars i:nth-child(2){animation-duration:.7s;animation-delay:-.3s}
+.pill.on .bars i:nth-child(3){animation-duration:1.05s;animation-delay:-.6s}
+@keyframes eq{0%{height:3px}50%{height:14px}100%{height:7px}}
+.ctl{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:2px;opacity:0;pointer-events:none;transition:opacity .2s}
+.pill:hover .ctl{opacity:1;pointer-events:auto}
+.pill:hover .bars{opacity:0}
+.ctl button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:background .15s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.ctl button:hover{background:rgba(255,255,255,.16)}
+.ctl button:active{transform:scale(.88)}
+.ctl svg{width:16px;height:16px;fill:#fff}
+.ctl .ex svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:14px;height:14px}
+/* close: a small round button on the corner, only while the mouse is on it */
+.cl{position:absolute;left:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(40,40,46,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.4);opacity:0;transform:scale(.6);transition:opacity .18s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.pill:hover .cl{opacity:1;transform:none}
+.cl svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+/* a thin line of how far the song is, inside the bottom edge */
+.prog{position:absolute;left:20px;right:20px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;opacity:0;transition:opacity .2s}
+.pill:hover .prog{opacity:1}
+.prog i{display:block;height:100%;width:0;background:rgba(255,255,255,.75)}
+/* both ends stretch it; narrow, it keeps only what fits */
+.rz{position:absolute;top:6px;bottom:6px;width:9px;cursor:ew-resize;z-index:2}
+.rz.l{left:-3px}.rz.r{right:-3px}
+.pill.rsz{transition:box-shadow .25s}
+/* the disc on its own opens into the small pill while the mouse is on it, like the sidebar */
+.pill.anim{overflow:hidden;transition:width .26s cubic-bezier(.2,.8,.2,1),left .26s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+/* growing to the left (it sits on the right of the screen): the disc stays under the mouse, the rest opens out of it */
+.pill.rev{flex-direction:row-reverse;padding:0 7px 0 8px}
+.pill.rev .txt{align-items:flex-end;text-align:right}
+.pill.rev .ln{width:100%;-webkit-mask:linear-gradient(270deg,#000 88%,transparent)}
+.pill.rev .ln span{left:auto;right:0}
+.pill.rev .bars{right:auto;left:7px}
+.pill.rev .ctl{justify-content:flex-start}
+.pill.rev .cl{left:auto;right:-6px}
+.pill.tiny .txt,.pill.tiny .ctl [data-a=next],.pill.tiny .ctl .ex,.pill.tiny .prog{display:none}
+.pill.tiny{gap:6px;padding:0 7px}
+.pill.tiny .end{width:30px;margin-left:auto}
+.pill.tiny .bars{right:8px}
+.pill.dot{padding:0;justify-content:center;gap:0}
+.pill.dot .txt,.pill.dot .prog{display:none}
+.pill.dot .end{position:absolute;inset:0;width:auto;height:auto}
+.pill.dot .bars{display:none}
+.pill.dot .ctl{justify-content:center;border-radius:50%;background:rgba(0,0,0,.45)}
+.pill.dot .cl{left:-4px;top:-4px}
+html.appw,html.appw body{background:transparent!important}
+html.appw .wall,html.appw .tagx,html.appw .hint,html.appw .toastx{display:none}
+.pill.gone{opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .2s,transform .25s}
+.pill.come{transition:opacity .22s,transform .4s cubic-bezier(.3,1.3,.5,1),box-shadow .25s}
+.toastx{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;height:40px;display:flex;align-items:center;padding:0 18px;border-radius:99px;font-size:13.5px;font-weight:600;color:#fff;background:rgba(16,16,20,.72);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.toastx.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body class="t-wall">
+<div class="wall w-dusk"></div>
+<div class="tagx"><img src="img/icon-192.png" alt=""><b>genretube for Windows</b><span>Small mini player · approved</span></div>
+<div class="hint"><b>The small mini player</b>Drag it anywhere. Stretch it from either end, down to just the disc.<br>Hover it for the controls. The expand button opens the big one.</div>
+
+<div class="pill on" id="pill" role="group" aria-label="Mini player">
+  <span class="rz l" data-rz="l"></span><span class="rz r" data-rz="r"></span>
+  <button class="cl" data-a="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2 2 8"/></svg></button>
+  <div class="disc"><img src="img/m/d18d910a206c3b.webp" alt=""></div>
+  <div class="txt"><b>cold/mess</b><div class="ln" id="ln"><span>Prateek Kuhad</span></div></div>
+  <div class="end">
+    <div class="bars"><i></i><i></i><i></i></div>
+    <div class="ctl">
+      <button data-a="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppi"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+      <button data-a="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5.5 5.5v13l9.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg></button>
+      <button class="ex" data-a="big" aria-label="Open the big mini player"><svg viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6"/></svg></button>
+    </div>
+  </div>
+  <div class="prog"><i id="pg"></i></div>
+</div>
+<div class="toastx" id="tx"></div>
+
+<script>
+// the same page is the board (a recorded song on a fake clock) and, inside genretube for Windows, the pill's own
+// see-through window (what Music plays, through the app)
+const APP = !!window.GTApp;
+if (APP) document.documentElement.classList.add('appw');
+else document.write('<script src="data.js"><\/script>');
+</script>
+<script>
+const pill = document.getElementById('pill'), ln = document.getElementById('ln');
+const B = APP ? null : D.mu.now, L = APP ? [] : B.lyrics.lines, DUR = APP ? 0 : B.tr.d, ARTIST = 'Prateek Kuhad';
+let t = 5, on = true, last = 0, cur = -2, lineEnd = 0;
+const toast = s => { const x = document.getElementById('tx'); x.textContent = s; x.classList.add('on'); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove('on'), 1800); };
+
+// the line being sung slides in from below; the one before leaves upwards (the phone's island does the same)
+function show(text, sung, secs) {
+  const old = ln.querySelector('span:not(.out)');
+  if (old && old.textContent === text) return;
+  if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 500); }
+  const s = document.createElement('span'), em = document.createElement('em'); em.textContent = text; s.appendChild(em); s.className = 'in' + (sung ? ' sung' : '');
+  ln.appendChild(s); s.offsetHeight; s.classList.remove('in');
+  // a long line drifts while it is sung, so all of it gets read
+  const over = em.offsetWidth - ln.clientWidth + 18;
+  if (over > 0) { const dur = Math.max(2, (secs || 4) - 1.2), rv = pill.classList.contains('rev');
+    setTimeout(() => em.animate(rv ? [{ transform: `translateX(${over}px)` }, { transform: 'translateX(0)' }] : [{ transform: 'translateX(0)' }, { transform: `translateX(${-over}px)` }], { duration: dur * 1000, easing: 'linear', fill: 'forwards' }), 700); }
+}
+const setOn = v => { on = v; pill.classList.toggle('on', on); const b = pill.querySelector('[data-a=pp]'); b.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  document.getElementById('ppi').innerHTML = on ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8 5.5v13l11-6.5z"/>'; };
+
+if (!APP) {
+  const tick = now => {
+    if (last && on) t += (now - last) / 1000; last = now;
+    if (t >= DUR) t = 0;
+    let i = -1; for (let k = 0; k < L.length; k++) if (L[k][0] <= t) i = k;
+    // between lines (an empty line, the intro, a solo) the artist comes back
+    const txt = i >= 0 && L[i][1] ? L[i][1] : '', nx = L[i + 1];
+    if (i !== cur) { cur = i; show(txt || ARTIST, !!txt, nx ? nx[0] - t : 4); }
+    document.getElementById('pg').style.width = (t / DUR * 100) + '%';
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+} else {
+  // what Music plays: {t title, a artist, th picture, on playing, line the sung line, secs its length, p progress 0-1, live}
+  GTApp.onMstate(st => {
+    if (!st) return;
+    pill.querySelector('.txt b').textContent = st.t || '';
+    const img = pill.querySelector('.disc img'); if (st.th && img.getAttribute('src') !== st.th) img.src = st.th;
+    if (!!st.on !== on) setOn(!!st.on);
+    show(st.line || st.a || '', !!st.line, st.secs);
+    document.getElementById('pg').style.width = ((st.p || 0) * 100) + '%';
+    pill.querySelector('[data-a=next]').hidden = !!st.live;
+  });
+}
+
+// where it sits. The board: anywhere on the page. The app: the window is the size of the widest pill and moves;
+// the pill keeps to the side of the window nearer the screen's edge and grows toward the middle of the screen.
+let anchor = 'r';
+const place = (x, y) => {
+  const w = pill.offsetWidth, h = pill.offsetHeight;
+  if (APP) { pill.style.top = Math.round((innerHeight - h) / 2) + 'px'; pill.style.left = (anchor === 'r' ? innerWidth - w - 20 : 20) + 'px';
+    pill.querySelector('.rz.r').hidden = anchor === 'r'; pill.querySelector('.rz.l').hidden = anchor === 'l'; return; }
+  pill.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px'; pill.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px';
+};
+const reAnchor = () => {
+  if (!APP) return; const p = GTApp.pillPos(); if (!p) return;
+  const want = p.x + p.w / 2 > p.area.x + p.area.width / 2 ? 'r' : 'l'; if (want === anchor) return;
+  // the pill stays where it is on screen: the window moves under it
+  const w = pill.offsetWidth, vis = p.x + pill.offsetLeft;
+  anchor = want; GTApp.pillMove(want === 'r' ? vis - (p.w - w - 20) : vis - 20, p.y); place();
+};
+if (APP) { reAnchor(); place(); } else place(innerWidth - 262 - 28, innerHeight - 48 - 28);
+// width: from a round disc (48) to wide (420); what does not fit goes
+const shape = (w = pill.offsetWidth) => { pill.classList.toggle('dot', w < 76); pill.classList.toggle('tiny', w >= 76 && w < 150); };
+// the width the person set; a disc grows to PEEK while the mouse is on it and goes back when it leaves
+const PEEK = 262; let base = 262, peekT = null, peeking = false;
+function grow(w, open) {
+  const r = pill.offsetLeft + pill.offsetWidth, onRight = pill.offsetLeft + pill.offsetWidth / 2 > innerWidth / 2;
+  // one layout wherever it sits (the record on the left, the controls on the right): on the right of the screen it opens
+  // toward the middle, its right edge staying put
+  pill.classList.add('anim'); peeking = open;
+  if (open) shape(w);
+  pill.style.width = w + 'px'; if (onRight) pill.style.left = (r - w) + 'px';
+  clearTimeout(pill._a); pill._a = setTimeout(() => { pill.classList.remove('anim'); if (!open) shape(w); }, 280);
+}
+// in the app the see-through window lets the mouse through except over the pill
+pill.addEventListener('mouseenter', () => { if (APP) GTApp.pillHit(true); clearTimeout(peekT); if (base >= 76 || rs || dr || peeking) return; peekT = setTimeout(() => grow(PEEK, true), 40); });
+pill.addEventListener('mouseleave', () => { if (APP && !rs && !dr) GTApp.pillHit(false); clearTimeout(peekT); if (!peeking || rs || dr) return; peekT = setTimeout(() => grow(base, false), 260); });
+let rs = null;
+pill.addEventListener('pointerdown', e => { const h = e.target.closest('[data-rz]'); if (!h) return; e.stopPropagation(); rs = { side: h.dataset.rz, x: e.clientX, w: pill.offsetWidth, l: pill.offsetLeft }; pill.classList.add('rsz'); h.setPointerCapture(e.pointerId); }, true);
+addEventListener('pointermove', e => { if (!rs) return; const dx = e.clientX - rs.x; let w = Math.max(48, Math.min(APP ? innerWidth - 40 : 420, rs.w + (rs.side === 'r' ? dx : -dx)));
+  pill.style.width = w + 'px'; if (rs.side === 'l') pill.style.left = (rs.l + rs.w - w) + 'px'; shape(); });
+addEventListener('pointerup', () => { if (!rs) return; rs = null; pill.classList.remove('rsz'); peeking = false; base = pill.offsetWidth;
+  // a pill stretched wider is kept for next time; one pushed down to the disc is not: it opens as the island again
+  if (APP) { try { if (base >= ISLAND) localStorage.setItem('gt.desk.pillw', String(base)); else localStorage.removeItem('gt.desk.pillw'); } catch (e) { } } place(pill.offsetLeft, pill.offsetTop); });
+addEventListener('resize', () => place(pill.offsetLeft, pill.offsetTop));
+let dr = null;
+pill.addEventListener('pointerdown', e => { if (e.target.closest('button, [data-rz]') || rs) return;
+  const p = APP ? GTApp.pillPos() : null;
+  dr = { x: e.clientX, y: e.clientY, sx: e.screenX, sy: e.screenY, l: pill.offsetLeft, t: pill.offsetTop, wx: p ? p.x : 0, wy: p ? p.y : 0, moved: false }; pill.setPointerCapture(e.pointerId); });
+pill.addEventListener('pointermove', e => { if (!dr) return; const dx = (APP ? e.screenX - dr.sx : e.clientX - dr.x), dy = (APP ? e.screenY - dr.sy : e.clientY - dr.y);
+  if (!dr.moved && Math.hypot(dx, dy) < 4) return; dr.moved = true; pill.classList.add('drag');
+  if (APP) GTApp.pillMove(dr.wx + dx, dr.wy + dy); else place(dr.l + dx, dr.t + dy); });
+pill.addEventListener('pointerup', () => { if (!dr) return; const moved = dr.moved; dr = null; pill.classList.remove('drag'); if (APP && moved) reAnchor(); });
+// it always opens as the island (title and the sung line), or wider if it was stretched wider; never as the bare disc
+const ISLAND = 262, keptW = () => { const w = APP ? +localStorage.getItem('gt.desk.pillw') : 0; return Math.min(innerWidth - 40, w >= ISLAND ? w : ISLAND); };
+if (APP && GTApp.onPillShow) GTApp.onPillShow(() => { clearTimeout(peekT); clearTimeout(pill._a); dr = rs = null; peeking = false; base = keptW();
+  pill.classList.remove('anim', 'drag', 'rsz', 'rev', 'come'); pill.classList.add('gone'); pill.style.width = base + 'px'; shape(base); GTApp.pillHit(false); reAnchor(); place();
+  // it comes in from a little smaller, like the island on the phone
+  requestAnimationFrame(() => requestAnimationFrame(() => { pill.classList.add('come'); pill.classList.remove('gone'); setTimeout(() => pill.classList.remove('come'), 450); })); });
+if (APP) { base = keptW(); pill.style.width = base + 'px'; shape(); place(); }
+
+pill.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a;
+  if (APP) { GTApp.mcmd(a === 'big' ? 'big' : a); return; }
+  if (a === 'pp') setOn(!on);
+  if (a === 'next') { t = 0; cur = -2; toast('Next song'); }
+  if (a === 'big') toast('Opens the big mini player');
+  if (a === 'close') { pill.classList.add('gone'); toast('Closed. The music keeps playing in genretube'); setTimeout(() => pill.classList.remove('gone'), 2600); }
+});
+</script>
+</body>
+</html>

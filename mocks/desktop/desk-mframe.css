@@ -1,0 +1,69 @@
+/* The phone's Music page inside genretube for Windows (p/music.html?desk=1, in music.html's frame). The window's own
+   sidebar and title bar take the place of the page's; the rest is the phone's page, in the desktop's proportions. */
+html.desk{--side:0px;color-scheme:dark}
+html.desk .side,html.desk .tabs,html.desk .navbar{display:none!important}
+/* in a narrow window the phone page puts its Video/Music switch and settings button in a row of its own: the window's
+   title bar and sidebar have both */
+html.desk .mrow{display:none!important}
+/* room for the window's title bar (52px), which floats over the page as glass */
+html.desk main{margin-left:0;padding-top:52px}
+html.desk .ph{padding-top:22px}
+html.desk .ph .eyb{display:none}
+/* the Windows-only buttons in the player bar: mini player, speaker, volume */
+html.desk .rt.wide{gap:2px}
+html.desk .dkvol{display:inline-flex;align-items:center;gap:2px;margin:0 6px 0 2px}
+html.desk .dkvol input{width:96px;height:4px;-webkit-appearance:none;appearance:none;border-radius:4px;cursor:pointer;
+  background:linear-gradient(90deg,#fff var(--p,80%),rgba(255,255,255,.22) var(--p,80%))}
+html.desk .dkvol input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);opacity:0;transition:opacity .15s}
+html.desk .dkvol:hover input::-webkit-slider-thumb,html.desk .dkvol input:focus-visible::-webkit-slider-thumb{opacity:1}
+@media (max-width:1100px){html.desk .dkvol input{display:none}}
+
+/* Listen Now: the hour's mix edge to edge under the glass title bar, big, as on the approved desktop board */
+html.desk[data-dkr=listen] main{padding-top:0}
+html.desk[data-dkr=listen] .ph{display:none}
+html.desk .mesh2{margin:0 -44px;border-radius:0;height:min(58vh,500px)}
+html.desk .mesh2 .mtx{left:44px;top:auto;bottom:150px;width:52%}
+html.desk .mesh2 .eyb{font-size:12px}
+html.desk .mesh2 .mt{font-size:clamp(44px,5.6vw,76px);line-height:1;letter-spacing:-.045em;margin-top:10px}
+html.desk .mesh2 .ml{font-size:17px;line-height:23px;margin-top:12px}
+html.desk .mesh2 .stack{right:7%;top:auto;bottom:120px;width:250px;height:250px}
+html.desk .mesh2 .stack>*{width:236px;height:236px;border-radius:16px}
+html.desk .mesh2 .mbot{left:44px;bottom:44px;right:180px}
+html.desk .mesh2 .mwho{font-size:16px}
+html.desk .mesh2 .play{right:44px;bottom:40px;width:60px;height:60px}
+html.desk .mesh2::after{height:260px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+html.desk .mesh2+.chips{margin-top:20px}
+/* the player bar floats as glass above the page, like the approved board */
+@media (min-width:900px){
+  html.desk .mini{left:14px;right:14px;bottom:12px;height:calc(var(--bar) - 12px);border-radius:18px;padding:0 18px;
+    background:rgba(22,22,26,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 18px 50px rgba(0,0,0,.5)}
+  html.desk.npo-on .mini,html.desk .npo .mini{background:rgba(22,22,26,.82)}
+}
+/* Now Playing fills the window: its header sits below the window's title bar, and the floating bar sits over it */
+html.desk .np{bottom:0}
+html.desk .np .in{padding-top:62px;padding-bottom:calc(var(--bar) + 10px)}
+@media (min-width:900px){html.desk .np .in{padding:62px 48px calc(var(--bar) + 10px)}}
+/* thin scrollbars, as in the rest of the window */
+html.desk ::-webkit-scrollbar{width:10px;height:10px}
+html.desk ::-webkit-scrollbar-track{background:transparent}
+html.desk ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+html.desk ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.26);background-clip:padding-box;border:3px solid transparent}
+html.desk ::-webkit-scrollbar-corner{background:transparent}
+html.desk:has(body.npo){overflow:hidden}   /* the page under Now Playing keeps its place, without its scrollbar showing */
+/* the window's title bar has Back: the page's own back arrows go */
+html.desk .ph .bkc,html.desk .arh .bkc{display:none}
+html.desk .ph:has(> .bkc:only-child){display:none}
+/* Search: the title bar's box (with suggestions and your recent searches) is the one; the page's own goes */
+html.desk[data-dkr=search] #field,html.desk[data-dkr=search] #sugg{display:none}
+/* the big mini player: the window shrunk to a card (about 340 square), Now Playing laid out for it: the song's row,
+   its sung line, then the bar, the buttons and Lyrics / Playing next, which open inside the card */
+html.desk.card .np .in{padding:48px 20px 12px;max-width:none}
+html.desk.card .np .grab,html.desk.card .np .npt,html.desk.card .np .stage,html.desk.card .np .lock{display:none!important}
+html.desk.card .np .mini2{display:flex!important;margin:0 0 8px}
+html.desk.card .np .mini2 img{width:60px;height:60px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+html.desk.card .np .live{margin:2px 0 0}
+html.desk.card .np .scrub{margin-top:auto}
+html.desk.card .np .trans{margin:2px 0 4px}
+html.desk.card .np .bot{margin:0}
+html.desk.card .np.lyr .live,html.desk.card .np.que .live{display:none}
+html.desk.card .np .panel{min-height:0;margin:4px 0 6px}
