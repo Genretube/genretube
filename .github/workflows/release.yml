@@ -1,27 +1,38 @@
-# Publishes a release: takes the APK and notes from the private build repo's release with the same tag.
+# Publishes a release: takes the files and notes from the private build repo's release with the same tag.
+# vX.Y: the Android APK, marked latest (the app's updater reads the latest release).
+# windows-vX.Y.Z: the Windows installer, never marked latest.
 name: Publish release
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag, for example v1.42
+        description: Tag, for example v1.42 or windows-v1.0.0
         required: true
+      title:
+        description: Title (empty = genretube 1.42, or genretube for Windows 1.0.0)
+        required: false
 permissions:
   contents: write
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch APK and notes
+      - name: Fetch files and notes
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_READ }}
           SRC: ${{ secrets.PRIVATE_REPO }}
           TAG: ${{ inputs.tag }}
         run: |
-          gh release download "$TAG" -R "$SRC" -p genretube.apk
+          if [[ "$TAG" == windows-v* ]]; then gh release download "$TAG" -R "$SRC" -p '*.exe'; else gh release download "$TAG" -R "$SRC" -p genretube.apk; fi
           gh release view "$TAG" -R "$SRC" --json body -q .body > notes.md
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: gh release create "$TAG" genretube.apk -R "$GITHUB_REPOSITORY" --title "genretube ${TAG#v}" --notes-file notes.md --latest
+          TITLE: ${{ inputs.title }}
+        run: |
+          if [[ "$TAG" == windows-v* ]]; then
+            gh release create "$TAG" ./*.exe -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube for Windows ${TAG#windows-v}}" --notes-file notes.md --latest=false
+          else
+            gh release create "$TAG" genretube.apk -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube ${TAG#v}}" --notes-file notes.md --latest
+          fi
