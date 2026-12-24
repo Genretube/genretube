@@ -1,4 +1,4 @@
-# Copies the app's source from the build repo once a day: android/, app/, catalog/ and site/,
+# Copies the app's source from the build repo once a day: android/, app/, catalog/, site/ and the Windows app (desktop/, mocks/desktop/),
 # without the paths in .github/source-exclude.txt (one-off scripts, old code, caches, logs, unlicensed seed lists).
 name: Update source
 on:
@@ -20,12 +20,13 @@ jobs:
           gh api repos/$SRC/tarball/main > /tmp/src.tgz
           mkdir /tmp/src && tar -xzf /tmp/src.tgz -C /tmp/src --strip-components=1
           while read -r p; do [ -n "$p" ] && rm -rf -- "/tmp/src/$p"; done < .github/source-exclude.txt
-          rm -rf android app catalog site
-          cp -r /tmp/src/android /tmp/src/app /tmp/src/catalog /tmp/src/site .
+          rm -rf android app catalog site desktop mocks/desktop
+          cp -r /tmp/src/android /tmp/src/app /tmp/src/catalog /tmp/src/site /tmp/src/desktop .
+          mkdir -p mocks && cp -r /tmp/src/mocks/desktop mocks/
           cp /tmp/src/.gitignore .
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A android app catalog site .gitignore
+          git add -A android app catalog site desktop mocks .gitignore
           git diff --cached --quiet || (git commit -m "Update source" && git push)
