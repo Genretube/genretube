@@ -1,163 +1,173 @@
-<p align="center"><img src="images/icon-192.png" width="88" alt="genretube icon"></p>
+<p align="center"><a href="https://genretube.github.io"><img src="images/hero.webp" width="100%" alt="genretube. Videos, music, podcasts. Without the slop."></a></p>
 
-<h1 align="center">genretube</h1>
-
-<p align="center"><b>Videos, music, podcasts. Without the slop.</b><br>
-A free, open-source YouTube and YouTube Music alternative for Android and Windows, with podcasts, live radio and audiobooks in the same app.<br>
-Follow what you're into, not an algorithm.</p>
-
-<p align="center"><a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><b>Download for Android</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io/windows.html"><b>Download for Windows (beta)</b></a> &nbsp;·&nbsp; <a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">All releases</a></p>
+<p align="center">YouTube, YouTube Music, podcasts, radio and audiobooks in one free, open-source app.<br>No ads. No account. No tracking.</p>
 
 <p align="center">
-<img src="images/app-home.webp" width="200" alt="Home">&nbsp;
-<img src="images/app-genres.webp" width="200" alt="Genres">&nbsp;
-<img src="images/music-np.webp" width="200" alt="Music: Now Playing">&nbsp;
-<img src="images/music-lyrics.webp" width="200" alt="Music: lyrics in time">
+<a href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="images/btn-android-dark.png"><img src="images/btn-android.png" height="60" alt="Download for Android"></picture></a>
+<a href="https://genretube.github.io/windows.html"><picture><source media="(prefers-color-scheme: dark)" srcset="images/btn-windows-dark.png"><img src="images/btn-windows.png" height="60" alt="Windows (beta)"></picture></a>
 </p>
 
-## YouTube is drowning in slop
+<p align="center"><a href="https://genretube.github.io">Website</a> &nbsp;·&nbsp; <a href="https://github.com/Genretube/genretube/releases">What's new</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#privacy">Privacy</a> &nbsp;·&nbsp; <a href="#source-code">Source code</a></p>
 
-You open YouTube for one good video and get a wall of thumbnails with red arrows and shocked faces. Many of them come from content farms: faceless channels that pump out the same video every day with an AI voice and a recycled script. The rest of the screen is Shorts, built to keep your thumb moving, not to show you anything. An hour later you've watched forty clips and can't remember one.
+<br>
 
-Music is no better. Search for a song and half the results are slowed and reverb edits, 8D versions, AI covers and two-hour jukeboxes, re-uploaded by someone who didn't make any of it.
+## Slop gets stopped at the door
 
-The good creators are still there. The historians, the engineers, the essayists, the people who spend months on a single video, and the artists whose real recordings are buried under the copies. YouTube just stopped putting them in front of you.
+Every creator is checked. Signs of slop add points, good signs take some off, and too many points keep a channel out. A channel that doesn't pass is marked "Likely slop", always with the reasons. [Every rule is written down](catalog/README.md).
 
-## genretube makes it worth watching again
+The ones that pass are sorted into 21 genres and 197 sub-genres, from nearly 1,300 checked creators. Pick what you love and it fills your Home.
 
-genretube is a different way into YouTube. Every creator is checked before they get in, and the ones that pass are sorted into genres you actually care about. You don't follow a feed tuned to keep you scrolling. You follow your interests.
+<br>
 
-- **21 genres, about 200 sub-genres.** History, Science, Computing, Video Essays, Engineering, Music, Food, Cars, Money, Plants and gardening and more, down to Cold War, Bonsai, Game design or Personal finance.
-- **Over 1,400 creators and close to 30,000 videos to start with,** all checked for slop. That's only the head start: as you browse, genretube keeps finding new creators on YouTube and runs the same check on each one before they show up in your genres.
-- **Long videos first.** Home is built around videos worth sitting down for. Shorts stay in their own corner, with a limit you choose.
-- **Follow genres, not just people.** Pick History and you get the best of history on YouTube, including creators you've never heard of.
-- **Music too.** Tap the note at the top and genretube turns into a music app, with YouTube Music's songs, albums and artists and none of the re-uploads.
-- **Podcasts, radio and audiobooks.** They sit inside Music, with the same player, sleep timer and speed controls.
-- **On your laptop too.** genretube for Windows (beta) has what the phone app has, and pairs with your phone so your library and history stay the same on both.
+## Videos worth your time
 
-Less scrolling, more watching. It's built to give you your attention span back.
+<img src="images/videos.webp" width="100%" alt="Four screens of the app: Home, Genres, a path through the assassination of Julius Caesar, and a Wikipedia article under a video">
+
+- **A Home worth opening.** One picked video at the top, and the rest sorted by how much time you have.
+- **Your genres.** Follow any of the 21, or make your own from the creators you choose.
+- **Paths through a subject.** The video you're on opens into a path, by years, levels or places, so you know what to watch next.
+- **Read along.** Wikipedia articles on what the video talks about, right under it.
+- **Shorts, then stop.** You set how many Shorts a day. When they're used up, that's it until tomorrow.
+- **Titles without the bait.** Turn on DeArrow, and clickbait titles and thumbnails are swapped for ones other viewers wrote.
+
+With background play, picture-in-picture, sponsor skipping and downloads in up to 4K.
+
+<br>
+
+## YouTube Music, but it looks like this
+
+<img src="images/music.webp" width="100%" alt="The music player in its Ambient, Turntable, Canvas and Glass looks">
+
+- **Four players.** Ambient, Turntable, Canvas and Glass. Each one takes its colours from the song.
+- **Listen Now.** A mix for the time of day and mixes from what you play, made on your phone.
+- **Studio.** Recipes, smart playlists, mixtapes, blends, song chains, crate digging and a guessing game.
+- **Automix.** One song blends into the next, on the beat when the tempos are close.
+- **Lyrics.** They light up word by word, with an English line under songs in other languages.
+- **Replay.** Your week, month and year in music, any time, with a story you can share.
+- **Listen Together.** Send a 6-character code and hear the same song at the same second.
+
+Bring your playlists from Spotify, and download any song, album or playlist.
+
+<br>
+
+## A lock screen that sings along
+
+<img src="images/lock.webp" width="100%" alt="Five of the nine lock screen looks">
+
+Nine looks, each lit by the cover that's playing. Hold the clock to change it, or build your own. There are five home screen widgets too, one with live lyrics.
+
+<br>
+
+## Podcasts, radio and audiobooks, too
+
+<img src="images/listen.webp" width="100%" alt="The Podcasts, Radio and Audiobooks pages">
+
+Shows and episodes from YouTube Music, live stations from any country, and public-domain books read by LibriVox volunteers. Pick up where you stopped.
+
+<br>
+
+## On your laptop, too
+
+<img src="images/laptop.webp" width="100%" alt="genretube for Windows next to the phone app">
+
+Pair [genretube for Windows](https://genretube.github.io/windows.html) with your phone. Your library, playlists, follows and history stay the same on both, with no account.
+
+<br>
 
 ## How it compares
 
-Flow, Metrolist and Morphe are good apps. This is where genretube is different.
-
 | | genretube | YouTube | YouTube Music | Flow | Metrolist | Morphe |
 |---|---|---|---|---|---|---|
-| No ads and background play, free | Yes | With Premium | With Premium | Yes | Yes | Yes |
-| Video app and music app in one | Yes | Two apps | Two apps | Yes | Music app | Patches both apps |
-| Live radio and free audiobooks | Yes | No | No | No | No | No |
-| Slop filter | Every creator checked, reasons shown | No | No | Low like ratio | AI content | No |
-| Slowed, 8D and re-uploads left out of music | Yes | No | No | No | No | No |
-| Genres of checked creators, not an endless feed | 21 genres | No | No | No | No | No |
-| Open source | Yes | No | No | Yes | Yes | Yes |
+| No ads and background play, free | **Yes** | With Premium | With Premium | Yes | Yes | Yes |
+| Video app and music app in one | **Yes** | Two apps | Two apps | Yes | Music app | Patches both apps |
+| Live radio and free audiobooks | **Yes** | No | No | No | No | No |
+| Slop filter | **Every creator checked, reasons shown** | No | No | Low like ratio | AI content | No |
+| Genres of checked creators, not an endless feed | **21 genres** | No | No | No | No | No |
+| Open source | **Yes** | No | No | Yes | Yes | Yes |
 
-Checked against each project's own README in December 2026. Morphe patches the official YouTube and YouTube Music apps, so you keep their feeds.
+<sub>Checked against each project's own README in December 2026. Morphe patches the official YouTube and YouTube Music apps, so you keep their feeds.</sub>
 
-## Features
+<details>
+<summary><b>And the small things</b></summary>
 
-### The slop check
-Every creator is checked before they show up. The check reads their recent uploads and looks for the signs: AI-made voices and scripts, YouTube's own "Made with AI" labels, content farms, re-uploads, clickbait titles and channels made to farm kids' views. Good signs, like viewers of that genre actually liking the videos, take points off. Too many points and the channel is left out. Nothing is hidden quietly: a channel that doesn't pass is marked "Likely slop", always with the reasons.
+<br>
 
-### Music
-YouTube Music without the copies. Search, albums, artists, radio and a Now Playing screen that takes its colours from the album art. Slowed, 8D, AI covers and jukebox re-uploads are left out of search, albums and radio, and one line tells you how many were left out if you want to see them. Lyrics follow the song, with an English line under songs in other languages. Switch any song to its official video and back, right where you were. Your plays stay on your phone, or go to ListenBrainz or your YouTube Music history if you turn it on.
-
-Listen Now makes daily mixes from what you play, worked out on your phone. Save any mix to your library. Swipe a song right to play it next, or left to take it out of your playlist.
-
-Studio makes things from what you play: Your day, recipes, mixtapes, blends, song chains and a guessing game. Never play keeps an artist out for good, and songs known to be AI-made are left out.
-
-### Podcasts, radio and audiobooks
-They sit inside Music, next to your songs. Podcasts come from YouTube Music: pick up where you stopped, or save an episode for later. Live radio has stations from any country, from the open Radio Browser directory. Audiobooks are public-domain books read by LibriVox volunteers, in English, Indian languages and more, and your place in each book is kept.
-
-### Widgets
-Player, Cover, Now playing, Live lyrics and Turntable for your home screen. Each one takes its colours from the album art, and Live lyrics lights up the line being sung, word by word.
-
-<p align="center"><img src="images/home-widgets.webp" width="560" alt="genretube widgets on a home screen: Live lyrics, Player, Now playing and Cover"></p>
-
-### Downloads
-Download videos in up to 4K, with their captions and chapters, and songs or whole albums with their lyrics. They play with no connection, and a download that stops picks up where it left off.
-
-### Paths
-Watching a video about the early Middle Ages? Paths lays out what comes before and after it: the first cities, 19th-century Europe, the Cold War. It works through time, from beginner to advanced, or across places, so one good video turns into a whole evening of learning instead of a random next click.
-
-### Read
-Under the player, Read pulls up the Wikipedia articles on the people, places and ideas the video talks about. Pause, read a little, go back. It's the closest thing to a study guide YouTube has ever had.
-
-### Make your own genres
-Like a playlist, but for creators. Name a genre, search any creator on YouTube and add them. Suggestions appear as you go, based on who you picked. Split it into sub-genres, drag creators between them, and it shows up on your Home and in your Feed. Only you see it.
-
-### Ads and sponsors, skipped
-No YouTube ads. Sponsor segments inside the video skip themselves with SponsorBlock, so "this video is sponsored by" is gone too.
-
-### Clearer titles
-Turn on DeArrow and clickbait titles and thumbnails are swapped for honest ones written by the community. "YOU WON'T BELIEVE WHAT THIS BRIDGE DID" becomes "How engineers stopped a bridge from swaying".
-
-### Shorts, on your terms
-The Feed shows a few Shorts between longer videos, up to a daily limit you set. When they're used up, that's it for today. No bottomless scroll.
-
-### Watch together
-Share a code with a friend and watch the same video at the same time, each on your own phone. Play, pause and skip stay in sync.
-
-## Everything you use on YouTube is still here
-
-genretube takes the slop out, not the features. The things you already rely on work the way you expect.
-
-- Watch in up to 4K, with chapters, captions and playback speed
-- Download videos and songs to play offline
-- Picture-in-picture and background play, with the screen off
-- Live streams
-- Search with suggestions, across videos and channels
-- Channel pages with Videos, Shorts, Live and Playlists
-- Follow channels without signing in, and get their new videos on Home and in Following
-- Bring your YouTube subscriptions over in one go, if you want to: each one gets checked and sorted into a genre
-- Comments, descriptions and dislike counts
-- Up next, Play next and loop
-- Playlists, saved videos and your watch history
-- Transcripts, and translated captions
-
-### And a few extras
-
-- Sleep timer, including "stop at the end of this video"
-- Voice boost for clearer speech, and skip silences
+**Watching**
+- Quality up to 4K, chapters, captions, translated captions and transcripts
+- Sponsor segments skip themselves, via SponsorBlock
+- Dislike counts, via Return YouTube Dislike
+- Watch together with a friend, each on your own phone
+- Live streams, comments, playlists and watch history
+- Follow channels without signing in, or bring your YouTube subscriptions over in one go
+- Mute a word or a whole channel, everywhere
+- Separate quality for Wi-Fi and mobile data, sleep timer, voice boost, skip silences
 - Notes on any video
-- Your stats: how much you've watched
-- Export all your data, and take it with you
 
-## Privacy
+**Listening**
+- Never play an artist again, with one tap on their page
+- Songs and artists known to be AI-made stay out, and you can see what was left out
+- Downloaded playlists pick up new songs by themselves
+- Equaliser, crossfade, level volume, silence skipped
+- Song info with plays, credits, and a button that jumps to the best part
+- ListenBrainz, and plays sent to YouTube Music if you turn it on
 
-There is no genretube account and no tracking, and the code is here for anyone to check. Your history, genres, music library, downloads and settings stay on your phone. The app talks to YouTube and YouTube Music directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike, Wikipedia and LRCLIB for the features above. Radio Browser, LibriVox and the Internet Archive are only used when you open Radio or Audiobooks. Signing in to YouTube is optional. It brings your subscriptions over, and adds your plays to your YouTube Music history only if you turn that on. ListenBrainz is only used if you connect it.
+**Your data**
+- Back it all up to one file and restore it on any phone
+- Search inside Settings
 
-Full policy: [genretube.github.io/legal.html](https://genretube.github.io/legal.html)
+</details>
+
+<br>
 
 ## Install
 
-1. On your Android phone (Android 7 or newer), tap **[Download for Android](https://github.com/Genretube/genretube/releases/latest/download/genretube.apk)**.
-2. Open the downloaded file. Android asks once to allow installs from your browser: allow it.
-3. Open genretube and pick a few genres. Music, podcasts, radio and audiobooks are behind the note at the top.
+**Android 7 or newer**
+1. Tap **[Download for Android](https://github.com/Genretube/genretube/releases/latest/download/genretube.apk)** on your phone and open the file.
+2. Android asks once to allow installs from your browser: allow it.
+3. Install, open, and pick a few genres. Music is at the top, next to Video.
 
-genretube isn't on the Play Store, so Play Protect may show a warning the first time. New versions arrive inside the app: you get a note, tap it, and Android installs the update. If you use Obtainium, add `https://github.com/Genretube/genretube` and it picks up new releases too.
+genretube isn't on the Play Store, so Play Protect may show a warning the first time. Updates arrive inside the app. With Obtainium, add `https://github.com/Genretube/genretube`.
 
-### Windows (beta)
+**Windows 10 or 11 (beta)**
+1. Download genretube-setup from [genretube.github.io/windows.html](https://genretube.github.io/windows.html) and open it. No admin needed.
+2. If Windows says it protected your PC, click **More info**, then **Run anyway**.
 
-1. Download genretube-setup from [genretube.github.io/windows.html](https://genretube.github.io/windows.html).
-2. Open it. It installs for you only, no admin needed.
-3. If Windows says it protected your PC, click **More info**, then **Run anyway**. Updates come from inside the app.
+<br>
 
-If genretube is useful to you, a star on this repository helps other people find it.
+## Privacy
+
+There is no genretube account and no tracking, and the code is here for anyone to check. Your history, genres, library, downloads and settings stay on your own devices. Signing in to YouTube is optional.
+
+<details>
+<summary>Which services the app talks to</summary>
+
+<br>
+
+The app talks to YouTube and YouTube Music directly from your phone, plus SponsorBlock, DeArrow, Return YouTube Dislike, Wikipedia and LRCLIB for the features above. Radio Browser, LibriVox and the Internet Archive are only used when you open Radio or Audiobooks. Signing in to YouTube brings your subscriptions over, and adds your plays to your YouTube Music history only if you turn that on. ListenBrainz is only used if you connect it.
+
+</details>
+
+[Full privacy policy](https://genretube.github.io/legal.html)
+
+<br>
 
 ## Source code
 
-genretube is open source. Everything the app runs is in this repository:
+Everything the app runs is in this repository, copied from the development copy once a day.
 
-- `android/`: the Android app. A small Java shell around a WebView, plus the code that talks to YouTube and YouTube Music from the phone (`gt-native.js`, `gt-music.js`) and the slop check (`gt-judge.js`, `gt-slopscore.js`).
-- `app/`: the app's pages, scripts and styles.
-- `catalog/`: the tools that check creators and build the genres. Its [README](catalog/README.md) explains every slop rule.
-- `desktop/`: the Windows app (Electron), which runs the same pages and the same code that talks to YouTube.
-- `site/`: the website.
-- `gt-verdicts.json`: the list of checked creators the app refreshes once a day.
+| | |
+|---|---|
+| `android/` | The Android app: a small Java shell around a WebView, the code that talks to YouTube (`gt-native.js`, `gt-music.js`) and the slop check (`gt-judge.js`, `gt-slopscore.js`) |
+| `app/` | The app's pages, scripts and styles |
+| `catalog/` | The tools that check creators and build the genres, with [every slop rule explained](catalog/README.md) |
+| `desktop/` | The Windows app (Electron), running the same pages |
+| `site/` | The website |
+| `gt-verdicts.json` | The list of checked creators the app refreshes once a day |
 
-The code here is copied from the development copy once a day.
+<details>
+<summary><b>Build it yourself</b></summary>
 
-### Build it
+<br>
 
 You need Android Studio (or JDK 17 and the Android SDK), Python 3 and a shell.
 
@@ -169,12 +179,16 @@ sh sync-assets.sh
 
 The APK lands in `android/app/build/outputs/apk/debug/`. It is signed with your own key, so Android won't install it over the official app.
 
+</details>
+
+<br>
+
 ## License
 
-genretube is free and open source under the [GNU General Public License v3.0](LICENSE). You can use it, read it, change it and share it. If you share a changed version, you must share its source code under the same licence.
+genretube is free and open source under the [GNU General Public License v3.0](LICENSE). If you share a changed version, you must share its source code under the same licence, and use a different name and icon.
 
-The licence doesn't cover the name genretube or its icon. A changed version must use a different name and icon.
+<sub>Labels such as "Likely slop" are automated opinions based on public numbers and text, not statements of fact about any creator. The app always shows the reasons. Not affiliated with YouTube or Google. YouTube is a trademark of Google LLC. Videos, thumbnails and channel names belong to their creators.</sub>
 
-Labels such as "Likely slop" are automated opinions based on public numbers and text, not statements of fact about any creator. The app always shows the reasons.
+<br>
 
-Not affiliated with YouTube or Google. YouTube is a trademark of Google LLC. Videos, thumbnails and channel names belong to their creators.
+<p align="center"><b>Like it? Star it.</b><br>A star helps other people find it.</p>
