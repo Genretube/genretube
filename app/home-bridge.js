@@ -57,7 +57,8 @@
   // first run: nothing followed, nothing watched, welcome never finished. Start with the genre picker instead of a
   // Home that says "From your genres" before any were picked
   const fresh = !st || st.v !== 2 || (!st.onb && !(st.gfol || []).length && !(st.fol || []).length && !(st.sfol || []).length && !(st.hist || []).length);
-  if (fresh && /^#?(home)?$/.test(location.hash) && window.parent === window) history.replaceState(null, '', location.pathname + location.search + '#welcome/1');
+  const topish = window.parent === window || (() => { try { return !!parent.GT_TABS && parent.parent === parent; } catch (e) { return false; } })();   // the app's top, or its tab frames (tabs.html)
+  if (fresh && /^#?(home)?$/.test(location.hash) && topish) history.replaceState(null, '', location.pathname + location.search + '#welcome/1');
   if (!st || st.v !== 2) return;
   let o = {}; try { o = JSON.parse(localStorage.getItem(OLD) || '{}') || {}; } catch (e) { o = {}; }
   const p = o.p || {}, byId = {};

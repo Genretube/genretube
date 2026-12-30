@@ -90,9 +90,10 @@
   let curTint = '', sentTint = '';
   // the strip takes the pick's colour only while the page is at the very top, where the bar is clear and the colour
   // runs on unbroken; once you scroll the bar turns solid black and so does the strip, so the two never show a seam
-  // (#47.2). A Home in a hidden frame (behind a full-size video) stays quiet.
+  // (#47.2). A Home in a frame you can't see (behind a full-size video, or Music's Video while Music shows) stays quiet.
+  const frameQuiet = () => { try { for (let w = window; w.frameElement; w = w.parent) { const f = w.frameElement, d = f.ownerDocument; if (f.closest('[hidden]')) return true; if (f.id === 'vframe') { if (!d.body.classList.contains('vmode')) return true; continue; } const cs = d.defaultView.getComputedStyle(f); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } } catch (e) { /* not ours */ } return false; };
   function sendTint() {
-    try { if (window.frameElement && window.frameElement.closest('[hidden]')) return; } catch (e) { /* not ours */ }
+    if (frameQuiet()) return;
     const hero = document.querySelector('.h6 .hero'), H = document.documentElement;
     H.classList.toggle('gt-top', scrollY < 8);
     const want = hero && hero.isConnected && scrollY < 8 && curTint ? curTint : '#000000';
@@ -152,5 +153,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+// a tap whose finger wobbled a little is still a tap (tap-slop.js), on every Video page
+(function () { if (document.querySelector('script[src="tap-slop.js"]')) return; const s = document.createElement('script'); s.src = 'tap-slop.js'; s.defer = true; document.head.appendChild(s); })();
 // pull a bottom sheet down to close it (sheet-pull.js), on every Video page
 (function () { if (document.querySelector('script[src="sheet-pull.js"]')) return; const s = document.createElement('script'); s.src = 'sheet-pull.js'; s.defer = true; document.head.appendChild(s); })();

@@ -727,7 +727,8 @@
 
   // ---------- muted previews: the card you stop on plays without sound (Wi-Fi only by default) ----------
   const pref = ST.set.preview || 'wifi';
-  const pvAllowed = () => !!window.GTNative && window.parent === window && (pref === 'on' || (pref === 'wifi' && GTNative.unmetered && GTNative.unmetered()));
+  const topish = window.parent === window || (() => { try { return !!parent.GT_TABS && parent.parent === parent; } catch (e) { return false; } })();   // the app's top, or its tab frames (tabs.html)
+  const pvAllowed = () => !!window.GTNative && topish && (pref === 'on' || (pref === 'wifi' && GTNative.unmetered && GTNative.unmetered()));
   const VIS = new Map(); let pvEl = null, pvTimer = 0, pvStill = 0;
   const SRC = new Map();
   const srcOf = id => { if (!SRC.has(id)) SRC.set(id, j('/api/play/' + id, 10000).catch(() => null)); return SRC.get(id); };

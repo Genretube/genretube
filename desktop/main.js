@@ -433,6 +433,7 @@ app.whenReady().then(() => {
     version: app.getVersion(),
     country: (app.getLocaleCountryCode() || 'US').toUpperCase(),
     downloads: app.getPath('downloads'),
+    dlDir: path.join(app.getPath('userData'), 'downloads'),   // songs and videos downloaded in the app (not the Downloads folder)
     onReady: url => { BASE = url; createMain(); setTimeout(() => checkUpdate(), 15000); setInterval(() => checkUpdate(), 6 * 3600e3); },
   });
 });

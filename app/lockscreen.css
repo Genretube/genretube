@@ -1,0 +1,351 @@
+/* genretube lock-screen player: the looks. Drawn in LockPlayerActivity's page (lockscreen.html) over the keyguard.
+   Copied from the lock-screen design board (design-lab/lock/lock.css); sizes are dp on a 361-wide screen. */
+@font-face{font-family:LkInter;font-style:normal;font-weight:100 900;font-display:block;src:url(vendor/fonts/inter-493f806e55.woff2) format('woff2')}
+@font-face{font-family:LkInter;font-style:normal;font-weight:100 900;font-display:block;src:url(vendor/fonts/inter-6327a85b52.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Literata;font-style:normal;font-weight:400 700;font-display:block;src:url(vendor/fonts/literata-0a982198b9.woff2) format('woff2')}
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--settle:cubic-bezier(.16,1,.3,1);--H:794px;--l2:rgba(245,245,247,.64);--l3:rgba(245,245,247,.44);--s2:#141416}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#f5f5f7;font:400 15px/1.45 LkInter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:dark;overflow:hidden;height:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+img{display:block}
+#lk{position:fixed;inset:0;overflow:hidden}
+
+/* ---------- the screen ---------- */
+.ls{--a:#d9d9d9;--cs:150px;position:absolute;left:0;top:0;width:361px;height:var(--H);overflow:hidden;background:#000;isolation:isolate;color:#fff;font-family:LkInter,system-ui,sans-serif;touch-action:none;transform-origin:0 0}
+.ls img{-webkit-user-drag:none;user-select:none}
+
+/* backgrounds: each in a .bgx layer so a new song can fade its colour in over the old */
+.bgx{position:absolute;inset:0;z-index:0;transition:opacity .9s var(--ease)}
+.bgx .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.35);filter:blur(40px) saturate(1.25)}
+.bgx .shade{position:absolute;inset:0}
+.amb{position:absolute;inset:-25%;filter:blur(46px) saturate(1.7);opacity:.78}
+.amb i{position:absolute;width:62%;height:62%;border-radius:50%;background-image:var(--art);background-size:200% 200%;animation:amb 30s linear infinite}
+.amb i:nth-child(1){left:2%;top:4%;background-position:0 0}
+.amb i:nth-child(2){right:2%;top:10%;background-position:100% 0;animation-duration:38s;animation-direction:reverse}
+.amb i:nth-child(3){left:8%;bottom:2%;background-position:0 100%;animation-duration:46s}
+.amb i:nth-child(4){right:6%;bottom:6%;background-position:100% 100%;animation-duration:34s;animation-direction:reverse}
+@keyframes amb{to{transform:rotate(360deg)}}
+.ls.off .amb i,.ls.off .kb,.ls.off .rec .disc,.ls.off .rec .sheen{animation-play-state:paused}
+
+/* pieces shared by the looks */
+.clk{font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.dt{font-size:14px;font-weight:500;color:rgba(255,255,255,.6);white-space:nowrap}
+.cv{display:block;object-fit:cover;background:#161618}
+.tt{font-weight:800;font-size:17px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar{font-weight:500;font-size:14px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:rgba(255,255,255,.9);border-radius:2px;transform-origin:0 50%;transform:scaleX(0)}
+.tm{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.5);margin-top:7px;font-variant-numeric:tabular-nums}
+.btn{display:grid;place-items:center;border-radius:50%;transition:transform .26s var(--spring)}
+.btn:active{transform:scale(.88);transition-duration:.1s}
+.btn svg{fill:currentColor}
+.pp{background:#fff;color:#000}
+.grab{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+.unl{font-size:12px;font-weight:500;color:rgba(255,255,255,.45);margin-top:8px}
+.lkf{display:flex;flex-direction:column;align-items:center}
+
+/* the words */
+.ly{position:relative}
+.ly p{margin:0}
+.w{display:inline-block;position:relative;color:rgba(255,255,255,.34)}
+.w::after{content:attr(data-w);position:absolute;left:0;top:0;color:#fff;clip-path:inset(-10% calc(100% - var(--p,0%)) -10% 0);white-space:nowrap}
+.nofill .w{color:#fff}.nofill .w::after{display:none}
+.dots{display:inline-flex;gap:.32em;align-items:center;height:1em}
+.dots i{width:.24em;height:.24em;border-radius:50%;background:#fff;opacity:.55;animation:breathe 1.6s var(--ease) infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes breathe{50%{transform:scale(1.45);opacity:1}}
+/* two lines: the line now, and the next one small and dim, rising into its place */
+.ly2 .n{transform-origin:0 0;transform:scale(.72);opacity:.34}
+.ly2 .n .w{color:#fff}.ly2 .n .w::after{display:none}
+/* one line, centred */
+.ly1 p{transition:opacity .22s var(--ease)}
+/* the wall: every line, the one now lit, the rest dim and soft */
+.lyw{overflow:hidden;-webkit-mask:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent);mask:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent)}
+.lyw .wl{transition:transform .75s var(--settle)}
+.lyw p{opacity:.3;filter:blur(1px);transition:opacity .5s var(--ease),filter .5s var(--ease),transform .5s var(--ease);transform-origin:0 50%;cursor:pointer}
+.lyw p.on{opacity:1;filter:none;transform:scale(1.03)}
+.lyw p.past{opacity:.22;filter:blur(1.8px)}
+.lyw p .w{color:inherit}.lyw p:not(.on) .w::after{display:none}
+.lyw p.on .w{color:rgba(255,255,255,.34)}
+.lyw p.gap{height:.9em}.lyw p.gap .dots{visibility:hidden}.lyw p.gap.on .dots{visibility:visible}
+
+/* ================= the looks ================= */
+.lk{position:absolute;inset:0;z-index:1}
+
+/* --- today: an exact copy of LockPlayerActivity --- */
+.L-today .bgx .blur{opacity:.62}
+.L-today .bgx .shade{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.35) 33%,rgba(0,0,0,.5) 66%,rgba(0,0,0,.95))}
+.L-today .col{position:absolute;inset:0;display:flex;flex-direction:column;padding:64px 28px 34px}
+.L-today .clk{font-size:74px;font-weight:500;letter-spacing:-.04em}
+.L-today .dt{font-size:15px;margin-top:8px}
+.L-today .mid{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.L-today .ly2{width:100%}
+.L-today .ly2 p{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+.L-today .ly2 .n{margin-top:18px}
+.L-today .big{width:280px;height:280px;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.L-today .song{display:flex;align-items:center;margin-top:14px}
+.L-today .song .cv{width:52px;height:52px;border-radius:10px;flex:none}
+.L-today .song>div{min-width:0;flex:1;margin-left:14px}
+.L-today .bar{margin-top:16px}
+.L-today .ctl{display:flex;justify-content:center;align-items:center;margin-top:18px}
+.L-today .ctl .sk{width:64px;height:64px}.L-today .ctl .sk svg{width:34px;height:34px}
+.L-today .ctl .pp{width:70px;height:70px;margin:0 30px}.L-today .ctl .pp svg{width:30px;height:30px}
+.L-today .grab{margin-top:22px}
+
+/* --- depth: the cover behind the clock, its subject cut out and standing in front of the numerals --- */
+.L-depth .bgx .blur{opacity:.4}
+.L-depth .bgx .shade{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.6) 50%,rgba(0,0,0,.94))}
+.L-depth .dwall,.L-depth .dcut{position:absolute;left:calc((361px - var(--ds,420px)) / 2 + var(--dx,0px));top:var(--dy,0px);width:var(--ds,420px);height:var(--ds,420px);-webkit-mask:linear-gradient(180deg,transparent,#000 6%,#000 62%,transparent 94%);mask:linear-gradient(180deg,transparent,#000 6%,#000 62%,transparent 94%);pointer-events:none}
+.L-depth .dwall .cv,.L-depth .dcut img{display:block;width:100%;height:100%;object-fit:cover}
+.L-depth.ko .dcut img{filter:drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000) drop-shadow(0 3px 0 #000) drop-shadow(0 -3px 0 #000)}
+.L-depth:not(.hascut) .dcut{display:none}
+.L-depth .dt{position:absolute;top:50px;left:0;right:0;text-align:center;font-weight:600;color:rgba(255,255,255,.8);text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.L-depth .clk{position:absolute;top:76px;left:0;right:0;text-align:center;font-size:146px;font-weight:800;letter-spacing:-.065em;line-height:.8;color:color-mix(in srgb,var(--a) 16%,#fff);transition:color .6s}
+.L-depth .ly1{position:absolute;bottom:240px;left:30px;right:30px;min-height:60px;display:flex;align-items:flex-end;justify-content:center;text-align:center}
+.L-depth .ly1 p{font-size:25px;font-weight:800;letter-spacing:-.028em;line-height:1.12}
+.L-depth .song{position:absolute;left:30px;right:30px;bottom:176px;text-align:center}
+.L-depth .song .tt{font-size:16px}.L-depth .song .ar{font-size:13.5px}
+.L-depth .prog{position:absolute;left:34px;right:34px;bottom:132px}
+.L-depth .prog .bar{height:2px}
+.L-depth .ctl{position:absolute;left:0;right:0;bottom:52px;display:flex;justify-content:center;align-items:center;gap:44px}
+.L-depth .ctl .sk{width:52px;height:52px}.L-depth .ctl .sk svg{width:30px;height:30px}
+.L-depth .ctl .pp{width:62px;height:62px;background:none;color:#fff}.L-depth .ctl .pp svg{width:40px;height:40px}
+.L-depth .lkf{position:absolute;left:0;right:0;bottom:20px}
+
+/* --- words first: the words fill the screen, the colour of the cover moves behind them --- */
+.L-words .bgx{background:#000}
+.L-words .bgx .shade{background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.3) 40%,rgba(0,0,0,.66))}
+.L-words .top{position:absolute;top:52px;left:26px;right:26px;display:flex;align-items:baseline;gap:12px}
+.L-words .clk{font-size:44px;font-weight:750;letter-spacing:-.035em}
+.L-words .dt{font-size:13.5px}
+.L-words .lyw{position:absolute;top:128px;left:26px;right:22px;bottom:178px}
+.L-words .lyw p{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.12;margin-bottom:18px}
+.L-words .row{position:absolute;left:26px;right:22px;bottom:84px;display:flex;align-items:center;gap:12px}
+.L-words .row .cv{width:46px;height:46px;border-radius:10px;flex:none}
+.L-words .row>div{flex:1;min-width:0}
+.L-words .row .tt{font-size:16px}.L-words .row .ar{font-size:13px;margin-top:3px}
+.L-words .row .pp{width:48px;height:48px;flex:none}.L-words .row .pp svg{width:22px;height:22px}
+.L-words .row .sk{width:40px;height:48px;flex:none}.L-words .row .sk svg{width:26px;height:26px}
+.L-words .prog{position:absolute;left:26px;right:26px;bottom:60px}
+.L-words .lkf{position:absolute;left:0;right:0;bottom:20px}
+
+/* --- clock on the side: thin numerals up the left edge, like the spine of a magazine --- */
+.L-side .bgx .blur{opacity:.4}
+.L-side .bgx .shade{background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.45) 60%,rgba(0,0,0,.6)),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.9))}
+.L-side .clk{position:absolute;left:4px;top:48px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:172px;font-weight:200;letter-spacing:-.03em;line-height:.86}
+.L-side .dt{position:absolute;top:56px;right:24px;text-align:right;font-size:13px;line-height:1.35;white-space:normal;width:120px}
+.L-side .ly2{position:absolute;left:150px;right:22px;top:190px}
+.L-side .ly2 p{font-size:25px;font-weight:800;letter-spacing:-.028em;line-height:1.1}
+.L-side .ly2 .n{margin-top:14px}
+.L-side .big{position:absolute;left:150px;top:190px;width:189px;height:189px;border-radius:14px}
+.L-side .song{position:absolute;left:24px;right:24px;bottom:150px;display:flex;align-items:center;gap:12px}
+.L-side .song .cv{width:48px;height:48px;border-radius:10px;flex:none}
+.L-side .song>div{flex:1;min-width:0}
+.L-side .prog{position:absolute;left:24px;right:24px;bottom:128px}
+.L-side .ctl{position:absolute;left:0;right:0;bottom:54px;display:flex;justify-content:center;align-items:center;gap:34px}
+.L-side .ctl .sk{width:52px;height:52px}.L-side .ctl .sk svg{width:30px;height:30px}
+.L-side .ctl .pp{width:60px;height:60px}.L-side .ctl .pp svg{width:26px;height:26px}
+.L-side .lkf{position:absolute;left:0;right:0;bottom:20px}
+
+/* --- poster: the cover edge to edge, the clock stacked over its foot --- */
+.L-poster .bgx{background:#000}
+.L-poster .art{position:absolute;top:0;left:0;width:361px;height:410px;overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent)}
+.L-poster .art .cv{width:100%;height:100%;animation:kb 22s var(--ease) infinite alternate}
+.L-poster .art .cv.kb{animation-name:kb}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.16) translateY(-8px)}}
+.L-poster .clk{position:absolute;left:20px;top:258px;font-size:150px;font-weight:800;letter-spacing:-.07em;line-height:.84}
+.L-poster .clk b{display:block;font-weight:800}
+.L-poster .clk b+b{color:transparent;-webkit-text-stroke:2px #fff}
+.L-poster .dt{position:absolute;right:22px;top:398px;text-align:right;font-size:13px;line-height:1.35;white-space:normal;width:110px}
+.L-poster .ly2{position:absolute;left:24px;right:24px;top:528px}
+.L-poster .ly2 p{font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.12}
+.L-poster .ly2 .n{margin-top:10px}
+.L-poster .row{position:absolute;left:24px;right:18px;bottom:66px;display:flex;align-items:center;gap:6px}
+.L-poster .row>div{flex:1;min-width:0}
+.L-poster .row .tt{font-size:16px}.L-poster .row .ar{font-size:13px}
+.L-poster .row .sk{width:42px;height:50px}.L-poster .row .sk svg{width:26px;height:26px}
+.L-poster .row .pp{width:52px;height:52px}.L-poster .row .pp svg{width:24px;height:24px}
+.L-poster .prog{position:absolute;left:24px;right:24px;bottom:50px}.L-poster .prog .bar{height:2px}
+.L-poster .lkf{position:absolute;left:0;right:0;bottom:18px}
+
+/* --- record: a record turning at the foot of the screen; tap it to play or stop --- */
+.L-vinyl .bgx .blur{opacity:.32}
+.L-vinyl .bgx .shade{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.55) 55%,rgba(0,0,0,.8))}
+.L-vinyl .clk{position:absolute;left:26px;top:50px;font-size:86px;font-weight:800;letter-spacing:-.055em}
+.L-vinyl .dt{position:absolute;left:28px;top:146px}
+.L-vinyl .ly2{position:absolute;left:26px;right:26px;top:214px}
+.L-vinyl .ly2 p{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.L-vinyl .ly2 .n{margin-top:14px}
+.L-vinyl .big{position:absolute;left:26px;top:226px;width:150px;height:150px;border-radius:12px}
+.L-vinyl .song{position:absolute;left:70px;right:70px;bottom:318px;text-align:center}
+.L-vinyl .song .tt{font-size:16.5px}.L-vinyl .song .ar{font-size:13px}
+.L-vinyl .song .sk{position:absolute;top:0;width:46px;height:46px}.L-vinyl .song .sk svg{width:26px;height:26px}
+.L-vinyl .song .sk.pv{left:-56px}.L-vinyl .song .sk.nx{right:-56px}
+.rec{position:absolute;left:50%;top:508px;width:390px;height:390px;margin-left:-195px;border-radius:50%;cursor:pointer}
+.rec .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 33%,transparent 33.4%),repeating-radial-gradient(circle,#111 0 1.4px,#1b1b1d 1.6px 2.8px),#111;box-shadow:0 -10px 60px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.05);animation:spin 1.8s linear infinite}
+.rec .sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 10%,rgba(255,255,255,.09) 14%,transparent 20% 52%,rgba(255,255,255,.07) 58%,transparent 64%);animation:spin 7s linear infinite reverse;pointer-events:none}
+.rec .lab{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #0a0a0a}
+.rec .lab .cv{width:100%;height:100%}
+.rec .lab::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#000;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arm{position:absolute;right:14px;top:480px;width:70px;height:170px;transform-origin:52px 16px;transform:rotate(22deg);transition:transform .9s var(--spring);pointer-events:none;z-index:3}
+.ls.off .arm{transform:rotate(2deg)}
+.L-vinyl .lkf{position:absolute;left:0;right:0;bottom:14px;z-index:4}
+.L-vinyl .ppm{position:absolute;left:50%;top:681px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
+.L-vinyl.off .ppm,.ls.off .L-vinyl .ppm{opacity:1}
+.L-vinyl .ppm svg{width:20px;height:20px;fill:#fff}
+
+/* --- quiet: almost nothing lit; tap for the buttons --- */
+.L-quiet .bgx{background:#000}
+.L-quiet .clk{position:absolute;top:150px;left:0;right:0;text-align:center;font-size:110px;font-weight:200;letter-spacing:-.03em}
+.L-quiet .dt{position:absolute;top:276px;left:0;right:0;text-align:center;color:rgba(255,255,255,.42)}
+.L-quiet .ly1{position:absolute;top:372px;left:36px;right:36px;height:90px;display:flex;justify-content:center;text-align:center}
+.L-quiet .ly1 p{font-size:20px;font-weight:500;line-height:1.3;color:rgba(255,255,255,.82)}
+.L-quiet .ly1 .w{color:rgba(255,255,255,.82)}
+.L-quiet .song{position:absolute;left:30px;right:30px;bottom:96px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;color:rgba(255,255,255,.5)}
+.L-quiet .song .cv{width:26px;height:26px;border-radius:6px;opacity:.85}
+.L-quiet .song span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.L-quiet .ctl{position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center;align-items:center;gap:40px;opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .5s var(--settle);pointer-events:none}
+.L-quiet.show .ctl{opacity:1;transform:none;pointer-events:auto}
+.L-quiet .ctl .sk{width:46px;height:46px;color:rgba(255,255,255,.8)}.L-quiet .ctl .sk svg{width:24px;height:24px}
+.L-quiet .ctl .pp{width:58px;height:58px;background:none;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}.L-quiet .ctl .pp svg{width:24px;height:24px}
+.L-quiet .tap{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.3);transition:opacity .4s}
+.L-quiet.show .tap{opacity:0}
+
+/* --- glass: the cover sharp behind everything, one pane of glass for the song --- */
+.L-glass .bgx{background:#000}
+.L-glass .bgx .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 24s var(--ease) infinite alternate}
+.L-glass .bgx .shade{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 30%,rgba(0,0,0,.1) 55%,rgba(0,0,0,.6))}
+.L-glass .dt{position:absolute;top:52px;left:0;right:0;text-align:center;font-weight:600;color:rgba(255,255,255,.8)}
+.L-glass .clk{position:absolute;top:76px;left:0;right:0;text-align:center;font-size:88px;font-weight:700;letter-spacing:-.05em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.pane{position:absolute;left:12px;right:12px;bottom:40px;padding:22px 20px 16px;border-radius:30px;background:rgba(28,28,30,.42);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.1),0 20px 50px -10px rgba(0,0,0,.5)}
+.L-glass .ly2{min-height:118px}
+.L-glass .ly2 p{font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.12}
+.L-glass .ly2 .n{margin-top:10px}
+.L-glass .big{width:118px;height:118px;border-radius:12px;margin-bottom:0}
+.L-glass .song{display:flex;align-items:center;gap:12px;margin-top:16px}
+.L-glass .song .cv{width:42px;height:42px;border-radius:9px;flex:none}
+.L-glass .song>div{flex:1;min-width:0}
+.L-glass .song .tt{font-size:15.5px}.L-glass .song .ar{font-size:13px;margin-top:2px}
+.wave{display:block;width:100%;height:16px;margin-top:12px;overflow:visible}
+.wave path{fill:none;stroke-linecap:round}
+.L-glass .ctl{display:flex;justify-content:center;align-items:center;gap:38px;margin-top:6px}
+.L-glass .ctl .sk{width:50px;height:50px}.L-glass .ctl .sk svg{width:28px;height:28px}
+.L-glass .ctl .pp{width:58px;height:58px}.L-glass .ctl .pp svg{width:24px;height:24px}
+.L-glass .lkf{position:absolute;left:0;right:0;bottom:14px}
+
+/* ================= make it yours: the screen shrinks to the top, the choices below ================= */
+.ls.main{transition:transform .55s var(--settle),border-radius .55s var(--settle)}
+body.edit .ls.main{transform:translate(var(--ex),var(--ey)) scale(var(--es));border-radius:calc(30px / var(--es));box-shadow:0 0 0 calc(1px / var(--es)) rgba(255,255,255,.14)}
+.ed{position:fixed;left:0;right:0;bottom:0;top:var(--et);overflow-y:auto;overscroll-behavior:contain;padding:6px 20px calc(24px + var(--ib,0px));opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .35s var(--ease),transform .5s var(--settle);scrollbar-width:none}
+.ed::-webkit-scrollbar{display:none}
+body.edit .ed{opacity:1;transform:none;pointer-events:auto}
+.ed .eh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px;background:#000}
+.ed .eh b{font-size:17px;font-weight:750;letter-spacing:-.02em}
+.ed .done{background:#fff;color:#000;font-weight:650;font-size:14px;padding:9px 18px;border-radius:99px}
+.ed .opt{margin-bottom:18px}
+.opt h4{font-size:12.5px;font-weight:650;color:var(--l3);margin-bottom:8px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;background:var(--s2);border-radius:99px}
+.seg button{padding:8px 13px;border-radius:99px;font-weight:600;font-size:13px;color:var(--l2);transition:background .3s var(--ease),color .3s}
+.seg button.on{background:#fff;color:#000}
+.ed .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:max-content;max-width:100%}
+.ed .seg::-webkit-scrollbar{display:none}
+.ed .seg button{flex:none;white-space:nowrap}
+.opt input[type=range]{width:100%;accent-color:#fff}
+.opt .note{color:var(--l3);font-size:12.5px;margin-top:7px;line-height:1.5}
+.edtop{position:fixed;left:0;right:0;top:0;height:var(--ey);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:12.5px;font-weight:600;color:var(--l3);opacity:0;transition:opacity .35s;pointer-events:none}
+body.edit .edtop{opacity:1}
+.L-mine .clkbox{position:absolute;left:0;top:0;z-index:5;cursor:grab;touch-action:none;transition:transform .7s var(--settle)}
+.L-mine .clkbox.drag{transition:none;cursor:grabbing}
+.L-mine .clk{font-size:var(--cs);letter-spacing:-.05em;line-height:.86;font-weight:800;transition:color .6s var(--ease)}
+.L-mine.s-stack .clk{font-size:calc(var(--cs) * 1.3)}
+.L-mine .dt{margin-top:10px;transition:opacity .3s}
+.L-mine .clkbox.c{text-align:center}
+.L-mine.s-thin .clk{font-weight:200;letter-spacing:-.03em}
+.L-mine.s-outline .clk{color:transparent!important;-webkit-text-stroke:2px #fff}
+.L-mine.s-serif .clk{font-family:Literata,Georgia,serif;font-weight:500;letter-spacing:-.04em}
+.L-mine .clk b{font-weight:inherit}
+.L-mine .clk i{font-style:normal}
+.L-mine.s-stack .clk b{display:block}
+.L-mine.s-stack .clk b+b{color:transparent;-webkit-text-stroke:2px #fff}
+.L-mine.s-stack.c-cover .clk b+b{-webkit-text-stroke-color:color-mix(in srgb,var(--a) 70%,#fff)}
+.L-mine.s-stack .clk i{display:none}
+.L-mine.c-cover .clk{color:color-mix(in srgb,var(--a) 70%,#fff)}
+.L-mine.c-cover.s-outline .clk{-webkit-text-stroke-color:color-mix(in srgb,var(--a) 70%,#fff)}
+.L-mine.p-side .clk{writing-mode:vertical-rl;transform:rotate(180deg)}
+.L-mine.p-side .dt{display:none}
+.L-mine .bgx .blur{opacity:.55}
+.L-mine .bgx .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.L-mine .bgx .amb{opacity:0;transition:opacity .6s}
+.L-mine .bgx .blur{transition:opacity .6s}
+.L-mine .bgx .shade{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.4) 50%,rgba(0,0,0,.88));transition:opacity .6s}
+.L-mine.b-amb .bgx .amb{opacity:.78}.L-mine.b-amb .bgx .blur{opacity:0}
+.L-mine.b-cover .bgx .full{opacity:1}.L-mine.b-cover .bgx .blur{opacity:0}
+.L-mine.b-black .bgx .blur{opacity:0}.L-mine.b-black .bgx .shade{opacity:0}
+.L-mine .lyz{position:absolute;z-index:2;display:flex;align-items:center;transition:top .7s var(--settle),left .7s var(--settle),width .7s var(--settle),height .7s var(--settle)}
+.L-mine .lyz .ly2{width:100%}
+.L-mine .lyz .ly2 p{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.L-mine .lyz .ly2 .n{margin-top:14px}
+.L-mine .lyz .big{width:100%;height:100%;border-radius:18px;object-fit:cover;opacity:0;transform:scale(.94);transition:opacity .5s,transform .6s var(--settle);position:absolute;left:0;top:0}
+.L-mine.w-off .lyz .big{opacity:1;transform:none}
+.L-mine.w-off .lyz .ly{opacity:0}
+.L-mine .lyz .ly{transition:opacity .4s}
+.L-mine .low{position:absolute;left:24px;right:24px;bottom:30px;z-index:3}
+.L-mine .low .song{display:flex;align-items:center;gap:12px}
+.L-mine .low .song .cv{width:48px;height:48px;border-radius:10px;flex:none}
+.L-mine .low .song>div{flex:1;min-width:0}
+.L-mine .low .bar{margin-top:14px}
+.L-mine .low .ctl{display:flex;justify-content:center;align-items:center;gap:34px;margin-top:14px;transition:margin .4s}
+.L-mine .low .ctl .sk{width:52px;height:52px}.L-mine .low .ctl .sk svg{width:30px;height:30px}
+.L-mine .low .ctl .pp{width:62px;height:62px}.L-mine .low .ctl .pp svg{width:26px;height:26px}
+.L-mine.k-small .low .ctl{display:none}
+.L-mine .low .sm{display:none}
+.L-mine.k-small .low .sm{display:grid}
+.L-mine .low .sm.pp{width:46px;height:46px}.L-mine .low .sm.pp svg{width:20px;height:20px}
+.L-mine .low .lkf{margin-top:16px}
+.ghost{position:absolute;z-index:4;border-radius:18px;border:1.5px dashed rgba(255,255,255,.28);opacity:0;transition:opacity .25s;pointer-events:none}
+.L-mine.dragging .ghost{opacity:1}
+.ghost.near{border-color:#fff;background:rgba(255,255,255,.06)}
+
+
+/* ================= small things ================= */
+.heart{position:absolute;z-index:30;width:110px;height:110px;margin:-55px 0 0 -55px;fill:#ff375f;pointer-events:none;filter:drop-shadow(0 10px 30px rgba(255,55,95,.45));animation:pop .95s var(--spring) forwards}
+@keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}55%{transform:scale(.95)}80%{opacity:1}100%{transform:scale(1.05) translateY(-30px);opacity:0}}
+.lovd{position:absolute;right:26px;color:rgba(255,255,255,.7);transition:color .3s,transform .4s var(--spring)}
+.lovd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.lovd.on{color:#ff375f;transform:scale(1.15)}.lovd.on svg{fill:currentColor;stroke:none}
+.slide-l{animation:sl .38s var(--ease)}.slide-r{animation:sr .38s var(--ease)}
+@keyframes sl{from{transform:translateX(40px);opacity:0}}
+@keyframes sr{from{transform:translateX(-40px);opacity:0}}
+/* hold the clock: the screen shrinks into a row of looks */
+.gal{position:absolute;inset:0;z-index:85;background:#000;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.gal.on{opacity:1;pointer-events:auto}
+.gal .gt{text-align:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:18px}
+.gal .gr{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:0 90px;align-items:center}
+.gal .gr::-webkit-scrollbar{display:none}
+.gal .gi{flex:none;width:181px;height:397px;border-radius:24px;overflow:hidden;position:relative;scroll-snap-align:center;cursor:pointer;transform:scale(.92);transition:transform .45s var(--settle),box-shadow .3s;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.gal .gi.cur{transform:none;box-shadow:0 0 0 2px #fff}
+.gal .gi .ls{transform:scale(.5014);transform-origin:0 0;position:absolute;left:0;top:0;border-radius:0;pointer-events:none}
+.gal .gn{text-align:center;font-size:13.5px;font-weight:650;margin-top:16px}
+.ls.zoomout>.lk{transition:transform .45s var(--settle),opacity .45s;transform:scale(.5);opacity:0}
+
+/* a song with no timed words shows its cover where the words go */
+.ls:not(.L-mine):not(.nol) .big{display:none}
+.ls.nol:not(.L-mine) .ly{display:none}
+.L-mine.nol .lyz .big{opacity:1;transform:none}.L-mine.nol .lyz .ly{opacity:0}
+.ls.off .bgx .full,.ls.off .art .cv{animation-play-state:paused}
+
+/* the app: the looks row fills the screen; the screen off or the gallery up stops everything that moves */
+.gal .gi{height:calc(var(--H) * .5014)}
+.gal .gn{min-height:20px}
+.gal .ged{display:block;margin:12px auto 0;background:#fff;color:#000;font-weight:650;font-size:13.5px;padding:8px 18px;border-radius:99px}
+.gal .ged:active{transform:scale(.94)}
+
+/* a ready-made look made yours: its words, buttons, the song's name, the date or the progress taken away */
+.ls.o-nosong [data-tt],.ls.o-nosong [data-ar],.ls.o-nosong [data-ttar],.ls.o-nosong .song>img.cv,.ls.o-nosong .row>img.cv{display:none}
+.ls.o-nodate [data-date]{visibility:hidden}
+.ls.o-nobar .bar,.ls.o-nobar .tm,.ls.o-nobar .wave{visibility:hidden}
+.ls.o-noctl .btn{transition:opacity .4s var(--ease),transform .26s var(--spring)}
+.ls.o-noctl:not(.show) .btn{opacity:0;pointer-events:none}
+body.dark *,body.dark *::before,body.dark *::after{animation-play-state:paused!important}
+.ls.still *{animation-play-state:paused!important}

@@ -96,3 +96,6 @@ html.gt-shell .sh p, html.gt-shell .sh .t p { font-size: 12.5px; line-height: 17
   body:has(> #gttb:not([hidden])) { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { #gttb a::before, #gttb svg.i { transition: none; } }
+
+/* Video to Music: the page fades to black while the words swap, and Music fades in (no frozen frame, no cut) */
+html.gt-leave body{opacity:0;transition:opacity .18s ease}

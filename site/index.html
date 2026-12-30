@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://genretube.github.io/">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"genretube","alternateName":"Genretube","url":"https://genretube.github.io/","description":"genretube is one free Android app for YouTube, YouTube Music, podcasts, live radio and audiobooks. 21 genres of videos from creators that passed a slop check, music without the re-uploads, and no account.","operatingSystem":"Android 7.0 or newer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Video and music player","downloadUrl":"https://github.com/Genretube/genretube/releases/latest/download/genretube.apk","installUrl":"https://github.com/Genretube/genretube/releases/latest","image":"https://genretube.github.io/icons/icon-512.png","screenshot":"https://genretube.github.io/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/Genretube/genretube"],"featureList":["YouTube alternative","YouTube Music alternative","Podcasts","Live radio from any country","Free public-domain audiobooks","Slop check for AI slop, content farms and clickbait","21 genres and about 200 sub-genres","Background play","No account","Open source (GPL-3.0)"],"license":"https://www.gnu.org/licenses/gpl-3.0.html","codeRepository":"https://github.com/Genretube/genretube","isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"genretube","alternateName":"Genretube","url":"https://genretube.github.io/","description":"genretube is one free Android app for YouTube, YouTube Music, podcasts, live radio and audiobooks. 21 genres of videos from creators that passed a slop check, music without the re-uploads, and no account.","operatingSystem":"Android 7.0 or newer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Video and music player","downloadUrl":"https://github.com/Genretube/genretube/releases/latest/download/genretube.apk","installUrl":"https://github.com/Genretube/genretube/releases/latest","image":"https://genretube.github.io/icons/icon-512.png","screenshot":"https://genretube.github.io/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/Genretube/genretube"],"featureList":["YouTube alternative","YouTube Music alternative","Podcasts","Live radio from any country","Free public-domain audiobooks","Slop check for AI slop, content farms and clickbait","21 genres and about 200 sub-genres","Background play","Lock screen with live lyrics and nine looks","Automix between songs","Replay listening stats","Windows app that pairs with your phone","No account","No ads","Open source (GPL-3.0)"],"license":"https://www.gnu.org/licenses/gpl-3.0.html","codeRepository":"https://github.com/Genretube/genretube","isAccessibleForFree":true}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="genretube">
 <meta property="og:url" content="https://genretube.github.io/">
@@ -23,832 +23,145 @@
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="img/wall.webp" as="image">
+<link rel="preload" href="fonts/inter-6327a85b52.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js')</script>
-<style>
-@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-6327a85b52.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-493f806e55.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Literata';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/literata-0a982198b9.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Literata';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/literata-d7e94e480c.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{
-  --blue:#3EA6FF;--teal:#2BB3A6;--amber:#E8B04A;--coral:#E8694A;
-  --t1:#f5f5f7;--t2:#a1a1a6;--t3:#6e6e73;--line:rgba(255,255,255,.08);
-  --ease:cubic-bezier(.2,.7,.1,1);--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.45,.5,1);
-  --max:1200px;--pad:clamp(20px,5vw,48px);
-}
-*,*::before,*::after{box-sizing:border-box}
-html{background:#000;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;overflow-x:clip;color:var(--t1);font:400 17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-img,svg{display:block}
-a{color:inherit;text-decoration:none}
-::selection{background:rgba(62,166,255,.35)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
-.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.04em}
-.h2{font-size:clamp(40px,6.6vw,84px);line-height:1;text-wrap:balance}
-.p{font-size:clamp(17px,1.8vw,20px);line-height:1.5;color:var(--t2);max-width:560px;margin:20px 0 0;letter-spacing:-.01em;text-wrap:pretty}
-section{position:relative}
-.sec{padding-top:clamp(120px,16vw,200px)}
-.wd{display:inline-block}
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top);transition:background .4s}
-.nav.on{background:rgba(0,0,0,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
-.nav .wrap{display:flex;align-items:center;height:60px;gap:28px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.02em}
-.brand img{width:30px;height:30px;border-radius:8px}
-.nav .links{display:flex;gap:28px;margin-left:auto;font-size:14px;color:var(--t2)}
-.nav .links a:hover{color:var(--t1)}
-.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;background:var(--t1);color:#000;font-weight:600;font-size:14px;transition:transform .3s var(--spring)}
-.pill:hover{transform:scale(1.04)}
-.pill .ic{width:15px;height:15px;stroke-width:2.4}
-@media (max-width:760px){.nav{position:absolute}
-.nav.on{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.nav .links,.nav .pill{display:none}}
-.btn{display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 30px 0 24px;border-radius:999px;background:#fff;color:#000;font-weight:650;font-size:18px;letter-spacing:-.015em;transition:transform .35s var(--spring),box-shadow .35s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px -8px rgba(255,255,255,.35)}
-.btn:active{transform:scale(.98)}
-.btn .ic{width:22px;height:22px;stroke-width:2.4}
-.btn.g{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.btn.g:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 12px 40px -12px rgba(255,255,255,.2)}
-.get .bts{display:flex;flex-wrap:wrap;gap:12px}
-.under{font-size:14px;color:var(--t3);margin-top:14px}
-.hero{padding-top:calc(110px + env(safe-area-inset-top));text-align:center;overflow-x:clip}
-.hero-copy{position:relative;will-change:transform,opacity}
-.prism-wrap{position:relative;width:clamp(120px,15vw,180px);aspect-ratio:1;margin:0 auto 6px}
-.prism-wrap::before{content:"";position:absolute;inset:20% -10% 20% 45%;background:radial-gradient(closest-side,rgba(62,166,255,.55),rgba(232,105,74,.25) 60%,transparent);filter:blur(28px);opacity:0;animation:glowIn 1.4s 1.6s var(--ease) forwards}
-@keyframes glowIn{to{opacity:.55}}
-.prism{position:relative;width:100%;height:100%;overflow:visible}
-.prism .tri{transform-box:view-box;transform-origin:150px 256px;opacity:0;transform:scale(.6);animation:triIn .9s .15s var(--spring) forwards}
-@keyframes triIn{to{opacity:1;transform:none}}
-.prism .ray{transform-box:view-box;transform-origin:-160px 256px;transform:scaleX(0);animation:rayIn .7s .55s var(--ease) forwards}
-@keyframes rayIn{to{transform:scaleX(1)}}
-.prism .w{transform-box:view-box;transform-origin:236px 256px;transform:rotate(var(--a0)) scaleX(0);animation:fan 1.5s 1s cubic-bezier(.65,0,.2,1) forwards}
-.prism .w1{--a0:22.5deg}
-.prism .w2{--a0:7.5deg}
-.prism .w3{--a0:-7.5deg}
-.prism .w4{--a0:-22.5deg}
-.prism .w0{--a0:0deg}
-@keyframes fan{0%{transform:rotate(var(--a0)) scaleX(0)}40%{transform:rotate(var(--a0)) scaleX(1)}100%{transform:rotate(0) scaleX(1)}}
-.prism .flash{transform-box:fill-box;transform-origin:center;opacity:0;animation:flash 1.2s 1.05s ease-out forwards}
-@keyframes flash{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
-.h1{font-size:clamp(56px,11.5vw,122px);line-height:.92;letter-spacing:-.055em;margin-top:8px}
-.h1 .ln{display:block;overflow:hidden;padding:0 .05em .08em}
-.h1 .ln>span{display:inline-block;transform:translateY(105%);animation:up 1.1s var(--out) forwards}
-.h1 .ln:nth-child(1)>span{animation-delay:.3s}
-.h1 .ln:nth-child(2)>span{animation-delay:.42s}
-@keyframes up{to{transform:none}}
-.cta{margin-top:34px}
-.hin{opacity:0;transform:translateY(16px);animation:hin 1s var(--out) forwards}
-@keyframes hin{to{opacity:1;transform:none}}
-.phone{position:relative;width:var(--pw);border-radius:calc(var(--pw) * .14);padding:calc(var(--pw) * .026);background:linear-gradient(150deg,#3a3a3e,#161618 25%,#0c0c0e 70%,#2a2a2e);box-shadow:0 0 0 1px rgba(255,255,255,.07) inset,0 50px 100px -30px rgba(0,0,0,.95),0 0 0 1px #000;font-size:calc(var(--pw) * .04)}
-.scr{position:relative;border-radius:calc(var(--pw) * .118);background:#000;overflow:hidden;color:#fff;line-height:1.3}
-.sbar{position:relative;display:flex;justify-content:space-between;align-items:center;height:2.1em;padding:0 1.5em;font-size:.8em;font-weight:600}
-.sbar::before{content:"";position:absolute;left:50%;top:50%;width:.95em;height:.95em;margin:-.475em 0 0 -.475em;border-radius:50%;background:#111;box-shadow:0 0 0 .14em #1b1b1b}
-.sbar i{display:inline-block;width:1.25em;height:.62em;border-radius:.18em;background:#fff;margin-left:.35em;vertical-align:middle}
-.sbar i:first-child{width:0;height:0;border-radius:0;background:none;border-style:solid;border-width:0 0 .7em .9em;border-color:transparent transparent #fff transparent}
-.shot{display:block;width:100%;height:auto;aspect-ratio:900/1999}
-.stage{position:relative;--pw:min(290px,62vw);margin:clamp(60px,8vw,96px) auto 0;height:calc(var(--pw) * 2.32 + 30px);max-width:1100px}
-.stage .slot{position:absolute;left:50%;top:0;width:var(--pw);margin-left:calc(var(--pw) / -2)}
-.stage{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.stage.drag{cursor:grabbing}
-.stage .mv{will-change:transform}
-.stage .shot{pointer-events:none}
-.phone .dim{position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;pointer-events:none}
-.sdots{display:flex;justify-content:center;gap:4px;margin-top:clamp(28px,4vw,40px)}
-.sdots button{display:grid;place-items:center;width:30px;height:44px;padding:0;border:0;background:none;cursor:pointer}
-.sdots i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);transition:width .5s var(--out),background .4s}
-.sdots button.on i{width:22px;background:#fff}
-.stage-clip{overflow-x:clip;padding-bottom:10px}
-.stage-glow{position:absolute;left:50%;top:6%;width:min(900px,150vw);height:80%;transform:translateX(-50%);background:radial-gradient(38% 45% at 50% 40%,rgba(62,166,255,.22),transparent 70%),radial-gradient(30% 35% at 35% 65%,rgba(43,179,166,.14),transparent 70%),radial-gradient(30% 35% at 65% 65%,rgba(232,105,74,.14),transparent 70%);pointer-events:none}
-.rise{opacity:0;transform:translateY(140px)}
-.stage.in .rise{opacity:1;transform:none;transition:opacity 1.2s var(--out),transform 1.5s var(--out)}
-.stage.in .slot:not(.c) .rise{transition-delay:.15s}
-.head2{display:grid;gap:8px;align-items:end}
-@media (min-width:900px){.head2{grid-template-columns:1.25fr 1fr;gap:60px}
-.head2 .p{margin:0 0 .6em}}
-.marquee{margin-top:clamp(44px,6vw,72px);display:flex;flex-direction:column;gap:12px;overflow:hidden;padding:6px 0}
-.track{display:flex;gap:12px;width:max-content;animation:mq var(--sp,80s) linear infinite}
-.track.rev{animation-direction:reverse;--sp:95s}
-@keyframes mq{to{transform:translateX(calc(-50% - 6px))}}
-.gt{position:relative;width:clamp(200px,24vw,290px);aspect-ratio:1.36;border-radius:18px;overflow:hidden;isolation:isolate;flex:none;background:var(--c)}
-.gt img{position:absolute;inset:0 0 auto;width:100%;height:78%;object-fit:cover}
-.gt::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--c) 16%,color-mix(in srgb,var(--c) 75%,transparent) 36%,transparent 70%);z-index:1}
-.gt div{position:absolute;left:16px;right:16px;bottom:13px;z-index:2}
-.gt b{display:block;font-size:clamp(16px,1.6vw,19px);font-weight:650;letter-spacing:-.02em;line-height:1.2}
-.gt small{font-size:13px;color:rgba(255,255,255,.85)}
-.app{position:relative;aspect-ratio:412/915;overflow:hidden}
-.dim{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .45s}
-
-.lab{font-size:.82em;font-weight:600;color:#a0a0a5;margin:1em 0 .5em}
-.dots{display:flex;gap:.55em}
-.dots i{width:1.7em;height:1.7em;border-radius:50%;background:var(--c);box-shadow:0 0 0 .14em #1c1c1e,0 0 0 .28em transparent;transition:box-shadow .3s}
-.dots i.on{box-shadow:0 0 0 .14em #1c1c1e,0 0 0 .28em #fff}
-
-.list{margin:.7em 1.1em 0}
-.row{display:flex;align-items:center;gap:.75em;padding:.48em 0;opacity:0;transform:translateY(.6em);transition:opacity .35s,transform .45s var(--out)}
-.row.vis{opacity:1;transform:none}
-
-.tile{position:relative;border-radius:24px;background:#0b0b0d;border:1px solid rgba(255,255,255,.07);overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
-.tile .vis{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:18px 14px 0;min-height:0}
-.tile .cap{padding:14px 16px 18px;position:relative;z-index:2}
-.tile h3{font-size:17px;letter-spacing:-.025em;line-height:1.2}
-.tile p{margin:5px 0 0;font-size:13.5px;line-height:1.45;color:var(--t2)}
-@media (min-width:700px){.tile h3{font-size:20px}
-.tile p{font-size:15px}
-.tile .cap{padding:18px 22px 22px}}
-@media (min-width:1000px){.tile{min-height:0!important}}
-.path{position:relative;width:100%;max-width:440px;align-self:center}
-.dt{width:12px;height:12px;border-radius:50%;background:#000;border:2px solid var(--c);justify-self:center;position:relative;z-index:2;transition:opacity .4s .3s}
-@media (min-width:1000px){.path{max-width:500px}}
-.article{width:100%;max-width:300px;border-radius:16px;background:#f4efe6;color:#1d1a16;padding:16px 18px 18px;font-family:Literata,Georgia,serif;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transform:rotate(-2deg) translateY(6px);transition:transform .7s var(--spring)}
-.tile:hover .article{transform:none}
-.article small{font:650 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a7f70}
-.article h4{margin:6px 0 8px;font-size:19px;font-weight:600;line-height:1.15}
-.article p{font-size:12.5px!important;line-height:1.5!important;color:#3a352e!important;margin:0!important}
-.article .bar{height:6px;border-radius:4px;background:#ddd5c8;margin-top:8px}
-
-
-
-
-
-
-
-.other{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(232,105,74,.08);border:1px solid rgba(232,105,74,.2);opacity:0;transform:translateY(10px);transition:opacity .6s 2.4s,transform .8s 2.4s var(--out)}
-.in .other{opacity:1;transform:none}
-.other b{font-size:12px;color:#ff8a6b;font-weight:650}
-.other small{display:block;font-size:12px;color:var(--t2);line-height:1.35}
-
-
-
-
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--blue) var(--v,27%),rgba(255,255,255,.12) var(--v,27%));outline:none;cursor:pointer;margin:0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
-.ins{display:grid;gap:44px;align-items:center}
-@media (min-width:900px){.ins{grid-template-columns:1fr 1fr;gap:80px}}
-.ins .phone{--pw:min(270px,66vw);margin:0 auto}
-.steps{list-style:none;padding:0;margin:36px 0 0;position:relative}
-.steps::before{content:"";position:absolute;left:15px;top:18px;bottom:44px;width:2px;background:rgba(255,255,255,.1)}
-.steps .fill{position:absolute;left:15px;top:18px;width:2px;height:0;background:linear-gradient(180deg,var(--blue),var(--teal),var(--amber));transition:height .8s var(--out)}
-.step{position:relative;padding:0 0 26px 52px;opacity:.4;transition:opacity .5s}
-.step.on,.step.past{opacity:1}
-.step .n{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:#000;border:2px solid #333;transition:background .4s,border-color .4s,color .4s}
-.step.on .n,.step.past .n{background:var(--c);border-color:var(--c);color:#000}
-.step b{display:block;font-size:19px;letter-spacing:-.02em;padding-top:3px}
-.step span{display:block;font-size:15px;color:var(--t2);margin-top:3px;line-height:1.45}
-.get{margin-top:12px}
-.ascr{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-.ascr.on{opacity:1}
-.inst .app{background:#121212}
-.brw{position:absolute;inset:0;background:#000}
-.brw .url{margin:.6em .8em;padding:.6em 1em;border-radius:999px;background:#2a2a2d;font-size:.85em;color:#ccc;display:flex;gap:.5em;align-items:center}
-.brw .url .ic{width:1em;height:1em}
-.brw .mini{margin:2.4em 1.2em 0;text-align:center;opacity:.5}
-.brw .mini img{width:3.4em;margin:0 auto .6em;height:auto}
-.brw .mini b{font-size:2em;letter-spacing:-.04em;display:block;line-height:1}
-.brw .mini span{display:block;margin:1em auto 0;width:9em;height:2em;border-radius:999px;background:#fff}
-.dlbar{position:absolute;left:.7em;right:.7em;bottom:1.2em;display:flex;align-items:center;gap:.7em;padding:.8em .9em;border-radius:1em;background:#2c2c2f;transform:translateY(150%);transition:transform .6s var(--out)}
-.ascr.on .dlbar{transform:none;transition-delay:.4s}
-.dlbar .fi{width:2.1em;height:2.1em;border-radius:.5em;background:#3a3a3e;display:grid;place-items:center;flex:none}
-.dlbar .fi .ic{width:1.1em;height:1.1em;color:#9fd0ff}
-.dlbar div{flex:1;min-width:0}
-.dlbar b{display:block;font-size:.9em}
-.dlbar small{display:block;font-size:.75em;color:#aaa}
-.dlbar em{font-style:normal;color:#9fd0ff;font-weight:650;font-size:.9em}
-.set{position:absolute;inset:0;background:#121212;padding:1.2em}
-.set .t{font-size:1.5em;font-weight:500;margin:.4em 0 1.2em;letter-spacing:-.01em}
-.set .bi{display:flex;align-items:center;gap:.8em;margin-bottom:1.4em}
-.set .bi i{width:2.4em;height:2.4em;border-radius:50%;background:#3a3a3e;display:grid;place-items:center}
-.set .bi i::after{content:"";width:1.1em;height:1.1em;border-radius:50%;border:.18em solid #9fd0ff}
-.set .tg{display:flex;align-items:center;justify-content:space-between;padding:1em 0;border-top:1px solid #2a2a2a}
-.set .tg span{font-size:.95em}
-.sw{width:2.8em;height:1.6em;border-radius:1em;background:#3a3a3e;position:relative;transition:background .3s;flex:none}
-.sw::after{content:"";position:absolute;left:.2em;top:.2em;width:1.2em;height:1.2em;border-radius:50%;background:#aaa;transition:transform .35s var(--out),background .3s}
-.sw.on{background:#8ab4f8}
-.sw.on::after{transform:translateX(1.2em);background:#fff}
-.set .nt{font-size:.78em;color:#999;line-height:1.5;margin-top:.6em}
-.dlg{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center}
-.dlg .box{width:84%;border-radius:1.6em;background:#2b2b2f;padding:1.5em 1.4em 1.1em;text-align:center;transform:scale(.9);opacity:0;transition:transform .5s var(--spring),opacity .3s}
-.ascr.on .dlg .box{transform:none;opacity:1;transition-delay:.15s}
-.dlg .box img{width:3.4em;height:3.4em;border-radius:.8em;margin:0 auto .6em}
-.dlg .box b{font-size:1.05em}
-.dlg .box p{font-size:.88em;color:#ccc;margin:.6em 0 1.2em}
-.dlg .act{display:flex;justify-content:flex-end;gap:1.4em;font-weight:650;color:#8ab4f8;font-size:.92em}
-.dlg .pbar{height:.3em;border-radius:1em;background:#444;overflow:hidden;margin:.9em 0 .6em;display:none}
-.dlg .pbar i{display:block;height:100%;width:0;background:#8ab4f8}
-.dlg.installing .pbar{display:block}
-.dlg.installing .pbar i{width:100%;transition:width 1.4s linear}
-.dlg.installing .act,.dlg.installing p{display:none}
-.splash{position:absolute;inset:0;background:#000;display:grid;place-items:center}
-.splash img{width:30%;height:auto;transform:scale(.5);opacity:0;transition:transform .8s var(--spring),opacity .4s}
-.ascr.on .splash img{transform:none;opacity:1;transition-delay:.15s}
-.ic.f{fill:currentColor;stroke:none}
-.nav .links .gh{display:inline-flex;align-items:center;gap:7px}
-.nav .links .gh .ic{width:16px;height:16px}
-.under a{color:var(--t2);text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
-.under a:hover{color:var(--t1)}
-.ghb{padding-top:clamp(70px,9vw,110px)}
-.ghc{display:flex;align-items:center;gap:22px;padding:26px 28px;border-radius:24px;background:#0b0b0d;border:1px solid rgba(255,255,255,.07);transition:border-color .4s,background .4s}
-.ghc:hover{border-color:rgba(255,255,255,.16);background:#0f0f12}
-.ghc .gm{flex:none;width:40px;height:40px;color:var(--t1)}
-.ghc .gtx{flex:1;min-width:0}
-.ghc h2{margin:0;font-size:clamp(19px,2vw,22px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
-.ghc p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--t2)}
-.ghc .gs{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font-size:15px;font-weight:600;transition:background .35s,color .35s,border-color .35s}
-.ghc .gs .ic{width:17px;height:17px;stroke-width:2;transition:fill .35s,color .35s}
-.ghc:hover .gs{background:#fff;color:#000;border-color:#fff}
-.ghc:hover .gs .ic{fill:#E8B04A;color:#E8B04A}
-@media (max-width:700px){.ghc{flex-wrap:wrap;align-items:flex-start;gap:16px;padding:22px}
-.ghc .gm{width:32px;height:32px}
-.ghc .gtx{flex-basis:calc(100% - 48px)}
-.ghc .gs{margin-left:48px}}
-footer{margin-top:clamp(110px,14vw,170px);border-top:1px solid var(--line);padding:60px 0 calc(40px + env(safe-area-inset-bottom));color:var(--t3);font-size:14px}
-.legal{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
-@media (max-width:760px){.legal{grid-template-columns:1fr;gap:26px}}
-.legal h3{font-size:15px;letter-spacing:-.01em;color:var(--t1);font-weight:650;margin-bottom:8px;scroll-margin-top:80px}
-.legal p{margin:0;line-height:1.6}
-.foot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-top:52px;padding-top:24px;border-top:1px solid var(--line)}
-.foot .brand{font-size:15px;color:var(--t1)}
-.foot .brand img{width:24px;height:24px;border-radius:6px}
-.foot nav a{color:var(--t2)}
-.foot nav a:hover{color:var(--t1)}
-.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:none;align-items:center;gap:12px;padding:9px 9px 9px 12px;border-radius:20px;background:rgba(24,24,28,.78);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);transform:translateY(150%);transition:transform .6s var(--out);box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.dock.on{transform:none}
-.dock img{width:36px;height:36px;border-radius:9px}
-.dock div{flex:1;line-height:1.2}
-.dock b{display:block;font-size:15px}
-.dock small{font-size:12.5px;color:var(--t2)}
-.dock .pill{height:40px;padding:0 18px}
-@media (max-width:760px){.dock{display:flex}}
-@supports (animation-timeline:view()){.hero-copy{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 80vh}
-@keyframes heroOut{to{opacity:0;transform:translateY(-8vh) scale(.94)}}
-.stage .sp2{animation:lift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
-@keyframes lift{from{transform:translateY(40px)}to{transform:translateY(-40px)}}}
-[data-live]:not(.live) *{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
-.rise{opacity:1!important;transform:none!important;filter:none!important}
-.hero-copy,.sp2{animation:none!important}
-.track{animation:none!important}}
-.m-ph .vis{padding-top:26px;align-items:flex-start;overflow:hidden}
-.m-ph .phone{--pw:min(270px,64vw);margin:0 auto -38%}
-.m-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,#0b0b0d 62%);z-index:1;pointer-events:none}
-@media (min-width:1000px){.m-ph .phone{--pw:280px}}
-.lyr{width:100%;max-width:420px;height:250px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%,#000 72%,transparent);mask:linear-gradient(transparent,#000 18%,#000 72%,transparent)}
-.off{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;background:#1c1c1e;font-size:12.5px;color:var(--t2);margin-bottom:14px}
-.off span{width:7px;height:7px;border-radius:50%;background:var(--amber)}
-
-
-.h1 .ln:nth-child(2)>span{color:#86868b}
-.h1 em.wo{font-style:normal}
-.legal a.more{color:var(--t1);white-space:nowrap;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
-.h3{font-size:clamp(30px,4.4vw,52px);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
-.m-ph{grid-area:ph;min-height:640px}
-.lyr{height:280px;max-width:none}
-.duo{position:relative;--dw:min(250px,52vw);height:calc(var(--dw) * 2.27 + 80px);max-width:520px;width:100%;margin:0 auto}
-.duo .d1{left:0;z-index:2;transform:rotate(-3deg)}
-.duo .d2{right:0;top:60px;transform:rotate(4deg)}
-@media (max-width:899px){.duo{--dw:min(210px,51vw);max-width:400px}}
-@supports (animation-timeline:view()){.duo .d2{animation:duo linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
-@keyframes duo{from{transform:rotate(9deg) translate(-30%,30px)}to{transform:rotate(4deg)}}}
-.dk{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
-.live .dk.a{animation:dka 6s ease-in-out infinite}
-.live .dk.b{animation:dkb 6s ease-in-out infinite}
-@keyframes dka{0%,15%{opacity:1}55%,100%{opacity:.25}}
-@keyframes dkb{0%,15%{opacity:.25}55%,100%{opacity:1}}
-
-
-
-@property --p{syntax:'<percentage>';inherits:true;initial-value:42%}
-
-
-
-.room{width:100%;max-width:400px}
-
-.chat{display:flex;flex-direction:column;gap:7px;margin-top:14px;min-height:128px;justify-content:flex-end}
-
-/* ================= v2: one page, about eight screens ================= */
-.sec{padding-top:clamp(80px,12vw,170px)}
-.h1{font-size:clamp(46px,10.4vw,112px)}
-.hero .lede{max-width:560px}
-.hfacts{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--t3)}
-.hfacts span{display:flex;align-items:center;gap:7px}
-.hfacts span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c)}
-.stage{--pw:min(270px,56vw);margin-top:clamp(36px,6vw,80px)}
-.sdots{margin-top:18px}
-
-/* one app instead of five: five real app icons rest in a row, glide together, stack, and become the genretube icon (new.js runs it) */
-.one{display:grid;gap:40px;align-items:center}
-.five{--is:clamp(52px,13.4vw,76px);--gs:calc(var(--is) * 1.36);--k:.735;position:relative;width:100%;max-width:520px;margin:0 auto;height:calc(var(--is) * 1.18 + 92px);padding-top:8px}
-@media (min-width:900px){.one{grid-template-columns:1fr 1fr;gap:80px}.five{--is:88px}.five .al{font-size:13.5px}}
-.aps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
-.ap{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;will-change:transform}
-/* stack order, bottom to top: TuneIn Radio, Audible, YouTube Music, Spotify, YouTube */
-.ap:nth-child(3){z-index:1}.ap:nth-child(4){z-index:2}.ap:nth-child(2){z-index:3}.ap:nth-child(5){z-index:4}.ap:nth-child(1){z-index:5}
-.ai{display:block;width:var(--is);height:var(--is);border-radius:23%;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 24px -12px rgba(0,0,0,.9)}
-.five .al{font-size:clamp(11px,2.9vw,13px);font-weight:500;line-height:1.2;color:var(--t1);text-align:center;letter-spacing:-.005em}
-.fz{position:absolute;left:50%;top:calc(8px + var(--is) / 2 - var(--gs) / 2);width:var(--gs);margin-left:calc(var(--gs) / -2);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:6}
-.fzi{position:relative;display:block;width:var(--gs);height:var(--gs);border-radius:23%;overflow:hidden;background:#000;box-shadow:0 18px 40px -18px #000;opacity:0;will-change:transform,opacity}
-.fzi img{display:block;width:100%;height:100%}
-.fzi::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.fz .al{opacity:0;white-space:nowrap;font-size:clamp(12px,3.2vw,14px);font-weight:600}
-.fzt{position:absolute;left:0;right:0;top:calc(8px + var(--is) / 2 + var(--gs) / 2 + 44px);text-align:center;margin:0;font-size:clamp(21px,5.6vw,30px);font-weight:650;letter-spacing:-.025em;line-height:1.15;color:var(--t1);opacity:0}
-/* end state, shown as is under reduced motion */
-.five.end .ap{opacity:0}
-.five.end .fzi,.five.end .fz .al,.five.end .fzt{opacity:1}
-
-/* galleries: rows that run on their own, end to end and round again (new.js); a swipe, a hover or keyboard focus holds them */
-.galw{margin-top:clamp(30px,4vw,48px)}
-.gal{--gp:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad)));display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:auto;padding:16px var(--gp) 10px;scrollbar-width:none}
-.gal::-webkit-scrollbar{display:none}
-.gal>.tile{flex:none;width:min(84vw,380px);height:560px;min-height:0!important}
-.gal>.tile .vis{flex:1;min-height:0;overflow:hidden}
-.gal>.tile .cap{flex:none}
-@media (min-width:1000px){.gal>.tile{width:calc((min(100vw,var(--max)) - 2 * var(--pad) - 24px) / 3);height:620px}}
-.galw+.galw{margin-top:14px}
-.h3s{font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.035em}
-
-/* screenshot tiles: a phone with real screens from the app; several screens take turns (crossfade keyframes come from tiles.js) */
-.sc .vis{align-items:flex-start;justify-content:center;padding:24px 14px 0}
-.sc .phone{--pw:min(262px,70vw)}
-.sc::after,.y-wg2::after,.m-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,#0b0b0d 62%);z-index:1;pointer-events:none}
-.ss{position:relative}
-.ss>img{display:block;width:100%;height:auto}
-.ss>img+img{position:absolute;left:0;top:0;opacity:0}
-.ss>*,.sl>*{animation-play-state:paused!important}
-.tile.run .ss>*,.tile.run .sl>*{animation-play-state:running!important}
-.sl{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;display:grid;place-items:center;height:28px}
-.sl>span{grid-area:1/1;padding:0 12px;height:28px;line-height:28px;border-radius:999px;background:rgba(20,20,22,.82);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font:600 12.5px/28px Inter,system-ui,sans-serif;white-space:nowrap}
-.sl>span+span{opacity:0}
-.x-titles .vis{padding-top:52px}
-/* skins: the four looks, one after another, named under the picture */
-.x-sk .vis{align-items:center;padding:18px 18px 0}
-.skx{width:100%;max-width:330px}
-.skx .ss{border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
-.skx .sl{position:relative;top:auto;left:auto;transform:none;margin-top:14px}
-.x-sk::after{display:none}
-/* widgets: the four on one home screen, live (wg/widgets.html, in its own frame so these styles can't touch it) */
-.y-wg2 .vis{align-items:flex-start;justify-content:center;padding:22px 14px 0}
-.wgw{width:min(340px,100%);height:100%;position:relative}
-.y-wg2::after{height:30%}
-.wgf{display:block;width:100%;height:100%;border:0;background:transparent;pointer-events:none}
-@media (min-width:1000px){.gal>.y-wg2{width:calc((min(100vw,var(--max)) - 2 * var(--pad) - 24px) / 3 * 1.5)}.wgw{width:min(420px,100%)}}
-.m-ph .phone{--pw:min(262px,70vw)}
-.m-ph .vis{align-items:flex-start;padding-top:24px}
-.t-np4 .vis{padding:0}
-.np4{position:relative;width:100%;height:100%;--pw:122px}
-.np4 .phone{position:absolute;top:50%;left:50%;transition:transform 1s var(--out)}
-.np4 .p1{transform:translate(-128%,-52%) rotate(-9deg)}
-.np4 .p2{transform:translate(-80%,-56%) rotate(-3deg);z-index:2}
-.np4 .p3{transform:translate(-20%,-56%) rotate(3deg);z-index:3}
-.np4 .p4{transform:translate(28%,-52%) rotate(9deg);z-index:2}
-.t-np4.run .np4 .phone{animation:bob 6s ease-in-out infinite;animation-delay:calc(var(--k,0) * -1.5s)}
-.np4 .p2{--k:1}.np4 .p3{--k:2}.np4 .p4{--k:3}
-@keyframes bob{50%{translate:0 -6px}}
-.t-rp .vis{align-items:flex-start;padding-top:22px}
-.t-rp .duo{--dw:150px;height:calc(var(--dw) * 2.27 + 50px);max-width:300px}
-.t-rp .duo .phone{--pw:var(--dw);position:absolute;top:0;margin:0}
-.t-rp .duo .d2{top:44px}
-@media (prefers-reduced-motion:reduce){.ss>img+img,.sl>span+span{display:none}.ss>*,.sl>*{animation:none!important}.sl>span{opacity:1}}
-
-/* podcasts, radio, audiobooks */
-.three>.tile .vis{align-items:flex-start;padding-top:24px}
-.three .phone{--pw:200px}
-.three>.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44%;background:linear-gradient(transparent,#0b0b0d 58%);z-index:1;pointer-events:none}
-.shot.w{aspect-ratio:900/1950}
-@media (min-width:1000px){.gal.three{overflow:visible}.gal.three>.tile{flex:1;width:auto}}
-
-/* and the small things: tabs with short lists */
-.rtabs{display:inline-flex;gap:4px;margin-top:clamp(28px,4vw,44px);padding:4px;border-radius:999px;background:#141416}
-.rtabs button{height:38px;padding:0 18px;border-radius:999px;border:0;background:none;color:var(--t2);font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .3s,color .3s}
-.rtabs button[aria-selected="true"]{background:var(--t1);color:#000}
-.rlists{margin-top:22px}
-.rl{list-style:none;margin:0;padding:0;display:grid;gap:0 48px}
-.rl[hidden]{display:none}
-.rl.on li{animation:rli .6s var(--out) both;animation-delay:calc(var(--n,0) * 45ms)}
-@keyframes rli{from{opacity:0;transform:translateY(10px)}}
-.rl li{padding:14px 0;border-top:1px solid var(--line)}
-.rl b{display:block;font-size:16.5px;font-weight:650;letter-spacing:-.02em}
-.rl span{display:block;font-size:14.5px;line-height:1.45;color:var(--t2);margin-top:2px}
-@media (min-width:800px){.rl{grid-template-columns:1fr 1fr}}
-@media (min-width:1100px){.rl{grid-template-columns:1fr 1fr 1fr}}
-
-/* install: a smaller phone on phones */
-@media (max-width:899px){.ins .phone{--pw:min(200px,50vw)}.ins{gap:28px}}
-footer{margin-top:clamp(80px,10vw,140px)}
-/* phones: the three legal notes shrink to their headings and links; the full text is on legal.html */
-@media (max-width:760px){footer{padding-top:40px}.legal{grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 26px}.legal h3{margin:0 0 2px;font-size:14px}.legal p{font-size:0;line-height:0}.legal p a.more{font-size:13px;line-height:1.5}.foot{margin-top:30px}}
-
-/* drafts: new wording waiting for approval (remove this rule to hide the marks) */
-
-
-@media (prefers-reduced-motion:reduce){.five *{transition:none!important}.t-np4.live .np4 .phone{animation:none}.rl.on li{animation:none}}
-
-@keyframes ss22{0%,50.00%{opacity:0}59.72%,90.28%{opacity:1}100%{opacity:0}}
-.ss.n2>:nth-child(2){animation:ss22 7.2s linear infinite}
-@keyframes sl21{0%,50.00%{opacity:1}59.72%,90.28%{opacity:0}100%{opacity:1}}
-.sl.n2>:nth-child(1){animation:sl21 7.2s linear infinite}
-@keyframes sl22{0%,50.00%{opacity:0}59.72%,90.28%{opacity:1}100.00%{opacity:0}}
-.sl.n2>:nth-child(2){animation:sl22 7.2s linear infinite}
-@keyframes ss32{0%,33.33%{opacity:0}39.81%,93.52%{opacity:1}100%{opacity:0}}
-.ss.n3>:nth-child(2){animation:ss32 10.8s linear infinite}
-@keyframes ss33{0%,66.67%{opacity:0}73.15%,93.52%{opacity:1}100%{opacity:0}}
-.ss.n3>:nth-child(3){animation:ss33 10.8s linear infinite}
-@keyframes sl31{0%,33.33%{opacity:1}39.81%,93.52%{opacity:0}100%{opacity:1}}
-.sl.n3>:nth-child(1){animation:sl31 10.8s linear infinite}
-@keyframes sl32{0%,33.33%{opacity:0}39.81%,66.67%{opacity:1}73.15%,100%{opacity:0}}
-.sl.n3>:nth-child(2){animation:sl32 10.8s linear infinite}
-@keyframes sl33{0%,66.67%{opacity:0}73.15%,93.52%{opacity:1}100.00%{opacity:0}}
-.sl.n3>:nth-child(3){animation:sl33 10.8s linear infinite}
-@keyframes ss42{0%,25.00%{opacity:0}29.86%,95.14%{opacity:1}100%{opacity:0}}
-.ss.n4>:nth-child(2){animation:ss42 14.4s linear infinite}
-@keyframes ss43{0%,50.00%{opacity:0}54.86%,95.14%{opacity:1}100%{opacity:0}}
-.ss.n4>:nth-child(3){animation:ss43 14.4s linear infinite}
-@keyframes ss44{0%,75.00%{opacity:0}79.86%,95.14%{opacity:1}100%{opacity:0}}
-.ss.n4>:nth-child(4){animation:ss44 14.4s linear infinite}
-@keyframes sl41{0%,25.00%{opacity:1}29.86%,95.14%{opacity:0}100%{opacity:1}}
-.sl.n4>:nth-child(1){animation:sl41 14.4s linear infinite}
-@keyframes sl42{0%,25.00%{opacity:0}29.86%,50.00%{opacity:1}54.86%,100%{opacity:0}}
-.sl.n4>:nth-child(2){animation:sl42 14.4s linear infinite}
-@keyframes sl43{0%,50.00%{opacity:0}54.86%,75.00%{opacity:1}79.86%,100%{opacity:0}}
-.sl.n4>:nth-child(3){animation:sl43 14.4s linear infinite}
-@keyframes sl44{0%,75.00%{opacity:0}79.86%,95.14%{opacity:1}100.00%{opacity:0}}
-.sl.n4>:nth-child(4){animation:sl44 14.4s linear infinite}
-
-</style>
+<link rel="stylesheet" href="page.css?v=fef11675">
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
-  <symbol id="i-feed" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M6 19h12"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
-  <symbol id="i-follow" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3h8M10.5 10.5v5l4-2.5z"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.4-3 3.8-4.5 6.5-4.5s5.1 1.5 6.5 4.5"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
-  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
-  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></symbol>
-  <symbol id="i-path" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></symbol>
   <symbol id="i-gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-</svg>
-
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="genretube, back to top"><img src="icons/icon-192.png" alt="" width="30" height="30">genretube</a>
-    <nav class="links" aria-label="Sections"><a href="#videos">Videos</a><a href="#music">Music</a><a href="#more">Podcasts</a><a href="#install">Install</a><a class="gh" href="https://github.com/Genretube/genretube" aria-label="genretube on GitHub"><svg class="ic f"><use href="#i-gh"/></svg>GitHub</a></nav>
-    <a class="pill" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic"><use href="#i-dl"/></svg>Download</a>
-  </div>
-</header>
-
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</defs></svg>
+<header class="nav" id="nav"><div class="wrap">
+  <a class="brand" href="#top" aria-label="genretube, back to top"><img src="icons/icon-192.png" alt="" width="30" height="30">genretube</a>
+  <nav class="links" aria-label="Sections"><a href="#videos">Videos</a><a href="#music">Music</a><a href="#lock">Lock screen</a><a href="#laptop">Windows</a><a href="#install">Install</a><a href="https://github.com/Genretube/genretube">GitHub</a></nav>
+  <a class="pill" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Download</a>
+</div></header>
 <main id="top">
 
-<!-- ============ HERO ============ -->
 <section class="hero">
-  <div class="wrap hero-copy">
-    <div class="prism-wrap" aria-hidden="true">
-      <svg class="prism" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="pfade" gradientUnits="userSpaceOnUse" x1="236" y1="0" x2="340" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff"/></linearGradient>
-          <mask id="pmask" maskUnits="userSpaceOnUse" x="-300" y="-100" width="900" height="700"><rect x="-300" y="-100" width="900" height="700" fill="url(#pfade)"/></mask>
-          <linearGradient id="pwhite" gradientUnits="userSpaceOnUse" x1="236" y1="0" x2="345" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <linearGradient id="pray" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
-          <radialGradient id="pflash"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect class="ray" x="-160" y="251" width="260" height="10" rx="5" fill="url(#pray)"/>
-        <g mask="url(#pmask)">
-          <path class="w w1" fill="#3EA6FF" d="M236 256 L422.2 148.5 A215 215 0 0 1 443.7 200.4 Z"/>
-          <path class="w w2" fill="#2BB3A6" d="M236 256 L443.7 200.4 A215 215 0 0 1 451 256 Z"/>
-          <path class="w w3" fill="#E8B04A" d="M236 256 L451 256 A215 215 0 0 1 443.7 311.6 Z"/>
-          <path class="w w4" fill="#E8694A" d="M236 256 L443.7 311.6 A215 215 0 0 1 422.2 363.5 Z"/>
-        </g>
-        <path class="w w0" fill="url(#pwhite)" d="M236 256 L422.2 148.5 A215 215 0 0 1 422.2 363.5 Z"/>
-        <polygon class="tri" points="84,160 84,352 222,256" fill="#fff" stroke="#fff" stroke-width="40" stroke-linejoin="round"/>
-        <circle class="flash" cx="240" cy="256" r="60" fill="url(#pflash)"/>
-      </svg>
-    </div>
-    <h1 class="h1"><span class="ln"><span>Videos, music, podcasts.</span></span><span class="ln"><span><em class="wo">Without</em> the slop.</span></span></h1>
-    <div class="cta hin" style="animation-delay:.8s">
-      <a class="btn" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic"><use href="#i-dl"/></svg>Download for Android</a>
-    </div>
-    <div class="hfacts hin" style="animation-delay:.95s"><span style="--c:var(--blue)">Free</span><span style="--c:var(--teal)">No account</span><span style="--c:var(--amber)">Android 7 and newer</span><span style="--c:var(--coral)">Open source</span></div>
-  </div>
-
-  <div class="stage-clip">
-    <div class="stage" id="stage">
-      <div class="stage-glow" aria-hidden="true"></div>
-      <div class="slot" data-i="0"><div class="sp2"><div class="mv"><div class="rise">
-        <div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot" src="img/music-listen.webp" alt="Listen Now in genretube Music: a Late night mix made from what you play at this hour" width="900" height="1999" loading="lazy" draggable="false"></div><i class="dim"></i></div>
-      </div></div></div></div>
-      <div class="slot" data-i="1"><div class="sp2"><div class="mv"><div class="rise">
-        <div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot" src="img/app-history.webp" alt="The History genre in genretube: sub-genres like Cold War and Maps &amp; borders, and new videos from history creators" width="900" height="1999" draggable="false"></div><i class="dim"></i></div>
-      </div></div></div></div>
-      <div class="slot" data-i="2"><div class="sp2"><div class="mv"><div class="rise">
-        <div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot" src="img/app-genres.webp" alt="The Genres tab in genretube: a genre you made, and genres like History, Computing and Science" width="900" height="1999" draggable="false"></div><i class="dim"></i></div>
-      </div></div></div></div>
-      <div class="slot" data-i="3"><div class="sp2"><div class="mv"><div class="rise">
-        <div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot" src="img/app-home.webp" alt="Home in genretube: a picked video, and videos sorted by how long you have" width="900" height="1999" draggable="false"></div><i class="dim"></i></div>
-      </div></div></div></div>
-      <div class="slot" data-i="4"><div class="sp2"><div class="mv"><div class="rise">
-        <div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot" src="img/np-turntable.webp" alt="Now Playing in genretube Music, in the Turntable style: the album turns as a record" width="900" height="1999" loading="lazy" draggable="false"></div><i class="dim"></i></div>
-      </div></div></div></div>
-    </div>
-  </div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="tx"><div class="wrap"><h1 class="h1"><span>Videos, music, podcasts.</span><span>Without the slop.</span></h1></div></div>
+  <div class="go"><div class="wrap">
+    <p>YouTube, YouTube Music, podcasts, radio and audiobooks in one free app. No ads, no account.</p>
+    <a class="btn" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Download for Android</a>
+  </div></div>
 </section>
 
-<!-- ============ ONE APP INSTEAD OF FIVE ============ -->
-<section class="sec" id="one">
-  <div class="wrap one">
+<section class="sec" id="check" aria-labelledby="h-ck">
+  <div class="wrap mid">
+    <h2 class="h2 rv" id="h-ck">Slop gets stopped at the door.</h2>
+    <p class="p rv">Every creator is checked. Signs of slop add points, good signs take some off, and too many points keep a channel out.</p>
+  </div>
+  <div class="ck" id="ck" role="img" aria-label="Animation: made-up videos are checked one by one. The slop turns grey, the good ones go into a genre."></div>
+  <div class="cv" id="cv" aria-hidden="true"></div>
+</section>
+
+<section class="sec" id="genres" aria-labelledby="h-g">
+  <div class="wrap mid">
+    <h2 class="h2 rv" id="h-g">Pick what you love.</h2>
+    <p class="p rv">21 genres and 197 sub-genres, from nearly 1,300 checked creators. The ones you pick fill your Home.</p>
+  </div>
+  <div class="wall" aria-hidden="true"><div class="pl" id="pl"></div></div>
+</section>
+
+<section class="sec" id="videos" aria-labelledby="h-v">
+  <div class="wrap g2">
     <div>
-      <h2 class="h2" data-words>One app instead of five.</h2>
-      <p class="p rv">Switch between Video and Music at the top of the screen. Podcasts, radio and audiobooks sit inside Music, on the same player as your songs.</p>
+      <h2 class="h2 rv" id="h-v">Videos worth your time.</h2>
+      <ul class="vl" id="vl"><li><button type="button"><b>A Home worth opening</b><span>One picked video at the top, and the rest sorted by how much time you have.</span></button></li><li><button type="button"><b>Your genres</b><span>Follow any of the 21, or make your own from the creators you choose.</span></button></li><li><button type="button"><b>Paths through a subject</b><span>The video you’re on opens into a path, by years, levels or places, so you know what to watch next.</span></button></li><li><button type="button"><b>Read along</b><span>Wikipedia articles on what the video talks about, right under it.</span></button></li><li><button type="button"><b>Shorts, then stop</b><span>You set how many Shorts a day. When they’re used up, that’s it until tomorrow.</span></button></li><li><button type="button"><b>Titles without the bait</b><span>Turn on DeArrow, and clickbait titles and thumbnails are swapped for ones other viewers wrote.</span></button></li></ul>
     </div>
-    <div class="five" id="five" role="img" aria-label="YouTube, YouTube Music, TuneIn Radio, Audible and Spotify stack up and merge into one app, genretube. All in one. Free on Android.">
-      <div class="aps">
-        <div class="ap" style="--i:0"><img class="ai" src="img/apps/youtube.webp" alt="" width="176" height="176"><span class="al">YouTube</span></div>
-        <div class="ap" style="--i:1"><img class="ai" src="img/apps/youtube-music.webp" alt="" width="176" height="176"><span class="al">YouTube Music</span></div>
-        <div class="ap" style="--i:2"><img class="ai" src="img/apps/tunein.webp" alt="" width="176" height="176"><span class="al">TuneIn Radio</span></div>
-        <div class="ap" style="--i:3"><img class="ai" src="img/apps/audible.webp" alt="" width="176" height="176"><span class="al">Audible</span></div>
-        <div class="ap" style="--i:4"><img class="ai" src="img/apps/spotify.webp" alt="" width="176" height="176"><span class="al">Spotify</span></div>
-      </div>
-      <div class="fz"><span class="fzi"><img src="icons/icon-512.png" alt="" width="512" height="512"></span><span class="al">genretube</span></div>
-      <p class="fzt">All in one. Free on Android.</p>
+    <div>
+      <div class="fly" id="fly" aria-hidden="true"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/app-home.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div><i class="dk"></i></div><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/app-genres.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div><i class="dk"></i></div><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/path-3k-1.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div><i class="dk"></i></div><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/read-1.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div><i class="dk"></i></div><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/sh-cap.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div><i class="dk"></i></div><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/ti2-dearrow.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div><i class="dk"></i></div></div>
+      <div class="cap" id="cap"><div><h3>A Home worth opening</h3><p>One picked video at the top, and the rest sorted by how much time you have.</p></div><div><h3>Your genres</h3><p>Follow any of the 21, or make your own from the creators you choose.</p></div><div><h3>Paths through a subject</h3><p>The video you’re on opens into a path, by years, levels or places, so you know what to watch next.</p></div><div><h3>Read along</h3><p>Wikipedia articles on what the video talks about, right under it.</p></div><div><h3>Shorts, then stop</h3><p>You set how many Shorts a day. When they’re used up, that’s it until tomorrow.</p></div><div><h3>Titles without the bait</h3><p>Turn on DeArrow, and clickbait titles and thumbnails are swapped for ones other viewers wrote.</p></div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ VIDEOS ============ -->
-<section class="sec" id="videos">
-  <div class="wrap head2">
-    <h2 class="h2" data-words>Videos worth your time.</h2>
-    <p class="p rv">21 genres and about 200 sub-genres, filled by creators who passed a slop check. Pick the genres you like and they fill your Home.</p>
+<section id="music" aria-labelledby="h-m">
+  <div class="wrap mid">
+    <h2 class="h2 rv" id="h-m">Tap the note. Now it’s a music app.</h2>
+    <p class="p rv">All of YouTube Music, in four players. Each one takes its colours from the song.</p>
   </div>
-  <div class="marquee rv" data-live aria-label="The 21 genres">
-    <div class="track" id="row1"></div>
-    <div class="track rev" id="row2"></div>
+  <div class="spw" id="spw">
+    <div class="bgw" aria-hidden="true"><span>Ambient</span><span>Turntable</span><span>Canvas</span><span>Glass</span></div>
+    <div class="sp" id="sp" aria-hidden="true"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/np-ambient.webp" alt="" width="900" height="1950" loading="lazy" draggable="false"><img class="in" src="img/np-turntable.webp" alt="" width="900" height="1950" loading="lazy" draggable="false"><img class="in" src="img/np-canvas.webp" alt="" width="900" height="1950" loading="lazy" draggable="false"><img class="in" src="img/np-glass.webp" alt="" width="900" height="1950" loading="lazy" draggable="false"></div></div><div class="bk"><img src="icons/icon-512.png" alt="" width="512" height="512" loading="lazy" draggable="false"></div></div>
   </div>
-  <div class="galw rv">
-    <div class="gal" id="gv" aria-label="Video features">
-      <article class="tile sc x-paths">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="A path in genretube: Three Kingdoms, AD 195 to AD 222, nine videos on a timeline"><img class="shot w" src="img/s/path-3k-1.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/path-3k-2.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Paths</h3><p>The video you’re on opens into a path through its subject, by years, levels or places, so you know what to watch next.</p></div>
-      </article>
-      <article class="tile sc x-slop">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="A creator’s slop check in genretube: passed 20 of 21 checks, with each check and its result listed"><img class="shot w" src="img/s/slop-2.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/slop-3.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>The slop check</h3><p>Every creator is checked first. Signs of slop add points, good signs take some off, and too many points leave a channel out. It’s an automated opinion, so it only ever says “likely slop”.</p></div>
-      </article>
-      <article class="tile sc x-mk">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="Making a genre called Rainy-day history: four history creators picked and more suggested, then the genre’s own page"><img class="shot w" src="img/s/mk-edit.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/mk-page.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Make your own</h3><p>Name it, add any creator from YouTube and take a suggestion or two. It works like a playlist, and only you see it.</p></div>
-      </article>
-      <article class="tile sc x-shorts">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="Setting 15 Shorts a day, then the screen that says that’s your 15 Shorts for today"><img class="shot w" src="img/s/sh-sheet.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/sh-cap.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Shorts, on your terms</h3><p>The Feed has a daily Shorts limit you set. When it’s used up, that’s it for today.</p></div>
-      </article>
-      <article class="tile sc x-titles">
-        <div class="vis"><div class="sl n2" aria-hidden="true"><span>Original</span><span>DeArrow</span></div><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="The same creator page with the original thumbnails, then with DeArrow’s"><img class="shot w" src="img/s/ti2-orig.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/ti2-dearrow.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Clearer titles</h3><p>Optional titles and thumbnails without the bait, via DeArrow.</p></div>
-      </article>
-      <article class="tile sc x-read">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="The Read tab under a video about the Cold War, with the Wikipedia article"><img class="shot w" src="img/s/read-1.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Read</h3><p>Wikipedia articles on what the video talks about.</p></div>
-      </article>
-      <article class="tile sc x-bg">
-        <div class="vis"><div class="phone"><div class="scr"><div class="ss n1" role="img" aria-label="Android’s quick settings with a song playing in the media controls"><img class="shot w" src="img/s/bg-shade.webp" alt="" width="900" height="843" style="aspect-ratio:900/843" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Background play</h3><p>Lock your phone and keep listening.</p></div>
-      </article>
-    </div>
+  <div class="pn" id="pn" role="group" aria-label="Players"><button type="button">Ambient</button><button type="button">Turntable</button><button type="button">Canvas</button><button type="button">Glass</button></div>
+</section>
+
+<section class="sec" id="listen" aria-labelledby="h-l">
+  <div class="wrap mid"><h2 class="h2 rv" id="h-l">Podcasts, radio and audiobooks, too.</h2></div>
+  <div class="row" id="row"><div class="rt"><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/pods.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Podcasts</h3><p>Shows and episodes from YouTube Music. Pick up where you stopped.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/radio.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Live radio</h3><p>Stations from any country, from the open Radio Browser directory.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/app-books.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Audiobooks</h3><p>Public-domain books read by LibriVox volunteers, in many languages.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/music-listen.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Listen Now</h3><p>A mix for the time of day and mixes from the artists you play most, all worked out on your phone.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/clean-c.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Only the real songs</h3><p>Slowed and 8D re-uploads, AI covers and jukeboxes stay out. One line says how many.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><canvas width="540" height="1180"></canvas></div></div><h3>Automix</h3><p>Songs blend into each other like a DJ set, on the beat when the tempos are close.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/music-replay.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Replay</h3><p>Your minutes, top songs, albums and artists, from a week to a year.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/music-story.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>A story to share</h3><p>Your Replay plays back as a story you can send to anyone.</p></article><article class="it"><div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/s/together.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div><h3>Listen together</h3><p>Share a six-letter code. Everyone hears the same song at the same second.</p></article></div></div>
+</section>
+
+<section id="lock" aria-labelledby="h-k">
+  <div class="wrap mid">
+    <h2 class="h2 rv" id="h-k">A lock screen that sings along.</h2>
+    <p class="p rv">Nine looks, each lit by the cover that’s playing. Hold the clock to change it, or build your own.</p>
+  </div>
+  <div class="rg" id="rg" role="img" aria-label="Nine lock screens going round: Poster, Depth, Words first, Record, Glass, Clock on the side, Quiet, Today and your own"><div class="rr"></div></div>
+  <div class="ln" id="ln" aria-hidden="true"></div>
+</section>
+
+<section class="sec" id="laptop" aria-labelledby="h-w">
+  <div class="wrap mid">
+    <h2 class="h2 rv" id="h-w">On your laptop, too.</h2>
+    <p class="p rv">Pair genretube for Windows with your phone. Your library, playlists, follows and history stay the same on both. <a class="more" href="windows.html">Get it for Windows</a></p>
+  </div>
+  <div class="dsk rv">
+    <div class="lap"><div class="ls"><img src="img/desk-home.webp" alt="genretube for Windows, on its Home page" width="1800" height="1125" loading="lazy"></div><div class="lb"></div></div>
+    <div class="ph"><div class="sc"><div class="st"><span>12:30</span><i></i></div><img class="in" src="img/app-home.webp" alt="" width="900" height="1950" loading=lazy decoding="async" draggable="false"></div></div>
   </div>
 </section>
 
-<!-- ============ MUSIC ============ -->
-<section class="sec" id="music">
-  <div class="wrap head2">
-    <h2 class="h2" data-words>Music, without the re-uploads.</h2>
-    <p class="p rv">Tap the note at the top and genretube turns into a music app, with YouTube Music’s songs, albums, artists and radio. Slowed, 8D, AI covers and hour-long jukeboxes are left out.</p>
-  </div>
-  <div class="galw rv">
-    <div class="gal" id="gm" aria-label="Music features">
-      <article class="tile m-ph">
-        <div class="vis">
-          <div class="phone"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/music-listen.webp" alt="Listen Now in genretube Music: a Late night mix for the time of day, mood chips and mixes made for you" width="900" height="1999" loading="lazy"></div></div>
-        </div>
-        <div class="cap"><h3>Listen Now, made from your plays</h3><p>A mix for the time of day, mixes from the artists you play most, and what to play next. All of it is worked out on your phone.</p></div>
-      </article>
-      <article class="tile sc x-clean">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="Searching As It Was: the real songs, then the line that shows one slowed re-upload was left out"><img class="shot w" src="img/s/clean-b.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/clean-c.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Clean music</h3><p>Slowed, 8D, AI covers and jukeboxes stay out of search, albums and radio. One line says how many, if you want to see them.</p></div>
-      </article>
-      <article class="tile t-np4">
-        <div class="vis">
-          <div class="np4" aria-label="The four Now Playing styles: Ambient, Turntable, Canvas and Glass" role="img">
-            <div class="phone p1"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/np-ambient.webp" alt="" width="900" height="1999" loading="lazy"></div></div>
-            <div class="phone p2"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/np-turntable.webp" alt="" width="900" height="1999" loading="lazy"></div></div>
-            <div class="phone p3"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/np-canvas.webp" alt="" width="900" height="1999" loading="lazy"></div></div>
-            <div class="phone p4"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/np-glass.webp" alt="" width="900" height="1999" loading="lazy"></div></div>
-          </div>
-        </div>
-        <div class="cap"><h3>Four ways to play a song</h3><p>Ambient, Turntable, Canvas or Glass. Pick a player in Make it yours. Each one takes its colours from what’s playing.</p></div>
-      </article>
-      <article class="tile sc x-lyr">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="Synced lyrics for Take On Me by a-ha in the player"><img class="shot w" src="img/s/lyr.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Lyrics in time, in any language</h3><p>Each line lights up word by word as it’s sung. Songs in other languages get English under every line, or their words in Latin letters.</p></div>
-      </article>
-      <article class="tile t-rp">
-        <div class="vis">
-    <div class="duo">
-      <div class="phone d1"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/music-replay.webp" alt="Replay for December: 455 minutes, 115 plays, 14 artists, a grid of listening days and a chart of the hours you listen" width="900" height="1999" loading="lazy"></div></div>
-      <div class="phone d2"><div class="scr"><div class="sbar"><span>22:14</span><span><i></i><i></i></span></div><img class="shot" src="img/music-story.webp" alt="The first page of the December story: 459 minutes of music, that's 8 hours" width="900" height="1999" loading="lazy"></div></div>
-    </div>
-        </div>
-        <div class="cap"><h3>Replay, every month</h3><p>Your minutes, the days you listened and your top artists, counted on your phone. Each month plays back as a story you can share.</p></div>
-      </article>
-      <article class="tile sc x-dig">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n3" role="img" aria-label="Suggestions for a playlist three ways: like this playlist, deep cuts and obscure"><img class="shot w" src="img/s/dig-like.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/dig-deep.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/dig-obscure.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Dig deeper</h3><p>Slide from your artists’ biggest songs to Deep cuts, under a million plays, or Obscure: songs with thousands of plays from tiny artists close to yours.</p></div>
-      </article>
-      <article class="tile sc x-sv">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="Take On Me playing as a song, then as its official video"><img class="shot w" src="img/s/np-song.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/np-video.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Song or Video</h3><p>Switch any song to its official video and back, right where you were.</p></div>
-      </article>
-      <article class="tile sc x-card">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n3" role="img" aria-label="The lyric card for Take On Me in three colours: the cover, dusk and gold"><img class="shot w" src="img/s/card-cover.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/card-dusk.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/card-gold.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Share a line</h3><p>Pick a few lines and a colour, and share them as an image or a short video.</p></div>
-      </article>
-    </div>
-  </div>
-
-  <div class="galw rv">
-    <div class="gal" id="gs" aria-label="Sound, style and sharing features">
-      <article class="tile sc x-eq">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="The Sound page with the equaliser on the Bass preset"><img class="shot w" src="img/s/snd-eq.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>An equaliser that knows your headphones</h3><p>Seven presets, ten bands to drag, or the curve AutoEQ measured for your exact model.</p></div>
-      </article>
-      <article class="tile sc x-room">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="The Listen together page: start a room or join one with a code"><img class="shot w" src="img/s/together.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Listen together</h3><p>Share a room code. Everyone hears the same song at the same second, anyone can add to the queue, and the chat is locked with a key made from the code.</p></div>
-      </article>
-      <article class="tile y-wg2">
-        <div class="vis"><div class="wgw" role="img" aria-label="The four genretube widgets on a phone home screen: Live lyrics, Player, Cover and Now playing"><iframe class="wgf" src="wg/widgets.html" title="genretube widgets" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div>
-        <div class="cap"><h3>Widgets worth the space</h3><p>Four for your home screen.</p></div>
-      </article>
-      <article class="tile sc x-sk">
-        <div class="vis"><div class="skx"><div class="ss n4" role="img" aria-label="The four skins: genretube, Warm paper, Monolith and Liquid glass"><img src="img/skin-genretube.webp" alt="" width="640" height="645" loading="lazy"><img src="img/skin-warm.webp" alt="" width="640" height="645" loading="lazy"><img src="img/skin-mono.webp" alt="" width="640" height="645" loading="lazy"><img src="img/skin-glass.webp" alt="" width="640" height="645" loading="lazy"></div>
-          <div class="sl n4" aria-hidden="true"><span>genretube</span><span>Warm paper</span><span>Monolith</span><span>Liquid glass</span></div></div></div>
-        <div class="cap"><h3>Four skins</h3><p>Each one changes the whole app, not just the colours: the type, the shapes, the light.</p></div>
-      </article>
-      <article class="tile sc x-xf">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="Crossfade settings: off, 4 or 8 seconds, and never across an album"><img class="shot w" src="img/s/snd-xf.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Crossfade</h3><p>The end of one song runs into the next. Songs from the same album can still play straight through, as made.</p></div>
-      </article>
-      <article class="tile sc x-spot">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n2" role="img" aria-label="Importing the All Out 80s playlist from Spotify: matching, then 98 of 100 found"><img class="shot w" src="img/s/import-1.webp" alt="" width="900" height="1950" loading="lazy"><img class="shot w" src="img/s/import-3.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Bring your Spotify playlists</h3><p>Paste a playlist or album link. Each song is matched on YouTube Music, and a wrong match takes one tap to fix. No Spotify account needed.</p></div>
-      </article>
-      <article class="tile sc x-sp">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="Speed and pitch settings: Normal, Slowed and reverb, and Sped up"><img class="shot w" src="img/s/snd-speed.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Slowed, made from the real song</h3><p>Speed and pitch, apart or locked together, with reverb if you like. No need for a slowed re-upload.</p></div>
-      </article>
-      <article class="tile sc x-sl">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="The sleep timer: 15, 30 or 45 minutes, an hour, or the end of the song or album"><img class="shot w" src="img/s/np-sleep.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Sleep timer</h3><p>The music fades out over the last minute. Or stop at the end of the song or album.</p></div>
-      </article>
-      <article class="tile sc x-chart">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="Charts for the United States: this week’s top songs"><img class="shot w" src="img/s/charts.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Charts</h3><p>Top songs and the fastest-rising artists for the world and 18 countries, updated every week.</p></div>
-      </article>
-      <article class="tile sc x-sb">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="The seek bar picker: Wavy, Waveform, Heartbeat and Slim"><img class="shot w" src="img/s/look-seek.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Seek bars with character</h3><p>Wavy, Waveform, Heartbeat or Slim, each moving with the song.</p></div>
-      </article>
-      <article class="tile sc x-sync">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><div class="ss n1" role="img" aria-label="The YouTube Music sign-in page that keeps likes and playlists in step"><img class="shot w" src="img/s/ytsync.webp" alt="" width="900" height="1950" loading="lazy"></div></div></div></div>
-        <div class="cap"><h3>Your library, in step</h3><p>Sign in once and likes and playlists stay the same here and on YouTube Music. Your plays go to ListenBrainz or YouTube only if you turn it on.</p></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PODCASTS, RADIO, AUDIOBOOKS ============ -->
-<section class="sec" id="more">
-  <div class="wrap head2">
-    <h2 class="h2" data-words>Podcasts, radio and audiobooks.</h2>
-    <p class="p rv">They sit inside Music, next to your songs, with the same player, sleep timer and speed controls.</p>
-  </div>
-  <div class="galw rv">
-    <div class="gal three" id="gw">
-      <article class="tile w-pod">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot w" src="img/s/pods.webp" alt="The Podcasts page in genretube Music: Continue listening to 99% Invisible, then Your shows with Freakonomics Radio and Radiolab" width="900" height="1950" loading="lazy"></div></div></div>
-        <div class="cap"><h3>Podcasts</h3><p>Shows and episodes from YouTube Music. Pick up where you stopped, or save an episode for later.</p></div>
-      </article>
-      <article class="tile w-rad">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot w" src="img/s/radio.webp" alt="The Radio page in genretube Music: your stations, KEXP and KCRW, then stations from the United States" width="900" height="1950" loading="lazy"></div></div></div>
-        <div class="cap"><h3>Live radio</h3><p>Stations from any country, from the open Radio Browser directory. Save the ones you like.</p></div>
-      </article>
-      <article class="tile w-bk">
-        <div class="vis"><div class="phone"><div class="scr"><div class="sbar"><span>12:30</span><span><i></i><i></i></span></div><img class="shot w" src="img/app-books.webp" alt="The Audiobooks page in genretube Music: Continue listening, genre and language chips, and books like Pride and Prejudice" width="900" height="1950" loading="lazy"></div></div></div>
-        <div class="cap"><h3>Audiobooks</h3><p>Public-domain books read by LibriVox volunteers, in English, Indian languages and more. Your place in each book is kept.</p></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ EVERYTHING ELSE ============ -->
-<section class="sec" id="rest">
+<section class="sec pv" id="private" aria-label="Private">
   <div class="wrap">
-    <h2 class="h2" data-words>And the small things.</h2>
-    <div class="rtabs rv" role="tablist" aria-label="More features">
-      <button type="button" role="tab" aria-selected="true" aria-controls="rl0" id="rt0">Watching</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="rl1" id="rt1">Listening</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="rl2" id="rt2">Your data</button>
-    </div>
-    <div class="rlists rv" style="--d:1">
-      <ul class="rl on" id="rl0" role="tabpanel" aria-labelledby="rt0">
-        <li><b>Sponsors, skipped</b><span>Sponsor segments in a video skip themselves, via SponsorBlock.</span></li>
-        <li><b>Dislikes, back</b><span>See how many people disliked a video, via Return YouTube Dislike.</span></li>
-        <li><b>Mute words and channels</b><span>Hide videos by a word in the title, or a whole channel, everywhere.</span></li>
-        <li><b>How often a channel shows up</b><span>Every upload, Home only or Following only, for each channel.</span></li>
-        <li><b>Your subscriptions, sorted</b><span>Sign in to YouTube once and the channels you follow are checked for slop and sorted into genres.</span></li>
-        <li><b>Captions and chapters</b><span>Videos keep their captions and chapters.</span></li>
-      </ul>
-      <ul class="rl" id="rl1" role="tabpanel" aria-labelledby="rt1" hidden>
-        <li><b>Quality for each network</b><span>One audio quality on Wi-Fi, another on mobile data.</span></li>
-        <li><b>Silence skipped, volume levelled</b><span>The quiet tail of a song is cut, and loud songs come down to match.</span></li>
-        <li><b>ListenBrainz</b><span>Every song you finish can count on ListenBrainz, the open scrobble service.</span></li>
-        <li><b>Follow genres and moods</b><span>Keep YouTube Music’s genre and mood pages one tap away.</span></li>
-        <li><b>Lyrics in English</b><span>A line of English under songs in other languages.</span></li>
-        <li><b>Plays to YouTube, if you want</b><span>Off unless you turn it on.</span></li>
-      </ul>
-      <ul class="rl" id="rl2" role="tabpanel" aria-labelledby="rt2" hidden>
-        <li><b>No genretube account</b><span>There’s nothing to sign up for.</span></li>
-        <li><b>No tracking from us</b><span>genretube doesn’t collect anything about you.</span></li>
-        <li><b>It stays on your phone</b><span>Your history, library, genres and settings never leave it.</span></li>
-        <li><b>Back up to one file</b><span>Save it all to a file and restore it on any phone.</span></li>
-        <li><b>Open source</b><span>The code is on GitHub, under the GNU GPL version 3.</span></li>
-        <li><b>Free</b><span>Nothing to buy, nothing to unlock.</span></li>
-      </ul>
-    </div>
+    <h2 class="h2 rv"><span>No ads.</span><span>No account.</span><span>No tracking.</span></h2>
+    <p class="p rv">Your history, library and settings stay on your own devices, and the code is open for anyone to read.</p>
+    <p class="ks rv"><a class="more" href="legal.html#privacy">Read the privacy policy</a><a class="more" href="https://github.com/Genretube/genretube">See the code</a></p>
   </div>
 </section>
 
-<!-- ============ INSTALL ============ -->
-<section class="sec" id="install">
+<section class="sec" id="rest" aria-labelledby="h-r">
+  <div class="wrap"><h2 class="h2 rv" id="h-r">And the small things.</h2></div>
+  <div class="tk" id="tk" aria-hidden="true"></div>
+  <div class="wrap"><details class="all"><summary><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Read the full list</summary>
+    <div class="lst"><div><h3>Watching</h3><ul><li><b>Sponsors, skipped</b><span>Sponsor segments in a video skip themselves, via SponsorBlock.</span></li><li><b>Dislikes, back</b><span>See how many people disliked a video, via Return YouTube Dislike.</span></li><li><b>Mute words and channels</b><span>Hide videos by a word in the title, or a whole channel, everywhere.</span></li><li><b>How often a channel shows up</b><span>Every upload, Home only or Following only, for each channel.</span></li><li><b>Your subscriptions, sorted</b><span>Sign in to YouTube once and the channels you follow are checked for slop and sorted into genres.</span></li><li><b>Captions and chapters</b><span>Videos keep their captions and chapters.</span></li><li><b>Tabs that stay put</b><span>Home, Feed, Genres and Following stay loaded, so switching is instant and keeps your place.</span></li><li><b>Continue watching, tidied</b><span>Take a video off it with one tap, and clearing your history empties it.</span></li></ul></div><div><h3>Listening</h3><ul><li><b>Quality for each network</b><span>One audio quality on Wi-Fi, another on mobile data.</span></li><li><b>Silence skipped, volume levelled</b><span>The quiet tail of a song is cut, and loud songs come down to match.</span></li><li><b>ListenBrainz</b><span>Every song you finish can count on ListenBrainz, the open scrobble service.</span></li><li><b>Follow genres and moods</b><span>Keep YouTube Music’s genre and mood pages one tap away.</span></li><li><b>Lyrics in English</b><span>A line of English under songs in other languages.</span></li><li><b>Plays to YouTube, if you want</b><span>Off unless you turn it on.</span></li><li><b>Never play an artist</b><span>One tap on their page and they’re gone from your mixes and radio.</span></li><li><b>AI-made songs, kept out</b><span>Songs and artists known to be AI-made stay out, and you can see what was left out.</span></li><li><b>Downloads that keep up</b><span>Download a playlist, album or Liked songs, and new songs download by themselves. Wi-Fi only, if you like.</span></li><li><b>Song info</b><span>Plays, credits, a Most replayed graph, and a button that jumps to the best part.</span></li></ul></div><div><h3>Your data</h3><ul><li><b>No genretube account</b><span>There’s nothing to sign up for.</span></li><li><b>No tracking from us</b><span>genretube doesn’t collect anything about you.</span></li><li><b>It stays on your phone</b><span>Your history, library, genres and settings never leave it.</span></li><li><b>Back up to one file</b><span>Save it all to a file and restore it on any phone.</span></li><li><b>Open source</b><span>The code is on GitHub, under the GNU GPL version 3.</span></li><li><b>Free</b><span>Nothing to buy, nothing to unlock.</span></li><li><b>Settings search</b><span>Type what you want to change, in Music or Video.</span></li></ul></div></div>
+  </details></div>
+</section>
+
+<section class="sec" id="install" aria-labelledby="h-i">
   <div class="wrap ins">
     <div>
-      <h2 class="h2" data-words>Install it in a minute.</h2>
+      <h2 class="h2 rv" id="h-i">Install it in a minute.</h2>
       <ol class="steps" id="steps">
         <li class="step" style="--c:var(--blue)"><span class="n">1</span><b>Download genretube.apk</b><span>Tap the button below. Your browser saves the file.</span></li>
         <li class="step" style="--c:var(--teal)"><span class="n">2</span><b>Let your browser install it</b><span>Android asks once. Turn on “Allow from this source”.</span></li>
         <li class="step" style="--c:var(--amber)"><span class="n">3</span><b>Install and open</b><span>That’s it. Updates arrive inside the app from then on.</span></li>
       </ol>
-      <div class="get">
-        <div class="bts"><a class="btn" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic"><use href="#i-dl"/></svg>Download for Android</a>
-        <a class="btn g" href="windows.html"><svg class="ic"><use href="#i-dl"/></svg>Download for Windows</a></div>
-        <div class="under">Free. On Android, and on Windows 10 and 11 in beta. The files come from <a href="https://github.com/Genretube/genretube/releases">genretube’s GitHub releases</a>.</div>
-      </div>
+      <div class="bts"><a class="btn" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Download for Android</a><a class="btn g" href="windows.html"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a></div>
+      <p class="under">Free. On Android 7 and newer, and on Windows 10 and 11 in beta. The files come from <a href="https://github.com/Genretube/genretube/releases">genretube’s GitHub releases</a>.</p>
     </div>
-    <div class="rv" style="--d:1">
-      <div class="phone inst" id="inst" role="img" aria-label="Animation: downloading the APK, allowing the install, and opening genretube">
-        <div class="scr">
-          <div class="sbar"><span>12:30</span><span><i></i><i></i></span></div>
-          <div class="app">
-            <div class="ascr on"><div class="brw">
-              <div class="url"><svg class="ic"><use href="#i-lock"/></svg>genretube.github.io</div>
-              <div class="mini"><img src="icons/icon-192.png" alt=""><b>YouTube, without the slop.</b><span></span></div>
-              <div class="dlbar"><span class="fi"><svg class="ic"><use href="#i-dl"/></svg></span><div><b>genretube.apk</b><small>Download complete</small></div><em>Open</em></div>
-            </div></div>
-            <div class="ascr"><div class="set">
-              <div class="t">Install unknown apps</div>
-              <div class="bi"><i></i><span>Your browser</span></div>
-              <div class="tg"><span>Allow from this source</span><span class="sw" id="sw"></span></div>
-              <div class="nt">Your phone and personal data are more vulnerable to attack by unknown apps.</div>
-            </div></div>
-            <div class="ascr"><div class="dlg" id="dlg"><div class="box"><img src="icons/icon-192.png" alt=""><b>genretube</b><p>Do you want to install this app?</p><div class="pbar"><i></i></div><div class="act"><span>Cancel</span><span>Install</span></div></div></div></div>
-            <div class="ascr"><div class="splash"><img src="icons/icon-512.png" alt=""></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="ph" id="inst" role="img" aria-label="Animation: downloading the APK, allowing the install, and opening genretube"><div class="sc"><div class="st"><span>12:30</span><i></i></div><div class="app">
+      <div class="ascr on"><div class="brw"><div class="url"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>genretube.github.io</div><div class="mini"><img src="icons/icon-192.png" alt=""><b>Without the slop.</b><span></span></div><div class="dlbar"><span class="fi"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg></span><div><b>genretube.apk</b><small>Download complete</small></div><em>Open</em></div></div></div>
+      <div class="ascr"><div class="set"><div class="t">Install unknown apps</div><div class="bi"><i></i><span>Your browser</span></div><div class="tg"><span>Allow from this source</span><span class="sw" id="sw"></span></div><div class="nt">Your phone and personal data are more vulnerable to attack by unknown apps.</div></div></div>
+      <div class="ascr"><div class="dlg" id="dlg"><div class="box"><img src="icons/icon-192.png" alt=""><b>genretube</b><p>Do you want to install this app?</p><div class="pbar"><i></i></div><div class="act"><span>Cancel</span><span>Install</span></div></div></div></div>
+      <div class="ascr"><div class="splash"><img src="icons/icon-512.png" alt=""></div></div>
+    </div></div></div>
   </div>
 </section>
 
-<section class="ghb" aria-labelledby="ghb-h">
-  <div class="wrap">
-    <a class="ghc rv" href="https://github.com/Genretube/genretube">
-      <svg class="ic f gm" aria-hidden="true"><use href="#i-gh"/></svg>
-      <div class="gtx"><h2 id="ghb-h">Like genretube? Star it on GitHub.</h2><p>A star helps other people find it. The source code, releases and the list of checked creators are there too.</p></div>
-      <span class="gs"><svg class="ic"><use href="#i-star"/></svg>Star on GitHub</span>
-    </a>
-  </div>
-</section>
-
+<section class="sec" aria-labelledby="h-s"><div class="wrap mid"><a class="star" href="https://github.com/Genretube/genretube">
+  <h2 class="h2 rv" id="h-s">Like it? Star it on GitHub.</h2>
+  <p class="p rv">A star helps other people find it. The source code, releases and the list of checked creators are there too.</p>
+  <span class="btn gs"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub</span></a></div></section>
 </main>
-
 <footer>
   <div class="wrap">
     <div class="legal">
@@ -863,207 +176,8 @@ footer{margin-top:clamp(80px,10vw,140px)}
     </div>
   </div>
 </footer>
-
-<div class="dock" id="dock" aria-hidden="true">
-  <img src="icons/icon-192.png" alt="">
-  <div><b>genretube</b><small>Free for Android</small></div>
-  <a class="pill" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk" tabindex="-1"><svg class="ic"><use href="#i-dl"/></svg>Download</a>
-</div>
-
-<script>
-(()=>{
-'use strict';
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
-/* genre carousel: names, colours, sub-genre counts and art from the app's catalog */
-const G=[['history','History','#B4532F',17],['computing','Computing','#2F5D8A',12],['engineering','Engineering & Making','#5B6B2E',14],['essays','Video Essays','#7A3B6E',12],['comedy','Comedy','#A33B4C',6],['science','Science','#1F7A72',11],['ideas','Ideas','#8A6A1F',10],['games','Games','#3D4FA0',12],['docs','Documentaries','#5E4A3A',10],['food','Food & cooking','#9A5A2B',11],['outdoors','Outdoors & travel','#3F6E4E',9],['music','Music','#7A2F4A',17],['sports','Sports','#2F6A8A',12],['plants','Plants & gardening','#4C7A2F',7],['art','Art & design','#8A4F7D',7],['health','Health & fitness','#3F7A6A',6],['money','Money & business','#7A7A2F',5],['learn','Languages & learning','#4A5AA0',4],['home','Home & DIY','#7A5A3A',5],['cars','Cars & vehicles','#5A5A6A',5],['animals','Animals & pets','#6A7A3A',5]];
-const tile=([id,n,c,s],hid)=>`<div class="gt" style="--c:${c}"${hid?' aria-hidden="true"':''}><img src="img/genres/${id}.webp" alt="" loading="lazy" width="480" height="270"><div><b>${n.replace('&','&amp;')}</b><small>${s} sub-genres</small></div></div>`;
-const fill=(el,l)=>{el.innerHTML=l.map(g=>tile(g)).join('')+l.map(g=>tile(g,1)).join('')};
-fill($('#row1'),G.slice(0,11));fill($('#row2'),G.slice(11));
-
-/* headings: split into words for the blur-in */
-$$('[data-words]').forEach(h=>{let i=0;h.innerHTML=h.textContent.trim().split(/\s+/).map(w=>`<span class="wd" style="--i:${i++}">${w}</span>`).join(' ')});
-
-/* reveal once */
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
-$$('.rv,[data-words]').forEach(el=>io.observe(el));
-setTimeout(()=>$('#stage').classList.add('in'),reduce?0:500);
-
-/* looping things only run on screen */
-const live=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('live',e.isIntersecting)},{rootMargin:'60px'});
-$$('[data-live]').forEach(el=>live.observe(el));
-
-/* a visibility gate for the scripted animations */
-function gate(el){let vis=false,waiters=[];new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis){waiters.forEach(f=>f());waiters=[]}},{threshold:.35}).observe(el);
-  return{wait:()=>vis?Promise.resolve():new Promise(r=>waiters.push(r)),get on(){return vis}}}
-async function step(g,ms){await sleep(ms);if(!g.on)await g.wait()}
-
-/* nav, dock, and the hero fade where scroll timelines are missing */
-const nav=$('#nav'),dock=$('#dock'),hero=$('.hero-copy');
-const sdt=CSS.supports&&CSS.supports('animation-timeline: view()');
-let tick=false;
-function onScroll(){tick=false;const y=scrollY,h=innerHeight;nav.classList.toggle('on',y>8);
-  const it=$('#install').getBoundingClientRect().top;dock.classList.toggle('on',y>h*.9&&it>h*.5);
-  if(sdt||reduce)return;const k=Math.min(1,y/(h*.8));hero.style.opacity=1-k;hero.style.transform=`translateY(${-8*k}vh) scale(${1-.06*k})`}
-addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
-
-/* ---------- Hero: five phones, swipe or tap to move between them ---------- */
-(()=>{const st=$('#stage'),sl=$$('.slot',st),dots=$$('#sdots button'),N=sl.length,wide=matchMedia('(min-width:900px)');
-  let pos=2,tgt=2,raf=0,last=0,drag=null,quiet=0;
-  const wrap=o=>((o%N)+N*1.5)%N-N/2;
-  const paint=()=>{const w=wide.matches,a=w?1.12:.74,b=w?.82:.6,dk=w?.2:.45;
-    sl.forEach((el,i)=>{const o=wrap(i-pos),m=Math.abs(o),sg=Math.sign(o);
-      const x=m<=1?a*m:a+b*(m-1),sc=1-(w?.1:.16)*Math.min(m,2),y=(w?9:8)*Math.min(m,1)+(w?3:4)*Math.max(0,Math.min(m,2)-1);
-      el.firstChild.firstChild.style.transform=`translate(${sg*x*100}%,${y}%) scale(${sc}) rotate(${o*(w?3:4)}deg)`;
-      el.style.zIndex=10-Math.round(m*2);el.style.opacity=Math.max(0,Math.min(1,(2.5-m)*2.5));
-      el.querySelector('.dim').style.opacity=Math.min(m,2)*dk;
-      el.classList.toggle('c',m<.5)});
-    const k=((Math.round(pos)%N)+N)%N;dots.forEach((d,i)=>d.classList.toggle('on',i===k))};
-  const tick=t=>{const dt=Math.min(50,t-(last||t));last=t;
-    if(!drag){pos+=(tgt-pos)*(1-Math.exp(-dt/(reduce?1:115)));if(Math.abs(tgt-pos)<.001)pos=tgt}
-    paint();raf=(drag||pos!==tgt)?requestAnimationFrame(tick):0;if(!raf)last=0};
-  const go=t=>{tgt=t;if(!raf)raf=requestAnimationFrame(tick)};
-  const to=i=>go(tgt+wrap(i-tgt));
-  dots.forEach((d,i)=>d.onclick=()=>{quiet=performance.now();to(i)});
-  const pxs=()=>{const w=wide.matches;return sl[0].offsetWidth*(w?1.12:.74)||250};
-  st.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,p:pos,t:performance.now(),v:0,lx:e.clientX,lt:performance.now(),on:false};quiet=performance.now()});
-  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;
-    if(!drag.on){if(Math.abs(e.clientY-drag.y)>Math.abs(dx)&&Math.abs(e.clientY-drag.y)>8){drag=null;return}if(Math.abs(dx)<6)return;drag.on=true;st.classList.add('drag');try{st.setPointerCapture(e.pointerId)}catch(_){}}
-    const n=performance.now();drag.v=(e.clientX-drag.lx)/Math.max(1,n-drag.lt);drag.lx=e.clientX;drag.lt=n;
-    pos=drag.p-dx/pxs();if(!raf)raf=requestAnimationFrame(tick)});
-  const up=e=>{if(!drag)return;const d=drag;drag=null;st.classList.remove('drag');quiet=performance.now();
-    if(!d.on){const s=e.target.closest&&e.target.closest('.slot');if(s)to(+s.dataset.i);return}
-    const r0=Math.round(d.p),pj=pos-Math.max(-.6,Math.min(.6,d.v*220/pxs()));go(Math.abs(pos-d.p)>1.3?Math.round(pos):Math.max(r0-1,Math.min(r0+1,Math.round(pj))))};
-  addEventListener('pointerup',up);addEventListener('pointercancel',up);
-  st.tabIndex=0;st.setAttribute('role','group');st.setAttribute('aria-label','App screens. Use the arrow keys to move between them.');
-  st.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(Math.round(tgt)+1);quiet=performance.now()}else if(e.key==='ArrowLeft'){go(Math.round(tgt)-1);quiet=performance.now()}});
-  wide.addEventListener('change',paint);paint();
-  if(!reduce){const g=gate(st);(async()=>{await step(g,4200);for(;;){await step(g,3800);if(performance.now()-quiet>9000&&!drag)go(Math.round(tgt)+1)}})()}
-})();
-/* ---------- Install: the phone walks through the steps ---------- */
-(()=>{const P=$('#inst'),sc=$$('.ascr',P),st=$$('#steps .step'),sw=$('#sw'),dlg=$('#dlg'),list=$('#steps');
-  const fill=document.createElement('span');fill.className='fill';list.prepend(fill);
-  function show(i,s){sc.forEach((e,k)=>e.classList.toggle('on',k===i));st.forEach((e,k)=>{e.classList.toggle('on',k===s);e.classList.toggle('past',k<s)});
-    fill.style.height=(st[s].offsetTop-st[0].offsetTop)+'px'}
-  if(reduce){show(3,2);return}
-  const g=gate(P);
-  (async()=>{for(;;){await g.wait();sw.classList.remove('on');dlg.classList.remove('installing');
-    show(0,0);await step(g,2600);
-    show(1,1);await step(g,1100);sw.classList.add('on');await step(g,1500);
-    show(2,2);await step(g,1600);dlg.classList.add('installing');await step(g,1700);
-    show(3,2);await step(g,2200);}})()})();
-})();
-</script>
-<script>
-(()=>{
-'use strict';
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function gate(el,th=.35){let vis=false,waiters=[];new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis){waiters.forEach(f=>f());waiters=[]}},{threshold:th}).observe(el);
-  return{wait:()=>vis?Promise.resolve():new Promise(r=>waiters.push(r)),get on(){return vis}}}
-async function step(g,ms){await sleep(ms);if(!g.on)await g.wait()}
-
-/* galleries: each row runs on its own and never ends. A copy of the row follows it, and when the copy reaches the
-   start the row jumps back by exactly one row, which can't be seen. A swipe, a hover or keyboard focus holds it; it
-   carries on from there a moment later. Off screen it stops. With reduced motion it's a still row you can swipe. */
-const runIO=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('run',e.isIntersecting)},{rootMargin:'40px'});
-$$('.gal').forEach(gal=>{
-  const tiles=$$(':scope>.tile',gal);
-  if(!reduce&&tiles.length>1&&gal.scrollWidth>gal.clientWidth+8){
-    tiles.forEach(t=>{const c=t.cloneNode(true);c.setAttribute('aria-hidden','true');c.inert=true;c.removeAttribute('id');$$('[id]',c).forEach(x=>x.removeAttribute('id'));gal.appendChild(c)});
-    const first=tiles[0],copy=gal.children[tiles.length];
-    let W=0;const measure=()=>{W=copy.offsetLeft-first.offsetLeft};measure();addEventListener('resize',measure,{passive:true});
-    let pos=0,held=0,vis=false,last=0,raf=0;
-    const speed=()=>innerWidth<700?30:40;            // px a second: calm enough to read the captions
-    const frame=t=>{raf=0;if(!vis)return;const dt=last?Math.min(50,t-last):16;last=t;
-      if(performance.now()>held){pos+=speed()*dt/1000;if(pos>=W)pos-=W;gal.scrollLeft=pos}
-      raf=requestAnimationFrame(frame)};
-    new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;if(vis&&!raf){last=0;raf=requestAnimationFrame(frame)}},{threshold:0}).observe(gal);
-    const hold=ms=>{held=Math.max(held,performance.now()+ms)},free=ms=>{held=performance.now()+ms};
-    gal.addEventListener('pointerdown',()=>hold(1e9));
-    addEventListener('pointerup',()=>{if(held>performance.now()+1e8)free(2500)});
-    addEventListener('pointercancel',()=>{if(held>performance.now()+1e8)free(2500)});
-    gal.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hold(1e9)});
-    gal.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')free(900)});
-    gal.addEventListener('wheel',()=>hold(2500),{passive:true});
-    gal.addEventListener('focusin',()=>hold(1e9));gal.addEventListener('focusout',()=>free(1500));
-    // their own scrolling: follow it, and wrap at the end so a swipe never hits a wall
-    gal.addEventListener('scroll',()=>{if(performance.now()<=held){if(W&&gal.scrollLeft>=W)gal.scrollLeft-=W;pos=gal.scrollLeft}},{passive:true});
-  }
-  $$(':scope>.tile',gal).forEach(t=>runIO.observe(t));
-});
-
-/* one app instead of five. The five apps rest in a row. Once the section is well in view they glide together one by one,
-   stack, and become the genretube icon; "All in one" fades in under it. Hold 3 s, play it back to the row, repeat.
-   Every step is a Web Animation, so leaving the screen pauses it mid-motion. Reduced motion shows the end state only. */
-(()=>{const F=$('#five'),S=$('#one');if(!F||!S)return;
-  if(reduce){F.classList.add('end');return}
-  const aps=$$('.ap',F),lab=aps.map(x=>$('.al',x)),T=$('.fzi',F),TL=$('.fz .al',F),TG=$('.fzt',F),K=1/1.36;
-  // a damped spring written as a linear() curve; a plain curve where linear() is missing
-  const spring=(z,w)=>{const wd=w*Math.sqrt(1-z*z),p=[];for(let i=0;i<=60;i++){const t=i/60;p.push(i===60?'1':(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))).toFixed(4))}return'linear('+p.join(',')+')'};
-  const lin=CSS.supports('transition-timing-function','linear(0, 1)');
-  const SP=lin?spring(.8,8.5):'cubic-bezier(.3,1.15,.5,1)',SB=lin?spring(.62,9.5):'cubic-bezier(.34,1.4,.5,1)',EASE='cubic-bezier(.2,.7,.1,1)';
-  let live=[];
-  const run=(el,kf,o)=>{const x=el.animate(kf,Object.assign({fill:'both',easing:EASE},o));live.push(x);return x};
-  const done=xs=>Promise.all(xs.map(x=>x.finished.catch(()=>{})));
-  const wait=ms=>done([run(F,[{opacity:1},{opacity:1}],{duration:ms,fill:'none'})]);
-  const at=i=>`translateX(${(2-i)*100}%)`;
-  const OUT=[3,1,4,0];                       // TuneIn Radio, in the middle, is the bottom of the stack; then Audible, YouTube Music, Spotify, and YouTube last, on top
-  const deck=n=>` translateY(${-(n+1)*6}%) scale(.94)`;   // each new arrival sits a little higher, so the stack reads as a stack
-  const flat=' scale(.86)';
-  async function together(){
-    const xs=lab.map(l=>run(l,[{opacity:1},{opacity:0}],{duration:240,easing:'linear'}));   // the names go first, before anything moves
-    OUT.forEach((i,n)=>xs.push(run(aps[i],[{transform:'none'},{transform:at(i)+deck(n)}],{duration:760,delay:160+n*150,easing:SP})));
-    xs.push(run(aps[2],[{transform:'none'},{transform:'scale(.94)'}],{duration:520,delay:160}));
-    await done(xs);
-    // the stack presses flat; the genretube tile fades in on top of it, then springs to its size
-    const ys=aps.map((el,i)=>run(el,[{transform:at(i)+(i===2?' scale(.94)':deck(OUT.indexOf(i)))},{transform:at(i)+flat}],{duration:260}));
-    await done(ys);
-    const zs=[run(T,[{opacity:0,transform:`scale(${K*.86})`},{opacity:1,transform:`scale(${K*.86})`}],{duration:240,easing:'linear'})];
-    aps.forEach(el=>zs.push(run(el,[{opacity:1},{opacity:0}],{duration:1,delay:250})));   // hidden only once the tile covers them
-    zs.push(run(T,[{transform:`scale(${K*.86})`},{transform:'none'}],{duration:820,delay:250,easing:SB}));
-    zs.push(run(TL,[{opacity:0},{opacity:1}],{duration:300,delay:460}));
-    zs.push(run(TG,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:600,delay:640}));
-    await done(zs);
-  }
-  async function apart(){
-    // the exact reverse: words out, the tile shrinks back to the stack and fades off it, the stack lifts, the apps glide home
-    const xs=[run(TG,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6px)'}],{duration:280}),run(TL,[{opacity:1},{opacity:0}],{duration:220})];
-    xs.push(run(T,[{transform:'none'},{transform:`scale(${K*.86})`}],{duration:460,delay:120}));
-    aps.forEach(el=>xs.push(run(el,[{opacity:0},{opacity:1}],{duration:1,delay:580})));
-    xs.push(run(T,[{opacity:1},{opacity:0}],{duration:240,delay:590,easing:'linear'}));
-    await done(xs);
-    const ys=aps.map((el,i)=>run(el,[{transform:at(i)+flat},{transform:at(i)+(i===2?' scale(.94)':deck(OUT.indexOf(i)))}],{duration:280}));
-    await done(ys);
-    const zs=[];
-    OUT.slice().reverse().forEach((i,n)=>zs.push(run(aps[i],[{transform:at(i)+deck(OUT.indexOf(i))},{transform:'none'}],{duration:800,delay:n*150,easing:SP})));
-    zs.push(run(aps[2],[{transform:'scale(.94)'},{transform:'none'}],{duration:520,delay:450}));
-    await done(zs);
-    await done(lab.map(l=>run(l,[{opacity:0},{opacity:1}],{duration:300,easing:'linear'})));
-    live.forEach(x=>x.cancel());live=[];     // the page's own styles are the rest state again
-  }
-  // start only once the section is well in view (40%); pause while it is off screen
-  let on=false,wake=null;
-  new IntersectionObserver(es=>{const e=es[es.length-1];
-    if(e.intersectionRatio>=.4){if(!on){on=true;F.getAnimations({subtree:true}).forEach(x=>{if(x.playState==='paused')x.play()});if(wake){wake();wake=null}}}
-    else if(!e.isIntersecting&&on){on=false;F.getAnimations({subtree:true}).forEach(x=>x.pause())}},{threshold:[0,.4]}).observe(S);
-  (async()=>{let first=true;for(;;){
-    if(!on)await new Promise(r=>wake=r);
-    await wait(first?900:1600);first=false;  // the row is seen at rest before anything moves
-    await together();
-    await wait(3000);
-    await apart();
-  }})()})();
-
-/* and the small things: tabs */
-(()=>{const tabs=$$('.rtabs button'),lists=$$('.rl');
-  lists.forEach(l=>$$('li',l).forEach((li,i)=>li.style.setProperty('--n',i)));
-  const set=i=>{tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===i?'true':'false'));lists.forEach((l,k)=>{l.hidden=k!==i;l.classList.toggle('on',k===i)})};
-  tabs.forEach((t,i)=>{t.addEventListener('click',()=>set(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){set((i+1)%tabs.length);tabs[(i+1)%tabs.length].focus()}if(e.key==='ArrowLeft'){const j=(i+tabs.length-1)%tabs.length;set(j);tabs[j].focus()}})})})();
-})();
-</script>
+<div class="dock" id="dock"><img src="icons/icon-192.png" alt="" width="36" height="36"><div><b>genretube</b><small>Free for Android</small></div><a class="pill" href="https://github.com/Genretube/genretube/releases/latest/download/genretube.apk"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Download</a></div>
+<script src="hero.js?v=fef11675"></script>
+<script src="page.js?v=fef11675"></script>
 </body>
 </html>

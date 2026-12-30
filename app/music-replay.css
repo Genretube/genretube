@@ -1,0 +1,63 @@
+/* genretube Music: Replay (music-replay.js). The period switch, earlier/later arrows, top albums, and the story's frame,
+   slides and share buttons. Music's own .replay, .story and .slide styles (music.css, music8.css) do the rest. */
+
+/* the page: Week, Month, Year, All time under the title; the period with arrows above it */
+.rp2 .rpseg{display:inline-flex;margin-top:14px}
+.rpn{display:flex;align-items:center;gap:2px;margin-left:-7px}
+.rpn .eyb{min-width:0;margin:0}
+.rpa{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--l2);flex:none}
+.rpa svg{width:17px;height:17px}
+.rpa.off{opacity:.22;pointer-events:none}
+.heat.rpw{grid-template-columns:repeat(7,1fr);gap:6px;max-width:440px}
+.rp2 .sh h2{white-space:nowrap}
+.rhl.rpwd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;max-width:440px}
+.rpal .rprk{gap:12px}
+.rprk .rkn{width:22px;flex:none;text-align:center;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--l2);font-variant-numeric:tabular-nums}
+.rprk img{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none}
+
+/* the story */
+.rpst{touch-action:none;background:#000;transition:opacity .4s,background .2s;-webkit-user-select:none;user-select:none}
+.rpst .rsf{position:absolute;inset:0;overflow:hidden;background:#000;isolation:isolate;transition:translate .35s cubic-bezier(.2,.8,.2,1),scale .35s cubic-bezier(.2,.8,.2,1)}
+.rpst .slide{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
+.rpst .bars,.rpst .sx,.rpst .rsb{transition:opacity .25s}
+.rpst.held .bars,.rpst.held .sx,.rpst.held .rsb{opacity:0}
+.rsb{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);height:44px;padding:0 18px 0 14px;border-radius:99px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:650;white-space:nowrap}
+.rsb svg{width:18px;height:18px}
+.rsph{background:#1c1c1e center 30%/cover no-repeat}
+.rs5{align-self:stretch;text-align:left;list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
+.rs5 li{display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 90ms + 150ms)}
+.slide.on .rs5 li{opacity:1;transform:none}
+.rs5 b{width:28px;flex:none;font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rs5 img{width:58px;height:58px;border-radius:8px;object-fit:cover;flex:none;background:rgba(255,255,255,.1)}
+.rs5 img.rsc{border-radius:50%}
+.rs5 div{flex:1;min-width:0}
+.rs5 span{display:block;font-size:19px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs5 small{display:block;margin-top:2px;font-size:14px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .num.rshr{font-size:104px}
+.rsbars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:34px}
+.rsbars i{flex:1;height:calc(var(--h) * 100% + 4px);border-radius:3px;background:rgba(255,255,255,.38);transform:scaleY(0);transform-origin:bottom;transition:transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 18ms)}
+.rsbars i.pk{background:#fff}
+.slide.on .rsbars i{transform:none}
+.rpst .rhl{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;opacity:.6}
+.rspv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:18px 0 14px}
+.rspv img{height:100%;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:16px;background:#111;box-shadow:0 30px 60px -20px #000;opacity:.35;transition:opacity .4s}
+.rspv.ok img{opacity:1}
+.rpst .btns{display:flex;justify-content:center}
+
+/* the toast ("Making your image") shows above the story */
+body:has(#rstory.on) .toast{z-index:200}
+
+/* wider screens (the laptop, a tablet): the story in a 9:16 frame in the middle */
+@media (min-width:721px){
+  .rpst{background:rgba(0,0,0,.92)}
+  .rpst .rsf{inset:auto;left:50%;top:50%;height:min(calc(100vh - 48px),920px);aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 40px 120px -20px rgba(0,0,0,.9)}
+}
+html.desk .rpst{background:rgba(0,0,0,.92)}
+html.desk .rpst .rsf{inset:auto;left:50%;top:50%;height:min(calc(100vh - 48px),920px);aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 40px 120px -20px rgba(0,0,0,.9)}
+
+@media (max-width:720px){
+  :root:not(.desk) .rp2 .rpseg{margin-top:16px}
+  :root:not(.desk) .rp2 .ttlrow{margin-top:10px}
+  :root:not(.desk) .replay .heat.rpw{grid-template-columns:repeat(7,1fr);gap:6px}
+.rp2 .sh h2{white-space:nowrap}
+}

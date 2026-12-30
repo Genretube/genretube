@@ -56,7 +56,8 @@
   // the app keeps the last colour it was sent, so every page but Home asks for black when it shows; a page in a
   // hidden frame (behind a full-size video) stays quiet. On the Watch page the page behind the mini player speaks
   // while it is the one you see.
-  const hiddenFrame = () => { try { return !!(window.frameElement && window.frameElement.closest('[hidden]')); } catch (e) { return false; } };
+  // hidden means hidden any way: the hidden attribute, display or visibility, or Music's Video frame while Music shows
+  const hiddenFrame = () => { try { for (let w = window; w.frameElement; w = w.parent) { const f = w.frameElement, d = f.ownerDocument; if (f.closest('[hidden]')) return true; if (f.id === 'vframe') { if (!d.body.classList.contains('vmode')) return true; continue; } const cs = d.defaultView.getComputedStyle(f); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } } catch (e) { /* not ours */ } return false; };
   const blackTop = () => { if (hiddenFrame()) return; try { if (window.GTNative && GTNative.topTint) GTNative.topTint('#000000'); } catch (e) { /* older app */ } };
   if (PV !== 'home') {
     window.gtTopTint = () => {
@@ -71,6 +72,7 @@
 
   /* ---------- the flowing tab pill ---------- */
   const shown = e => !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+  const inTabs = (() => { try { return window.parent !== window && !!parent.GT_TABS; } catch (e) { return false; } })();
   function wire() {
     const bar = [...document.querySelectorAll('#gttb, nav.tb')].find(shown);
     if (!bar || bar.__liq) return; bar.__liq = 1;
@@ -91,6 +93,7 @@
     bar.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a[href]'), c = cur();
       if (!a || !c || a === c || !phone.matches || still || e.ctrlKey || e.metaKey) return;
+      if (inTabs) return;   // Video's tab frames (tabs.html): the tab shows at once, and its own pill slides over there
       e.preventDefault(); e.stopPropagation();
       const b0 = box(c), b1 = box(a), right = b1.l > b0.l;
       c.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page');

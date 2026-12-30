@@ -76,8 +76,19 @@
   async function it(ep, body) {
     const b = Object.assign({ context: { client: { clientName: 'WEB', clientVersion: '2.20251201.01.00', hl: 'en', gl: 'US' } } }, body);
     const r = await http('POST', `https://www.youtube.com/youtubei/v1/${ep}?prettyPrint=false`, { 'Content-Type': 'application/json', 'User-Agent': WEB_UA }, b);
+    if ((r.status === 403 || r.status === 429) && ep === 'search' && body.query && !body.continuation) { const p = await resultsPage(body).catch(() => null); if (p) return p; }
     if (!r.status || r.status >= 400) throw new Error('YouTube said ' + r.status);
     return JSON.parse(r.text);
+  }
+  // Google's "Sorry" page (403), or the 10-minute pause after one (http above): no search API answers for this
+  // connection for a while. YouTube's own results page still opens, with the same data inside it, so the first page of
+  // a search is read from there. It has no next page (that needs the API).
+  async function resultsPage(body) {
+    const r = await http('GET', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(body.query) + (body.params ? '&sp=' + encodeURIComponent(body.params) : '') + '&hl=en&gl=US', { 'User-Agent': WEB_UA, 'Accept-Language': 'en' });
+    if (r.status !== 200) return null;
+    const m = /(?:var ytInitialData|window\["ytInitialData"\])\s*=\s*(\{[\s\S]*?\});\s*<\/script>/.exec(r.text);
+    if (!m) return null;
+    const d = JSON.parse(m[1]); d.gtPage = 1; return d;
   }
   function walk(o, key, out) {
     out = out || [];
@@ -247,7 +258,7 @@
     // what adaptive streaming (gt-engine.js, DASH through Shaka) needs: every format whose index YouTube describes,
     // so the player can fetch exact pieces, measure the connection and move up or down in quality as it goes
     const rg = r => r && r.start != null && r.end != null ? r.start + '-' + r.end : null;
-    const dRep = f => ({ id: String(f.itag), mime: (f.mimeType || '').split(';')[0], codecs: codec(f.mimeType), bw: f.bitrate || f.averageBitrate || 0, url: f.url,
+    const dRep = f => ({ id: String(f.itag), mime: (f.mimeType || '').split(';')[0], codecs: codec(f.mimeType), bw: f.bitrate || f.averageBitrate || 0, abr: +f.averageBitrate || 0, url: f.url,
       init: rg(f.initRange), index: rg(f.indexRange), w: f.width || 0, h: f.height || 0, fps: f.fps || 0, sr: +f.audioSampleRate || 0, ch: f.audioChannels || 0,
       lang: f.audioTrack ? (f.audioTrack.id || 'und').split('.')[0] : null, track: f.audioTrack ? f.audioTrack.id : null, ld: f.loudnessDb != null ? +f.loudnessDb : null });
     const dash = { video: vids.map(dRep).filter(x => x.init && x.index && x.h), audio: auds.map(dRep).filter(x => x.init && x.index) };
@@ -281,22 +292,93 @@
       upload_date: up || null, fast: true, loudness: audioLd(d),
     };
   }
+  // A video's files are asked for as the visionOS client first (its links play to the end), then the iPhone client, then
+  // the Quest client. One that hasn't answered within 1.5 s doesn't hold the start up: the next is asked alongside it,
+  // the first good answer plays and the slower ones are ignored when they come in.
+  const MODES = ['vision', 'ios', 'vr'], HEDGE = 1500;
+  function hedged(tasks, gap, onErr) {
+    return new Promise(res => {
+      let i = 0, live = 0, over = false, timer = 0;
+      const next = () => {
+        clearTimeout(timer);
+        if (over) return;
+        if (i >= tasks.length) { if (!live) { over = true; res(null); } return; }
+        const t = tasks[i++]; live++;
+        Promise.resolve().then(t).then(v => { live--; if (over) return; if (v) { over = true; clearTimeout(timer); res(v); } else next(); },
+          e => { live--; if (over) return; onErr(e); next(); });
+        if (i < tasks.length) timer = setTimeout(next, gap);
+      };
+      next();
+    });
+  }
+  // Some clients' links stop past the first megabyte (about a minute of a song: the iPhone client's, on most music
+  // videos): the bytes after it come back 403, so the song stops there. Once a video has started, its link is tried past
+  // that point; a client found doing it is asked last for half an hour, and a working link from another client takes its
+  // place (the player hears 'gt-stream' and moves to it at the same second)
+  const PROBE_AT = 1100000, SHORT = {};
+  const clientUA = u => /[?&]c=IOS\b/.test(u) ? ICLIENT.userAgent : /[?&]c=ANDROID_VR\b/.test(u) ? VRCLIENT.userAgent : VUA;
+  const order = () => MODES.slice().sort((x, y) => ((SHORT[x] || 0) > Date.now()) - ((SHORT[y] || 0) > Date.now()));
+  async function farOk(o) {
+    if (!o || o.offline || o.mode !== 'direct') return true;
+    const A = ((o.dash && o.dash.audio) || []).slice().sort((x, y) => y.bw - x.bw), u = (A[0] && A[0].url) || ((o.audios || [])[0] || {}).url;
+    if (!u) return true;
+    let len = 0; try { len = +(new URL(u).searchParams.get('clen') || 0); } catch (e) { }
+    if (len && len < PROBE_AT + 4096) return true;   // the whole file is shorter than that
+    const r = await http('GET', u, { 'User-Agent': clientUA(u), Range: `bytes=${PROBE_AT}-${PROBE_AT + 1023}` });
+    return !(r.status === 403 || r.status === 410);   // no answer at all (a moment offline) is no reason to change links
+  }
+  function cacheSet(key, v) {
+    const k = JSON.stringify(key), now = Date.now();
+    MEM.set(k, { at: now, p: Promise.resolve(v) });
+    idle(() => { try { const s2 = JSON.stringify({ at: now, v }); if (s2.length < 400000) gput('gtn:' + k, s2); } catch (e) { } });
+  }
+  // the Android emulator has no video chip: it can't decode 1080p in time (real phones do it in hardware)
+  const emuCut = out => { if (/Android SDK built for/.test(navigator.userAgent)) { out.qualities = out.qualities.filter(q => q.h <= 360); if (out.dash) out.dash.video = out.dash.video.filter(q => q.h <= 360); } return out; };
+  function verify(vid, o) {
+    setTimeout(async () => {
+      let ok = true; try { ok = await farOk(o); } catch (e) { ok = true; }
+      if (ok) return;
+      SHORT[o.client] = Date.now() + 1800e3; o.short = true;
+      for (const md of order().filter(m => m !== o.client)) {
+        let o2 = null; try { o2 = build(vid, await player(vid, true, md)); } catch (e) { o2 = null; }
+        if (!o2) continue;
+        o2.client = md;
+        let ok2 = true; try { ok2 = await farOk(o2); } catch (e) { ok2 = true; }
+        if (!ok2) { SHORT[md] = Date.now() + 1800e3; continue; }
+        cacheSet(['play', vid], emuCut(o2));
+        try { window.dispatchEvent(new CustomEvent('gt-stream', { detail: { id: vid } })); } catch (e) { }
+        return;
+      }
+      // nothing better yet: the player keeps this link, but the next ask (its retry when the link stops) starts over
+      const k = JSON.stringify(['play', vid]); MEM.delete(k); try { sessionStorage.removeItem('gtn:' + k); } catch (e) { }
+    }, 400);   // after the start, so it never competes with the first piece of the song
+  }
+  // YouTube's "no" that won't change in the next minutes (adults only, not in this country, private, removed) is kept
+  // 10 minutes: a player that asks again (a retry, another page, Back) hears it at once instead of three clients being
+  // asked each time. Signing in clears it, with every other gtn: answer (GTSignIn.fire)
+  const REFUSED = /not available in your country|blocked it in your country|confirm your age|age[- ]restricted|inappropriate for some users|private video|video is private|video unavailable|this video is unavailable|has been removed|no longer available|account .{0,40}terminated|copyright claim/i;
+  const refusedNow = vid => { try { const o = JSON.parse(sessionStorage.getItem('gtn:refuse:' + vid) || 'null'); return o && o.until > Date.now() ? o.why : ''; } catch (e) { return ''; } };
+  const refuse = (vid, why) => { try { sessionStorage.setItem('gtn:refuse:' + vid, JSON.stringify({ at: Date.now(), why, until: Date.now() + 600e3 })); } catch (e) { } };
   function play(vid, fresh) {
     const run = async () => {
-      let out = null, why = '', gate = false;
+      const no = refusedNow(vid); if (no) throw new Error(no);
+      let why = '', gate = false, net = false; const said = [];
       // keep YouTube's own reason (age-restricted, not available in your country, sign in to confirm...) for the user
-      const keep = e => { const m = e && e.message || ''; if (m && !why && !/^(OK|ERROR|UNPLAYABLE)$/.test(m)) why = m; if (e && (/^(LOGIN_REQUIRED|AGE_CHECK_REQUIRED|AGE_VERIFICATION_REQUIRED|CONTENT_CHECK_REQUIRED)$/.test(e.st || '') || AGE_RE.test(m))) gate = true; };
-      try { out = build(vid, await player(vid, fresh, 'vision')); } catch (e) { keep(e); out = null; }
-      if (!out) { try { out = build(vid, await player(vid, true, 'ios')); } catch (e2) { keep(e2); out = null; } }
-      if (!out) { try { out = build(vid, await player(vid, true, 'vr')); } catch (e3) { keep(e3); out = null; } }
+      const keep = e => { const m = e && e.message || ''; if (!e || !e.st) net = true; else said.push(m); if (m && !why && !/^(OK|ERROR|UNPLAYABLE)$/.test(m)) why = m; if (e && (/^(LOGIN_REQUIRED|AGE_CHECK_REQUIRED|AGE_VERIFICATION_REQUIRED|CONTENT_CHECK_REQUIRED)$/.test(e.st || '') || AGE_RE.test(m))) gate = true; };
+      const ask = (md, auth) => async () => { const o = build(vid, await player(vid, md === 'vision' && !auth ? fresh : true, md, auth)); if (o) o.client = md; return o; };
+      const ord = order();
+      let out = await hedged(ord.map(md => ask(md)), HEDGE, keep);
       // "confirm your age": asked once more with your sign-in, as likes and subscriptions are. An 18+ account gets the video
-      if (!out && gate && window.GTSignIn && GTSignIn.signed()) {
-        for (const md of ['vision', 'ios', 'vr']) { try { out = build(vid, await player(vid, true, md, true)); } catch (e4) { out = null; } if (out) break; }
+      const signed = !!(window.GTSignIn && GTSignIn.signed());
+      if (!out && gate && signed) out = await hedged(ord.map(md => ask(md, true)), HEDGE, () => { });
+      if (!out) {
+        const msg = why ? 'YouTube says: ' + why : 'YouTube gave no playable streams for this video';
+        // kept only when every answer was YouTube's own "no" (no network trouble) and one of them won't change soon
+        if (!net && said.some(m => REFUSED.test(m)) && !said.some(m => /not a bot/i.test(m))) refuse(vid, msg);
+        throw new Error(msg);
       }
-      if (!out) throw new Error(why ? 'YouTube says: ' + why : 'YouTube gave no playable streams for this video');
-      // the Android emulator has no video chip: it can't decode 1080p in time (real phones do it in hardware)
-      if (/Android SDK built for/.test(navigator.userAgent)) { out.qualities = out.qualities.filter(q => q.h <= 360); if (out.dash) out.dash.video = out.dash.video.filter(q => q.h <= 360); }
-      return out;
+      verify(vid, out);
+      return emuCut(out);
     };
     if (fresh) { MEM.delete(JSON.stringify(['play', vid])); try { sessionStorage.removeItem('gtn:' + JSON.stringify(['play', vid])); } catch (e) { } }
     return cached(['play', vid], 20 * 60, run);
@@ -817,7 +899,7 @@
     // the page's own "more" marker is the last continuation item; the first continuationCommand can be a shelf's
     // (Shorts, "people also watched"), which led back to page one
     const ci = walk(d, 'continuationItemRenderer'), last = ci.length ? ci[ci.length - 1] : null;
-    const next = (last && g(last, 'continuationEndpoint', 'continuationCommand', 'token')) || g(walk(d, 'continuationCommand'), 0, 'token');
+    const next = d.gtPage ? null : (last && g(last, 'continuationEndpoint', 'continuationCommand', 'token')) || g(walk(d, 'continuationCommand'), 0, 'token');
     return { videos: all.filter(v => !(v.dur && v.dur < 61)), shorts, channels, next };
   });
   const suggest = q => cached(['sg', q.toLowerCase()], 3600, async () => {
@@ -1320,12 +1402,14 @@
     for (const f of document.querySelectorAll('iframe')) {
       try {
         const w = f.contentWindow; if (!w || !w.GT_MUSIC) continue;
-        if ([...w.document.querySelectorAll('audio,video')].some(m => !m.dataset.nopip && !m.paused && !m.ended)) return w.GT_MUSIC;
+        if ([...w.document.querySelectorAll('audio,video')].some(m => !m.dataset.nopip && !m.paused && !m.ended) || (w.GT_MUSIC.loading && w.GT_MUSIC.loading())) return w.GT_MUSIC;
       } catch (e) { /* not ours */ }
     }
     return null;
   };
-  const ownPlaying = () => [...document.querySelectorAll('video,audio')].some(m => !m.dataset.nopip && !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused);
+  // a song on its way after Next counts as playing: the lock screen and the notification don't flick to paused between songs
+  const musLoading = () => { try { return !!(window.GT_MUSIC && GT_MUSIC.loading && GT_MUSIC.loading()); } catch (e) { return false; } };
+  const ownPlaying = () => [...document.querySelectorAll('video,audio')].some(m => !m.dataset.nopip && !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused) || musLoading();
   function where() {
     const GM = window.GT_MUSIC || (!ownPlaying() && kidMusic());
     try { const p = GM && GM.pos && GM.pos(); if (p) return p; } catch (e) { }
@@ -1365,7 +1449,12 @@
   ['play', 'playing', 'pause', 'ended', 'loadedmetadata', 'emptied'].forEach(t => document.addEventListener(t, report, true));
   if (!framed) window.GT_REPORT = () => { report(); sendPos(true); };
   else ['play', 'pause', 'ended', 'seeked'].forEach(t => document.addEventListener(t, () => { try { window.top.GT_REPORT && window.top.GT_REPORT(); } catch (e) { } }, true));
-  ['seeked', 'durationchange', 'ratechange'].forEach(t => document.addEventListener(t, () => sendPos(true), true));
+  // 'playing': the sound really started (a new song's address and first bytes came), so the lock screen's clock and words start from here
+  ['seeked', 'durationchange', 'ratechange', 'playing'].forEach(t => document.addEventListener(t, () => sendPos(true), true));
+  // the Music page names a new song the moment it's chosen (Next on the lock screen included), not when its sound starts
+  if (!framed) window.GT_SONG = M => {
+    try { if (!M || !N.nowPlaying || M.id === lastNP || (!window.GT_MUSIC && ownPlaying())) return; lastNP = M.id; N.nowPlaying(M.t, M.a, M.th); } catch (e) { }
+  };
   setInterval(() => { report(); sendPos(false); }, 2000);
   window.GT_PIPMODE = on => {
     document.querySelectorAll('video.gt-pipv').forEach(v => v.classList.remove('gt-pipv'));

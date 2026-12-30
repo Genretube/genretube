@@ -8,6 +8,7 @@
    GS.follows()            -> [C]               GS.follow(C, on)          GS.isFollowing(cid)
    GS.genres()             -> [genre id]        GS.setGenres([ids])       GS.hasGenre(id)   GS.toggleGenre(id)
    GS.history()            -> [V + {pos, at}]   newest first; GS.watched(V, pos)  GS.posOf(id)  GS.forget(id)  GS.clearHistory()
+   GS.setPos(id, pos)      -> the place in one video, its time in the history kept (0 takes it out of Continue watching)
    GS.lists()              -> {later:{n,items}, fav:{n,items}, <uid>:{n,items}}   items = [V + {at}]
    GS.addTo(list, V) / GS.rmFrom(list, id) / GS.inList(list, id) / GS.newList(name) -> uid / GS.renameList / GS.dropList
    GS.notes(id)            -> [{t, text, at}]   GS.addNote(V, t, text)   GS.allNotes() -> [{v, notes}]
@@ -66,6 +67,8 @@
       return write('history', out);
     },
     forget: id => write('history', read('history', []).filter(x => x.id !== id)),
+    // out of Continue watching, still in the history: where you were goes back to the start (Undo puts it back)
+    setPos(id, pos) { const l = read('history', []); l.forEach(x => { if (x.id === id) x.pos = Math.max(0, +pos || 0); }); return write('history', l); },
     clearHistory: () => write('history', []),
 
     lists() {

@@ -14,6 +14,8 @@
   [data-pv=home] .mob .vmp{display:flex;align-items:baseline;gap:16px;margin-right:auto;padding:0;background:none!important;box-shadow:none!important;border:0!important;height:auto}
   [data-pv=home] .mob .vmp span{padding:8px 0;background:none!important;box-shadow:none!important;color:rgba(245,245,247,.4)!important;font:760 21px/1 var(--font)!important;letter-spacing:-.03em;transition:color .25s}
   [data-pv=home] .mob .vmp span.on{color:#fff!important}
+  [data-pv=home] .mob .vmp.go span.on{color:rgba(245,245,247,.4)!important}
+  [data-pv=home] .mob .vmp.go span:last-child{color:#fff!important}
   [data-pv=home] .mob .vmp::before{display:none}
   [data-pv=home] .mob .vmp span{display:block;height:auto}
   [data-pv=home] .mob .vmp.go span.on{color:rgba(245,245,247,.4)!important}
@@ -102,9 +104,13 @@
   [data-pv=home] .h6 .sec:has(.mfy) .sh{position:static}
   [data-pv=home] .h6 .sec:has(.mfy) .sh p{position:absolute;left:0;right:0;bottom:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* Continue watching: the time left on the picture; × lives in ⋮ (Remove from Continue watching) */
+  /* Continue watching: the time left on the picture, and × on it to take the video out (⋮ has it too) */
   [data-pv=home] .h6 .vc .th .lft{display:block;position:absolute;left:8px;bottom:12px;z-index:2;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:650 11.5px/1.2 var(--font)}
-  [data-pv=home] .h6 .vc .th:has(.lft) .du,[data-pv=home] .h6 .vc .th .rmx{display:none}
+  [data-pv=home] .h6 .vc .th:has(.lft) .du{display:none}
+  [data-pv=home] .h6 .vc .th .rmx{display:grid;place-items:center;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  [data-pv=home] .h6 .vc .th .rmx::before{content:"";position:absolute;inset:-8px}
+  [data-pv=home] .h6 .vc .th .rmx .i{width:14px;height:14px;stroke-width:2.4}
+  [data-pv=home] .h6 .vc .th .rmx:active{transform:scale(.88)}
   [data-pv=home] .h6 .vc .th .pg{height:4px;left:0;right:0;bottom:0;border-radius:0;background:rgba(255,255,255,.22)}
   [data-pv=home] .h6 .vc .th .pg b{background:#fff}
 

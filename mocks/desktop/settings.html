@@ -57,6 +57,17 @@ body.boot .seg i,.seg.still i{transition:none}
 .menu button small{margin-left:auto;font-size:12px;color:var(--fg3)}
 .menu{max-height:calc(100vh - 40px);overflow-y:auto}
 @media (max-width:980px){.stw{grid-template-columns:1fr;gap:18px}.stn{position:static;flex-direction:row;flex-wrap:wrap}}
+/* settings search (set-search.js): the box on top of the sections, as in the system's own settings; Ctrl+F finds it */
+.stq{display:flex;align-items:center;gap:8px;height:34px;margin:0 0 12px;padding:0 4px 0 10px;border-radius:9px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);color:var(--fg3);transition:box-shadow .15s}
+.stq:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+.stq svg.i{width:15px;height:15px;stroke-width:2}
+.stq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--fg);font:500 13.5px/1 inherit;font-family:inherit}
+.stq input::placeholder{color:var(--fg3)}
+.stq .ss-x{width:24px;height:24px}
+.stq .ss-x svg{width:13px;height:13px}
+.stn a.ss-off{opacity:.32;pointer-events:none;background:transparent!important;box-shadow:none!important}
+body.stq-on .sts+.sts{margin-top:30px}
+body.stq-on .ss-empty{text-align:left;padding:8px 0}
 </style>
 </head>
 <body data-page="settings" data-label="Settings">
@@ -94,7 +105,7 @@ function render() {
   const theme = (localStorage.getItem('gt.desk.theme') || 'wall'), cc = pv('country') || winCC(), hist = GS.history().length;
   const ver = (window.GTNative && GTNative.version && GTNative.version()) || '';
   $('#view').innerHTML = `<div class="sth"><h1>Settings</h1><p>Saved on this PC.</p></div>
-  <div class="stw"><nav class="stn" id="stn">${SECS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join('')}</nav><div>
+  <div class="stw"><nav class="stn" id="stn"><form class="stq" role="search">${I(P.search)}<input id="stq" class="ss-in" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" aria-label="Search settings"><button type="button" class="ss-x" aria-label="Clear">${I('M7 7l10 10M17 7 7 17', 'xi')}</button></form>${SECS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join('')}</nav><div>
   ${sec('playback', 'Playback', '', row('Quality on Wi-Fi', 'Auto picks the best your connection can hold', seg('q', QS, pv('q')))
     + row('Quality on mobile data', 'This PC always counts as Wi-Fi, so it plays at the Wi-Fi quality', seg('qm', QS, pv('qm')))
     + row('Skip back and forward', 'The player’s skip buttons and the J and L keys', seg('dtap', [['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s']], pv('dtap')))
@@ -223,5 +234,6 @@ render();
 if (location.hash) requestAnimationFrame(() => { const s = $('#s-' + location.hash.slice(1)); if (s) s.scrollIntoView({ block: 'start' }); });
 </script>
 <i id="ready" hidden></i>
+<script src="set-search.js"></script>
 </body>
 </html>

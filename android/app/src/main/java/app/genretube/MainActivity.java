@@ -142,7 +142,10 @@ public class MainActivity extends Activity {
             } else {
                 v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
             }
-            return in;
+            // the padding already keeps the page clear of the bars: newer WebViews also passed them on to the page
+            // (env(safe-area-inset-bottom)), so bottom bars sat one navigation bar too high, with the list showing below
+            if (android.os.Build.VERSION.SDK_INT >= 30) return WindowInsets.CONSUMED;
+            return in.consumeSystemWindowInsets();
         });
 
         WebSettings s = wv.getSettings();
@@ -298,7 +301,7 @@ public class MainActivity extends Activity {
         String wa = widgetIntent(it);
         if (wa != null) { wAct = wa; return BASE + "music.html"; }
         String vid = sharedVideo(it);
-        return vid != null ? BASE + "watch.html?v=" + vid : BASE + "home.html?intro=1";
+        return vid != null ? BASE + "watch.html?v=" + vid : BASE + "tabs.html#home.html?intro=1";
     }
 
     String sharedVideo(Intent it) {
@@ -536,29 +539,45 @@ public class MainActivity extends Activity {
             } catch (Exception e) { /* released */ }
         });
     }
+    // covers by address: the next song's is fetched while this one plays (artAhead from the page), so a skip on the lock
+    // screen or the notification shows its cover at once
+    static final android.util.LruCache<String, android.graphics.Bitmap> ARTS = new android.util.LruCache<>(5);
+    static boolean artOk(String u) { return u != null && (u.startsWith("https://i.ytimg.com/") || u.startsWith("https://lh3.googleusercontent.com/") || u.startsWith("https://yt3.googleusercontent.com/")); }
+    static android.graphics.Bitmap artGet(String u) {
+        android.graphics.Bitmap bm = ARTS.get(u);
+        if (bm != null) return bm;
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+            c.setConnectTimeout(8000); c.setReadTimeout(8000);
+            bm = android.graphics.BitmapFactory.decodeStream(c.getInputStream());
+            c.disconnect();
+        } catch (Exception e) { return null; }
+        if (bm != null) ARTS.put(u, bm);
+        return bm;
+    }
     void nowPlaying(String t, String ch, String thumb) {
         islandTx = null;
         PlaybackService.title = t == null ? "" : t; PlaybackService.artist = ch == null ? "" : ch;
-        final android.media.session.MediaSession m = msess;
         final android.media.MediaMetadata.Builder mb = new android.media.MediaMetadata.Builder()
             .putString(android.media.MediaMetadata.METADATA_KEY_TITLE, PlaybackService.title)
             .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, PlaybackService.artist);
+        final boolean ok = artOk(thumb);
+        final android.graphics.Bitmap have = ok ? ARTS.get(thumb) : null;
+        // a cover already here (fetched ahead, or the last song's, from the same album) goes in with the title
+        if (have != null) { npThumb = thumb; PlaybackService.art = have; mb.putBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART, have); }
         npMb = mb; npDur = 0; npPos = 0; npAt = android.os.SystemClock.elapsedRealtime();
         pushMeta(mb); runOnUiThread(() -> PlaybackService.update(this));
-        if (thumb == null || !(thumb.startsWith("https://i.ytimg.com/") || thumb.startsWith("https://lh3.googleusercontent.com/") || thumb.startsWith("https://yt3.googleusercontent.com/")) || thumb.equals(npThumb)) return;
+        LockPlayerActivity.poke();
+        if (!ok || have != null) return;
         npThumb = thumb; PlaybackService.art = null;
         DL.execute(() -> {
-            try {
-                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(thumb).openConnection();
-                c.setConnectTimeout(8000); c.setReadTimeout(8000);
-                android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeStream(c.getInputStream());
-                c.disconnect();
-                if (bm == null || !thumb.equals(npThumb)) return;
-                PlaybackService.art = bm;
-                mb.putBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART, bm);
-                if (npDur > 0) mb.putLong(android.media.MediaMetadata.METADATA_KEY_DURATION, npDur);
-                pushMeta(mb); runOnUiThread(() -> PlaybackService.update(this));
-            } catch (Exception e) { /* no picture: title and channel still show */ }
+            android.graphics.Bitmap bm = artGet(thumb);
+            if (bm == null || !thumb.equals(npThumb)) return;   // no picture: title and channel still show
+            PlaybackService.art = bm;
+            mb.putBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART, bm);
+            if (npDur > 0) mb.putLong(android.media.MediaMetadata.METADATA_KEY_DURATION, npDur);
+            pushMeta(mb); runOnUiThread(() -> PlaybackService.update(this));
+            LockPlayerActivity.poke();
         });
     }
     void sessionState(boolean isPlaying, boolean active) {
@@ -689,12 +708,16 @@ public class MainActivity extends Activity {
             // video and that page together (it used to load the same page again under a fade, and the next Back
             // was needed to really leave)
             String skip = v != null && v.startsWith("\"skip:") && v.endsWith("\"") ? v.substring(6, v.length() - 1) : null;
+            // Video's tabs (tabs.html) keep each tab in a frame, and the frames' own steps are history entries of this
+            // page too: at its first screen Back leaves the page outright, past all of them
+            String leave = v != null && v.startsWith("\"leave:") && v.endsWith("\"") ? v.substring(7, v.length() - 1) : null;
             // a video opened from another (from Feed under the mini player, say) replaces the old one's page, but the
             // pages browsed under the old player stay in history as that page: Back loaded the old video again, like a
             // website. Back skips every Watch entry of another video, to the page before them.
             WebBackForwardList h = wv.copyBackForwardList();
             int i = h.getCurrentIndex(), k = i - 1;
             String cv = h.getCurrentItem() == null ? null : vidOf(h.getCurrentItem().getUrl());
+            if (leave != null) while (k >= 0 && onPage(h.getItemAtIndex(k).getUrl(), leave)) k--;
             while (k >= 0) { String u = vidOf(h.getItemAtIndex(k).getUrl()); if (u == null || (skip == null && u.equals(cv))) break; k--; }
             if (skip != null && k >= 0 && samePage(h.getItemAtIndex(k).getUrl(), skip)) k--;
             if (k >= 0) wv.goBackOrForward(k - i);
@@ -709,6 +732,12 @@ public class MainActivity extends Activity {
         if (p.equals(page)) return true;
         int a = p.indexOf('#'), b = page.indexOf('#');
         return b < 0 && a >= 0 && p.substring(0, a).equals(page);
+    }
+    // an address of this page, whatever comes after it ("tabs.html#feed.html")
+    static boolean onPage(String url, String page) {
+        if (url == null || page == null || !url.startsWith(BASE + page)) return false;
+        String rest = url.substring((BASE + page).length());
+        return rest.isEmpty() || rest.startsWith("#") || rest.startsWith("?");
     }
     // the video of a Watch page's address ("" for one without), null for any other page
     static String vidOf(String url) {
@@ -788,6 +817,18 @@ public class MainActivity extends Activity {
     // a small first piece for a fast start, then bigger ones, each fetched only when the player reads that far.
     // Keeps the player's Range, so seeking works, and allows the app's page (Web Audio reads the sound in CORS mode).
     static final Pattern RANGE = Pattern.compile("bytes=(\\d+)-(\\d*)");
+    // YouTube slows a media file to a crawl (or refuses it) when it is fetched under a different app than the one that
+    // asked for the link, so each link is fetched as the client named in it (gt-native.js: VCLIENT, ICLIENT, VRCLIENT)
+    static final Pattern CLIENT = Pattern.compile("[?&]c=([A-Z_]+)");
+    static String client(String url) { Matcher m = CLIENT.matcher(url); return m.find() ? m.group(1) : ""; }
+    static String uaFor(String url) {
+        String c = client(url);
+        if (c.equals("IOS")) return "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
+        if (c.equals("ANDROID_VR")) return "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip";
+        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+    }
+    /** The biggest piece asked for at once: the Quest client's links are cut off when asked for more than 512 KB. */
+    static long maxPiece(String url) { return client(url).equals("ANDROID_VR") ? 512L << 10 : 8L << 20; }
     static HttpURLConnection piece(String url, long a, long b) throws IOException {
         IOException last = null;
         for (int i = 0; i < 3; i++) {
@@ -795,7 +836,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                 c.setConnectTimeout(5000);
                 c.setReadTimeout(10000);
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15");
+                c.setRequestProperty("User-Agent", uaFor(url));
                 c.setRequestProperty("Range", "bytes=" + a + "-" + b);
                 c.getResponseCode();
                 return c;
@@ -818,7 +859,8 @@ public class MainActivity extends Activity {
             final long from = pos;
             final HttpURLConnection f = first; first = null;
             job = DL.submit(() -> {
-                HttpURLConnection c = null; long p = from, size = 2L << 20, pieceEnd; int fails = 0;
+                final long cap = maxPiece(url);
+                HttpURLConnection c = null; long p = from, size = Math.min(2L << 20, cap), pieceEnd; int fails = 0;
                 try {
                     if (f != null && from == firstAt) { c = f; pieceEnd = firstEnd; }
                     else {
@@ -860,7 +902,7 @@ public class MainActivity extends Activity {
                         if (closed) break;
                         pieceEnd = Math.min(last, p + size - 1);
                         c = piece(url, p, pieceEnd);
-                        size = Math.min(size * 2, 8L << 20);
+                        size = Math.min(size * 2, cap);
                     }
                 } catch (InterruptedException e) {
                     // closed by the page
@@ -896,7 +938,7 @@ public class MainActivity extends Activity {
     WebResourceResponse plain(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(12000); c.setReadTimeout(20000);
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15");
+        c.setRequestProperty("User-Agent", uaFor(url));
         int code = c.getResponseCode();
         Map<String, String> h = new HashMap<>();
         h.put("Access-Control-Allow-Origin", "*");
@@ -1418,8 +1460,31 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void fs(boolean on) { runOnUiThread(() -> setNativeFs(on)); }
 
+        // lyrics on the lock screen (LockPlayer): the setting, whether Android allows it, and the system page that does
+        @JavascriptInterface
+        public boolean lockPlayer() { return LockPlayer.on(MainActivity.this); }
+        @JavascriptInterface
+        public void setLockPlayer(boolean on) { LockPlayer.set(MainActivity.this, on); }
+        @JavascriptInterface
+        public boolean lockAllowed() { return LockPlayer.allowed(MainActivity.this); }
+        @JavascriptInterface
+        public void lockAllow() { runOnUiThread(() -> LockPlayer.openAllow(MainActivity.this)); }
+        // the lock screen's look (Today, Depth, Words first...), and the looks to choose from, shown over the app
+        @JavascriptInterface
+        public String lockLook() { return LockPlayer.prefs(MainActivity.this).getString("look", "poster"); }
+        @JavascriptInterface
+        public void lockLooks() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(MainActivity.this, LockPlayerActivity.class).putExtra("pick", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                catch (Exception ignored) { }
+            });
+        }
+
         @JavascriptInterface
         public void nowPlaying(String t, String ch, String thumb) { MainActivity.this.nowPlaying(t, ch, thumb); }
+        // the next song's cover, fetched while this one plays (kept a few songs)
+        @JavascriptInterface
+        public void artAhead(String u) { if (artOk(u) && ARTS.get(u) == null) DL.execute(() -> artGet(u)); }
 
         // home-screen widgets: what plays (on song change, play/pause and queue change), the song's timed lyrics, and
         // whether any widget is on the home screen at all (so the page can skip the work)

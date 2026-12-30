@@ -91,9 +91,9 @@
   if (window.navigation) navigation.addEventListener('navigate', e => { const id = vid(e.destination.url); if (id) { e.preventDefault(); host.openVideo(id); } });
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); const id = a && vid(a.href); if (id) { e.preventDefault(); e.stopPropagation(); host.openVideo(id); } }, true);
 })();
-// tapping the tab you're already on: back to the top and refresh, as on YouTube
+// tapping the tab you're already on: back to the top and refresh, as on YouTube (also in Video's tab frames, tabs.html)
 (function () {
-  if (window.parent !== window) return;
+  if (window.parent !== window && !(() => { try { return !!parent.GT_TABS; } catch (e) { return false; } })()) return;
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('#gttb a[data-k], #gtbar .nav a[data-k]');
     if (!a) return;
@@ -108,6 +108,9 @@
 })();
 
 // Video | Music: the white half slides over, then Music opens
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.vmp'); if (!a || e.defaultPrevented) return; e.preventDefault(); a.classList.add('go'); try { document.head.insertAdjacentHTML('beforeend', '<style>@view-transition{navigation:auto}</style>'); } catch (er) { } setTimeout(() => { location.href = 'music.html'; }, 220); });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.vmp'); if (!a || e.defaultPrevented) return; e.preventDefault(); a.classList.add('go'); document.documentElement.classList.add('gt-leave'); try { document.head.insertAdjacentHTML('beforeend', '<style>@view-transition{navigation:auto}</style>'); } catch (er) { } setTimeout(() => { location.href = 'music.html'; }, 200); });
+addEventListener('pageshow', () => { document.documentElement.classList.remove('gt-leave'); document.querySelectorAll('.vmp.go').forEach(a => a.classList.remove('go')); });
+// a tap whose finger wobbled a little is still a tap (tap-slop.js), on every Video page
+(function () { if (document.querySelector('script[src="tap-slop.js"]')) return; const s = document.createElement('script'); s.src = 'tap-slop.js'; s.defer = true; document.head.appendChild(s); })();
 // pull a bottom sheet down to close it (sheet-pull.js), on every Video page
 (function () { if (document.querySelector('script[src="sheet-pull.js"]')) return; const s = document.createElement('script'); s.src = 'sheet-pull.js'; s.defer = true; document.head.appendChild(s); })();

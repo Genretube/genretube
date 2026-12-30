@@ -3,7 +3,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- lyrics on the lock screen: the lock-screen player opens over the keyguard through a full-screen notification (LockPlayer) -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- a video keeps playing with the screen off, with its controls on the lock screen (PlaybackService) -->
@@ -73,6 +76,18 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
+        <!-- the Depth look's subject finder (ML Kit, through Play services): fetched with the app, not on first use -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment" />
+        <!-- the lock-screen player (LockPlayerActivity): its own task, never in recent apps -->
+        <activity
+            android:name=".LockPlayerActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="app.genretube.lock"
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.GtLock"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
         <service
             android:name=".PlaybackService"
             android:exported="false"

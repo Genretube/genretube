@@ -322,6 +322,16 @@ if (LIVE) {
 }
 
 /* ---------- live: the phone's Home, drawn here ---------- */
+// x on a Continue watching card: out of the row now, its place in the video forgotten; Undo puts both back
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-cvx]'); if (!x || !LIVE) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = x.dataset.cvx, card = x.closest('.v'), row = card && card.parentNode, after = card && card.nextSibling, was = GS.posOf(id);
+  GS.setPos(id, 0);
+  if (card && row) row.removeChild(card);
+  $$('.row').forEach(arrowsState);
+  toast('Removed from Continue watching', () => { GS.setPos(id, was); if (card && row) { row.insertBefore(card, after && after.parentNode === row ? after : null); $$('.row').forEach(arrowsState); } });
+}, true);
 let PR = null, PROWS = [], PRP = null;
 const heroOf = s => { const v = lvOf(s.v, s.why), [gn, sn] = (s.path || '').split(' › ');
   return { id: v.id, t: v.t, ch: v.ch, cid: v.cid, sec: v.sec, dur: v.sec ? clock(v.sec) : '', views: v.views, pub: v.pub, at: v.at, g: v.g, gn: gn || gname(v.g), s: sn || '', why: s.why, live: 1 }; };
@@ -336,7 +346,9 @@ const gtile = t => `<a class="gp" href="genres.html#${esc(t.g)}" style="--c:${gc
 const isCont = r => /^continue watching/i.test(r.title);
 function rowCards(r) {
   return r.cards.map(c => { const v = lvOf(c.v, c.why || c.pre);
-    if (isCont(r)) { const h = GS.history().find(x => x.id === v.id); const p = h && h.dur ? Math.min(.99, h.pos / h.dur) : null; return lcard(v, { p, t: h ? h.pos : 0 }); }
+    if (isCont(r)) { const h = GS.history().find(x => x.id === v.id); const p = h && h.dur ? Math.min(.99, h.pos / h.dur) : null;
+      // x on the picture takes it out of Continue watching (it stays in your history)
+      return lcard(v, { p, t: h ? h.pos : 0 }).replace('<div class="th">', `<div class="th"><button class="cvx" data-cvx="${esc(v.id)}" aria-label="${esc('Remove ' + v.t + ' from Continue watching')}">${I(P.x)}</button>`); }
     return lcard(v, { why: c.why || c.pre }); }).join('');
 }
 function rowHTML(r, i) {

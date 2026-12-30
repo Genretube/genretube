@@ -63,6 +63,12 @@
     if (!st || st.v !== 2 || !Array.isArray(st.hist)) return;
     const before = CONT.map(c => c[0]).join(), vx = st.vx || {};
     let changed = false;
+    // cleared or removed on another page (You, History, the laptop): what Home knew of goes from here too, or Home kept
+    // showing it in Continue watching until the app was opened again. The library is the history's one copy.
+    const inLib = new Set(st.hist.map(h => h && h.id).filter(Boolean));
+    const keep = S.p.hist.filter(h => inLib.has(h[0]) || !KH.has(h[0]));
+    if (keep.length !== S.p.hist.length) { S.p.hist = keep; changed = true; }
+    Object.keys(S.p.prog).forEach(id => { if (!inLib.has(id) && KP.has(id)) { delete S.p.prog[id]; changed = true; } });
     st.hist.slice(0, 200).forEach(h => {
       if (!h || !h.id) return;
       if (!vid(h.id)) { const x = vx[h.id]; if (x && x.t && typeof extVideo === 'function') extVideo({ id: h.id, t: x.t, ch: x.ch, cid: x.cid, dur: x.dur, g: x.g, s: x.s, pub: x.pub, views: x.views }); }
@@ -76,7 +82,7 @@
     S.p.hist.sort((a, b) => b[1] - a[1]);
     try { _save(); } catch (x) { /* full */ }
     syncMine();
-    // a new video in Continue watching shows at once; progress alone waits for the next visit, so Home never jumps under you
+    // a video in or out of Continue watching shows at once; progress alone waits for the next visit, so Home never jumps under you
     if (CONT.map(c => c[0]).join() !== before && /^#?(home)?$/.test(location.hash)) { PP = null; try { rerenderSoon(); } catch (x) { /* keep the page */ } }
   });
   const _save = save;

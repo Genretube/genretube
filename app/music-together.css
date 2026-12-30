@@ -59,6 +59,11 @@ b.mv.nw{width:auto;height:auto;font-size:10px;font-weight:800;letter-spacing:.04
 .tg-alts{margin-top:12px;display:flex;flex-direction:column;gap:4px}
 .tg-alt{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;text-align:left;width:100%;transition:background .2s}
 .tg-alt.on{background:rgba(255,255,255,.07)}
+.tg-altw{display:flex;align-items:center;gap:6px}
+.tg-altw .tg-alt{flex:1;min-width:0}
+.tg-pv{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--s2);color:var(--l1)}
+.tg-pv svg{width:18px;height:18px}
+.tg-none{margin:6px 2px 4px;color:var(--l2)}
 .tg-alt img,.tg-skip{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none}
 .tg-skip{display:grid;place-items:center;background:var(--s2);color:var(--l2)}
 .tg-skip svg{width:20px;height:20px}
@@ -112,3 +117,72 @@ b.mv.nw{width:auto;height:auto;font-size:10px;font-weight:800;letter-spacing:.04
 .tg-chat .msg.me>div{background:var(--blue);border-radius:16px 16px 4px 16px}
 #tgcf .inp{background:rgba(255,255,255,.08)}
 .fx>.inp.tg-big{display:block;width:100%}
+
+/* ---- Listen together: six boxes for the code, a look at the room before joining, people, activity, moving songs ---- */
+.tg-jf{margin-top:14px}
+.tg-code{position:relative;display:flex;align-items:center;gap:10px;cursor:text}
+.tg-pre{flex:none;font:700 15px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:var(--l3)}
+.tg-cells{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.tg-cells i{position:relative;height:52px;border-radius:13px;display:grid;place-items:center;font:700 21px/1 Inter,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#fff;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);transition:box-shadow .2s var(--ease),background .2s var(--ease)}
+.tg-cells i.f{background:rgba(255,255,255,.11)}
+.tg-cells i.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.78)}
+.tg-cells i.on:empty::after{content:"";width:2px;height:22px;border-radius:1px;background:#fff;animation:tgcar 1.1s steps(1) infinite}
+@keyframes tgcar{50%{opacity:0}}
+.tg-ci{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px}
+.tg-jf .tg-wide[disabled]{opacity:.38}
+.tg-txt{display:block;width:100%;height:44px;margin-top:4px;font:650 14.5px/1 Inter,system-ui,sans-serif;color:var(--l2);background:none;border:0}
+.tg-pkw{text-align:center;padding:4px 2px 2px}
+.tg-pkw h3{margin-top:2px;font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.02em}
+.tg-pkw p.s{margin-top:6px;font-size:14px;line-height:1.45;color:var(--l2)}
+.tg-pkw .tg-np{text-align:left;margin:18px 0 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.06)}
+.tg-pkw .tg-np img{width:56px;height:56px;border-radius:10px}
+.tg-pkw .tg-np .tx b{margin-top:6px;font-size:15.5px;font-weight:650}
+.tg-pkw .tg-lb{text-align:left}
+.tg-pkw .inp.tg-big{display:block;width:100%;background:rgba(255,255,255,.08)}
+.tg-pkw .tg-wide{margin-top:16px}
+.tg-pkav{display:flex;justify-content:center;margin:10px 0 16px}
+.tg-pkav .tg-av{width:56px;height:56px;font-size:22px;box-shadow:0 0 0 3px #121214}
+.tg-pkav .tg-av+.tg-av{margin-left:-14px}
+.tg-avn{background:rgba(255,255,255,.16)!important;font-size:15px!important}
+.tg-pk0{margin-top:16px!important}
+.tg-pkw8{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 0 12px}
+.tg-pkw8 b{font-size:16px;font-weight:700}
+.tg-pkw8 span:not(.tg-spin){font-size:13.5px;color:var(--l2)}
+.tg-spin{width:30px;height:30px;margin-bottom:10px;border-radius:50%;border:2.5px solid rgba(255,255,255,.16);border-top-color:#fff;animation:spin .8s linear infinite}
+.tg-off h3{font-size:20px}
+.tg-off .tg-np{margin-top:14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06)}
+.tg-off p.s{margin-top:14px;font-size:14px;line-height:1.45;color:var(--l2)}
+.tg-off .btn2{margin:18px 0 6px;max-width:none}
+.tg-off .btn2 .pill{flex:1;justify-content:center;height:48px}
+.tg-red{background:var(--love)!important;color:#fff!important}
+.tg-cd{letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.tg-stl{display:block;margin-top:4px;font-style:normal;font-size:12px;line-height:1.35;color:var(--l3)}
+.tg-stl.bad{color:#ff9f0a}
+.tg-av.aw{opacity:.42;filter:grayscale(.7)}
+.tg-ql{position:relative}
+.tg-qr.dg>div{flex:1}
+.tg-grip{flex:none;width:44px;height:40px;margin-right:-10px;display:grid;place-items:center;color:var(--l3);background:none;border:0;touch-action:none;cursor:grab}
+.tg-grip svg{width:20px;height:20px}
+.tg-qr.tg-mv{transition:transform .2s var(--settle)}
+.tg-qr.tg-lift{position:relative;z-index:3;background:#1c1c1f;border-radius:6px;box-shadow:0 0 0 8px #1c1c1f,0 18px 40px rgba(0,0,0,.65);cursor:grabbing}
+.tg-qr.tg-lift .tg-grip{color:#fff}
+.tg-qah{display:block;margin:16px 0 2px;font-size:12px;line-height:1;font-weight:650;color:var(--l3);text-transform:none;letter-spacing:0}
+.tg-qe{margin:4px 0 0!important}
+.tg-ppl{display:flex;flex-direction:column}
+.tg-pr{display:flex;align-items:center;gap:12px;padding:7px 0}
+:root:not(.desk) #tgroom .tg-pr .tg-av,.desk #tgroom .tg-pr .tg-av{width:36px;height:36px;font-size:14.5px;box-shadow:none}
+.tg-pr .tx{flex:1;min-width:0}
+.tg-pr .tx b{display:block;font-size:15px;line-height:1.25;font-weight:600}
+.tg-pr .tx span{display:block;margin-top:1px;font-size:12.5px;color:var(--l2)}
+.tg-pr.aw .tx b{color:var(--l2)}
+.tg-kick{flex:none;height:32px;padding:0 13px;font-size:12.5px;background:rgba(255,255,255,.1)}
+.tg-log>div{display:flex;gap:12px;padding:6px 0;font-size:13.5px;line-height:1.35}
+.tg-log time{flex:none;width:62px;font-size:12.5px;line-height:1.5;color:var(--l3);font-variant-numeric:tabular-nums}
+.tg-log span{color:rgba(255,255,255,.82);overflow-wrap:anywhere}
+.tg-lgm{width:auto;height:34px;margin-top:2px;padding:0;text-align:left;font-size:13.5px}
+/* long room messages wrap in the toast; the offer's two buttons stack when they don't fit side by side */
+.toast.tg-w{white-space:normal;width:max-content;max-width:min(360px,calc(100vw - 40px));line-height:1.35}
+.tg-off .btn2{flex-wrap:wrap}
+.tg-off .btn2 .pill{flex:1 1 auto;white-space:nowrap;padding:0 20px}
+.tg-nw{white-space:nowrap}
+:root:not(.desk) #sheet .tg-pkw .tg-lb{font-size:12.5px;font-weight:650;letter-spacing:0;text-transform:none}

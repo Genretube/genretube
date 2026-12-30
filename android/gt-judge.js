@@ -964,7 +964,7 @@ prediction choice paradox problem box logic reason theory evidence causality uti
 world war music food water energy video youtube internet`.split(/\s+/));
   const BROAD_PH = new Set(['thought experiment', 'decision problem', 'nuclear weapon', 'nuclear warfare', 'game show', 'united states', 'world war']);
   const PASSING = /\b(country|countries|head of|government|cabinet|official|position|city|capital|river|company|organization)\b/i;
-  const MEDIA = /(referred to by the same term|disambiguation)|\b(series|episode|film|band|album|song|single|video game|television|tv|novel|character|record label|youtuber|youtube channel)\b/i;
+  const MEDIA = /(referred to by the same term|disambiguation)|\b(series|episode|film|band|album|song|single|video game|television|tv|novel|character|record label|youtuber|youtube channel|girl group|boy group|musical group|rapper|singer|k-pop|manga|anime|podcast)\b/i;
   const SUF = ['ically', 'ality', 'ally', 'ities', 'ity', 'ists', 'ism', 'ist', 'ies', 'ied', 'ing', 'ed', 'ly', 'es', 's', 'al'];
   const fold = s => (s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');   // Björn -> Bjorn
   const twords = s => (fold(s).toLowerCase().replace(/’/g, "'").match(/[a-z0-9']+/g) || []).map(w => w.endsWith("'s") ? w.slice(0, -2) : w);
@@ -1029,7 +1029,9 @@ world war music food water energy video youtube internet`.split(/\s+/));
     };
     let main = null;
     const useCh = chapters.length >= 2;
-    const heads = useCh ? chapters : [[0, title]];
+    // the title always, then the chapters: with chapters alone a video titled "Grok vs. Copilot" whose chapter says
+    // "the match" got the matchstick article and never its own subject
+    const heads = [[0, title]].concat(useCh ? chapters : []);
     const qs = heads.map(([start, name], i) => {
       const q = cleanQ(name);
       const runs = q.split(new RegExp(STOP_RX.source, 'gi')).map(r => r.trim()).filter(r => r.length >= 6);
@@ -1062,7 +1064,9 @@ world war music food water energy video youtube internet`.split(/\s+/));
       for (const [gname, r] of Object.entries(hexact)) {
         const gs = new Set(stems(gname));
         if (!hgram.get(gname).has(i) || MEDIA.test(r.desc || '')) continue;
-        if (stems(tkey(r.title)).every(x => gs.has(x))) hits.push([stems(tkey(r.title)).length, 1, r.title]);
+        // one word looked up as it stands ("MATCH" in "DUMBEST CHESS MATCH" is the matchstick) loses to what the search
+        // ranks first for the whole heading, which knows the context ("Grok (chatbot)")
+        if (stems(tkey(r.title)).every(x => gs.has(x))) { const n1 = stems(tkey(r.title)).length; hits.push([n1, n1 === 1 ? -3.5 : 1, r.title]); }
         // a name as the title writes it, which Wikipedia redirects to the full one: "Mo Salah" is Mohamed Salah. Only a
         // proper name (two or more capitalised words, as written in the title) that shares its last name with the article
         else if (r.redir && name.includes(gname) && /^(?:[A-Z][\w'’.-]*\s+)+[A-Z][\w'’.-]*$/.test(gname)) {
@@ -1074,9 +1078,29 @@ world war music food water energy video youtube internet`.split(/\s+/));
       // the most specific article the heading names wins ("Björn Borg" over "Disaster"); other names in it count too
       hits.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]) || (a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0));
       const pick = hits.length ? [hits[0][2]].concat(hits.slice(1).filter(h => h[0] >= 2).map(h => h[2])) : fallback ? [fallback] : [];
-      for (const t of pick) add(t, start, useCh ? 'chapter' : 'title', useCh ? `Chapter ${i + 1}` : 'From the title');
+      for (const t of pick) add(t, start, i ? 'chapter' : 'title', i ? `Chapter ${i}` : 'From the title');
       if (main === null && pick.length) main = pick[0];
     });
+    // the video's own words: its title, its description and the words said most
+    const vocab = new Set(stems(title + ' ' + (pl.description || '').slice(0, 1500)).filter(w => w.length >= 4));
+    const said = new Map(); for (const [w] of stream) if (w.length >= 4 && !TSTOP.has(w)) said.set(w, (said.get(w) || 0) + 1);
+    [...said.entries()].filter(x => x[1] >= 3).sort((x, y) => y[1] - x[1]).slice(0, 60).forEach(x => vocab.add(x[0]));
+    // a one-word name in the title ("Grok", "Copilot") has many meanings on Wikipedia: each one the search knows is
+    // weighed against the video's own words, and the one that fits best is a title topic (Grok the chatbot, not the word)
+    const tnames = [...new Set((title.match(/\b[A-Za-z][A-Za-z0-9]{2,}\b/g) || []).filter(w => /^[A-Z]/.test(w) && w !== w.toUpperCase() && !TSTOP.has(w.toLowerCase()) && !BROAD.has(w.toLowerCase())))].slice(0, 5);
+    const fitW = (t, txt) => { const own = new Set(stems(tkey(t))); let n = 0; for (const w of new Set(stems(txt))) if (w.length >= 4 && !own.has(w) && vocab.has(w)) n++; return n; };
+    // a title in Title Case ("What Really Happens When You Crack Your Knuckles") capitalises every word, so there only
+    // the word's own article or one of its senses counts ("Grok (chatbot)"), never another that contains it ("Crack
+    // cocaine", "Frankie Knuckles"); a title written as a sentence may name the fuller one ("Microsoft Copilot")
+    const lowW = (title.match(/\b[A-Za-z][a-z]{3,}\b/g) || []), tcase = lowW.length >= 2 && lowW.filter(w => /^[A-Z]/.test(w)).length >= .7 * lowW.length;
+    const sense = (t, lw) => { const k = t.toLowerCase(); return k === lw || k.startsWith(lw + ' ('); };
+    // a word already inside a topic the title gave ("Perfect" of "Perfect number") is that topic, not a name of its own
+    const gotW = new Set([...topics.keys()].flatMap(t => stems(tkey(t))));
+    (await Promise.all(tnames.filter(w => !gotW.has(stem(w.toLowerCase()))).map(async w => {
+      const lw = w.toLowerCase(), res = (await ws(w)).filter(p => p.title && (tcase ? sense(p.title, lw) : twords(p.title).includes(lw)) && !/^list of\b/i.test(p.title) && !MEDIA.test(p.desc || '') && !/^(name list|surname|given name)/i.test(p.desc || ''));
+      const best = res.map(p => [fitW(p.title, (p.desc || '') + ' ' + (p.excerpt || '')), p.title]).sort((a, b) => b[0] - a[0])[0];
+      return best && best[0] >= 2 ? best[1] : null;
+    }))).forEach(t => { if (t) add(t, 0, 'title', 'From the title'); });
     const caps = new Map();
     for (const [s, , t] of cues) {
       for (const m of t.matchAll(/(?<![.?!]\s)(?<!^)\b(Dr\.\s[A-Z][a-z]+|[A-Z][a-z]+(?:'s)?(?:\s(?:of\s)?[A-Z][a-z]+(?:'s)?){1,2})\b/g)) {
@@ -1261,17 +1285,21 @@ world war music food water energy video youtube internet`.split(/\s+/));
     // only what the video is about: an article's summary must share real words with the video's own (title, description,
     // the words said most). A chess lesson keeps "Back-rank checkmate" and drops "Road", "London" and a racehorse
     // named Next Move; with nothing left, there is no Read at all
-    const vocab = new Set(stems(title + ' ' + (pl.description || '').slice(0, 1500)).filter(w => w.length >= 4));
-    const said = new Map(); for (const [w] of stream) if (w.length >= 4 && !TSTOP.has(w)) said.set(w, (said.get(w) || 0) + 1);
-    [...said.entries()].filter(x => x[1] >= 3).sort((x, y) => y[1] - x[1]).slice(0, 60).forEach(x => vocab.add(x[0]));
     const rel = c => { const own = new Set(stems(tkey(c.t))); let n = 0; for (const w of new Set(stems((c.desc || '') + ' ' + (c.extract || '').slice(0, 400)))) if (w.length >= 4 && !own.has(w) && vocab.has(w)) n++; return n; };
+    // never a page that only lists other pages ("Hasdrubal: name list", "may refer to"); and a one-word topic from a
+    // chapter ("Match", "Twice", "Salt") is a common word as often as a subject, so it needs the same proof as one heard
+    const listy = c => /^(name list|surname|given name|human name|topics referred to by the same term|disambiguation|index of|list of|wikimedia)/i.test(c.desc || '') || /\bmay (also )?refer to\b/i.test((c.extract || '').slice(0, 200));
+    const need = c => c.src === 'said' || twords(tkey(c.t)).length === 1 ? 2 : 1;
+    // and what leads must be what the video talks about most: its summary shares words with the 40 said most
+    const top = new Set([...said.entries()].sort((x, y) => y[1] - x[1]).slice(0, 40).map(x => x[0]));
+    const lead = c => { if (!top.size) return true; const own = new Set(stems(tkey(c.t))); let n = 0; for (const w of new Set(stems((c.desc || '') + ' ' + (c.extract || '').slice(0, 400)))) if (w.length >= 4 && !own.has(w) && top.has(w)) n++; return n >= 2; };
     const out = [], have = new Set();
-    cards.forEach((c, i) => { if (have.has(c.t) || !(c.extract || i === 0)) return; if (rel(c) < (c.src === 'said' ? 2 : 1)) return; have.add(c.t); out.push(c); });
+    cards.forEach((c, i) => { if (have.has(c.t) || !(c.extract || i === 0) || listy(c)) return; if (rel(c) < need(c)) return; if (!out.length && !lead(c)) return; have.add(c.t); out.push(c); });
     return { main: out.length ? out[0].t : null, topics: out };
   }
   const topicsBusy = {};
   async function topics(vid) {
-    try { const hit = await idb('kv', 'readonly', s => s.get('topics11:' + vid)); if (hit) return hit; } catch (e) { }
+    try { const hit = await idb('kv', 'readonly', s => s.get('topics16:' + vid)); if (hit) return hit; } catch (e) { }
     if (topicsBusy[vid]) return topicsBusy[vid];
     return (topicsBusy[vid] = (async () => {
       let pl = await play(vid);
@@ -1285,7 +1313,7 @@ world war music food water energy video youtube internet`.split(/\s+/));
         pl = Object.assign({}, pl, { title: en[0] || pl.title, chapters: ch.map((c, i) => Object.assign({}, c, { title: en[i + 1] || c.title })) });
       } catch (e) { /* the original words, as before */ }
       const res = await buildTopics(vid, pl, cs);
-      if (res.topics && res.topics.length) try { await idb('kv', 'readwrite', s => s.put(res, 'topics11:' + vid)); } catch (e) { }   // an empty answer (no transcript yet, a failed lookup) is asked again next time
+      if (res.topics && res.topics.length) try { await idb('kv', 'readwrite', s => s.put(res, 'topics16:' + vid)); } catch (e) { }   // an empty answer (no transcript yet, a failed lookup) is asked again next time
       return res;
     })().finally(() => delete topicsBusy[vid]));
   }

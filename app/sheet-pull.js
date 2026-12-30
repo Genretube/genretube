@@ -29,7 +29,9 @@
     if (!d) return; const x = d; d = null; if (!x.on) return;
     x.sh.style.transition = 'translate .26s cubic-bezier(.2,.8,.2,1)';
     const tidy = ms => setTimeout(() => { x.sh.style.transition = x.tr || ''; x.sh.style.translate = ''; x.sh.style.willChange = ''; }, ms);
-    if (x.y > x.h * .25 || (x.v > .5 && x.y > 24)) {
+    // Music's sheets: past a third of the height, or a flick faster than .8 px/ms; elsewhere a quarter, or .5 px/ms
+    const mu = x.sh.id === 'sheet' && document.body.classList.contains('sh-on');
+    if (x.y > x.h * (mu ? 1 / 3 : .25) || (x.v > (mu ? .8 : .5) && x.y > 24)) {
       x.sh.style.translate = `0 ${x.h + 24}px`;
       setTimeout(() => { const s = document.getElementById('scrim'); if (s) s.click(); tidy(380); }, 220);
     } else { x.sh.style.translate = '0 0'; tidy(280); }

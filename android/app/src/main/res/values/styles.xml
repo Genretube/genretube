@@ -4,4 +4,11 @@
         <item name="android:statusBarColor">#0B0B0C</item>
         <item name="android:navigationBarColor">#0B0B0C</item>
     </style>
+    <!-- the lock-screen player: black at once, no starting picture -->
+    <style name="Theme.GtLock" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

@@ -29,7 +29,7 @@ for (const f of ['gt-rules.json', 'gt-verdicts.json', 'gt-model.json']) {
   fs.copyFileSync(path.join(PHONE, f), path.join(OUT, f));
 }
 // from the phone's app: the scripts the desktop pages load, the legal page, the live-stream player, fonts and icons
-const FROMAPP = ['gt-data.js', 'gt-sync.js', 'gt-sync.css', 'gt-engine.js', 'paths.js', 'legal.html', 'vendor', 'vendor/hls.min.js', 'vendor/shaka-dash.min.js', 'vendor/fonts', 'icons'];
+const FROMAPP = ['gt-data.js', 'gt-sync.js', 'gt-sync.css', 'gt-engine.js', 'paths.js', 'set-search.js', 'legal.html', 'vendor', 'vendor/hls.min.js', 'vendor/shaka-dash.min.js', 'vendor/fonts', 'icons'];
 copy(APP, OUT, (r, dir) => FROMAPP.includes(r) || r.startsWith('vendor/fonts/') || r.startsWith('icons/'));
 // the desktop pages, and the pictures they use live (img/w, s, p, pb and g only serve the recorded boards)
 copy(DESK, OUT, (r, dir) => {

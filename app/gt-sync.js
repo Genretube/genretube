@@ -70,7 +70,9 @@
     'm.pl': { tomb: 1, core: v => [v.n || '', v.desc || ''] }, 'm.plt': { tomb: 1 }, 'm.no': { tomb: 1 }, 'm.never': { tomb: 1 }, 'm.aiok': { tomb: 1 },
     'm.rest': { tomb: 1, core: v => v.until || 0 }, 'm.boost': { tomb: 1, core: v => v.v || 0 },
     'm.log': { cap: 2000, ord: v => v.at || 0, cold: 1 }, 'm.pos': { cap: 300, ord: v => v.at || 0, core: v => [Math.floor((v.t || 0) / 10), v.done ? 1 : 0], cold: 1 },
-    'm.cxh': { cap: 300, ord: v => v.at || 0, core: v => v.at || 0, cold: 1 }, 'm.st': { tomb: 1, core: v => stab(v) }
+    'm.cxh': { cap: 300, ord: v => v.at || 0, core: v => v.at || 0, cold: 1 }, 'm.st': { tomb: 1, core: v => stab(v) },
+    // minutes listened a day, one item per device and day (key "device\u0001YYYY-MM-DD"): a change is a whole minute more
+    'm.day': { cap: 800, ord: v => +String(v.d || '').replace(/\D/g, '') || 0, core: v => Math.floor(+v.m || 0), cold: 1 }
   };
   const SEP = '\u0001';
   const MARR = ['liked', 'albums', 'artists', 'genres', 'shows', 'stations', 'eps', 'books'];
@@ -99,10 +101,41 @@
     if (isObj(st.rest)) for (const id in st.rest) b.put('m.rest', id, st.rest[id] || {});
     if (isObj(st.boost)) for (const id in st.boost) b.put('m.boost', id, { v: st.boost[id] });
     for (const l of arr(st.log)) if (l && l.id && l.at) b.put('m.log', l.id + '@' + l.at, l);
+    readDays(b, st);
     if (isObj(st.pos)) for (const id in st.pos) b.put('m.pos', id, st.pos[id] || {});
     if (isObj(st.cxh)) for (const id in st.cxh) b.put('m.cxh', id, { at: +st.cxh[id] || 0 });
     if (isObj(st.studio)) for (const tool in st.studio) flatStudio(b, tool, st.studio[tool]);
     return b;
+  }
+  /* Minutes a day (ST.days, what Replay adds up) are the sum over devices. Each device's own share is kept apart from
+     the others' (ST.dpeer: device -> day -> minutes), so the two devices' days add up and a day heard twice is never
+     counted twice. This device's own minutes are the day's total less the others'. ST.dev names this device inside
+     the library itself, so the name and the minutes are always kept, or lost, together. ST.dpeer[ST.dev] is the most
+     the other device has seen of this device's own minutes: after Start fresh here they are not counted here again,
+     but this device's item says the same as the other device's copy, so the two agree and nothing is sent back and
+     forth. */
+  const DAYK = /^\d{4}-\d\d-\d\d$/, r1 = x => Math.round(x * 10) / 10;
+  const devOf = st => st.dev || me().id;
+  const ownOn = (st, dev, dk) => { let m = +st.days[dk] || 0; for (const d in st.dpeer) if (d !== dev && isObj(st.dpeer[d])) m -= +st.dpeer[d][dk] || 0; return m; };
+  function readDays(b, st) {
+    if (!isObj(st.days)) return;
+    const dev = devOf(st), dp = isObj(st.dpeer) ? st.dpeer : {}, s2 = { days: st.days, dpeer: dp };
+    const seen = isObj(dp[dev]) ? dp[dev] : {};
+    for (const dk of new Set([...Object.keys(st.days), ...Object.keys(seen)])) { const m = Math.max(r1(ownOn(s2, dev, dk)), r1(+seen[dk] || 0)); if (m > 0 && DAYK.test(dk)) b.put('m.day', dev + SEP + dk, { m, d: dk }); }
+    for (const d in dp) if (d !== dev && isObj(dp[d])) for (const dk in dp[d]) { const m = r1(+dp[d][dk] || 0); if (m > 0 && DAYK.test(dk)) b.put('m.day', d + SEP + dk, { m, d: dk }); }
+  }
+  // minutes from another device: its share of the day only grows, and the day's total grows by what is new. This
+  // device's own minutes coming back are only noted (ST.dpeer[ST.dev]), never counted again.
+  function applyDays(st, list) {
+    st.days = isObj(st.days) ? st.days : {}; st.dpeer = isObj(st.dpeer) ? st.dpeer : {};
+    const dev = st.dev || (st.dev = me().id);
+    for (const [k, v] of list) {
+      const i = k.indexOf(SEP), d = i > 0 ? k.slice(0, i) : '', dk = k.slice(i + 1), m = r1(+(v && v.m) || 0);
+      if (!d || !DAYK.test(dk) || !(m > 0) || m > 1440) continue;
+      const o = isObj(st.dpeer[d]) ? st.dpeer[d] : (st.dpeer[d] = {}), add = m - (+o[dk] || 0);
+      if (add > 0) o[dk] = m;
+      if (add > 0 && d !== dev) { st.days[dk] = (+st.days[dk] || 0) + add; st.mins = (+st.mins || 0) + add; }
+    }
   }
   // Studio tools keep their own shapes (music-studio.js: ST.studio[tool]): a list of things with ids is kept item by
   // item, a list of plain values as a set, an object of entries entry by entry, anything else as one value
@@ -140,7 +173,7 @@
     for (const f of MARR) if (!Array.isArray(st[f]) && ch.some(x => x.c === 'm.' + f)) st[f] = [];
     if (!Array.isArray(st.pls)) st.pls = [];
     const front = {};
-    let logAdd = [];
+    let logAdd = []; const dayAdd = [];
     ch.sort((a, b) => (a.c === 'm.pl' ? 0 : 1) - (b.c === 'm.pl' ? 0 : 1));
     for (const { c, k, v, del } of ch) {
       const f = c.slice(2);
@@ -167,9 +200,11 @@
       } else if (c === 'm.cxh') {
         const o = isObj(st.cxh) ? st.cxh : (st.cxh = {}); if (del) delete o[k]; else o[k] = v.at;
       } else if (c === 'm.log' && !del) logAdd.push(v);
+      else if (c === 'm.day') { if (!del) dayAdd.push([k, v]); }
       else if (c === 'm.st') applyStudio(st, k, v, del);
     }
     for (const f in front) st[f] = front[f].concat(st[f]);
+    if (dayAdd.length) applyDays(st, dayAdd);
     if (logAdd.length) {
       st.log = arr(st.log); const have = new Set(st.log.map(l => l.id + '@' + l.at));
       logAdd = logAdd.filter(l => l && l.id && !have.has(l.id + '@' + l.at));
@@ -662,7 +697,7 @@
     if (!conn) return;
     await scan();
     setState({ hi: now() });
-    const ok = await sendMain({ k: 'hi', re, d: digest(), now: await nowHere(), n: me().kind });
+    const ok = await sendMain({ k: 'hi', re, d: digest(), now: await nowHere(), n: me().kind, dv: 1 });
     if (ok) setState({ pend: 0 });
   }
   let lastReply = 0;
@@ -673,10 +708,11 @@
     const mine = digest(), theirs = o.d || {}, want = [];
     for (const c of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
       if (!C[c]) continue;
+      if (c === 'm.day' && !o.dv) continue;   // an older copy of the app there: it has no place for minutes a day
       const a = mine[c] || new Array(16).fill(0), b = theirs[c] || new Array(16).fill(0);
       for (let i = 0; i < 16; i++) if (a[i] !== b[i]) want.push(c + '#' + i);
     }
-    if (!o.re && now() - lastReply > 20e3) { lastReply = now(); setState({ hi: now() }); await sendMain({ k: 'hi', re: 1, d: mine, now: await nowHere(), n: me().kind }); }
+    if (!o.re && now() - lastReply > 20e3) { lastReply = now(); setState({ hi: now() }); await sendMain({ k: 'hi', re: 1, d: mine, now: await nowHere(), n: me().kind, dv: 1 }); }
     if (want.length) await sendBuckets(new Set(want));
     else setState({ ok: now(), pend: 0 });
   }

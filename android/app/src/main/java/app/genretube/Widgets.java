@@ -161,6 +161,7 @@ public class Widgets {
                 parse(j);
                 prefs(ac).edit().putString("np", j.toString()).apply();
             } catch (Exception e) { Log.w(TAG, "bad payload", e); return; }
+            LockPlayerActivity.poke();   // the lock-screen player reads the same song and words
             if (any(ac)) fetchAll(ac);
             renderAll(ac);
             schedule(ac);
@@ -176,6 +177,7 @@ public class Widgets {
                 parseLyrics(j);
                 prefs(ac).edit().putString("ly", j.toString()).apply();
             } catch (Exception e) { Log.w(TAG, "bad lyrics", e); return; }
+            LockPlayerActivity.poke();
             lyShown = -3;
             if (ids(ac, LY).length > 0) renderKind(ac, LY);
             schedule(ac);

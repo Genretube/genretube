@@ -9,7 +9,10 @@
   let last = null, anim = null, drag = null;
 
   const box = a => { const b = bar.getBoundingClientRect(), r = a.getBoundingClientRect(); return { x: r.left - b.left + 3, w: r.width - 6 }; };
-  const put = (el, p) => { el.style.width = p.w + 'px'; el.style.transform = `translateX(${p.x}px)`; };
+  // the bubble keeps one width (W) and is sized by scaleX from its left edge: moving it never lays the bar out again
+  let W = 0;
+  const tf = (x, w, sy) => `translateX(${x}px) scale(${(w / W).toFixed(4)},${sy == null ? 1 : sy})`;
+  const put = (el, p) => { el.style.transform = tf(p.x, p.w); };
 
   function paint() {
     if (desk()) return;
@@ -19,23 +22,25 @@
     if (!el) { el = document.createElement('i'); el.className = 'lqi'; el.setAttribute('aria-hidden', 'true'); bar.prepend(el); }
     bar.classList.add('lq');
     const to = box(on);
+    if (!W || Math.abs(W - to.w) > .5) { W = to.w; el.style.width = W + 'px'; last = null; }
+    if (last && Math.abs(last.x - to.x) <= .5 && Math.abs(last.w - to.w) <= .5 && el.style.transform) return;   // there already, or on its way
     if (anim) anim.cancel();
     if (last && Math.abs(last.x - to.x) > 2 && !still.matches) {
       // glide: stretch over the gap, squash a little, then land with a small overshoot
-      const l = Math.min(last.x, to.x), r = Math.max(last.x + last.w, to.x + to.w), dir = to.x > last.x ? 1 : -1;
+      const l = Math.min(last.x, to.x), r = Math.max(last.x + last.w, to.x + to.w), dir = to.x > last.x ? 1 : -1, mid = (r - l) * .78;
       put(el, to);
       anim = el.animate([
-        { transform: `translateX(${last.x}px) scale(1,1)`, width: last.w + 'px' },
-        { transform: `translateX(${l + (r - l - (r - l) * .78) / 2}px) scale(1,.84)`, width: (r - l) * .78 + 'px', offset: .42 },
-        { transform: `translateX(${to.x + dir * 3}px) scale(1.04,.96)`, width: to.w + 'px', offset: .78 },
-        { transform: `translateX(${to.x}px) scale(1,1)`, width: to.w + 'px' }
+        { transform: tf(last.x, last.w) },
+        { transform: tf(l + (r - l - mid) / 2, mid, .84), offset: .42 },
+        { transform: tf(to.x + dir * 3 - to.w * .02, to.w * 1.04, .96), offset: .78 },
+        { transform: tf(to.x, to.w) }
       ], { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)' });
       el.classList.add('lq-mv'); anim.onfinish = anim.oncancel = () => el.classList.remove('lq-mv');
     } else put(el, to);
     last = to;
   }
 
-  // chrome() redraws the bar on every page: put the bubble back, gliding from where it was
+  // chrome() lights another tab (or draws the bar the first time): the bubble glides there from where it was
   let queued = false;
   new MutationObserver(ms => {
     if (drag || queued || !ms.some(m => m.type === 'childList' || (m.target.tagName === 'A' && m.target.classList.contains('on') !== (m.oldValue || '').split(' ').includes('on')))) return;
@@ -58,8 +63,7 @@
     if (!drag.moved) { drag.moved = true; bar.setPointerCapture(e.pointerId); if (anim) anim.cancel(); drag.el.classList.add('held'); }
     const b = bar.getBoundingClientRect(), x = Math.max(3, Math.min(b.width - drag.w - 3, e.clientX - b.left - drag.w / 2));
     const v = Math.min(1, Math.abs(e.movementX || 0) / 18);   // faster finger, longer bubble
-    drag.el.style.width = drag.w * (1 + v * .18) + 'px';
-    drag.el.style.transform = `translateX(${x - drag.w * v * .09}px) scale(1,${1 - v * .1})`;
+    drag.el.style.transform = tf(x - drag.w * v * .09, drag.w * (1 + v * .18), 1 - v * .1);
     drag.hit = [...bar.querySelectorAll('a')].reduce((best, a) => { const r = a.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - e.clientX); return !best || d < best.d ? { a, d } : best; }, null);
     bar.querySelectorAll('a').forEach(a => a.classList.toggle('hov', drag.hit && a === drag.hit.a));
   });

@@ -407,8 +407,8 @@ function pset(k,v){
   if(k==='speed'){ST.rate=+v;if(E)E.setRate(ST.rate);SH.wset.sp=SH.wset.sp||{};SH.wset.sp[W.cid]=ST.rate;shSave();ptoast(+v===1?'Normal speed':v+'×');return openSet('');}
   if(k==='quality'){const was=ST.quality;ST.quality=v;if(E&&v!=='audio'){EP.quality=String(v);E.muxFallback=false;const t=E.t,w=E.want;E.load(t);if(w)E.play();SH.set[ST.qk||'q']=String(v);shSave();}if(v==='audio'){if(!ST.listen)setListen(true);}else{if(was==='audio'&&ST.listen)setListen(false);ptoast(v==='auto'?'Quality: Auto':v+'p');}return openSet('');}
   if(k==='cc'){if(v.startsWith('t-')&&!W.caps.some(c=>c.key===v))W.caps.push({key:v,lang:v.slice(2),name:trName(v.slice(2))+' (auto-translated)',auto:true,tr:1});if(v!=='off'&&v!==W.cap)loadCap(v);setCC(v!=='off');SH.set.cc=v==='off'?'off':'on';shSave();return openSet('cc');}
-  if(k==='ccsize'){ST.ccSize=+v;$('#pl').style.setProperty('--ccs',v);return openSet('cc');}
-  if(k==='ccbg'){ST.ccBg=v;$('#ccb').classList.toggle('sh',v==='shadow');return openSet('cc');}
+  if(k==='ccsize'){ST.ccSize=+v;$('#pl').style.setProperty('--ccs',v);SH.wset.ccSize=ST.ccSize;shSave();return openSet('cc');}
+  if(k==='ccbg'){ST.ccBg=v;$('#ccb').classList.toggle('sh',v==='shadow');SH.wset.ccBg=ST.ccBg;shSave();return openSet('cc');}
   if(k==='audio'){if(E){E.alang=v;const t=E.t,w=E.want;E.load(t);if(w)E.play();}return openSet('');}
   if(k==='sleep'){ST.sleep=+v;ST.sleepEnd=+v===-1;ST.sleepCh=+v===-2?chAt(ST.t):-1;ST.sleepAt=+v>0?performance.now()+v*60000:0;ptoast(+v>0?`Pausing in ${v} minutes`:+v===-2?'Stops at the end of this chapter':+v<0?'Stops at the end of this video':'Sleep timer off');return openSet('');}
   if(k==='ab'){if(v==='a'){ST.ab={a:ST.t,b:null};ptoast('A set at '+clock(ST.t));}else if(v==='b'&&ST.ab){if(ST.t>ST.ab.a+1){ST.ab.b=ST.t;ptoast(`Repeating ${clock(ST.ab.a)}–${clock(ST.ab.b)}`);}else ptoast('B must come after A');}else{ST.ab=null;ptoast('A–B repeat off');}return openSet('ab');}
@@ -531,6 +531,8 @@ let PL,BAR,KNOB,TC,CHN,CCB,CCT,PRV,PIM,PVC,PVT,X2,LSN,SEGS=[],CPB=[];
 function render(){
   $('#app').innerHTML=`<div class="wg">${playerHTML()}<section class="info">${infoHTML()}</section><aside class="side"><div class="sidepn" id="sidepn" hidden></div>${upNextHTML()}</aside></div>`;
   PL=$('#pl');BAR=$('#bar');KNOB=$('#knob');TC=$('#tc');CHN=$('#chn');CCB=$('#ccb');CCT=$('#cct');PRV=$('#prv');PIM=$('#pim');PVC=$('#pvc');PVT=$('#pvt');X2=$('#x2');LSN=$('#lsn');
+  // the caption size and background picked once are kept: put them on every video from its first caption
+  PL.style.setProperty('--ccs',ST.ccSize||1);CCB.classList.toggle('sh',ST.ccBg==='shadow');
   SEGS=$$('#trk .seg').map(el=>({el,pl:el.querySelector('.pl'),f:-1}));
   paintThumbs(document);bindPlayer();
   $('#unc').addEventListener('scroll',unArrows,{passive:true});
@@ -724,7 +726,7 @@ function minimize(){
 // load the whole page at that moment: a few seconds of black)
 // a page opened from the video (its channel, its genre, your notes) opens under the mini player and the video keeps
 // playing, as on YouTube. It used to load over the Watch page, which stayed in the history: Back later replayed it.
-function goBehind(p){if(!/^[\w-]+\.html([?#].*)?$/.test(p))return;preBehind();const f=$('#bf');if(f.getAttribute('src')!==p)f.src=p;if(sheetOn)closeSheet(true);if(!ST.mini){atWatch=false;minimize();}}
+function goBehind(p){if(!/^[\w-]+\.html([?#].*)?$/.test(p))return;preBehind();const f=$('#bf');let tabs=false;try{const w=f.contentWindow;tabs=!!(w&&w.gtTabsGo&&w.gtTabsGo(p));}catch(e){}/* Video's tab frames: the page opens in its tab there */if(!tabs&&f.getAttribute('src')!==p)f.src=p;if(sheetOn)closeSheet(true);if(!ST.mini){atWatch=false;minimize();}}
 // any other link of genretube's on this page (the header, a description link to a page of ours) does the same
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;let u;try{u=new URL(a.href,location.href);}catch(x){return;}if(u.origin!==location.origin)return;const f=u.pathname.split('/').pop();if(!/\.html$/.test(f)||f==='watch.html')return;e.preventDefault();e.stopPropagation();goBehind(f+u.search+u.hash);},true);
 function preBehind(){const b=$('#behind');if(b.dataset.ok)return;b.dataset.ok=1;const f=$('#bf');f.addEventListener('load',()=>{BF.loads++;},{});f.src=backTo();}
@@ -1199,7 +1201,7 @@ function rvAlongCards(){return RVT.map(t=>`<button class="rv-ac rv-tx" data-rvo=
 function rvAlongRefresh(){const r=$('#rvalr');if(r){const x=r.scrollLeft;r.innerHTML=rvAlongCards();r.scrollLeft=x;}}
 
 /* ---------- skim: the Read tab under the video ---------- */
-function rvRailHTML(){const cur=RV.art?RV.art.title:RV.want;return `<div class="rv-railw"><button class="rv-rc all" data-rvall aria-label="All ${RVT.length} topics from this video">${I('list')}<span>All</span></button><span class="rv-rdv" aria-hidden="true"></span><div class="rv-rail" id="rvrail">${RVT.map(t=>`<button class="rv-rc${t.t===cur?' on':''}" data-rvo="${esc(t.t)}" aria-pressed="${t.t===cur}">${rvCover(t.t,t.thumb,'rv-rcv')}<span>${esc(t.t)}</span>${rvProg(t.t)}</button>`).join('')}</div></div>`;}
+function rvRailHTML(){const cur=RV.art?RV.art.title:RV.want;return `<div class="rv-railw"><button class="rv-rc all" data-rvall aria-label="All ${RVT.length} ${RVT.length===1?'topic':'topics'} from this video">${I('list')}<span>All</span></button><span class="rv-rdv" aria-hidden="true"></span><div class="rv-rail" id="rvrail">${RVT.map(t=>`<button class="rv-rc${t.t===cur?' on':''}" data-rvo="${esc(t.t)}" aria-pressed="${t.t===cur}">${rvCover(t.t,t.thumb,'rv-rcv')}<span>${esc(t.t)}</span>${rvProg(t.t)}</button>`).join('')}</div></div>`;}
 function rvSkimHTML(){
   if(!RVT.length)return `<p class="emp">${RT.done?'No Wikipedia topics found in this video.':'Finding the topics this video covers…'}</p>`;
   if(RV.view==='all')return rvAllHTML();
@@ -1213,7 +1215,7 @@ function rvSkimHTML(){
 }
 function rvAllHTML(){
   const back=RV.art?`<button class="rv-bk" data-rvallx>${I('chevL')}<span>Back to <b>${esc(RV.art.title)}</b></span></button>`:'';
-  return `<div class="rv-all">${back}<div class="rv-allh"><h3>Read along</h3><p>${RVT.length} topics from this video, in the order they come up. They come with the video, so they open offline.</p></div><label class="find rv-q">${I('search')}<input id="rvq" type="search" placeholder="Search Wikipedia" value="${esc(RV.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search Wikipedia"></label><div id="rvres">${RV.q.trim()?'':rvAllList()}</div></div>`;
+  return `<div class="rv-all">${back}<div class="rv-allh"><h3>Read along</h3><p>${RVT.length} ${RVT.length===1?'topic':'topics'} from this video, in the order they come up. They come with the video, so they open offline.</p></div><label class="find rv-q">${I('search')}<input id="rvq" type="search" placeholder="Search Wikipedia" value="${esc(RV.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search Wikipedia"></label><div id="rvres">${RV.q.trim()?'':rvAllList()}</div></div>`;
 }
 function rvAllList(){
   const later=RV.later.map(t=>rvRow(rvTopic(t)||{t,desc:(RV.sum[t]||rvLocal(t)||{}).desc||'',thumb:(RV.sum[t]||{}).thumb})).join('');

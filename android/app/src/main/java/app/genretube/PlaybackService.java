@@ -50,7 +50,7 @@ public class PlaybackService extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override
-    public void onCreate() { super.onCreate(); inst = this; }
+    public void onCreate() { super.onCreate(); inst = this; LockPlayer.attach(this); }
 
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
@@ -58,16 +58,46 @@ public class PlaybackService extends Service {
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(ID, n);
-        } catch (Exception e) { end(); }
+        } catch (Exception e) { end(); return START_NOT_STICKY; }
+        locks(playing);
         return START_NOT_STICKY;
     }
 
     void refresh() {
         try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(ID, build()); } catch (Exception e) { /* gone */ }
+        locks(playing);
+    }
+
+    // While something plays with the screen off, the phone may idle its CPU and put Wi-Fi into power saving, which
+    // starves the stream and makes the sound choppy. Hold both only while playing; let go the moment it pauses.
+    android.os.PowerManager.WakeLock cpu;
+    android.net.wifi.WifiManager.WifiLock wifi;
+
+    @SuppressWarnings("deprecation")
+    void locks(boolean on) {
+        try {
+            if (on) {
+                if (cpu == null) {
+                    cpu = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "genretube:playback");
+                    cpu.setReferenceCounted(false);
+                }
+                cpu.acquire(3 * 60 * 60 * 1000L);   // renewed on every song and play/pause, so this only ends a forgotten one
+                if (wifi == null) {
+                    android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                    if (wm != null) { wifi = wm.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "genretube:playback"); wifi.setReferenceCounted(false); }
+                }
+                if (wifi != null && !wifi.isHeld()) wifi.acquire();
+            } else {
+                if (cpu != null && cpu.isHeld()) cpu.release();
+                if (wifi != null && wifi.isHeld()) wifi.release();
+            }
+        } catch (Exception e) { /* playback goes on without them */ }
     }
 
     @SuppressWarnings("deprecation")
     void end() {
+        locks(false);
+        LockPlayer.detach(this);
         inst = null;
         try { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true); } catch (Exception e) { /* not foreground */ }
         stopSelf();
@@ -76,7 +106,7 @@ public class PlaybackService extends Service {
     // swiped away from recent apps: nothing is left to play
     @Override public void onTaskRemoved(Intent root) { end(); super.onTaskRemoved(root); }
 
-    @Override public void onDestroy() { if (inst == this) inst = null; super.onDestroy(); }
+    @Override public void onDestroy() { locks(false); LockPlayer.detach(this); if (inst == this) inst = null; super.onDestroy(); }
 
     Notification.Action act(String a, int icon, String label, int code) {
         Intent i = new Intent(MainActivity.PIP_ACT).setPackage(getPackageName()).putExtra("a", a);

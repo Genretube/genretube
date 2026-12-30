@@ -22,8 +22,8 @@ android {
         applicationId = "app.genretube"
         minSdk = 24
         targetSdk = 35
-        versionCode = 63
-        versionName = "1.62"
+        versionCode = 65
+        versionName = "1.64"
     }
     signingConfigs {
         if (hasReleaseKey) create("release") {
@@ -45,6 +45,11 @@ android {
     }
     // assets are compressed: 14 MB of stored text deflates to about 4 MB, so updates download 3-4x faster.
     // MainActivity reads each file once and keeps it in memory, so decompression costs one read per file.
+}
+
+dependencies {
+    // the Depth look on the lock screen: what is in a cover, cut out on the phone through Play services (DepthCut)
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
 }
 
 if (!hasReleaseKey) logger.warn("genretube: no android/keystore.properties, so this release APK is signed with the DEBUG key. Do not publish it.")

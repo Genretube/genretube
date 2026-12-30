@@ -5,14 +5,46 @@
   window.GTM = function (D) {
     const { http, cached } = D;
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-    const GL = (() => { try { return (Intl.DateTimeFormat().resolvedOptions().locale.split('-')[1] || 'IN').toUpperCase(); } catch (e) { return 'IN'; } })();
+    // the phone's country, two letters. A locale with a script or a number for its region ("hi-Latn-IN", "es-419",
+    // "zh-Hans-CN") gave "LATN", "419", "HANS": YouTube Music answers 400 to every request with a country it doesn't know
+    let GL = (() => {
+      try {
+        const L = Intl.DateTimeFormat().resolvedOptions().locale || '';
+        let r = ''; try { r = Intl.Locale ? new Intl.Locale(L).region || '' : ''; } catch (e) { /* old WebView */ }
+        if (!r) r = (/-([A-Za-z]{2})(?=-|$)/.exec(L.split(/-u-|-x-/)[0]) || [])[1] || '';
+        return /^[A-Za-z]{2}$/.test(r) ? r.toUpperCase() : 'IN';
+      } catch (e) { return 'IN'; }
+    })();
     async function ytm(ep, body, gl, auth) {
       const b = Object.assign({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20251201.01.00', hl: 'en', gl: gl || GL } } }, body);
       const hd = { 'Content-Type': 'application/json', 'User-Agent': UA, Origin: 'https://music.youtube.com', Referer: 'https://music.youtube.com/' };
       if (auth) hd['X-GT-Auth'] = '1';   // the app adds the sign-in (MainActivity.ytAuth); this code never sees it
-      const r = await http('POST', `https://music.youtube.com/youtubei/v1/${ep}?prettyPrint=false`, hd, b);
-      if (!r.status || r.status >= 400) throw new Error('YouTube Music said ' + r.status);
+      let r = await http('POST', `https://music.youtube.com/youtubei/v1/${ep}?prettyPrint=false`, hd, b);
+      // 400 "invalid argument": most often a country YouTube Music doesn't take. Once more as US, and US from then on
+      if (r.status === 400 && b.context.client.gl !== 'US') {
+        console.warn('[gt-music] ' + ep + ' 400 with gl=' + b.context.client.gl + ', retrying as US', String(r.text || '').slice(0, 200));
+        b.context.client.gl = 'US';
+        const r2 = await http('POST', `https://music.youtube.com/youtubei/v1/${ep}?prettyPrint=false`, hd, b);
+        if (r2.status && r2.status < 400) { if (!gl) GL = 'US'; r = r2; }
+      }
+      if ((r.status === 403 || r.status === 429) && body && !body.continuation) { const p = await pageFor(ep, body).catch(() => null); if (p) return p; }
+      if (!r.status || r.status >= 400) { console.warn('[gt-music] ' + ep + ' failed: ' + r.status, String(r.text || '').slice(0, 300)); throw new Error('YouTube Music said ' + r.status); }
       return JSON.parse(r.text);
+    }
+    // Google's "Sorry" page (403), or the 10-minute pause gt-native.js keeps after one: this connection (often a shared
+    // one) gets no API answers for a while. YouTube Music's own pages still open, with the same data inside them, so a
+    // search, or a page opened from it, is read from there. A next page can't be: that needs the API.
+    const unJs = s => s.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[\s\S])/g, (_, c) => c.length > 1 ? String.fromCharCode(parseInt(c.slice(1), 16)) : c === 'n' ? '\n' : c);
+    async function pageFor(ep, body) {
+      let u = '';
+      if (ep === 'search' && body.query) u = '/search?q=' + encodeURIComponent(body.query);
+      else if (ep === 'browse' && body.browseId && !body.params) u = /^VL/.test(body.browseId) ? '/playlist?list=' + encodeURIComponent(body.browseId.slice(2)) : '/browse/' + encodeURIComponent(body.browseId);
+      if (!u) return null;
+      const r = await http('GET', 'https://music.youtube.com' + u, { 'User-Agent': UA, 'Accept-Language': 'en' });
+      if (r.status !== 200) return null;
+      const re = /initialData\.push\(\{path: '\\\/(\w+)', params: JSON\.parse\('(?:[^'\\]|\\.)*'\), data: '((?:[^'\\]|\\.)*)'\}\)/g;
+      for (let m; (m = re.exec(r.text));) if (m[1] === (ep === 'search' ? 'search' : 'browse')) { console.warn('[gt-music] ' + ep + ' read from the page'); return JSON.parse(unJs(m[2])); }
+      return null;
     }
 
     // ---------- small readers ----------
@@ -316,6 +348,29 @@
       if (/^audiobook$/i.test(o.type)) { o.book = true; o.count = o.count.replace(/\bsongs?\b/, m => m === 'song' ? 'chapter' : 'chapters'); o.tracks.forEach(x => { x.kind = 'episode'; x.a = o.a && o.a.length ? o.a : [{ n: o.t, id: '' }]; }); }
       o.list = find(h, 'playlistId') || find(d, 'audioPlaylistId') || '';
       o.more = shelvesOf(secs2.filter(s => s.musicCarouselShelfRenderer)).shelves;
+      o.cont = plCont(r.contents, r.continuations);   // more than 100 songs: the rest come page by page (albumMore)
+      return o;
+    }
+    // a long playlist comes 100 songs at a time: the next 100 are behind a token at the end of the list
+    const plCont = (list, conts) => g((list || []).find(x => x && x.continuationItemRenderer), 'continuationItemRenderer', 'continuationEndpoint', 'continuationCommand', 'token') || find(conts, 'continuation') || '';
+    async function albumMore(cont, auth, from) {
+      const d = await ytm('browse', { continuation: cont }, '', auth);
+      const sc = g(d, 'continuationContents', 'musicPlaylistShelfContinuation') || {};
+      const list = g(d, 'onResponseReceivedActions', 0, 'appendContinuationItemsAction', 'continuationItems') || sc.contents || find(d, 'continuationItems') || [];
+      const tracks = items(list).filter(x => x.id);
+      tracks.forEach((x, i) => { x.n = (from || 0) + i + 1; });
+      const c = clean(tracks);
+      return { tracks: c.keep, gone: c.gone, got: tracks.length, cont: plCont(list, sc.continuations) };
+    }
+    // the whole playlist (import and sync), up to 5000 songs
+    async function albumAll(bid, auth) {
+      const o = await album(bid, auth);
+      let n = o.tracks.length + o.gone.length, pages = 0;
+      while (o.cont && n < 5000 && pages++ < 60) {
+        const m = await albumMore(o.cont, auth, n);
+        if (!m.got) { o.cont = ''; break; }
+        o.tracks.push(...m.tracks); o.gone.push(...m.gone); n += m.got; o.cont = m.cont;
+      }
       return o;
     }
     async function artist(cid) {
@@ -383,6 +438,214 @@
       }
       return best.s >= .7 ? { line: best.line } : {};
     }
+    // NetEase Cloud Music's lyrics carry each word's own start and length (its "yrc" format) for many songs, Western ones
+    // too. Only a song with the same title, the same artist and a length within 3 seconds is taken, so the words never
+    // belong to another version. Lines that credit the writers (in Chinese) are left out.
+    const NEH = { 'User-Agent': UA, Referer: 'https://music.163.com/' };
+    const NECRED = /^\s*(作词|作曲|编曲|制作人|制作|混音|母带|和声|吉他|贝斯|鼓|录音|监制|出品|发行|OP|SP|Lyrics?|Composer|Producer|Arranger)\s*[:：]/i;
+    const nfold = x => fold(x).replace(/\(.*?\)|\[.*?\]|feat\..*$|[^\p{L}\p{N}]+/gu, '');
+    async function neWords(t, a, d) {
+      if (!t || !a) return null;
+      const sr = await http('GET', 'https://music.163.com/api/search/get?s=' + encodeURIComponent(t + ' ' + a) + '&type=1&limit=8', NEH);
+      if (sr.status !== 200) return null;
+      const songs = (g(JSON.parse(sr.text), 'result', 'songs') || []);
+      const want = nfold(t), who = nfold(String(a).split(/,|&| x | and /i)[0]);
+      const hit = songs.find(x => nfold(x.name) === want && (x.artists || []).some(y => { const n = nfold(y.name); return n && (n === who || n.includes(who) || who.includes(n)); }) && (!d || Math.abs(x.duration / 1000 - d) <= 3));
+      if (!hit) return null;
+      const lr = await http('GET', 'https://music.163.com/api/song/lyric/v1?id=' + hit.id + '&lv=1&yv=1&tv=-1', NEH);
+      if (lr.status !== 200) return null;
+      const yrc = String(g(JSON.parse(lr.text), 'yrc', 'lyric') || '');
+      if (!yrc) return null;
+      const out = [];
+      for (const row of yrc.split('\n')) {
+        const m = /^\[(\d+),(\d+)\](.*)$/.exec(row.trim()); if (!m) continue;
+        const ws = []; const re = /\((\d+),(\d+),\d+\)([^(]*)/g; let w;
+        while ((w = re.exec(m[3]))) { if (w[3] === '') continue; ws.push([+w[1] / 1000, (+w[1] + +w[2]) / 1000, w[3]]); }
+        const text = ws.map(x => x[2]).join('').replace(/\s+/g, ' ').trim();
+        if (!text || NECRED.test(text)) continue;
+        out.push([+m[1] / 1000, text, ws, (+m[1] + +m[2]) / 1000]);
+      }
+      if (out.length < 4) return null;
+      // a gap of six seconds or more between two lines (and a long intro) gets the three dots of a break
+      const lines = [];
+      if (out[0][0] >= 8) lines.push([.5, '', '', '', null]);
+      out.forEach((l, i) => {
+        const ws = l[2].map(x => [Math.round(x[0] * 100) / 100, Math.round(x[1] * 100) / 100, x[2].trim()]).filter(x => x[2]);
+        lines.push([l[0], l[1], '', '', ws]);
+        const nx = out[i + 1]; if (nx && nx[0] - l[3] >= 6) lines.push([Math.round((l[3] + .3) * 100) / 100, '', '', '', null]);
+      });
+      return lines;
+    }
+    // More word-by-word sources, none needing an account, a token or a key: Apple-style TTML (words or syllables, with
+    // the backing vocals) through BetterLyrics and Unison, LyricsPlus's own JSON (its mirrors raced, the first answer
+    // wins), and QQ Music's QRC through BetterLyrics. Each is taken only for this very song: the same title and artist
+    // where the answer names them, and a length within 3 seconds. BetterLyrics names neither, so its words must also
+    // match what another source has for the song.
+    const LXH = { 'User-Agent': UA };
+    const tsec = s => { const p = String(s == null ? '' : s).trim().replace(/s$/, '').split(':'); if (!p[0]) return NaN; return p.reduce((x, y) => x * 60 + +y, 0); };
+    const r2 = x => Math.round(x * 100) / 100;
+    const names = s => String(s || '').split(/,|&| x | and | feat\.? | ft\.? |;|\//i).map(nfold).filter(n => n.length >= 2);
+    const sameSong = (tt, aa, t, a) => {
+      const want = nfold(t), ours = names(a), theirs = names(aa);
+      if (!want || nfold(tt) !== want || !ours.length) return false;
+      return theirs.some(n => ours.some(w => n === w || (Math.min(n.length, w.length) >= 3 && (n.includes(w) || w.includes(n)))));
+    };
+    const CRED = /^\s*(作词|作曲|编曲|制作人|制作|混音|母带|和声|吉他|贝斯|鼓|录音|监制|出品|发行|词|曲|OP|SP|(Lyrics?|Music|Words|Composed|Composer|Written|Produced|Producer|Arranged|Arranger|Mixed|Mastered|Recorded)(\s+by)?)\s*[:：]/i;
+    // rows [start, text, words, end] -> the app's lines, with the three dots of a break for a long intro or a gap of six seconds
+    function wrows(out) {
+      if (out.length < 4) return null;
+      const lines = [];
+      if (out[0][0] >= 8) lines.push([.5, '', '', '', null]);
+      out.forEach((l, i) => {
+        lines.push([r2(l[0]), l[1], '', '', l[2]]);
+        const nx = out[i + 1]; if (nx && nx[0] - l[3] >= 6) lines.push([r2(l[3] + .3), '', '', '', null]);
+      });
+      return lines;
+    }
+    // syllables [start, end, text, backing] -> words [start, end, text]: a space ends a word, so "e" + "nough" is one;
+    // each run of backing-vocal words goes in brackets, which is how the player knows them
+    function sylWords(syl) {
+      const ws = []; let cur = null;
+      for (const [s, e, tx, bg] of syl) {
+        const t = String(tx == null ? '' : tx);
+        if (!t.trim()) { if (cur) cur.end = true; continue; }
+        if (cur && !cur.end && cur.bg === !!bg && !/^\s/.test(t)) { cur.t += t.trim(); cur.e = e; }
+        else { cur = { s, e, t: t.trim(), bg: !!bg }; ws.push(cur); }
+        cur.end = /\s$/.test(t);
+      }
+      for (let i = 0; i < ws.length; i++) {
+        if (!ws[i].bg) continue;
+        let j = i; while (j + 1 < ws.length && ws[j + 1].bg) j++;
+        if (!/^\(/.test(ws[i].t)) ws[i].t = '(' + ws[i].t;
+        if (!/\)[,.!?]*$/.test(ws[j].t)) ws[j].t += ')';
+        i = j;
+      }
+      return ws.filter(w => w.t && isFinite(w.s) && isFinite(w.e)).map(w => [r2(w.s), r2(Math.max(w.e, w.s)), w.t]);
+    }
+    // Apple-style TTML: <p> a line, <span begin end> a word or a syllable, ttm:role="x-bg" the backing vocal
+    function ttml(x) {
+      let doc; try { doc = new DOMParser().parseFromString(String(x || ''), 'application/xml'); } catch (e) { return null; }
+      if (!doc || doc.getElementsByTagName('parsererror').length) return null;
+      const body = doc.getElementsByTagName('body')[0]; if (!body) return null;
+      const rows = [];
+      for (const p of body.getElementsByTagName('p')) {
+        const syl = [];
+        const walk = (n, bg) => {
+          for (const c of n.childNodes) {
+            if (c.nodeType === 3) { if (/\s/.test(c.nodeValue)) syl.push([0, 0, ' ', bg]); continue; }
+            if (c.nodeType !== 1) continue;
+            const role = c.getAttribute('ttm:role') || '';
+            if (/x-(translation|roman)/.test(role)) continue;
+            if (role === 'x-bg') { syl.push([0, 0, ' ', bg]); walk(c, true); syl.push([0, 0, ' ', true]); continue; }
+            if (c.getElementsByTagName('span').length) { walk(c, bg); continue; }
+            const b = tsec(c.getAttribute('begin')), e = tsec(c.getAttribute('end'));
+            if (isFinite(b) && isFinite(e)) syl.push([b, e, c.textContent, bg]);
+          }
+        };
+        walk(p, false);
+        const ws = sylWords(syl); if (!ws.length) continue;
+        const pb = tsec(p.getAttribute('begin')), pe = tsec(p.getAttribute('end'));
+        rows.push([isFinite(pb) ? pb : ws[0][0], ws.map(w => w[2]).join(' '), ws, isFinite(pe) ? pe : ws[ws.length - 1][1]]);
+      }
+      return { dur: tsec(body.getAttribute('dur')), rows };
+    }
+    // enhanced LRC: [mm:ss.xx] <mm:ss.xx> word <mm:ss.xx> word ...; a word ends where the next one starts
+    function elrc(s) {
+      const rows = [];
+      for (const row of String(s).split('\n')) {
+        const m = /^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/.exec(row.trim()); if (!m) continue;
+        const parts = m[3].split(/<(\d+):(\d+(?:\.\d+)?)>/), syl = [];
+        for (let i = 1; i + 2 < parts.length; i += 3) { const st = +parts[i] * 60 + +parts[i + 1]; syl.push([st, st, parts[i + 2] || '', false]); }
+        for (let i = 0; i < syl.length; i++) syl[i][1] = i + 1 < syl.length ? syl[i + 1][0] : syl[i][0] + .5;
+        const ws = sylWords(syl); if (!ws.length) continue;
+        rows.push([+m[1] * 60 + +m[2], ws.map(w => w[2]).join(' '), ws, ws[ws.length - 1][1]]);
+      }
+      return rows;
+    }
+    async function blApple(t, a, al, d) {
+      if (!t || !a || !d) return null;
+      const q = new URLSearchParams({ s: t, a, d: String(Math.round(d)) }); if (al) q.set('al', al);
+      const r = await http('GET', 'https://lyrics-api.boidu.dev/getLyrics?' + q, LXH);
+      if (r.status !== 200) return null;
+      const x = ttml((JSON.parse(r.text) || {}).ttml);
+      return x && Math.abs(x.dur - d) <= 3 ? wrows(x.rows) : null;
+    }
+    const LPM = ['https://lyricsplus.binimum.org', 'https://lyricsplus.atomix.one'];
+    async function lpWords(t, a, al, d) {
+      if (!t || !a) return null;
+      // no album: with one it can answer from another catalogue without naming the song, and is then refused
+      const q = new URLSearchParams({ title: t, artist: a }); if (d) q.set('duration', String(Math.round(d)));
+      const one = async base => {
+        const r = await http('GET', base + '/v2/lyrics/get?' + q, LXH); if (r.status !== 200) throw new Error('no');
+        const j = JSON.parse(r.text); if (!j || !Array.isArray(j.lyrics) || !j.lyrics.length) throw new Error('none'); return j;
+      };
+      let j; try { j = await Promise.any(LPM.map(one)); } catch (e) { return null; }
+      const m = j.metadata || {}, td = tsec(m.totalDuration);
+      if (String(j.type || '').toLowerCase() !== 'word' || !sameSong(m.title, m.artist, t, a) || (d && isFinite(td) && Math.abs(td - d) > 3)) return null;
+      const rows = [];
+      for (const l of j.lyrics) {
+        const ws = sylWords((l.syllabus || []).map(s => [s.time / 1000, (s.time + s.duration) / 1000, s.text, !!s.isBackground]));
+        if (ws.length) rows.push([l.time / 1000, ws.map(w => w[2]).join(' '), ws, (l.time + l.duration) / 1000]);
+      }
+      return wrows(rows);
+    }
+    async function unWords(vid, t, a, al, d) {
+      if (!t || !a) return null;
+      const q = new URLSearchParams({ song: t, artist: a }); if (al) q.set('album', al); if (d) q.set('duration', String(Math.round(d)));
+      const r = await http('GET', 'https://unison.boidu.dev/lyrics?' + q, LXH);
+      if (r.status !== 200) return null;
+      const j = JSON.parse(r.text), x = j && j.success && j.data;
+      if (!x || !x.lyrics || !((vid && x.videoId === vid) || sameSong(x.song, x.artist, t, a))) return null;
+      const s = String(x.lyrics);
+      if (/^\s*</.test(s)) { const tt = ttml(s); return tt && !(d && isFinite(tt.dur) && Math.abs(tt.dur - d) > 3) ? wrows(tt.rows) : null; }
+      const rows = elrc(s); if (d && rows.length && rows[rows.length - 1][3] > d + 3) return null;
+      return wrows(rows);
+    }
+    const unent = s => s.replace(/&(quot|apos|amp|lt|gt|#\d+|#x[\da-f]+);/gi, (m, e) => ({ quot: '"', apos: "'", amp: '&', lt: '<', gt: '>' }[e.toLowerCase()] || String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1))));
+    async function qqWords(t, a, d) {
+      if (!t || !a) return null;
+      const q = new URLSearchParams({ s: t, a }); if (d) q.set('d', String(Math.round(d)));
+      const r = await http('GET', 'https://lyrics-api.boidu.dev/qq/getLyrics?' + q, LXH);
+      if (r.status !== 200) return null;
+      const m = /LyricContent="([\s\S]*?)"\s*\/>/.exec(String((JSON.parse(r.text) || {}).lyrics || '')); if (!m) return null;
+      const c = unent(m[1]), tag = k => ((new RegExp('^\\[' + k + ':(.*)\\]\\s*$', 'm')).exec(c) || [])[1] || '';
+      if (!sameSong(tag('ti'), tag('ar'), t, a)) return null;
+      const rows = [], head = nfold(t) + nfold(String(a).split(/,|&/)[0]); let sung = false;
+      for (const row of c.split('\n')) {
+        const m2 = /^\[(\d+),(\d+)\](.*)$/.exec(row.trim()); if (!m2) continue;
+        const syl = [], re = /((?:(?!\(\d+,\d+\)).)*)\((\d+),(\d+)\)/g; let w;
+        while ((w = re.exec(m2[3]))) syl.push([+w[2] / 1000, (+w[2] + +w[3]) / 1000, w[1], false]);
+        const ws = sylWords(syl); if (!ws.length) continue;
+        const text = ws.map(x => x[2]).join(' ');
+        // the credits ("Percussion：David Stewart" before the first sung line), and a first line that is only the title and
+        // the artist, are left out
+        if (CRED.test(text) || (!sung && /^[^:：]{1,40}[:：]/.test(text)) || (rows.length < 2 && / - /.test(text) && nfold(text).startsWith(head.slice(0, nfold(t).length)) && nfold(text).length <= head.length + 4)) continue;
+        sung = true;
+        rows.push([+m2[1] / 1000, text, ws, (+m2[1] + +m2[2]) / 1000]);
+      }
+      if (d && rows.length && rows[rows.length - 1][3] > d + 3) return null;
+      return wrows(rows);
+    }
+    // the best-placed good answer of a list in order of preference: it waits for every better one, but at most `grace`
+    // ms once a good one is in, and at most `wait` ms in all
+    function bestOf(list, grace, wait) {
+      return new Promise(res => {
+        const v = new Array(list.length), done = new Array(list.length).fill(false); let gt = 0, wt = 0, over = false;
+        const good = x => Array.isArray(x) && x.length;
+        const end = () => { if (over) return; over = true; clearTimeout(gt); clearTimeout(wt); const i = v.findIndex(good); res(i < 0 ? null : { i, lines: v[i] }); };
+        const check = () => {
+          for (let i = 0; i < list.length; i++) {
+            if (!done[i]) { if (!gt && v.some(good)) gt = setTimeout(end, grace); return; }
+            if (good(v[i])) { end(); return; }
+          }
+          end();
+        };
+        wt = setTimeout(end, wait);
+        list.forEach((p, i) => Promise.resolve(p).then(x => { v[i] = x; }, () => { }).then(() => { done[i] = true; check(); }));
+      });
+    }
+    // true as soon as one of the promises gives true; false once all have answered otherwise
+    const anyTrue = ps => new Promise(res => { let n = ps.length; if (!n) res(false); ps.forEach(p => Promise.resolve(p).then(x => { if (x) res(true); else if (!--n) res(false); }, () => { if (!--n) res(false); })); });
     async function ytLyrics(bid) {
       if (!bid) return null;
       const d = await ytm('browse', { browseId: bid });
@@ -412,21 +675,36 @@
     // the words, cached a day; the English is asked for apart, so a refused translation is tried again next time
     // w: the words only, at once; the page asks again for the English and Latin letters, which take longer
     async function lyrics(vid, t, a, al, d, bid, w) {
-      const L = await cached(['mlyr', vid, bid ? 1 : 0], 30 * 24 * H, () => words(t, a, al, d, bid));
+      const L = await cached(['mlyr3', vid, bid ? 1 : 0], 30 * 24 * H, () => words(t, a, al, d, bid, vid));
       if (w || !L.lines || !L.gloss) return L;
       try {
-        const g2 = await cached(['mgloss', vid], 30 * 24 * H, () => gloss(L.lines.map(l => l[1] || '.')));
+        const g2 = await cached(['mgloss3', vid], 30 * 24 * H, () => gloss(L.lines.map(l => l[1] || '.')));
         if (g2.lang && g2.lang !== 'en') {
           const rom = L.lines.some(l => l[1] && !LATIN.test(l[1]));
-          return Object.assign({}, L, { lang: g2.lang, lines: L.lines.map((l, i) => [l[0], l[1], rom ? g2.rom[i] || '' : '', l[1] ? g2.en[i] || '' : '']) });
+          return Object.assign({}, L, { lang: g2.lang, lines: L.lines.map((l, i) => [l[0], l[1], rom ? g2.rom[i] || '' : '', l[1] ? g2.en[i] || '' : '', l[4] || null]) });
         }
       } catch (e) { /* no English line this time: the words still show */ }
       return L;
     }
-    async function words(t, a, al, d, bid) {
+    async function words(t, a, al, d, bid, vid) {
       let src = '', lines = [], synced = false;
       // every source at the same time; the first good timed one wins (LRCLIB exact, LRCLIB search), then words without times
       const pG = lrGet(t, a, al, d).catch(() => null), pS = lrFind(t, a, d).catch(() => null), pY = ytLyrics(bid).catch(() => null);
+      const pN = neWords(t, a, d).catch(() => null), pP = lpWords(t, a, al, d).catch(() => null), pU = unWords(vid, t, a, al, d).catch(() => null), pQ = qqWords(t, a, d).catch(() => null);
+      // BetterLyrics's Apple-style words name no song: kept only when most of their words are in another source's
+      const refOf = v => !v ? '' : Array.isArray(v) ? v.map(l => l[1] || '').join('\n') : v.syncedLyrics || v.plainLyrics || v.plain || '';
+      const agrees = (ln, ref) => { const A = new Set(lwords(ln.map(l => l[1] || '').join(' '))), R = new Set(lwords(ref)); if (A.size < 8 || !R.size) return false; let n = 0; for (const x of A) if (R.has(x)) n++; return n / A.size >= .6; };
+      const pB = blApple(t, a, al, d).catch(() => null).then(x => x && anyTrue([pG, pS, pY, pN, pP, pU, pQ].map(p => p.then(v => agrees(x, refOf(v))))).then(ok => ok ? x : null));
+      // QQ Music's QRC gives no length, so another version of the song could pass: its lines must start when a source
+      // matched by length says they do (within a second and a half, for most of the lines both have)
+      const timesOf = v => !v ? [] : Array.isArray(v) ? v.filter(l => l[0] != null && l[1]) : String(v.syncedLyrics || '').split('\n').map(r => LRC.exec(r.trim())).filter(m => m && m[3].trim()).map(m => [+m[1] * 60 + +m[2], m[3].trim()]);
+      const inTime = (ln, ref) => {
+        const R = ref.map(r => [r[0], nfold(r[1])]).filter(r => r[1]); if (R.length < 4) return false;
+        let k = 0, n = 0;
+        for (const l of ln) { if (!l[1]) continue; const f = nfold(l[1]); let best = Infinity; for (const r of R) if (r[1] === f) best = Math.min(best, Math.abs(r[0] - l[0])); if (best === Infinity) continue; k++; if (best <= 1.5) n++; }
+        return k >= 4 && n / k >= .6;
+      };
+      const pQ2 = pQ.then(x => x && anyTrue([pG, pS, pN, pP, pU].map(p => p.then(v => inTime(x, timesOf(v))))).then(ok => ok ? x : null));
       try {
         const g0 = await pG;
         let l = g0 && (g0.instrumental || g0.syncedLyrics) ? g0 : null;
@@ -437,6 +715,10 @@
           for (const row of l.syncedLyrics.split('\n')) { const m = LRC.exec(row.trim()); if (m) lines.push([+m[1] * 60 + +m[2], m[3].trim()]); }
         } else if (l && l.plainLyrics) { src = 'LRCLIB'; lines = l.plainLyrics.split('\n').map(x => [null, x.trim()]); }
       } catch (e) { /* LRCLIB down: YouTube Music's own below */ }
+      // word by word: the best source that has this very song, in this order (Apple-style words with the backing vocals
+      // first). A good answer waits at most 0.7 s for a better one, and all wait at most two and a half seconds more.
+      const bw = await bestOf([pB, pP, pU, pQ2, pN], 700, 2500);
+      if (bw) { lines = bw.lines; synced = true; src = ['BetterLyrics', 'LyricsPlus', 'Unison', 'QQ Music', 'NetEase'][bw.i]; }
       if (!lines.length) {
         const y = await pY;
         if (y && y.plain) { src = y.src || 'YouTube Music'; lines = y.plain.split('\n').map(x => [null, x.trim()]); }
@@ -445,7 +727,8 @@
       const text = lines.map(l => l[1]).filter(Boolean);
       // English words in Latin letters need nothing; anything else gets an English line (and Latin letters, if it has none)
       const gl = !text.every(x => LATIN.test(x)) || !/\b(the|you|and|i|me|my|is|in|to)\b/i.test(text.join(' '));
-      return { src, synced, gloss: gl, lines: lines.map(l => [l[0], l[1], '', '']) };
+      const wt = lines.some(l => l[4] && l[4].length);
+      return { src, synced, wt, gloss: gl, lines: lines.map(l => [l[0], l[1], '', '', l[4] || null]) };
     }
 
     // a song's music video: the official video (OMV) by the same artist with the same title
@@ -709,6 +992,57 @@
     }
 
     const H = 3600;
+    // a song's facts for the Song info sheet: plays, likes and the date from YouTube's own page for it, the credits by
+    // role from YouTube Music, and the most replayed part from YouTube's heat line (100 slices of the song, 0 to 1)
+    async function info(id) {
+      const hd = { 'Content-Type': 'application/json', 'User-Agent': UA, Origin: 'https://www.youtube.com', Referer: 'https://www.youtube.com/' };
+      const [W, C] = await Promise.all([
+        http('POST', 'https://www.youtube.com/youtubei/v1/next?prettyPrint=false', hd, { context: { client: { clientName: 'WEB', clientVersion: '2.20251201.01.00', hl: 'en', gl: GL } }, videoId: id }).then(r => r.status && r.status < 400 ? JSON.parse(r.text) : null).catch(() => null),
+        ytm('browse', { browseId: 'MPTC' + id }).catch(() => null)
+      ]);
+      const out = { id, views: 0, likes: '', likesN: 0, date: '', credits: [], heat: [], best: null };
+      if (W) {
+        const pri = find(W, 'videoPrimaryInfoRenderer') || {};
+        const vc = g(pri, 'viewCount', 'videoViewCountRenderer') || {};
+        out.views = +vc.originalViewCount || +(txt(vc.viewCount).replace(/[^\d]/g, '')) || 0;
+        out.date = txt(pri.dateText).replace(/^(Premiered|Streamed live on|Published on|Released on)\s+/i, '');
+        const lb = g(find(W, 'likeButtonViewModel') || {}, 'likeButtonViewModel', 'toggleButtonViewModel', 'toggleButtonViewModel', 'defaultButtonViewModel', 'buttonViewModel') || {};
+        out.likes = /\d/.test(lb.title || '') ? lb.title : '';
+        const ln = /along with ([\d,.]+)/.exec(lb.accessibilityText || ''); if (ln) out.likesN = +ln[1].replace(/[^\d]/g, '') + 1;
+        const muts = g(W, 'frameworkUpdates', 'entityBatchUpdate', 'mutations') || [];
+        const ml = (muts.map(x => g(x, 'payload', 'macroMarkersListEntity', 'markersList')).find(x => x && x.markerType === 'MARKER_TYPE_HEATMAP')) || null;
+        if (ml && Array.isArray(ml.markers) && ml.markers.length) {
+          const mk = ml.markers.map(x => ({ s: +x.startMillis / 1000, d: +x.durationMillis / 1000, v: +x.intensityScoreNormalized || 0 }));
+          out.heat = mk.map(x => Math.round(x.v * 100) / 100);
+          const end = mk[mk.length - 1].s + mk[mk.length - 1].d;
+          const mean = (a, b) => { const l = mk.filter(x => x.s >= a && x.s < b); return l.length ? l.reduce((t, x) => t + x.v, 0) / l.length : 0; };
+          // YouTube marks one or more "Most replayed" stretches; the one with the most replays wins. The very start of a
+          // song is replayed by everyone who starts it, so a stretch that begins at 0 only counts if nothing else is marked
+          const dec = (g(ml, 'markersDecoration', 'timedMarkerDecorations') || []).map(x => ({ s: +x.visibleTimeRangeStartMillis / 1000, e: +x.visibleTimeRangeEndMillis / 1000 })).filter(x => x.e > x.s);
+          const cand = dec.filter(x => x.s > 3).length ? dec.filter(x => x.s > 3) : dec;
+          let best = cand.map(x => Object.assign(x, { m: mean(x.s, x.e) })).sort((a, b) => b.m - a.m)[0];
+          // a stretch that starts at the very top, or runs past 40 s, is narrowed to its strongest 20 seconds, past the
+          // spike everyone makes by pressing play (a song marked 0:00 to 1:27 has its real peak somewhere inside)
+          if (best && (best.s <= 3 || best.e - best.s > 40)) {
+            const a0 = Math.max(best.s, end * .06, 6), b0 = best.e; let top = null;
+            for (const x of mk) { if (x.s < a0 || x.s + 20 > b0 + .01) continue; const m = mean(x.s, x.s + 20); if (!top || m > top.m) top = { s: x.s, e: x.s + 20, m }; }
+            best = top || (best.s <= 3 ? null : best);
+          }
+          if (!best) {   // no marks: the loudest 15 seconds after the first tenth
+            let top = null;
+            for (const x of mk) { if (x.s < end * .1 || x.s > end - 15) continue; const m = mean(x.s, x.s + 15); if (!top || m > top.m) top = { s: x.s, e: x.s + 15, m }; }
+            if (top && top.m > .5) best = top;
+          }
+          if (best) out.best = { s: Math.round(best.s * 10) / 10, e: Math.round(best.e * 10) / 10, len: Math.round(end) };
+        }
+      }
+      if (C) {
+        const sec = find(C, 'sections') || [];
+        out.credits = sec.map(x => x.dismissableDialogContentSectionRenderer).filter(Boolean).map(x => ({ role: txt(x.title), names: ((x.subtitle && x.subtitle.runs) || []).map(r => r.text.trim()).filter(Boolean) })).filter(x => x.role && x.names.length);
+      }
+      return out;
+    }
+
     async function route(path, qs) {
       let m;
       try { const s = JSON.parse(localStorage.getItem('gt.music.set') || 'null'); if (s) SET = Object.assign(SET, s); } catch (e) { }
@@ -733,7 +1067,10 @@
       if (path === '/api/m/newrel') { const k = qs.get('k') === 'videos' ? 'videos' : 'albums'; return cached(['mnewrel', k, GL, tag], 6 * H, () => newrel(k)); }
       if (path === '/api/m/suggest') return (qs.get('q') || '').trim() ? suggest(qs.get('q').trim()) : [];
       if ((m = /^\/api\/m\/album\/((MPREb_|VL|OLAK|PL|RD)[\w-]+)$/.exec(path))) return cached(['malbum', m[1], tag], 6 * H, () => album(m[1].startsWith('PL') || m[1].startsWith('OLAK') || m[1].startsWith('RD') ? 'VL' + m[1] : m[1]));
+      // the next page of a long playlist: c its token, n how many songs came before (for the numbers)
+      if (path === '/api/m/albmore') { const c = qs.get('c') || ''; if (!c) return { tracks: [], gone: [], got: 0, cont: '' }; return cached(['malbmore', c, tag], 6 * H, () => albumMore(c, false, +qs.get('n') || 0)); }
       if ((m = /^\/api\/m\/artist\/(UC[\w-]{22})$/.exec(path))) return cached(['martist', m[1], tag], 6 * H, () => artist(m[1]));
+      if ((m = /^\/api\/m\/info\/([\w-]{11})$/.exec(path))) return cached(['minfo2', m[1]], 24 * H, () => info(m[1]));
       if ((m = /^\/api\/m\/next\/([\w-]{11})$/.exec(path))) return cached(['mnext', m[1], qs.get('list') || '', qs.get('audio') || '', tag], H, () => next(m[1], qs.get('list') || '', qs.get('audio') === '1'));
       if (path === '/api/m/video') return cached(['mvid', qs.get('t'), qs.get('a'), qs.get('c')], 24 * H, () => videoOf(qs.get('t') || '', qs.get('a') || '', +qs.get('d') || 0, /^UC[\w-]{22}$/.test(qs.get('c') || '') ? qs.get('c') : ''));
       if ((m = /^\/api\/m\/lyrics\/([\w-]{11})$/.exec(path))) return lyrics(m[1], qs.get('t') || '', qs.get('a') || '', qs.get('al') || '', +qs.get('d') || 0, qs.get('b') || '', qs.get('w') === '1');
@@ -744,7 +1081,7 @@
       if (path === '/api/m/ntfy') { const t = qs.get('t') || '', b = qs.get('b') || ''; if (!/^gtm-[a-z0-9]{24,48}$/.test(t) || !b || b.length > 3800) throw new Error('bad room message'); const r = await http('POST', 'https://ntfy.sh/' + t, { 'Content-Type': 'text/plain', Cache: 'no' }, b); return { ok: r.status === 200, status: r.status }; }
       if (path === '/api/m/ylikes') return yLikes();
       if (path === '/api/m/yplaylists') return yPlaylists();
-      if (path === '/api/m/yplaylist') return album(/^VL/.test(qs.get('b') || '') ? qs.get('b') : 'VL' + (qs.get('b') || ''), true);
+      if (path === '/api/m/yplaylist') return albumAll(/^VL/.test(qs.get('b') || '') ? qs.get('b') : 'VL' + (qs.get('b') || ''), true);
       if ((m = /^\/api\/m\/ylike\/([\w-]{11})$/.exec(path))) return yLike(m[1], qs.get('on') !== '0');
       if (path === '/api/m/yplcreate') { const b = JSON.parse(qs.get('b') || '{}'); return yPlCreate(String(b.t || 'genretube playlist').slice(0, 150), (b.ids || []).slice(0, 5000)); }
       if (path === '/api/m/yplrm') { const b = JSON.parse(qs.get('b') || '{}'); return yPlRemove(String(b.p || ''), (b.items || []).slice(0, 500)); }

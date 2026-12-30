@@ -9,7 +9,7 @@ const GTEngine = (() => {
   // a short playback log on this phone (start time, stalls, retries, fallbacks), to copy from Settings > About
   const PLOG = s => { try { const a = JSON.parse(localStorage.getItem('gt.plog') || '[]'); a.push(new Date().toTimeString().slice(0, 8) + ' ' + s); localStorage.setItem('gt.plog', JSON.stringify(a.slice(-200))); } catch (e) { } };
   window.GT_PLOG = () => { try { return JSON.parse(localStorage.getItem('gt.plog') || '[]').join('\n'); } catch (e) { return ''; } };
-  const viaServer = u => window.GT_PHONE ? u : MEDIA + '/api/media?u=' + encodeURIComponent(u);
+  const viaServer = u => window.GT_PHONE || String(u).charAt(0) === '/' ? u : MEDIA + '/api/media?u=' + encodeURIComponent(u);   // a download (/dl/...) is the app's own file
   class Engine {
     constructor(w, src) {
       Object.assign(this, { w, src, useHls: src.mode === 'hls', dead: false, want: false, stalled: false, fast: false, rate: 1, D: src.duration || 0, segs: [], cues: null, cc: null,
@@ -213,7 +213,12 @@ const GTEngine = (() => {
       const auto = P.quality === 'auto' || P.quality === 'audio';
       let est = 0; try { est = +localStorage.getItem('gt.bw') || 0; } catch (e) { }
       return {
-        abr: { enabled: auto, defaultBandwidthEstimate: est || 1.5e6, switchInterval: 4, bandwidthUpgradeTarget: .85, bandwidthDowngradeTarget: .95, restrictions: { maxHeight: auto ? this.autoCap() : Infinity } },
+        // Auto measures only the real downloads: Shaka's default also reads navigator.connection, which in the phone's
+        // WebView reports a rough, often low guess and fires "change" often, and Shaka then threw its measurement away
+        // and switched at once (quality jumping about, mostly down). Slower averages and 12 s between switches stop a
+        // brief dip from dropping the picture.
+        abr: { enabled: auto, useNetworkInformation: false, defaultBandwidthEstimate: est || 1.5e6, switchInterval: 12, bandwidthUpgradeTarget: .85, bandwidthDowngradeTarget: .95, restrictions: { maxHeight: auto ? this.autoCap() : Infinity },
+          advanced: { minTotalBytes: 128e3, minBytes: 16e3, fastHalfLife: 4, slowHalfLife: 12, droppedFramesThreshold: .15, droppedFramesInterval: 2, droppedFramesBanDuration: 30 } },
         streaming: { bufferingGoal: 40, rebufferingGoal: 1.2, bufferBehind: 20, stallSkip: .1, retryParameters: { maxAttempts: 5, baseDelay: 400, backoffFactor: 2, timeout: 20000 } },
       };
     }
