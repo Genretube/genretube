@@ -75,6 +75,12 @@
   // mutes: catalog channels by id, plus channels outside the catalog, kept by name (mutN)
   p.mutedCh = [...new Set((st.mut || []).map(id => byId[id]).filter(Boolean).concat((st.mutN || []).filter(n => typeof n === 'string' && n)))];
   p.hidden = (st.ni || []).slice();
+  // choices kept in Settings (home-bridge-back.js writes the ones made in first-run setup)
+  const sv = st.set || {};
+  if (sv.minlen !== undefined) p.minLen = +sv.minlen || 0;
+  if (sv.deflen !== undefined) p.defLen = String(sv.deflen);
+  if (sv.dearrow !== undefined) p.dearrow = !!sv.dearrow;
+  if (sv.sb_sponsor !== undefined) p.sb = Object.assign({}, p.sb, { sponsor: sv.sb_sponsor ? 'skip' : 'show' });
   // the queue: Watch takes out each video it starts (home-bridge-back.js writes it)
   if (Array.isArray(st.q)) p.queue = st.q.filter(id => typeof id === 'string');
   const lk = st.likes || {};

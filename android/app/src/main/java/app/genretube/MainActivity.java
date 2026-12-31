@@ -119,6 +119,9 @@ public class MainActivity extends Activity {
         // Chromium pauses a video the moment its page is hidden (screen off, app in the background). While a video plays,
         // or sits paused with its controls on the lock screen, the page is told it is still on screen, so the sound goes
         // on and the lock-screen buttons reach a page that can act on them. With nothing playing it hides as usual.
+        // for testing on a phone on a cable: "adb shell setprop log.tag.genretube VERBOSE" lets the computer look inside the
+        // page (what is slow, what is drawn). Off everywhere else, and off again when the phone restarts
+        if (android.util.Log.isLoggable("genretube", android.util.Log.VERBOSE)) WebView.setWebContentsDebuggingEnabled(true);
         wv = new WebView(this) {
             @Override protected void onWindowVisibilityChanged(int v) {
                 if (v != View.VISIBLE && (playing || PlaybackService.inst != null)) { super.onWindowVisibilityChanged(View.VISIBLE); return; }
@@ -174,6 +177,8 @@ public class MainActivity extends Activity {
                 sp.edit().putInt("vc", curV).apply();
             }
         } catch (Exception ignored) { }
+        android.content.SharedPreferences acct = getSharedPreferences("gt_acct", MODE_PRIVATE);
+        acctUser = acct.getString("u", "0"); acctPage = acct.getString("p", "");
         wv.addJavascriptInterface(new Bridge(), "GTNative");
 
         wv.setWebViewClient(new WebViewClient() {
@@ -181,10 +186,16 @@ public class MainActivity extends Activity {
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
                 super.onPageStarted(v, url, icon);
                 tint.to(Color.BLACK, false);   // a new page starts with a plain black status bar until it asks for a colour
+                laptopVolume(-1);
                 // leaving the watch page: nothing plays any more, so the screen may sleep again
                 if (url == null || !url.contains("watch.html")) { getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); sessionState(false, false); PlaybackService.playing = false; PlaybackService.stop(MainActivity.this); }
                 Widgets.stopped(MainActivity.this);   // the Music page (re)loads or is left: its song stopped
             }
+
+            // Android ended the page's own process (another app needed the memory, an ad in a game often does): without this the
+            // whole app went with it. The page starts again where it was, with the song paused where it stopped.
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { pageGone(v); return true; }
 
             @Override
             public void onPageFinished(WebView v, String url) {
@@ -289,12 +300,32 @@ public class MainActivity extends Activity {
         });
 
         // read the big data files while the page starts
-        for (String f : new String[]{"/catalog-data.js", "/gt-data.js", "/channel-meta.js", "/base-data.js", "/more-data.js", "/gt-verdicts.json"})
+        for (String f : new String[]{"/catalog-data.json", "/gt-data.json", "/channel-meta.js", "/base-data.js", "/more-data.js", "/gt-verdicts.json"})
             pool.execute(() -> { try { file(f); } catch (IOException ignored) { } });
         // a widget opened the app: go straight to Music (a saved page would be the wrong one)
-        if (b != null && widgetIntent(getIntent()) == null) wv.restoreState(b);
+        String again = backTo; backTo = null;
+        if (again != null) wv.loadUrl(again);
+        else if (b != null && widgetIntent(getIntent()) == null) wv.restoreState(b);
         else wv.loadUrl(startUrl(getIntent()));
         Widgets.appChanged(this);
+    }
+
+    static String backTo;
+    static long goneAt;
+    void pageGone(WebView v) {
+        if (v != wv) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        boolean twice = goneAt > 0 && now - goneAt < 20_000;   // twice in a row: something else is wrong, don't go round in circles
+        goneAt = now;
+        String u = null;
+        try { u = v.getUrl(); } catch (Exception e) { /* no longer known */ }
+        playing = false; hasVideo = false; PlaybackService.playing = false; laptopVolume(-1);
+        PlaybackService.stop(this);
+        try { root.removeView(v); v.destroy(); } catch (Exception e) { /* gone */ }
+        if (isFinishing() || isDestroyed()) return;
+        if (twice) { finish(); return; }
+        backTo = u != null && u.startsWith(BASE) ? u : BASE + "tabs.html#home.html";
+        recreate();
     }
 
     String startUrl(Intent it) {
@@ -438,9 +469,9 @@ public class MainActivity extends Activity {
     java.util.List<android.app.RemoteAction> pipActions() {
         ensurePipRecv();
         java.util.List<android.app.RemoteAction> l = new java.util.ArrayList<>();
-        l.add(pipAction("back", android.R.drawable.ic_media_rew, "Back 10 seconds", 1));
-        l.add(pipAction("toggle", playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", 2));
-        l.add(pipAction("fwd", android.R.drawable.ic_media_ff, "Forward 10 seconds", 3));
+        l.add(pipAction("back", android.R.drawable.ic_media_rew, Words.t(this, "Back 10 seconds"), 1));
+        l.add(pipAction("toggle", playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? Words.t(this, "Pause") : Words.t(this, "Play"), 2));
+        l.add(pipAction("fwd", android.R.drawable.ic_media_ff, Words.t(this, "Forward 10 seconds"), 3));
         return l;
     }
 
@@ -512,6 +543,38 @@ public class MainActivity extends Activity {
             PlaybackService.token = msess.getSessionToken();
         } catch (Exception e) { msess = null; }
         ensurePipRecv();
+    }
+
+    // While the phone works the paired laptop (gt-sync.js), its volume keys turn the laptop up and down, on the lock screen
+    // too. v: how loud the laptop is, 0 to 100; -1: the keys are the phone's own again. In twenty steps, as Android has them.
+    android.media.VolumeProvider laptopVol;
+    void laptopVolume(int v) {
+        final android.media.session.MediaSession m = msess;
+        final boolean on = v >= 0 && m != null;
+        if (PlaybackService.far != on) { PlaybackService.far = on; if (PlaybackService.inst != null) PlaybackService.update(this); }
+        try {
+            if (!on) {
+                if (laptopVol == null) return;
+                laptopVol = null;
+                setMediaController(null);
+                if (m != null) m.setPlaybackToLocal(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                return;
+            }
+            final int step = Math.min(20, Math.round(v / 5f));
+            if (laptopVol != null) { if (laptopVol.getCurrentVolume() != step) laptopVol.setCurrentVolume(step); return; }
+            laptopVol = new android.media.VolumeProvider(android.media.VolumeProvider.VOLUME_CONTROL_ABSOLUTE, 20, step) {
+                @Override public void onSetVolumeTo(int s) { to(s); }
+                @Override public void onAdjustVolume(int d) { if (d != 0) to(getCurrentVolume() + d); }
+                void to(int s) {
+                    final int n = Math.max(0, Math.min(20, s));
+                    setCurrentVolume(n);
+                    // the page that talks to the laptop is this one, or one of the frames in it
+                    runOnUiThread(() -> { if (wv != null) wv.evaluateJavascript("(function f(w){try{if(w.GT_FARVOL){w.GT_FARVOL(" + (n * 5) + ");return true}for(var i=0;i<w.frames.length;i++)if(f(w.frames[i]))return true}catch(e){}return false})(window)", null); });
+                }
+            };
+            m.setPlaybackToRemote(laptopVol);
+            setMediaController(new android.media.session.MediaController(this, m.getSessionToken()));
+        } catch (Exception e) { laptopVol = null; }
     }
 
     // what is playing, for the lock screen and the notification: title, channel and the video's picture
@@ -598,7 +661,8 @@ public class MainActivity extends Activity {
         });
     }
     volatile int vw = 16, vh = 9;
-    boolean pipExit, resumed;
+    boolean pipExit, resumed, stopped;
+    volatile float brightSet = -1f;   // the brightness chosen with the slide in full screen; -1: the phone's own
 
     android.app.PictureInPictureParams pipParams() {
         android.app.PictureInPictureParams.Builder b = new android.app.PictureInPictureParams.Builder();
@@ -643,7 +707,18 @@ public class MainActivity extends Activity {
         else { root.requestApplyInsets(); immersive(nativeFs); setRequestedOrientation(nativeFs ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); watchOrientation(); }
         pipExit = !inPip;
         wv.evaluateJavascript("window.GT_PIPMODE&&GT_PIPMODE(" + inPip + ")", null);
+        // some phones say "stopped" before "the window closed", some after: whichever comes last stops the video
+        if (!inPip && stopped) pipClosed();
     }
+
+    // the picture-in-picture window was closed (not expanded back into the app): the video stops with it
+    void pipClosed() {
+        pipExit = false;
+        wv.evaluateJavascript("window.GT_PIPCLOSED?GT_PIPCLOSED():document.querySelectorAll('video,audio').forEach(m=>m.pause())", null);
+    }
+
+    @Override
+    protected void onStart() { super.onStart(); stopped = false; }
 
     @Override
     protected void onResume() { super.onResume(); resumed = true; pipExit = false; uprightSince = 0; }
@@ -667,14 +742,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        // the picture-in-picture window was closed (not expanded back into the app): stop the video
-        if (pipExit) { pipExit = false; wv.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())", null); }
+        stopped = true;
+        if (pipExit) pipClosed();
     }
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_ADDACC) {   // another Google account next to the first: the pages ask which one to use
+            if (res == RESULT_OK) wv.evaluateJavascript("window.GTSignIn&&GTSignIn.all(true,true)", null);
+            return;
+        }
         if (req == REQ_SIGNIN) {
+            if (res == RESULT_OK) account("0", "");   // a fresh sign-in starts as its own first account
             // signed in: every answer kept from before (fetched signed out) is dropped, then the pages hear it
             final boolean ok = SignInActivity.signedIn();
             // every page and frame open hears it (GTSignIn in gt-native.js), signed in or not (Back tapped too early),
@@ -948,11 +1028,68 @@ public class MainActivity extends Activity {
         return new WebResourceResponse(type, null, code, code >= 400 ? "Error" : "OK", h, in == null ? new ByteArrayInputStream(new byte[0]) : in);
     }
 
+    // the song a radio station says it is playing: {address, words}, and the page told each time it changes
+    volatile String[] radio = {"", ""};
+
+    void radioSays(String url, String words) {
+        if (radio[0].equals(url) && radio[1].equals(words)) return;
+        radio = new String[]{url, words};
+        runOnUiThread(() -> { try { wv.evaluateJavascript("window.GT_RADIO&&GT_RADIO(" + JSONObject.quote(url) + "," + JSONObject.quote(words) + ")", null); } catch (Exception e) { /* closing */ } });
+    }
+
+    // a station's stream with song names in it: after every `every` bytes of sound comes a length byte and that many
+    // times 16 bytes of text (StreamTitle='Artist - Song';). The player gets the sound only.
+    final class Icy extends java.io.FilterInputStream {
+        final String url; final int every; int left; boolean over;
+        Icy(InputStream in, String url, int every) { super(in); this.url = url; this.every = every; left = every; }
+        void words() throws IOException {
+            int n = in.read(); if (n < 0) { over = true; return; }
+            n *= 16; left = every;
+            if (n == 0) return;
+            byte[] b = new byte[n]; int at = 0;
+            while (at < n) { int k = in.read(b, at, n - at); if (k < 0) { over = true; return; } at += k; }
+            String s;
+            try { s = java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(b)).toString(); }
+            catch (java.nio.charset.CharacterCodingException e) { s = new String(b, java.nio.charset.StandardCharsets.ISO_8859_1); }
+            int i = s.indexOf("StreamTitle='"); if (i < 0) return;
+            int j = s.indexOf("';", i + 13); if (j < 0) j = s.lastIndexOf('\'');
+            if (j >= i + 13) radioSays(url, s.substring(i + 13, j).trim());
+        }
+        @Override public int read() throws IOException { byte[] one = new byte[1]; int n = read(one, 0, 1); return n < 0 ? -1 : one[0] & 255; }
+        @Override public int read(byte[] b) throws IOException { return read(b, 0, b.length); }
+        @Override public int read(byte[] b, int off, int len) throws IOException {
+            if (len == 0) return 0;
+            if (left == 0 && !over) words();
+            if (over) return -1;
+            int n = in.read(b, off, Math.min(len, left));
+            if (n > 0) left -= n;
+            return n;
+        }
+        @Override public long skip(long n) throws IOException { byte[] b = new byte[(int) Math.min(8192, Math.max(0, n))]; int k = read(b, 0, b.length); return Math.max(0, k); }
+        @Override public int available() throws IOException { return Math.min(in.available(), left); }
+        @Override public boolean markSupported() { return false; }
+    }
+
+    // The web player reads an answer's length from what the stream says is available. A station has no length, and with
+    // the 0 it said before, older WebViews (124, say) took it for an empty file and never played it. So a live stream
+    // says it is very long, and a whole chapter says its real length.
+    // It also skips to the place it asked for by itself. A server that answered with that part only (206) is there
+    // already: skipping again ran past the end, and jumping inside a chapter never played.
+    static final class Sized extends java.io.FilterInputStream {
+        long left; boolean there;
+        Sized(InputStream in, long size, boolean there) { super(in); left = size; this.there = there; }
+        @Override public int read() throws IOException { there = false; int b = in.read(); if (b >= 0) left--; return b; }
+        @Override public int read(byte[] b) throws IOException { return read(b, 0, b.length); }
+        @Override public int read(byte[] b, int off, int len) throws IOException { there = false; int n = in.read(b, off, len); if (n > 0) left -= n; return n; }
+        @Override public long skip(long n) throws IOException { if (there) return Math.max(0, n); long k = in.skip(n); if (k > 0) left -= k; return k; }
+        @Override public int available() { return (int) Math.max(0, Math.min(Integer.MAX_VALUE, left)); }
+    }
+
     // a radio station or an audiobook chapter, straight from its own server (Music, GitHub #46): the player needs the
     // CORS header for the sound engine, and the station's own server never sends it. https only, redirects included.
     WebResourceResponse stream(String url, Map<String, String> reqH) throws IOException {
         if (url == null || !url.startsWith("https://")) return json(400, "{}");
-        String rg = null;
+        String rg = null; final String asked = url;
         for (Map.Entry<String, String> e : reqH.entrySet()) if (e.getKey().equalsIgnoreCase("Range")) rg = e.getValue();
         HttpURLConnection c = null;
         for (int hop = 0; hop < 6; hop++) {
@@ -960,7 +1097,7 @@ public class MainActivity extends Activity {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(12000); c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent", "genretube");
-            c.setRequestProperty("Icy-MetaData", "0");
+            c.setRequestProperty("Icy-MetaData", "1");   // the station may name each song inside the stream (Icy takes that back out)
             if (rg != null) c.setRequestProperty("Range", rg);
             int code = c.getResponseCode();
             if (code < 300 || code >= 400) break;
@@ -980,6 +1117,13 @@ public class MainActivity extends Activity {
         if (type.equals("audio/aacp") || type.equals("audio/x-aac")) type = "audio/aac";
         else if (!type.startsWith("audio/") && !type.startsWith("image/") && !type.equals("application/ogg")) type = "audio/mpeg";   // octet-stream, text/plain from some stations
         InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        int every = 0; try { every = Integer.parseInt(String.valueOf(c.getHeaderField("icy-metaint")).trim()); } catch (NumberFormatException e) { every = 0; }
+        if (code < 400 && in != null && every > 0) in = new Icy(in, asked, every);
+        if (code == 206 && in != null) in = new Sized(in, 0, true);   // a part of a file carries its length in Content-Range
+        else if (code == 200 && in != null) {
+            long size = -1; try { size = Long.parseLong(String.valueOf(c.getHeaderField("Content-Length")).trim()); } catch (NumberFormatException e) { size = -1; }
+            in = new Sized(in, size > 0 && every == 0 ? size : Long.MAX_VALUE, false);
+        }
         return new WebResourceResponse(type, null, code, code >= 400 ? "Error" : code == 206 ? "Partial Content" : "OK", h, in == null ? new ByteArrayInputStream(new byte[0]) : in);
     }
 
@@ -1055,7 +1199,15 @@ public class MainActivity extends Activity {
     // ---------- optional YouTube sign-in (SignInActivity) ----------
     // A request the page marked X-GT-Auth goes out signed in: the session cookies Google set on its sign-in page, and the
     // SAPISIDHASH proof YouTube's own web page sends with them. Only to YouTube itself, and the page's scripts never see them.
-    static final int REQ_SIGNIN = 7;
+    static final int REQ_SIGNIN = 7, REQ_ADDACC = 17;
+    // the channel or Google account chosen after signing in (gt-native.js, GTSignIn): its place in the sign-in, and the
+    // channel's own id when it isn't the account's first one
+    static volatile String acctUser = "0", acctPage = "";
+    void account(String user, String page) {
+        acctUser = user != null && user.matches("\\d{1,2}") ? user : "0";
+        acctPage = page != null && page.matches("\\d{5,30}") ? page : "";
+        getSharedPreferences("gt_acct", MODE_PRIVATE).edit().putString("u", acctUser).putString("p", acctPage).apply();
+    }
 
     static String cookieVal(String all, String name) {
         for (String part : all.split(";")) { String p = part.trim(); if (p.startsWith(name + "=")) return p.substring(name.length() + 1); }
@@ -1092,7 +1244,8 @@ public class MainActivity extends Activity {
         c.setRequestProperty("X-Origin", origin);
         c.setRequestProperty("Origin", origin);
         c.setRequestProperty("Referer", origin + "/");
-        c.setRequestProperty("X-Goog-AuthUser", "0");
+        c.setRequestProperty("X-Goog-AuthUser", acctUser);
+        if (!acctPage.isEmpty()) c.setRequestProperty("X-Goog-PageId", acctPage);
     }
 
     static boolean hasHeader(Map<String, String> h, String name) {
@@ -1307,6 +1460,10 @@ public class MainActivity extends Activity {
             });
         }
 
+        // the app's language: the words Android draws itself, from the page's dictionary (lang.js)
+        @JavascriptInterface
+        public void words(String json) { if (Words.set(MainActivity.this, json)) Widgets.appChanged(MainActivity.this); }
+
         // downloads (DlService): the page plans one, lists them, removes one
         @JavascriptInterface
         public String dlStart(String json) { return DlService.start(MainActivity.this, json); }
@@ -1335,6 +1492,19 @@ public class MainActivity extends Activity {
             getSharedPreferences("gt_ui", MODE_PRIVATE).edit().putFloat("scale", uiScale).apply();
         }
 
+        // Bring your music's Paste button: the copied playlist link, and nothing else that is on the clipboard
+        @JavascriptInterface
+        public String clipLink() {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                ClipData c = cm.getPrimaryClip();
+                if (c == null || c.getItemCount() == 0) return "";
+                CharSequence s = c.getItemAt(0).coerceToText(MainActivity.this);
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("https?://(?:[\\w-]+\\.)*(?:spotify\\.com|spotify\\.link|spotify\\.app\\.link|spoti\\.fi|youtube\\.com|youtu\\.be)/[^\\s\"'<>]+").matcher(s == null ? "" : s);
+                return m.find() ? m.group() : "";
+            } catch (Exception e) { return ""; }
+        }
+
         @JavascriptInterface
         public boolean copy(String text) {
             try {
@@ -1349,7 +1519,7 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_SEND);
             i.setType("text/plain");
             i.putExtra(Intent.EXTRA_TEXT, text);
-            runOnUiThread(() -> startActivity(Intent.createChooser(i, "Share")));
+            runOnUiThread(() -> startActivity(Intent.createChooser(i, Words.t(MainActivity.this, "Share"))));
         }
 
         /** YouTube links: true when Android sends youtube.com / youtu.be links here (Android 12+ asks the person to turn this on) */
@@ -1390,7 +1560,7 @@ public class MainActivity extends Activity {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
                 i.setClipData(ClipData.newRawUri("", u));   // the preview in the share sheet, and the read grant
-                Intent ch = Intent.createChooser(i, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent ch = Intent.createChooser(i, Words.t(MainActivity.this, "Share")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 runOnUiThread(() -> startActivity(ch));
                 return true;
             } catch (Exception e) { return false; }
@@ -1411,10 +1581,16 @@ public class MainActivity extends Activity {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
                 i.setClipData(ClipData.newRawUri("", u));
-                Intent ch = Intent.createChooser(i, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent ch = Intent.createChooser(i, Words.t(MainActivity.this, "Share")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 runOnUiThread(() -> startActivity(ch));
                 return true;
             } catch (Exception e) { return false; }
+        }
+
+        // what the station playing now says is on: {u: its address, t: its words}
+        @JavascriptInterface
+        public String radioNow() {
+            try { return new JSONObject().put("u", radio[0]).put("t", radio[1]).toString(); } catch (Exception e) { return "{}"; }
         }
 
         @JavascriptInterface
@@ -1442,7 +1618,9 @@ public class MainActivity extends Activity {
         public void media(boolean isPlaying, boolean video, int w, int h, boolean auto) {
             playing = isPlaying; hasVideo = video; autoPip = auto;
             final boolean keep = isPlaying && video;
-            sessionState(isPlaying, isPlaying || video);
+            // a paused song keeps its place on the lock screen and the island: dropped for a moment here, Android could take the
+            // app for one that is done playing, and end it while another app needed the room
+            sessionState(isPlaying, isPlaying || video || (PlaybackService.music && PlaybackService.inst != null));
             // playing (or paused mid-video): keep the playing-now service, so the screen can go off and the lock screen has controls
             PlaybackService.playing = isPlaying;
             if (isPlaying || PlaybackService.inst != null) runOnUiThread(() -> PlaybackService.update(MainActivity.this));
@@ -1454,6 +1632,16 @@ public class MainActivity extends Activity {
                 // after a grace period so the next video in the queue has time to start
                 handler.removeCallbacks(noVideo);
                 if (!video && android.os.Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode()) handler.postDelayed(noVideo, 5000);
+            });
+        }
+
+        // the song was stopped by another app (an ad with sound), not by the person: play on once the phone is quiet again.
+        // false: the person played or paused something, so nothing starts by itself
+        @JavascriptInterface
+        public void waitQuiet(boolean on) {
+            runOnUiThread(() -> {
+                if (on && PlaybackService.inst != null) QuietWait.start(MainActivity.this, () -> { if (wv != null) wv.evaluateJavascript("window.GT_QUIET&&GT_QUIET()", null); });
+                else if (!on) QuietWait.giveUp();
             });
         }
 
@@ -1472,6 +1660,13 @@ public class MainActivity extends Activity {
         // the lock screen's look (Today, Depth, Words first...), and the looks to choose from, shown over the app
         @JavascriptInterface
         public String lockLook() { return LockPlayer.prefs(MainActivity.this).getString("look", "poster"); }
+        // chosen in the app's own Settings (settings8.js); the lock screen itself has the same in LockPlayerActivity
+        @JavascriptInterface
+        public void setLockLook(String k) {
+            if (k == null || !LockPlayerActivity.LOOKS.contains(k)) return;
+            LockPlayer.prefs(MainActivity.this).edit().putString("look", k).apply();
+            if ("depth".equals(k)) DepthCut.prepare(getApplicationContext());
+        }
         @JavascriptInterface
         public void lockLooks() {
             runOnUiThread(() -> {
@@ -1517,11 +1712,28 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void brightness(float level) {
+            final float b = level < 0 ? -1f : Math.max(0.004f, Math.min(1f, level));
+            brightSet = b;
             runOnUiThread(() -> {
                 android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
-                lp.screenBrightness = level < 0 ? -1f : Math.max(0.05f, Math.min(1f, level));
+                lp.screenBrightness = b;
                 getWindow().setAttributes(lp);
             });
+        }
+
+        // how bright the screen is now, 0 to 1: what was set here, else the phone's own setting. That one goes to 255 on most
+        // phones and to 1023, 2047, 4095 or 8191 on some. -1 when the phone doesn't say
+        @JavascriptInterface
+        public float brightnessNow() {
+            float b = brightSet;
+            if (b >= 0) return b;
+            try {
+                int v = android.provider.Settings.System.getInt(getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS), max = 255;
+                int id = android.content.res.Resources.getSystem().getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android");
+                if (id != 0) max = Math.max(max, android.content.res.Resources.getSystem().getInteger(id));
+                while (v > max) max = max * 2 + 1;
+                return Math.max(0f, Math.min(1f, v / (float) max));
+            } catch (Exception e) { return -1f; }
         }
 
         @JavascriptInterface
@@ -1534,6 +1746,9 @@ public class MainActivity extends Activity {
             am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0);
             return v / (float) max;
         }
+
+        @JavascriptInterface
+        public void remoteVol(int v) { runOnUiThread(() -> laptopVolume(v)); }
 
         @JavascriptInterface
         public void pip() { runOnUiThread(MainActivity.this::enterPip); }
@@ -1580,11 +1795,17 @@ public class MainActivity extends Activity {
         public void signIn() { runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, SignInActivity.class), REQ_SIGNIN)); }
 
         @JavascriptInterface
+        public void setAccount(String user, String page) { account(user, page); }
+
+        @JavascriptInterface
+        public void addAccount() { runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, SignInActivity.class).putExtra("add", true), REQ_ADDACC)); }
+
+        @JavascriptInterface
         public boolean signedIn() { return SignInActivity.signedIn(); }
 
         // signing out forgets every cookie the sign-in left (genretube keeps nothing of its own in cookies)
         @JavascriptInterface
-        public void signOut() { CookieManager cm = CookieManager.getInstance(); cm.removeAllCookies(ok -> cm.flush()); }
+        public void signOut() { account("0", ""); CookieManager cm = CookieManager.getInstance(); cm.removeAllCookies(ok -> cm.flush()); }
 
         // muted previews in the Feed play only on an unmetered connection (Wi-Fi), unless the person turns that off
         @JavascriptInterface

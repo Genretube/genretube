@@ -59,8 +59,8 @@
   let L = [];
   try { L = JSON.parse(sessionStorage.getItem('gt.shorts.list')) || []; } catch (e) { /* none */ }
   // channels to ask, in order: the ones you follow, then your genres' channels known to post Shorts (the catalog's check
-  // counted them), then the rest of your genres' channels by size. Asked 16 at a time (two lookups of 8): one lookup of
-  // 80 channels ran past its time limit on phones and the page said "No Shorts right now"
+  // counted them), then the rest of your genres' channels by size, then the others who post Shorts. The ones you follow
+  // take turns with the rest: many of them post none. Each has a list of only Shorts, 15 in one request (/api/shorts)
   const shN = c => { const r = (c.r || []).find(x => x[0] === 'shorts'), m = r && /(\d+) of its last (\d+)/.exec(r[2]); return m ? +m[1] : -1; };
   const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   let CAND = null, AT = 0;
@@ -68,7 +68,10 @@
     const g = (PD.ch || []).filter(c => (ST.gfol || []).includes(c.g) && c.v === 'p');
     const known = mix(g.filter(c => shN(c) >= 3)).sort((a, b) => Math.min(shN(b), 8) - Math.min(shN(a), 8));
     const rest = g.filter(c => shN(c) < 3).sort((a, b) => (b.su || 0) - (a.su || 0));
-    return [...new Set([...mix(ST.fol || []), ...known.map(c => c.id), ...rest.map(c => c.id)])].filter(c => /^UC[\w-]{22}$/.test(c));
+    const more = mix((PD.ch || []).filter(c => c.v === 'p' && !g.includes(c) && shN(c) >= 3 && (c.su || 0) <= 3e6));
+    const f = mix(ST.fol || []), o = [...known, ...rest, ...more].map(c => c.id), out = [];
+    while (f.length || o.length) out.push(...f.splice(0, 2), ...o.splice(0, 2));
+    return [...new Set(out)].filter(c => /^UC[\w-]{22}$/.test(c));
   }
   // newest first, one channel at a time (a channel with 11 Shorts in a row filled the whole page)
   function weave(xs) {
@@ -80,13 +83,14 @@
   }
   async function loadMore() {
     if (!CAND) CAND = cands();
-    const have = new Set(L.map(x => x.id)), got = [];
-    // up to three rounds while a round brings fewer than 6 new Shorts
-    for (let round = 0; round < 3 && AT < CAND.length && got.length < 6; round++) {
-      const ids = CAND.slice(AT, AT + 16); AT += 16;
-      const parts = [ids.slice(0, 8), ids.slice(8)].filter(a => a.length);
-      const res = await Promise.all(parts.map(a => j('/api/feed?shorts=1&ids=' + a.join(','), 15000).catch(() => [])));
-      for (const x of [].concat(...res)) if (x && x.short && x.id && !have.has(x.id)) { have.add(x.id); got.push(x); }
+    const have = new Set(L.map(x => x.id)), got = [], was = gtShorts.seen ? gtShorts.seen() : new Set(), lv = L.length ? 1 : 0;
+    // four creators a round, up to three rounds while they bring fewer than 10 new Shorts. With nothing to show yet you're
+    // waiting for them, so they go at once
+    for (let round = 0; round < 3 && AT < CAND.length && got.length < 10; round++) {
+      const ids = CAND.slice(AT, AT + 4); AT += 4;
+      const res = await Promise.all(ids.map(c => j('/api/shorts?lv=' + lv + '&ids=' + c, 12000).catch(() => null)));
+      if (!res.some(r => r && (r.have || []).length)) { AT -= ids.length; break; }   // no answer at all: not the next ones too
+      for (const x of res.flatMap(r => (r && r.videos) || [])) if (x && x.id && !have.has(x.id) && !was.has(x.id)) { have.add(x.id); got.push(x); }
     }
     return weave(got).map(x => ({ id: x.id, t: x.t, ch: x.ch, cid: x.cid, av: CHI[x.cid] && CHI[x.cid].av, views: x.views, pub: x.pub }));
   }
@@ -120,7 +124,7 @@
     const lim = gtShorts.limit();
     return `<section class="s cap" data-i="${i}" data-cap="1"><div class="ring">${lim}</div><h2>That’s your ${lim} Shorts for today</h2><p>More tomorrow. Long videos are still there whenever you want them.</p>
       ${gtShorts.canStretch() ? '<button class="btn w" data-a="plus">5 more, just today</button>' : ''}
-      <a class="btn${gtShorts.canStretch() ? '' : ' w'}" href="home.html">Back to Home</a><a class="btn" href="index.html#settings/feed">Change the limit</a><button class="btn ghost" data-a="hideall">Hide Shorts for good</button></section>`;
+      <a class="btn${gtShorts.canStretch() ? '' : ' w'}" href="home.html">Back to Home</a><a class="btn" href="index.html#settings/home">Change the limit</a><button class="btn ghost" data-a="hideall">Hide Shorts for good</button></section>`;
   }
   function render(from) {
     // from the slide you are on: Shorts while the limit allows, then the limit screen
@@ -190,7 +194,7 @@
       if (!v || !s.isConnected) return;
       const a = s.querySelector('.lc');
       a.href = 'watch.html?v=' + v.id; a.hidden = false;
-      a.innerHTML = `<span class="lth" style="background-image:url(https://i.ytimg.com/vi/${v.id}/mqdefault.jpg)">${v.dur ? `<em>${dur(v.dur)}</em>` : ''}</span><span class="ltx"><small>${v.full ? 'Full video' : 'From ' + esc(x.ch || 'this creator') + ' · long video'}</small><b>${esc(v.t)}</b></span>`;
+      a.innerHTML = `<span class="lth" style="background-image:url(https://i.ytimg.com/vi/${v.id}/mqdefault.jpg)">${v.dur ? `<em>${dur(v.dur)}</em>` : ''}</span><span class="ltx"><small>${v.full ? 'Full video' : (window.GTLang ? GTLang.f('From {}', esc(x.ch || 'this creator')) : 'From ' + esc(x.ch || 'this creator')) + ' · long video'}</small><b>${esc(v.t)}</b></span>`;
     });
   }
   const dur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), z = n => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(s % 60)}` : `${m}:${z(s % 60)}`; };
@@ -373,6 +377,8 @@
     }
     lastTap = now; tapT = setTimeout(() => playPause(s), 260);
   });
+  // your other device plays now (gt-sync.js)
+  addEventListener('gt-hush', e => { if (E && E.want) { e.preventDefault(); E.pause(); if (cur) cur.classList.add('paused'); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && E) { E.pause(); if (cur) cur.classList.add('paused'); } });
   addEventListener('pagehide', stop);
 
@@ -389,7 +395,7 @@
   }, { passive: true });
 
   (async () => {
-    if (gtShorts.off()) { feed.innerHTML = '<div class="empty"><b>Shorts are off</b>Turn them on in Settings › Feed and Shorts.</div>'; return; }
+    if (gtShorts.off()) { feed.innerHTML = '<div class="empty"><b>Shorts are off</b>Turn them on in Settings › Home, Feed and Shorts.</div>'; return; }
     counter();
     if (!L.length) L = await loadMore();
     if (start && !L.some(x => x.id === start)) L.unshift({ id: start });

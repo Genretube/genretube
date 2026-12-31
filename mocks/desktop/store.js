@@ -7,6 +7,8 @@
 
    GS.follows()            -> [C]               GS.follow(C, on)          GS.isFollowing(cid)
    GS.genres()             -> [genre id]        GS.setGenres([ids])       GS.hasGenre(id)   GS.toggleGenre(id)
+   GS.own()                -> {my, custom, mych}: genres you made, your own sub-genres inside ours, and their creators, in the
+                              phone's shapes (gt-my.js);  GS.setOwn(o);  GS.ownPut(id, C, on) puts a creator in one or takes it out
    GS.history()            -> [V + {pos, at}]   newest first; GS.watched(V, pos)  GS.posOf(id)  GS.forget(id)  GS.clearHistory()
    GS.setPos(id, pos)      -> the place in one video, its time in the history kept (0 takes it out of Continue watching)
    GS.lists()              -> {later:{n,items}, fav:{n,items}, <uid>:{n,items}}   items = [V + {at}]
@@ -40,10 +42,16 @@
   const vOf = v => ({ id: v.id, t: v.t || '', ch: v.ch || '', cid: v.cid || '', th: v.th || (v.id ? `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` : ''), dur: +v.dur || 0, views: +v.views || 0, up: v.up || '' });
   const cOf = c => ({ id: c.id, n: c.n || c.name || '', av: c.av || '', h: c.h || c.handle || '', g: c.g || '' });
 
+  // Original video titles: the engine reads this one
+  const origt = () => { try { read('prefs', {}).origt ? localStorage.setItem('gt.origt', '1') : localStorage.removeItem('gt.origt'); } catch (e) { } };
+  origt();
+  // a language other than English: captions start in it (lang.js), once
+  if (window.GTLang) { const p = Object.assign({}, read('prefs', {})); if (GTLang.caps(p)) write('prefs', p); }
+
   const GS = {
     get: read,
     set: write,
-    pref(k, v) { const p = read('prefs', {}); if (v === undefined) return p[k]; p[k] = v; write('prefs', p); return v; },
+    pref(k, v) { const p = read('prefs', {}); if (v === undefined) return p[k]; p[k] = v; write('prefs', p); if (k === 'origt') origt(); return v; },
 
     follows: () => read('follows', []),
     isFollowing: cid => read('follows', []).some(c => c.id === cid),
@@ -53,10 +61,33 @@
       return write('follows', l);
     },
 
+    // the genre you put a creator in, also written where pairing looks for your choices (gt-sync.js)
+    pickGenre(cid, g) {
+      write('follows', read('follows', []).map(x => x.id === cid ? Object.assign({}, x, { g, gp: g }) : x));
+      try { const d = JSON.parse(localStorage.getItem('gt.sync.dx') || '{}') || {}; d['v.cg'] = Object.assign({}, d['v.cg'], { [cid]: { g } }); localStorage.setItem('gt.sync.dx', JSON.stringify(d)); } catch (e) { }
+    },
+
     genres: () => read('genres', []),
     hasGenre: id => read('genres', []).includes(id),
     setGenres: ids => write('genres', [...new Set(ids)]),
     toggleGenre(id) { const l = read('genres', []); return write('genres', l.includes(id) ? l.filter(x => x !== id) : l.concat(id)); },
+
+    own() {
+      let o = read('own', null);
+      if (!o) {   // the first time: what the phone's library here already has
+        let st = null; try { st = JSON.parse(localStorage.getItem('gt.app.v1') || 'null'); } catch (e) { st = null; }
+        o = mem.own = { my: (st && st.my) || [], custom: (st && st.custom) || [], mych: (st && st.mych) || {} };
+      }
+      return o;
+    },
+    setOwn: o => write('own', { my: o.my, custom: o.custom, mych: o.mych }),
+    ownPut(id, c, on) {
+      const o = GS.own(), t = o.my.find(x => x.id === id) || o.custom.find(x => x.id === id); if (!t || !c || !c.id) return null;
+      t.cs = t.cs.filter(x => x !== c.id); if (!on) (t.subs || []).forEach(s => { s.cs = s.cs.filter(x => x !== c.id); });
+      if (on) { t.cs.push(c.id); o.mych[c.id] = { id: c.id, n: c.n || '', av: c.av || '', h: c.h || '', su: c.su || 0, g: c.g || '', s: c.g ? c.s || '' : '', v: c.v === 'u' ? '' : c.v || '', vd: c.vd || '' }; }
+      else if (!o.my.some(x => x.cs.includes(c.id)) && !o.custom.some(x => x.cs.includes(c.id))) delete o.mych[c.id];
+      GS.setOwn(o); return t;
+    },
 
     history: () => read('history', []),
     posOf(id) { const h = read('history', []).find(x => x.id === id); return h ? h.pos || 0 : 0; },
@@ -123,16 +154,32 @@
     const fol = read('follows', []), hist = read('history', []), lists = read('lists', null) || {}, hid = read('hidden', { v: {}, c: {} }), notes = read('notes', {});
     const prefs = read('prefs', {});
     st.gfol = read('genres', []).slice();
+    const own = read('own', null);
+    if (own) {   // your own genres; a sub-genre of yours counts as followed there, as when the phone makes one
+      const key = x => x.g + '/' + x.id, now = own.custom.map(key), gone = (st.custom || []).map(key).filter(k => !now.includes(k));
+      st.my = own.my; st.custom = own.custom; st.mych = own.mych;
+      st.sfol = [...new Set((st.sfol || []).filter(k => !gone.includes(k)).concat(now))];
+    }
     st.fol = fol.map(c => c.id).filter(Boolean);
     st.ych = st.ych || {}; st.cg = st.cg || {};
     fol.forEach(c => { if (!c.id) return; st.ych[c.id] = { id: c.id, n: c.n, av: c.av, h: c.h }; if (c.g) st.cg[c.id] = c.g; });
+    // the ones you moved by hand also show on that genre's page, from outside the catalog too (ST.cx, app/gt-my.js); st.cxd: what was put there from here
+    { const cx = st.cx = st.cx || {}, was = st.cxd || {}, now = {}; st.cxch = st.cxch || {};
+      fol.forEach(c => { if (c.id && c.gp && c.gp === c.g) { now[c.id] = c.g; if (!st.cxch[c.id]) st.cxch[c.id] = { id: c.id, n: c.n, av: c.av, h: c.h, su: c.su || 0 }; } });
+      for (const id in was) if (now[id] !== was[id]) { cx[id] = (cx[id] || []).filter(k => k !== was[id]); if (!cx[id].length) { delete cx[id]; if (!now[id]) delete st.cxch[id]; } }
+      for (const id in now) if (!(cx[id] || []).includes(now[id])) cx[id] = (cx[id] || []).concat(now[id]);
+      st.cxd = now; }
     st.hist = hist.slice(0, 2000).map(h => ({ id: h.id, at: h.at || 0, p: h.dur ? Math.min(1, (h.pos || 0) / h.dur) : 0, t: Math.round(h.pos || 0) }));
     st.hpause = prefs.histPaused ? 1 : 0;
     const ids = l => ((lists[l] || {}).items || []).map(x => x.id);
     st.later = ids('later'); st.fav = ids('fav');
-    st.pls = Object.keys(lists).filter(k => k !== 'later' && k !== 'fav').map(k => ({ id: k, n: lists[k].n, v: ids(k) }));
+    st.pls = Object.keys(lists).filter(k => k !== 'later' && k !== 'fav').map(k => Object.assign({ id: k, n: lists[k].n, v: ids(k) }, lists[k].oat ? { oat: lists[k].oat } : {}));
     st.ni = Object.keys(hid.v || {}); st.mut = Object.keys(hid.c || {});
     st.mutW = [].concat(prefs.mutedWords || []);
+    // Settings › Home: the phone's Home and Feed code reads these two from its own settings
+    st.set = st.set || {}; if (prefs.minlen !== undefined) st.set.minlen = String(prefs.minlen); if (prefs.deflen !== undefined) st.set.deflen = prefs.deflen;
+    // sharing the channels you add (desk-share.js, Settings › History and data)
+    if (prefs.share !== undefined) st.set.share = prefs.share ? 1 : 0; st.shs = read('shs', null) || st.shs || {}; st.shn = read('shn', null) || st.shn || {};
     st.notes = Object.values(notes).flatMap(e => (e.notes || []).map(n => ({ id: e.v.id, t: n.t, text: n.text, at: n.at })));
     // videos the catalog may not know: their title, channel and length, so the phone code can show them
     st.vx = st.vx || {};
@@ -142,7 +189,7 @@
     try { localStorage.setItem(PKEY, JSON.stringify(st)); } catch (e) { }
   };
   let mT = 0;
-  document.addEventListener('gtstore', e => { if (['follows', 'genres', 'history', 'lists', 'hidden', 'notes', 'prefs'].includes(e.detail.key)) { clearTimeout(mT); mT = setTimeout(mirror, 250); } });
+  document.addEventListener('gtstore', e => { if (['follows', 'genres', 'own', 'history', 'lists', 'hidden', 'notes', 'prefs', 'shs', 'shn'].includes(e.detail.key)) { clearTimeout(mT); mT = setTimeout(mirror, 250); } });
   try { mirror(); } catch (e) { }
   GS.mirror = mirror;
 })();

@@ -49,7 +49,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 
 /* ---------- creator strip ---------- */
 .stripw{position:relative;margin-top:10px}
-.strip{display:flex;gap:1.5px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--m));padding:1.5px calc(var(--m) - 5px) 1.5px;scroll-behavior:smooth}
+.strip{display:flex;gap:1.5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-inline:calc(-1*var(--m));padding:1.5px calc(var(--m) - 5px) 1.5px;scroll-behavior:smooth}
 .strip::-webkit-scrollbar{display:none}
 .ca{flex:none;width:63px;display:grid;justify-items:center;gap:5px;padding:3.5px 0 1.5px;border-radius:12px;transition:opacity .2s}
 .ca .ring{width:52.5px;height:52.5px;border-radius:50%;display:grid;place-items:center;transition:box-shadow .2s}
@@ -71,7 +71,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .tune .lbl{display:none}
 .tune.on:after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 1.5px var(--s2)}
 .vr{width:1px;height:18.5px;background:rgba(255,255,255,.14);flex:none}
-.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding-right:var(--m)}
+.chips{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex:1;min-width:0;padding-right:var(--m)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:27px;padding:0 10px;border-radius:7px;background:var(--s2);font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
 .chip svg{width:13.5px;height:13.5px}
@@ -118,7 +118,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .nw:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc)}
 
 /* swipe rail (genre finds on a phone) */
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:74%;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--m));padding-inline:var(--m);scroll-padding-inline:var(--m)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:74%;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--m));padding-inline:var(--m);scroll-padding-inline:var(--m)}
 .rail::-webkit-scrollbar{display:none}
 .rail .vc{scroll-snap-align:start}
 .rail .vm{grid-template-columns:minmax(0,1fr) 24px;gap:7px;padding-top:8.5px}

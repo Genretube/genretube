@@ -49,7 +49,7 @@
   let PTOK = 0;
   async function pPods(tok, main) {
     PTOK = tok; const pc = pcc();
-    main.innerHTML = `${back}${M.head('Podcasts')}${seg('p')}${field('wp', 'Search shows and episodes')}<div id="wres"></div><div id="wmine">${minePods()}</div><div id="wnew"></div>
+    main.innerHTML = `${M.bhead('Podcasts')}${seg('p')}${field('wp', 'Search shows and episodes')}<div id="wres"></div><div id="wmine">${minePods()}</div><div id="wnew"></div>
       <div class="sh"><h2 id="wpch">${esc(cname(pc))}</h2><span class="sp"></span><button class="wpick press" data-w="pcpick">${ic('search')}All countries</button></div>
       <div class="chips" id="wpcc">${ccChips(pc, 'pcc')}</div><div id="wbr">${M.skel(2)}</div>`;
     searchWire('wp', q => podSearch(tok, q));
@@ -58,7 +58,7 @@
   // the popular shows, episodes and topics of a country (yours, or any other picked above)
   async function loadPods(tok) {
     const pc = pcc(); let D;
-    try { D = await j('/api/m/pods?gl=' + enc(pc)); } catch (e) { if (M.live(tok) && pcc() === pc) $('#wbr').innerHTML = M.errBox('Podcasts could not load.', 'reload'); return; }
+    try { D = await j('/api/m/pods?gl=' + enc(pc)); } catch (e) { if (M.live(tok) && pcc() === pc) $('#wbr').innerHTML = M.errBox('Podcasts could not load. ' + M.because(e), 'reload'); return; }
     if (!M.live(tok) || pcc() !== pc) return;
     $('#wbr').innerHTML = (D.shelves || []).slice(0, 14).map(M.shelfOf).join('') || empty('Nothing here right now');
   }
@@ -78,7 +78,7 @@
     searching(!!q); if (!q) return;
     const box = $('#wres'); box.innerHTML = spin;
     let R;
-    try { R = await j('/api/m/psearch?q=' + enc(q)); } catch (e) { if (M.live(tok)) box.innerHTML = M.errBox('Search did not work.', 'reload'); return; }
+    try { R = await j('/api/m/psearch?q=' + enc(q)); } catch (e) { if (M.live(tok)) box.innerHTML = M.errBox('Search did not work. ' + M.because(e), 'reload'); return; }
     if (!M.live(tok) || $('#wpq').value.trim() !== q) return;
     const k = M.keep(R.eps, q);
     box.innerHTML = (R.shows.length ? M.shelf('Shows', '', R.shows.map(s => showCard({ bid: s.bid, t: s.t, th: s.th, by: M.an(s) })).join('')) : '')
@@ -88,7 +88,7 @@
   async function pShow(tok, main, bid) {
     main.innerHTML = `${back}<div class="alh"><div class="skl cv" style="width:min(240px,64vw);aspect-ratio:1;border-radius:14px"></div></div>`;
     let S;
-    try { S = await j('/api/m/show/' + bid); } catch (e) { if (M.live(tok)) main.innerHTML = back + M.errBox('This show could not load.', 'reload'); return; }
+    try { S = await j('/api/m/show/' + bid); } catch (e) { if (M.live(tok)) main.innerHTML = back + M.errBox('This show could not load. ' + M.because(e), 'reload'); return; }
     if (!M.live(tok)) return;
     const fill = l => l.forEach(x => { if (!x.sh || !x.sh.id) { x.sh = { n: S.t, id: bid }; x.a = [{ n: S.t, id: '' }]; } });
     const eps = S.eps.slice(); fill(eps);
@@ -189,7 +189,7 @@
   function pBooks(tok, main) {
     BTOK = tok;
     const bg = SET.bgen || '', bl = SET.blang || '', pk = !bg && !bl;
-    main.innerHTML = `${back}${M.head('Audiobooks')}${seg('b')}${field('wb', 'Search books and authors')}<div id="wres"></div><div id="wmine">${mineBooks()}</div>
+    main.innerHTML = `${M.bhead('Audiobooks')}${seg('b')}${field('wb', 'Search books and authors')}<div id="wres"></div><div id="wmine">${mineBooks()}</div>
       <div id="wbr"><div class="chips" id="wbg">${bChips(BGEN, bg, 'bgen')}</div><div class="chips wtags" id="wbl">${bChips(BLANG, bl, 'blang')}</div>
       <div id="wpk"${pk ? '' : ' hidden'}>${M.shelf(SHELVES[0][0], '', SHELVES[0][1].map(curated).join(''))}<div id="wtop"></div>${M.shelf(SHELVES[1][0], '', SHELVES[1][1].map(curated).join(''))}<div id="wind"></div>${SHELVES.slice(2).map(([n, ids]) => M.shelf(n, '', ids.map(curated).join(''))).join('')}</div>
       <div id="wgl"${pk ? ' hidden' : ''}><div class="lgrid" id="wgg" style="margin-top:16px"></div><div class="srm" id="wgm" hidden><i></i></div></div>
@@ -288,7 +288,7 @@
   function pRadio(tok, main) {
     RTOK = tok;
     const cc = rcc(), tag = SET.rtag || '';
-    main.innerHTML = `${back}${M.head('Radio')}${field('wr', 'Search stations worldwide')}<div id="wres"></div><div id="wmine">${mineRadio()}</div>
+    main.innerHTML = `${M.bhead('Radio')}${field('wr', 'Search stations worldwide')}<div id="wres"></div><div id="wmine">${mineRadio()}</div>
       <div id="wbr"><div class="sh"><h2 id="wcch">${esc(cname(cc))}</h2><span class="sp"></span><button class="wpick press" data-w="ccpick">${ic('search')}All countries</button></div>
       <div class="chips" id="wcc">${ccChips(cc)}</div><div class="chips wtags" id="wtag">${TAGS.map(([v, n]) => `<button class="${v === tag ? 'on' : ''}" data-w="tag" data-v="${v}">${n}</button>`).join('')}</div>
       <div id="wst" style="margin-top:10px"></div><div class="srm" id="wsm" hidden><i></i></div>

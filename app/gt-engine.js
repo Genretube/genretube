@@ -30,6 +30,7 @@ const GTEngine = (() => {
       // learn how far ahead to aim a catch-up seek (decoding after a seek takes a moment)
       this.lead = .1;
       this.on2(v, 'seeked', () => { if (this.a && this.want && !this.a.paused && this.aimed) { const d = v.currentTime - this.a.currentTime; this.lead = Math.max(0, Math.min(.8, this.lead - d * .8)); } this.aimed = false; });
+      this.watchPic();
       this.on2(v, 'timeupdate', () => { if (!this.a) this.tick(); });
       this.on2(v, 'ended', () => { if (!this.a) this.emit('ended'); });
       // Shaka attaches its stream without a src attribute: useDash counts as having one
@@ -75,7 +76,7 @@ const GTEngine = (() => {
       PLOG(`${this.w && this.w.id} switching: ${what} failed (${this.useDash ? 'dash' : this.useHls ? 'hls' : 'files'})`);
       if (this.useDash) {   // adaptive streaming failed: the old two-file path takes over for this video
         try { console.warn('gt-engine: dash failed, ' + what); } catch (e) { }
-        const t = this.t || 0, w = this.want;
+        const t = this.t || this.from || 0, w = this.want;   // failed before it began: from where it was asked to start, not 0:00
         this.noDash = true; this.killDash();
         this.load(t); if (w) this.play(); return;
       }
@@ -208,7 +209,16 @@ const GTEngine = (() => {
       return `<?xml version="1.0" encoding="UTF-8"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" minBufferTime="PT1.5S" mediaPresentationDuration="PT${D || 1}S"><Period>${sets.join('')}</Period></MPD>`;
     }
     // Auto: up to 1080p on a phone (1440p on a tablet), and only as high as the measured speed carries
-    autoCap() { return Math.min(innerWidth, innerHeight) < 600 ? 1080 : 1440; }
+    autoCap() { return Math.min(this.decCap || 1e9, Math.min(innerWidth, innerHeight) < 600 ? 1080 : 1440); }
+    // Auto, one quality lower from here on: this phone's decoder can't carry the one that plays
+    lighter() {
+      if (!this.sp || !this.useDash || P.quality !== 'auto') return false;
+      const ts = (this.sp.getVariantTracks() || []).filter(v => v.height), cur = ts.find(v => v.active); if (!cur) return false;
+      const low = ts.filter(v => v.height < cur.height && v.height >= 480).sort((a, b) => b.height - a.height || b.bandwidth - a.bandwidth)[0]; if (!low) return false;
+      this.decCap = low.height;
+      this.sp.configure({ abr: { enabled: false } }); this.sp.selectVariantTrack(low, true, 3); this.sp.configure(this.dashCfg()); this.dashQ();
+      return true;
+    }
     dashCfg() {
       const auto = P.quality === 'auto' || P.quality === 'audio';
       let est = 0; try { est = +localStorage.getItem('gt.bw') || 0; } catch (e) { }
@@ -237,7 +247,7 @@ const GTEngine = (() => {
       if (this.sp && this.useDash && this.dashSig === sig) { this.sp.configure(this.dashCfg()); this.pickQ(); this.dashQ(); if (at != null && Math.abs(this.v.currentTime - at) > 1) this.seek(at); return; }
       this.useDash = true; this.split = false; this.dashSig = sig;
       if (this.a) { this.a.pause(); this.a.removeAttribute('src'); this.a = null; }
-      const v = this.v; v.muted = !!P.muted; this.at = null; this.q = null;
+      const v = this.v; v.muted = !!P.muted; this.at = null; this.q = null; this.from = at || 0;
       const gen = this.dashGen = (this.dashGen || 0) + 1;
       try {
         if (!this.sp) {
@@ -256,7 +266,7 @@ const GTEngine = (() => {
         this.blobUrl = URL.createObjectURL(new Blob([this.mpd()], { type: 'application/dash+xml' }));
         await this.sp.load(this.blobUrl, at || 0, 'application/dash+xml');
         if (gen !== this.dashGen || this.dead) return;
-        this.pickQ(); this.dashQ(); this.applyVol(); this.applyRate();
+        this.from = 0; this.pickQ(); this.dashQ(); this.applyVol(); this.applyRate();
         if (this.want) this.play();
       } catch (e) {
         if (gen !== this.dashGen || this.dead) return;
@@ -328,6 +338,40 @@ const GTEngine = (() => {
       this.m.currentTime = t; if (this.a && this.v.getAttribute('src')) this.v.currentTime = t;
       this.emit('time');
     }
+    /* ---------- picture and sound, held together ----------
+       Every frame that is shown says which moment of the video it belongs to. A decoder that fell behind (a heavy stretch,
+       coming back to the app) goes on showing old frames while the sound runs ahead, and never makes it up by itself.
+       Off by .15 s or more for a second and a half: the same moment is loaded again, which empties the decoder, and the
+       two start together. Again within two minutes on Auto: one quality lower too. Never more than five times in two
+       minutes, and three times without any good coming of it is the end of it. */
+    watchPic() {
+      const v = this.v; if (!v.requestVideoFrameCallback) return;
+      let bad = 0, good = 0, fixes = [], vain = 0;
+      const on = (now, m) => {
+        if (this.dead) return;
+        v.requestVideoFrameCallback(on);
+        const t = Date.now(), off = v.currentTime - m.mediaTime;
+        if (!this.want || v.paused || v.seeking || this.stalled || P.audioOnly || this.src.live) { bad = 0; return; }
+        if (Math.abs(off) < .15 * Math.max(1, v.playbackRate)) { if (!good) good = t; if (t - good > 300) bad = vain = 0; return; }
+        good = 0;
+        if (!bad) { bad = t; return; }
+        fixes = fixes.filter(x => t - x < 120e3);
+        if (t - bad < 1500 || vain > 2 || fixes.length > 4 || fixes.length && t - fixes[fixes.length - 1] < 8000) return;
+        bad = 0; vain++; fixes.push(t);
+        const less = fixes.length > 1 && this.lighter();
+        PLOG(`${this.w && this.w.id} picture ${off.toFixed(2)}s off the sound at ${Math.round(this.t || 0)}s, lined up${less ? ', ' + this.decCap + 'p from here' : ''}`);
+        if (this.split && this.a) { v.currentTime = this.a.currentTime + this.lead * this.rateNow; this.aimed = true; this.lastHard = t; }
+        else v.currentTime = v.currentTime;   // eslint-disable-line no-self-assign
+      };
+      v.requestVideoFrameCallback(on);
+    }
+    // two files: the sound stands still at its place, the picture is taken there, and both go on together (unstall)
+    meet() {
+      const a = this.a, v = this.v;
+      this.chase = 0; this.offAt = 0; this.lastHard = this.stalled = Date.now();
+      PLOG(`${this.w && this.w.id} picture ${(v.currentTime - a.currentTime).toFixed(1)}s off at ${Math.round(a.currentTime)}s, the sound waits for it`);
+      a.pause(); v.playbackRate = this.rateNow; v.currentTime = a.currentTime; this.emit('wait', true);
+    }
     syncVideo(force) {
       if (!this.split || this.dead || P.audioOnly || !this.v.getAttribute('src') || document.hidden && document.pictureInPictureElement !== this.v) return;
       const a = this.a, v = this.v;
@@ -335,7 +379,13 @@ const GTEngine = (() => {
       if (!this.want || a.paused) { if (!v.paused && !this.stalled) { this.ownV = Date.now(); v.pause(); } if (Math.abs(v.currentTime - a.currentTime) > .15 && !this.stalled) v.currentTime = a.currentTime; return; }
       if (v.readyState < 3 && !force) { if (v.paused && !v.ended) { this.ownV = Date.now(); v.play().catch(() => {}); } return; }
       const d = v.currentTime - a.currentTime, r = this.rateNow;
-      const now = Date.now(), hard = force || (Math.abs(d) > 1.5 && now - (this.lastHard || 0) > 4000);
+      const now = Date.now();
+      if (Math.abs(d) < .2) { this.offAt = 0; this.chase = 0; } else if (!this.offAt) this.offAt = now;
+      // far off, or still off after 5 s of running a little faster or slower: jump to the sound
+      const hard = force || ((Math.abs(d) > 1.5 || this.offAt && now - this.offAt > 5000) && now - (this.lastHard || 0) > 4000);
+      if (window.requestAnimationFrame) requestAnimationFrame(() => { this.drawn = Date.now(); });   // only a page on the screen draws
+      // two jumps didn't do it: the picture needs longer to load than the sound gives it, so it would run after it for good
+      if (hard && !force) { this.offAt = now; this.chase = (this.chase || 0) + 1; if (this.chase > 2 && now - (this.drawn || 0) < 1500) { this.meet(); return; } }
       if (hard) { if (Math.abs(d) > .08) { const run = this.want && !a.paused; v.currentTime = a.currentTime + (run ? this.lead * r : 0); this.aimed = run; this.lastHard = now; } v.playbackRate = r; }
       else if (Math.abs(d) > .03) v.playbackRate = r * (1 - Math.max(-.25, Math.min(.25, d * .8)));
       else v.playbackRate = r;

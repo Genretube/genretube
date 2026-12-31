@@ -68,8 +68,8 @@ html.desk .alh .alwash{display:none!important}
   :root:not(.desk) .display{font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.045em}
   :root:not(.desk) .sh{margin:34px 0 14px;gap:10px;min-height:28px}
   :root:not(.desk) .sh h2{font-size:21px;line-height:1.2;font-weight:750;letter-spacing:-.025em}
-  :root:not(.desk) .sh .chev{order:2;display:flex;align-items:center;gap:2px;font-size:14px;line-height:1;font-weight:600;color:var(--l2);padding:10px 0 10px 10px}
-  :root:not(.desk) .sh .chev:has(> svg:only-child)::before{content:"See all"}
+  :root:not(.desk) .sh .chev{order:2;display:flex;align-items:center;gap:2px;font-size:14px;line-height:1;font-weight:600;white-space:nowrap;color:var(--l2);padding:10px 0 10px 10px}
+  :root:not(.desk) .sh .chev:has(> svg:only-child)::before{content:var(--l-seeall,"See all")}
   :root:not(.desk) .sh .chev svg{width:16px;height:16px;stroke-width:1.8}
   :root:not(.desk) .sh .sp{order:1}
   :root:not(.desk) .shs{font-size:13px;line-height:1.35;font-weight:400;color:var(--l3);margin:-10px 0 14px}
@@ -108,6 +108,10 @@ html.desk .alh .alwash{display:none!important}
   :root:not(.desk) .chips button,:root:not(.desk) .chip,:root:not(.desk) .wchip{height:36px;padding:0 15px;font-size:13.5px;font-weight:600}
   :root:not(.desk) .wchip svg{width:17px;height:17px;margin-left:-2px}
 
+  /* switches: white when on, as in Video */
+  :root:not(.desk) .sw2.on{background:#fff}
+  :root:not(.desk) .sw2.on:after{background:#000}
+
   /* ================= Listen Now ================= */
   /* Video and Music as two words, as on Home; the logo before them; settings keeps the app icon */
   :root:not(.desk) .mrow{justify-content:flex-start;gap:0}
@@ -118,19 +122,26 @@ html.desk .alh .alwash{display:none!important}
   :root:not(.desk) .mode button.on{color:#fff}
   :root:not(.desk) .mrow .mode{margin-right:auto!important}
   :root:not(.desk) .mesh2 .mrow .prismbtn{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-  :root:not(.desk) .prismbtn img{width:22px;height:22px;border-radius:6px}
+  :root:not(.desk) .prismbtn{color:#fff}
+  :root:not(.desk) .prismbtn svg{width:21px;height:21px;stroke-width:1.8}
+  :root:not(.desk) .mesh2 .mrow .prismbtn{width:40px;height:40px}
+  /* a page inside a tab: Back, the title and its button on one row */
+  :root:not(.desk) .ph.ph1{align-items:center;gap:13px;padding:10px 0 8px}
+  :root:not(.desk) .ph1 .bkc{width:40px;height:40px;flex:none;background:var(--s2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root:not(.desk) .ph1 .display{font-size:32px;line-height:1.05}
   /* the mix of the hour: taller, the name at 42px, a bigger play button */
   :root:not(.desk) .mesh2{height:452px;border-radius:0 0 30px 30px}
   /* the top edge is the strip's own colour, flat, so the status bar runs into the card with no line; it melts into the light below */
   :root:not(.desk) .mesh2::before{height:230px;background:linear-gradient(var(--top) 0,var(--top) 64px,color-mix(in srgb,var(--top) 55%,transparent) 128px,transparent)}
   :root:not(.desk) .mesh2::after{height:200px;background:linear-gradient(transparent,rgba(0,0,0,.42))}
   :root:not(.desk) .mesh2 .mrow{padding:10px 20px 0}
-  :root:not(.desk) .mesh2 .mtx{top:72px;width:62%}
+  /* the words run across the top and the covers sit under them: side by side, nearly every name and line ran into the covers */
+  :root:not(.desk) .mesh2 .mtx{top:66px;left:20px;right:20px;width:auto}
   :root:not(.desk) .mesh2 .eyb{font-size:11px;font-weight:650;letter-spacing:.08em;color:rgba(255,255,255,.78)}
-  :root:not(.desk) .mesh2 .mt{margin-top:10px;font-size:42px;line-height:.98;font-weight:800;letter-spacing:-.045em}
-  :root:not(.desk) .mesh2 .ml{margin-top:10px;font-size:15px;line-height:1.3;font-weight:600;color:rgba(255,255,255,.85)}
-  :root:not(.desk) .mesh2 .stack{right:22px;top:150px;width:150px;height:150px}
-  :root:not(.desk) .mesh2 .stack>*{width:150px;height:150px;border-radius:14px;box-shadow:0 18px 40px -10px rgba(0,0,0,.55)}
+  :root:not(.desk) .mesh2 .mt{margin-top:10px;font-size:42px;line-height:.98;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+  :root:not(.desk) .mesh2 .ml{margin-top:9px;font-size:15px;line-height:1.3;font-weight:600;color:rgba(255,255,255,.85)}
+  :root:not(.desk) .mesh2 .stack{right:26px;top:204px;width:134px;height:134px}
+  :root:not(.desk) .mesh2 .stack>*{width:134px;height:134px;border-radius:13px;box-shadow:0 18px 40px -10px rgba(0,0,0,.55)}
   :root:not(.desk) .mesh2 .mbot{left:20px;right:92px;bottom:22px}
   :root:not(.desk) .mesh2 .mwho{font-size:15px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
   :root:not(.desk) .mesh2 .mfirst{margin-top:4px;font-size:13px;color:rgba(255,255,255,.8)}
@@ -237,7 +248,7 @@ html.desk .alh .alwash{display:none!important}
   :root:not(.desk) .np .qs .row .sub{font-size:12.5px;color:rgba(255,255,255,.6);margin-top:2px}
   :root:not(.desk) .np .qs .row .mo{width:36px;height:36px;color:rgba(255,255,255,.55)}
   :root:not(.desk) .np .qs .row .mo svg{width:18px;height:18px}
-  :root:not(.desk) .np .rmode{display:flex;gap:6px;margin:10px 0 6px;padding:0;background:none;border-radius:0;overflow-x:auto;scrollbar-width:none}
+  :root:not(.desk) .np .rmode{display:flex;gap:6px;margin:10px 0 6px;padding:0;background:none;border-radius:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   :root:not(.desk) .np .rmode button{flex:none;color:rgba(255,255,255,.75)}
   :root:not(.desk) .np .qs .why{font-size:12.5px;color:rgba(255,255,255,.55);margin:0 0 4px}
 
@@ -267,7 +278,7 @@ html.desk .alh .alwash{display:none!important}
   :root:not(.desk) .wtl .t6 b{grid-column:2;margin:0;font-size:14.5px;line-height:1.2;font-weight:650}
   :root:not(.desk) .wtl .t6 small{grid-column:2;margin:2px 0 0;font-size:12px;line-height:1.3;color:var(--l3)}
   /* moods as posters you swipe; genres keep today's tiles */
-  :root:not(.desk) #sres>.sh:first-child+.cats{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
+  :root:not(.desk) #sres>.sh:first-child+.cats{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
   :root:not(.desk) #sres>.sh:first-child+.cats::-webkit-scrollbar{display:none}
   :root:not(.desk) #sres>.sh:first-child+.cats .cat{flex:none;width:136px;height:180px;aspect-ratio:auto;border-radius:14px;scroll-snap-align:start}
   :root:not(.desk) #sres>.sh:first-child+.cats .cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 60%);pointer-events:none}
@@ -579,7 +590,7 @@ body.vgo:not(.vmode) main{transition:opacity .22s ease;opacity:.35}
   :root:not(.desk) #sres>.scope button{height:32px;padding:0 13px;font-size:13px;font-weight:650;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);transition:background .2s,color .2s}
   :root:not(.desk) #sres>.scope button.on{background:#fff;color:#000}
   /* the ways in: one row of pills under the box */
-  :root:not(.desk) .tiles6.wtl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:6px -20px 0;padding:2px 20px 4px;border:0}
+  :root:not(.desk) .tiles6.wtl{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:6px -20px 0;padding:2px 20px 4px;border:0}
   :root:not(.desk) .tiles6.wtl::-webkit-scrollbar{display:none}
   :root:not(.desk) .tiles6.wtl .t6:nth-child(n){display:flex;flex-direction:row;align-items:center;gap:8px;flex:none;height:40px;min-height:0;padding:0 15px 0 12px;border-radius:99px;background:#121214;border:1px solid rgba(255,255,255,.09)}
   :root:not(.desk) .tiles6.wtl .t6 .ic3{width:18px;height:18px}
@@ -771,7 +782,7 @@ body.vgo:not(.vmode) main{transition:opacity .22s ease;opacity:.35}
 
 /* ---------- Listen Now: moods for this time of day, as the mood tiles in Search (same sizes, same tilt) ---------- */
 @media (max-width:720px){
-  :root:not(.desk) .cats.hrmood{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
+  :root:not(.desk) .cats.hrmood{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
   :root:not(.desk) .cats.hrmood::-webkit-scrollbar{display:none}
   :root:not(.desk) .cats.hrmood .cat{flex:none;width:136px;height:180px;aspect-ratio:auto;border-radius:14px;scroll-snap-align:start}
   :root:not(.desk) .cats.hrmood .cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 60%);pointer-events:none}
@@ -824,6 +835,13 @@ body.vgo:not(.vmode) main{transition:opacity .22s ease;opacity:.35}
   :root:not(.desk) .np .trans.glass{height:80px;gap:0;padding:0 16px;margin:7px 0 -2px;border-radius:40px;justify-content:space-between}
   :root:not(.desk) .np .trans.glass .pp{width:62px;height:62px}
   :root:not(.desk) .np .trans.glass .skl{width:72px;height:64px}
+  /* shuffle and repeat: dim when off, white with a dot when on */
+  :root:not(.desk) .np:not(.lyr):not(.que) .trans:not(.glass):has(.tx2){gap:0;padding:0 2px;justify-content:space-between}
+  :root:not(.desk) .np .trans button.tx2{position:relative;width:44px;height:44px;color:rgba(255,255,255,.5);transition:transform .25s var(--spring2),color .25s}
+  :root:not(.desk) .np .trans button.tx2 svg{width:23px;height:23px}
+  :root:not(.desk) .np .trans button.tx2.on{color:#fff}
+  :root:not(.desk) .np .trans button.tx2.on::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+  :root:not(.desk) .np.lyr .trans .tx2,:root:not(.desk) .np.que .trans .tx2{display:none}
   :root:not(.desk) .np .nxt{display:none!important}
   :root:not(.desk) .np .bot{height:40px;margin:24px -6px 0;justify-content:space-between;align-items:center}
   :root:not(.desk) .np .bot>button{width:48px;height:40px;border-radius:12px;color:rgba(255,255,255,.74)}
@@ -889,3 +907,5 @@ body.vgo:not(.vmode) main{transition:opacity .22s ease;opacity:.35}
 /* Sound › Crossfade: with Automix on, the plain crossfade's seconds step back (Automix times each handover itself) */
 .chips.xfch{transition:opacity .3s}
 .chips.xfch.dim{opacity:.35;pointer-events:none}
+/* longer words than English on a narrow phone: page titles beside buttons */
+@media (max-width:345px){:root:is([lang=es],[lang=fr]) .ph .display{font-size:29px} :root:is([lang=es],[lang=fr]):not(.desk) .stseg button{padding:0 10px;white-space:nowrap}}

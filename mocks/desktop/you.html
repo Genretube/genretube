@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · You</title>
 <link rel="icon" href="img/icon-192.png">
@@ -412,7 +413,7 @@ function pull() {
   DLS.forEach(d => { if (!V[d.id]) { V[d.id] = lv({ id: d.id, t: d.title, ch: d.channel, dur: d.duration }); V[d.id].src = d.thumb; } });
   YV = V;
   Y = { v: V, hist, again: {}, gfol: GS.genres(), slop: D.you.slop, fol, hidV: Object.keys(hd.v || {}) };
-  Object.assign(S, { hist, later: ids('later'), fav: ids('fav'), favN: (L.fav || {}).n || 'Favourites', pls: Object.keys(L).filter(k => k !== 'later' && k !== 'fav').map(k => ({ id: k, n: L[k].n, v: ids(k) })),
+  Object.assign(S, { hist, later: ids('later'), fav: ids('fav'), favN: !(L.fav || {}).n || L.fav.n === 'Favourites' ? 'Liked videos' : L.fav.n, pls: Object.keys(L).filter(k => k !== 'later' && k !== 'fav').map(k => ({ id: k, n: L[k].n, v: ids(k) })),
     dl: DLS.map(d => ({ id: d.id, mb: d.mb || 0, st: d.state, pct: d.pct || 0 })), notes, mut: Object.keys(hd.c || {}), ni: Object.keys(hd.v || {}), pause: !!GS.pref(PREF.pause), mutW: (GS.pref(PREF.words) || []).slice(),
     slop: Math.max(0, SLK.indexOf(GS.pref(PREF.check) || 'balanced')), wlDone: GS.pref(PREF.wlDone) || 'keep', wlch: new Set(GS.pref(PREF.wlch) || []) });
   SINCE = hist.length ? Math.max(...hist.map(h => h.d)) : 0;
@@ -463,7 +464,7 @@ function spark() { const xs = [6, 5, 4, 3, 2, 1, 0].map(dayT), mx = Math.max(...
 const pauseBtn = () => `<button class="pill" data-hpause aria-pressed="${S.pause}">${I(S.pause ? P.play : P.pause)}${S.pause ? 'History paused' : 'Pause history'}</button>`;
 function hub() {
   const hv = S.hist.slice(0, 12), dlmb = S.dl.reduce((a, x) => a + x.mb, 0), w = stSum(7);
-  const shelf = (h, body, tools) => `<section class="sh rl"><header><div><h2>${h}</h2></div><div class="tools">${tools}</div></header>${body}</section>`;
+  const shelf = (h, body, tools) => `<section class="sh rl"><header><div><h2${h === 'History' ? ' data-l="History (what you watched)"' : ''}>${h}</h2></div><div class="tools">${tools}</div></header>${body}</section>`;
   const ver = 'Version ' + ((window.GTApp && window.GTNative && GTNative.version()) || '1.0');
   const upd = S.upd === 1 ? '<span class="spin"></span>Checking…' : S.upd === 2 ? ver + ' · up to date' : S.upd && S.upd.v ? 'Version ' + esc(S.upd.v) + ' is ready' : ver;
   return `<div class="yh hub"><span class="yav">${I(P.ch)}</span><div><h1>You</h1><button class="sv" data-settings>Saved on this computer${I(IC.chevR)}</button></div>
@@ -500,7 +501,7 @@ function histList() {
   return g.map(x => `<div class="day"><div class="dl">${x.k}<small>${plural(x.h.length, 'video')} · ${hm(x.h.reduce((a, h) => a + wt(h), 0))}</small></div><div class="crs">${x.h.map(h => hrow(h, ws)).join('')}</div></div>`).join('')
     + (rest ? `<div class="morebtn"><button class="b2" data-hmore>Show ${plural(rest, 'older video')}</button></div>` : '');
 }
-const histPage = () => `<div class="yh"><div><h1>History</h1><p>${plural(S.hist.length, 'video')} · saved on this computer</p></div>
+const histPage = () => `<div class="yh"><div><h1 data-l="History (what you watched)">History</h1><p>${plural(S.hist.length, 'video')} · saved on this computer</p></div>
   <div class="tools"><label class="find">${I(P.search)}<input id="hq" placeholder="Search your history" value="${esc(S.hq)}" autocomplete="off"></label>${pauseBtn()}${S.hist.length ? `<button class="pill" data-hclear>${I(IC.trash)}Clear all</button>` : ''}</div></div>
   ${S.pause ? `<p class="note1">${I(P.pause)}History is paused. New videos you watch aren’t saved, and recommendations don’t use them.</p>` : ''}<div id="hlist">${histList()}</div>`;
 

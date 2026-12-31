@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('GTApp', {
   open: url => ipcRenderer.send('open', String(url || '')),
   // Video and Music: the app keeps both and shows one (Music never stops when you go to the videos)
   side: to => ipcRenderer.send('side', to === 'music' ? 'music' : 'video'),
+  keepMusic: () => ipcRenderer.send('keepmusic'),   // Music ready, out of sight (gt-sync.js)
   // the mini player: 'pill' (small, its own window), 'card' (big), 'back' (the full app), 'gone' (closed, still playing)
   miniMode: to => ipcRenderer.send('minimode', String(to)),
   onMiniMode: cb => on('minimode', cb),
@@ -35,6 +36,9 @@ contextBridge.exposeInMainWorld('GTApp', {
   cardPos: () => ipcRenderer.sendSync('cardpos'),
   cardMove: (x, y) => ipcRenderer.send('cardmove', +x, +y),
   cardSnap: () => ipcRenderer.send('cardsnap'),
+  // the bar above Google's sign-in page (signin.html): cancel, back, retry; what the page under it is doing
+  signin: cmd => ipcRenderer.send('signin', String(cmd)),
+  onSignin: cb => on('signin', cb),
   // a newer genretube for Windows: {v, url}
   onUpdate: cb => on('update', cb),
   checkUpdate: () => ipcRenderer.invoke('checkupdate'),   // -> {v, url, inApp} | {v, none} | {err}

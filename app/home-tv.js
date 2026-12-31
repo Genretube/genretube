@@ -26,7 +26,7 @@
 .tvt{display:block;color:inherit;text-decoration:none;min-width:0}
 .tvt .th{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#141414}
 .tvt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.tvt .pl{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.tvt .pl{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;display:grid;place-items:center}
 .tvt .pl svg{width:16px;height:16px;margin-left:2px}
 .tvt .oa{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 8px;border-radius:6px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.03em;backdrop-filter:blur(8px)}
 .tvt .oa i{width:7px;height:7px;border-radius:50%;background:var(--tv);animation:tvoa 2.4s ease-in-out infinite}

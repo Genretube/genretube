@@ -78,7 +78,7 @@ const PAGE = document.body.dataset.page;
     <div class="bseg" data-set="wall"><em>Desktop</em>${[['dusk', 'Dusk'], ['ocean', 'Ocean'], ['pale', 'Pale']].map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === wall}">${t}</button>`).join('')}</div>
   </div>`);
   const FOLLOW = window.GS && (window.GTApp || (/^https?:$/.test(location.protocol) && window.GTNative)) ? GS.genres().filter(g => G[g]).slice(0, 12) : ['science', 'history', 'engineering', 'docs', 'food'], MUSIC = PAGE === 'music';
-  const navA = (k, t, ic) => `<a href="#" data-k="${k}" aria-label="${esc(t)}">${ic}<span class="lbl">${esc(t)}</span></a>`;
+  const navA = (k, t, ic) => `<a href="#" data-k="${k}"${k === 'history' ? ' data-l="History (what you watched)"' : ''} aria-label="${esc(t)}">${ic}<span class="lbl">${esc(t)}</span></a>`;
   win.insertAdjacentHTML('afterbegin', `<div class="acr"></div>
   <aside class="side">
     <div class="brand"><button class="navt" data-navt aria-label="Menu">${I('M4 6.5h16M4 12h16M4 17.5h16')}</button><img src="img/icon-192.png" alt=""><b>genretube</b></div>
@@ -92,7 +92,7 @@ const PAGE = document.body.dataset.page;
       ${navA('m-set', 'Music settings', I(P.sliders))}` : `${[['home', 'Home'], ['feed', 'Feed'], ['genres', 'Genres'], ['following', 'Following'], ['paths', 'Paths']].map(([k, t]) => navA(k, t, I(P[k]))).join('')}
       <div class="grp">Library</div>
       ${[['history', 'History'], ['later', 'Watch later'], ['lists', 'Playlists'], ...(window.GTApp && !(window.GTNative && GTNative.dlStart) ? [] : [['dl', 'Downloads']])].map(([k, t]) => navA(k, t, I(P[k]))).join('')}
-      <div class="grp">Your genres</div>
+      <div class="grp" data-grp="genres">Your genres</div>
       ${FOLLOW.map(g => navA('g-' + g, G[g].name, `<span class="dot"><i style="--c:${col(g)}"></i></span>`)).join('')}
       ${navA('add', FOLLOW.length ? 'Follow more genres' : 'Pick your genres', I(P.plus)).replace('<a ', '<a class="more" ')}`}
     </nav></div>
@@ -104,7 +104,7 @@ const PAGE = document.body.dataset.page;
     <div class="vm tbvm${MUSIC ? ' mu' : ''}" role="group" aria-label="Video or Music"><i></i><button${MUSIC ? '' : ' class="on"'}>Video</button><button${MUSIC ? ' class="on"' : ''}>Music</button></div>
     <label class="srch">${I(P.search)}<input id="q" placeholder="${MUSIC ? 'Search songs, artists, albums, lyrics' : 'Search videos, creators, genres'}" autocomplete="off"><kbd>/</kbd></label>
     <div class="cap">
-      <button aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+      <button class="mn" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
       <button aria-label="Maximize" id="maxb"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
       <button class="x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
     </div></div>`);
@@ -150,6 +150,13 @@ const PAGE = document.body.dataset.page;
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 
+  // the genres you made come first under Your genres, on every page
+  window.navOwn = () => { const at = $('#nav [data-grp=genres]'); if (!at || !window.GS || !GS.own) return; const on = ($('#nav a.on') || { dataset: {} }).dataset.k;
+    $$('#nav a[data-k^="o-"]').forEach(a => a.remove());
+    at.insertAdjacentHTML('afterend', GS.own().my.slice(0, 12).map(m => navA('o-' + m.id, m.n, `<span class="dot"><i style="--c:${lift(/^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '#5B3A8C')}"></i></span>`)).join(''));
+    const a = on && $(`#nav a[data-k="${on}"]`); if (a) a.classList.add('on'); };
+  navOwn(); document.addEventListener('gtstore', e => { if (e.detail && e.detail.key === 'own') { navOwn(); placeInd($('#nav a.on')); } });
+
   // sidebar: Win11's sliding accent bar
   const ind = $('#nav .ind');
   window.placeInd = (a, jump) => { if (!a) { ind.style.opacity = 0; return; } ind.style.opacity = 1; if (jump) ind.style.transition = 'none'; ind.style.transform = `translateY(${a.offsetTop + 11}px)`; if (jump) { ind.offsetHeight; ind.style.transition = ''; } };
@@ -160,19 +167,20 @@ const PAGE = document.body.dataset.page;
     if (/^m-/.test(a.dataset.k)) { if (window.mNav) mNav(a.dataset.k.slice(2)); return; }
     const bd = BOARDS.find(b => b[0] === a.dataset.k); if (bd) { if (PAGE !== bd[0]) location.href = bd[2]; else document.dispatchEvent(new Event('navself')); return; }
     // a genre in the sidebar opens it on the Genres page
+    if (/^o-/.test(a.dataset.k)) { const h = '#my/' + a.dataset.k.slice(2); if (PAGE === 'genres') location.hash = h; else location.href = 'genres.html' + h; return; }   // one you made
     if (/^g-|^add$/.test(a.dataset.k)) { const h = a.dataset.k === 'add' ? '' : '#' + a.dataset.k.slice(2); if (PAGE === 'genres') { if (h) location.hash = h; } else location.href = 'genres.html' + h; return; }
     // Library opens a part of the You page
     const lib = LIB[a.dataset.k]; if (lib) { if (PAGE === 'you') location.hash = lib; else location.href = 'you.html#' + lib; } });
   // You (bottom of the sidebar) opens the You page; its button opens Settings
-  $('.me').addEventListener('click', e => { if (e.target.closest('button')) { if (PAGE !== 'settings') location.href = 'settings.html'; return; }
+  $('.me').addEventListener('click', e => { if (e.target.closest('button')) { const mus = PAGE === 'music'; if (PAGE !== 'settings') location.href = 'settings.html' + (mus ? '#m' : ''); return; }
     if (PAGE === 'you') { if (location.hash) location.hash = ''; else document.dispatchEvent(new Event('navself')); } else location.href = 'you.html'; });
   // a page with parts (You) says which sidebar item is the current one
   window.navOn = (k, jump) => { $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.k === k)); $('.me').classList.toggle('on', k === 'you'); placeInd($('#nav a.on'), jump); };
   // Video and Music: the pill slides, then the other side of the app opens
   // (one in the sidebar, one in the title bar: the sidebar is folded to icons most of the time, so the title bar's is the one you see)
-  const vmSet = mu => $$('.vm').forEach(v => { v.classList.toggle('mu', mu); v.querySelectorAll('button').forEach(x => x.classList.toggle('on', (x.textContent === 'Music') === mu)); });
+  const vmSet = mu => $$('.vm').forEach(v => { v.classList.toggle('mu', mu); v.querySelectorAll('button').forEach(x => x.classList.toggle('on', ((window.GTLang ? GTLang.src(x) : x.textContent) === 'Music') === mu)); });
   $$('.vm').forEach(el => el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
-    const mu = b.textContent === 'Music'; vmSet(mu);
+    const mu = (window.GTLang ? GTLang.src(b) : b.textContent) === 'Music'; vmSet(mu);
     // in the app both sides stay open (a song keeps playing while you browse videos): the switch only swaps them
     if (window.GTApp) { setTimeout(() => GTApp.side(mu ? 'music' : 'video'), 200); setTimeout(() => vmSet(MUSIC), 700); return; }
     setTimeout(() => { location.href = mu ? 'music.html' : 'home.html'; }, 280); }));
@@ -201,7 +209,7 @@ const PAGE = document.body.dataset.page;
   $('#maxb').addEventListener('click', toggleMax);
   if (window.GTApp) {
     // Windows moves the window by its title bar and maximizes it on a double-click there
-    $('.cap [aria-label=Minimize]').addEventListener('click', () => GTApp.min());
+    $('.cap .mn').addEventListener('click', () => GTApp.min());
     $('.cap .x').addEventListener('click', () => GTApp.close());
     const maxIcon = m => { $('#maxb').innerHTML = m ? '<svg viewBox="0 0 10 10"><path d="M2.5 2.5V1.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1"/><rect x=".5" y="2.5" width="7" height="7" rx="1"/></svg>' : '<svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg>'; $('#maxb').setAttribute('aria-label', m ? 'Restore' : 'Maximize'); document.body.classList.toggle('wmax', m); };
     try { maxIcon(GTApp.state().max); } catch (e) { }
@@ -264,6 +272,7 @@ function daThumbs() {
 
 /* ---------- toast, right-click menu, tooltips ---------- */
 let _tt = null, _tu = null;
+const DQ = () => String((window.GS && GS.pref('dq')) || '720');   // Settings, Downloads: download quality
 // undo: a toast with an Undo button, up for 5 seconds (a skipped sponsor goes back to its start)
 function toast(t, undo) {
   const el = $('#toast'); el.querySelector('span').textContent = t; _tu = typeof undo === 'function' ? undo : null;
@@ -303,7 +312,9 @@ document.addEventListener('mousedown', () => { clearTimeout(_tipT); $('#tip').cl
 
 /* ---------- chips: one pill slides to the chip you pick ---------- */
 function placePill(box, jump) { const on = box.querySelector('[aria-pressed=true]'), pl = box.querySelector('.pl'); if (!on || !pl) return;
-  if (jump) pl.style.transition = 'none'; pl.style.width = on.offsetWidth + 'px'; pl.style.transform = `translateX(${on.offsetLeft}px)`; if (jump) { pl.offsetHeight; pl.style.transition = ''; } }
+  if (jump) pl.style.transition = 'none'; pl.style.width = on.offsetWidth + 'px'; pl.style.transform = `translateX(${on.offsetLeft}px)`; if (jump) { pl.offsetHeight; pl.style.transition = ''; }
+  // in another language the words change just after they are drawn: measured again then
+  if (window.GTLang && GTLang.on && jump !== 2) { const was = pl.style.width + pl.style.transform; Promise.resolve().then(() => { const o = box.querySelector('[aria-pressed=true]'); if (o && was !== o.offsetWidth + 'px' + `translateX(${o.offsetLeft}px)`) placePill(box, 2); }); } }
 document.fonts.ready.then(() => $$('.chips').forEach(c => placePill(c, true)));
 addEventListener('resize', () => $$('.chips').forEach(c => placePill(c, true)));
 
@@ -362,7 +373,7 @@ document.addEventListener('contextmenu', e => {
     else if (a === 'pip') playPip(x.id);
     else if (!LIVEPG) toast(VSAY[a]);
     else if (a === 'later') { GS.addTo('later', x); toast('Saved to Watch later'); }
-    else if (a === 'dl') fetch(`/api/download/${x.id}?h=720`).then(r => r.json()).then(j => toast(j && j.error ? j.error : 'Downloading in 720p. It’s in You, Downloads.')).catch(() => toast('The download didn’t start. Try again.'));
+    else if (a === 'dl') fetch(`/api/download/${x.id}?h=${DQ() === 'audio' ? 0 : DQ()}`).then(r => r.json()).then(j => toast(j && j.error ? j.error : `Downloading in ${{ 2160: '4K', audio: 'audio only' }[DQ()] || DQ() + 'p'}. It’s in You, Downloads.`)).catch(() => toast('The download didn’t start. Try again.'));
     else if (a === 'list') setTimeout(() => listMenu(x, e.clientX, e.clientY), 0);
     else if (a === 'ch') location.href = 'following.html#c/' + x.cid;
     else if (a === 'link') { navigator.clipboard.writeText('https://www.youtube.com/watch?v=' + x.id).then(() => toast('Link copied'), () => toast('Link copied')); }

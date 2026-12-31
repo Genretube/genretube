@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Welcome</title>
 <link rel="icon" href="img/icon-192.png">
@@ -27,6 +28,9 @@ body[data-page=welcome] .tb{justify-content:flex-end}
 .skipw:hover{background:var(--f1);color:var(--fg)}
 .wb{flex:1;padding:56px 0 40px}
 .wb h1{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.wlang{display:flex;gap:22px;margin:0 0 26px}
+.wlang button{border:0;background:none;padding:6px 0;font:600 14px/20px inherit;font-family:inherit;color:var(--fg2);cursor:pointer}
+.wlang button[aria-checked=true]{color:var(--fg);box-shadow:inset 0 -2px 0 currentColor}
 .wb .lead{font-size:16px;color:var(--fg2);margin-top:12px;max-width:620px;line-height:1.5}
 .gp{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
 .gb{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px 0 14px;border-radius:99px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);font-size:14.5px;font-weight:640;color:var(--fg);transition:background .18s,box-shadow .18s,transform .3s var(--spring)}
@@ -82,7 +86,7 @@ const subjob = () => { try { return JSON.parse(localStorage.getItem('gt.subjob')
 function render() {
   const mine = GS.genres().filter(g => G[g]);
   let body = '';
-  if (step === 1) body = `<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
+  if (step === 1) body = `${window.GTLang ? `<div class="wlang" role="radiogroup" aria-label="Language" translate="no">${Object.entries(GTLang.all).map(([k, n]) => `<button role="radio" data-wlang="${k}" aria-checked="${k === GTLang.cur}">${n}</button>`).join('')}</div>` : ''}<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
     <div class="gp">${D.genres.map(g => { const on = mine.includes(g.id); return `<button class="gb" style="--c:${col(g.id)}" data-pick="${g.id}" aria-pressed="${on}"><i class="d"></i>${esc(g.name)}<small>${(g.count || 0).toLocaleString('en')} videos</small>${I(on ? IC.check : IC.plus)}</button>`; }).join('')}</div>
     <div class="rows"><button class="rw" data-restore><span class="ic">${I(IC.ext)}</span><span class="t"><b>Had genretube before?</b><span>Restore the library you exported (follows, history, playlists)</span></span>${I(IC.go, 'go')}</button></div>`;
   else body = `<h1>Bring your YouTube</h1><p class="lead">Optional. Sign in with Google and your Feed starts from your own YouTube recommendations, each one checked for slop. Your subscriptions can come along too, sorted into genres.</p>
@@ -95,7 +99,8 @@ function render() {
     <div class="wb">${body}</div>
     <div class="wf"><p>${step === 1 ? `${mine.length} picked` : `Step ${step} of ${STEPS.length}`}</p><span class="sp"></span>
       ${step > 1 ? `<a class="g" href="#${step - 1}">Back</a>` : ''}${last ? `<button class="w" data-done>Start watching</button>` : `<a class="w" href="#${step + 1}">Next</a>`}</div></div>`;
-  if (step === 2) wyt();
+  // seen here: the Feed's own offer is for people who skipped this (feed.js, signCard)
+  if (step === 2) { try { localStorage.setItem('gt.wyt', '1'); } catch (e) { /* the Feed may still offer it */ } wyt(); }
 }
 
 // the "Your YouTube" step: signed in or not (asked of the app), then the subscriptions
@@ -118,6 +123,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   const pk = t.closest('[data-pick]');
   if (pk) { GS.toggleGenre(pk.dataset.pick); render(); return; }
+  const wl = t.closest('[data-wlang]'); if (wl) { if (wl.dataset.wlang !== GTLang.cur) GTLang.set(wl.dataset.wlang); return; }
   if (t.closest('[data-done]')) { e.preventDefault(); finish(); return; }
   if (t.closest('[data-restore]')) { $('#impf').click(); return; }
   if (t.closest('[data-signin]')) { fetch('/api/signin').catch(() => { }); return; }
@@ -133,14 +139,14 @@ $('#impf').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   f.text().then(s => {
     const o = JSON.parse(s);
-    if (!o || o.app !== 'genretube' || !o.keys) throw new Error('not a backup');
+    if (!o || o.app !== 'genretube' || !o.keys) throw new Error('not a backup'); if (window.GTSync) GTSync.quiet();
     Object.entries(o.keys).forEach(([k, v]) => { if (/^gt\.(d|desk)\./.test(k) && typeof v === 'string') localStorage.setItem(k, v); });
     GS.pref('onb', 1); toast('Backup imported'); setTimeout(() => location.replace('home.html'), 700);
   }).catch(() => toast('That file isn’t a genretube backup'));
 });
 addEventListener('hashchange', () => { step = Math.min(STEPS.length, Math.max(1, +(location.hash.match(/^#(\d)/) || [])[1] || 1)); render(); $('#main').scrollTop = 0; });
 // back from Google's sign-in: the app calls this instead of reloading the page
-window.GT_SIGNIN = ok => { if (ok) toast('Signed in to YouTube'); if (step === 2) wyt(); };
+window.GT_SIGNIN = ok => { if (step === 2) wyt(); };   // the note comes from the engine (gt-native.js)
 addEventListener('focus', () => { if (step === 2) wyt(); });
 render();
 </script>

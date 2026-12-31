@@ -224,7 +224,7 @@ final class WgDraw {
         float k = W / 330f; o.k = k;
         int[] P = Widgets.pal();
         boolean none = Widgets.id.isEmpty(), on = Widgets.playing && !none;
-        String ti = none ? "Nothing playing" : Widgets.t, ar = none ? "genretube Music" : Widgets.a;
+        String ti = none ? Words.t(c, "Nothing playing") : Widgets.t, ar = none ? "genretube Music" : Widgets.a;
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); o.bg = b;
         Canvas cv = new Canvas(b);
         RectF all = new RectF(0, 0, W, H);
@@ -249,12 +249,12 @@ final class WgDraw {
         float ls = 14 * k;
         RectF lr = new RectF(hx + (hs - ls) / 2, hc - ls / 2, hx + (hs + ls) / 2, hc + ls / 2);
         cv.drawBitmap(lg, null, lr, paint());
-        String pn = up(on || none ? "Now playing" : "Play now");
+        String pn = up(on || none ? Words.t(c, "Now playing") : Words.t(c, "Play now"));
         TextPaint pnP = text(c, R.font.wg_doto_700, 12.5f * k, white(.45f), .08f);
         float pnW = pnP.measureText(pn), pnR = W - 25 * k;
         Paint.FontMetrics pf = pnP.getFontMetrics();
         cv.drawText(pn, pnR - pnW, hc - (pf.ascent + pf.descent) / 2, pnP);
-        String cx = up(Widgets.ctx.isEmpty() ? "Music" : Widgets.ctx);
+        String cx = up(Widgets.ctx.isEmpty() ? Words.t(c, "Music") : Widgets.ctx);
         float cxL = hx + hs + 9 * k, cxW = pnR - pnW - 8 * k - cxL;
         float[] cz = fit(c, cx, R.font.wg_inter_600, 13 * k, 10 * k, cxW, .03f, 1.2f, 1, .5f * k);
         if (cz[1] > 1) cz = fit(c, cx, R.font.wg_inter_600, 11.5f * k, 9 * k, cxW, .03f, 1.15f, 2, .5f * k);
@@ -262,7 +262,7 @@ final class WgDraw {
         float cxH = lh(cxL1, cz[0] * 1.15f);
         drawAt(cv, cxL1, cxL, hc - cxH / 2, cz[0] * 1.15f);
         float headB = Math.max(hy + hs, hc + cxH / 2);
-        o.hits.add(new Hit("open", new RectF(0, 0, W, headB + 6 * k), "Open Music", false));
+        o.hits.add(new Hit("open", new RectF(0, 0, W, headB + 6 * k), Words.t(c, "Open Music"), false));
 
         // the pills, from the bottom up
         float side = 13 * k, pgH = 46 * k, pgB = H - 17 * k, pgT = pgB - pgH;
@@ -285,7 +285,7 @@ final class WgDraw {
             RectF disc = new RectF(side, cy - D / 2, side + D, cy + D / 2);
             shadow(cv, disc, D / 2, 10 * k, 30 * k, -10 * k, 0x99000000);
             if (Widgets.art != null) photo(cv, Widgets.art, disc, D / 2); else cv.drawCircle(disc.centerX(), disc.centerY(), D / 2, fill(P[Widgets.MU]));
-            o.hits.add(new Hit("open", disc, "Open Music", true));
+            o.hits.add(new Hit("open", disc, Words.t(c, "Open Music"), true));
         } else D = 0;
         float cL = side + D, cR = W - side, gap = (cR - cL - 98 * k) / 4f;
         float prevX = cL + gap, ppX = prevX + 22 * k + gap, nextX = ppX + 54 * k + gap;
@@ -296,9 +296,9 @@ final class WgDraw {
         cv.drawCircle(pp.centerX(), pp.centerY(), 27 * k, fill(white(.2f)));
         rim(cv, pp, 27 * k, k, .22f, 0);
         iconC(c, cv, on ? R.drawable.wg_i_pause_f : R.drawable.wg_i_play_f, pp.centerX(), cy, 20 * k, 1);
-        o.hits.add(new Hit("prev", hitAround(prevX + 11 * k, cy, 44 * k), "Previous", true));
-        o.hits.add(new Hit("toggle", hitAround(pp.centerX(), cy, 58 * k), on ? "Pause" : "Play", true));
-        o.hits.add(new Hit("next", hitAround(nextX + 11 * k, cy, 44 * k), "Next", true));
+        o.hits.add(new Hit("prev", hitAround(prevX + 11 * k, cy, 44 * k), Words.t(c, "Previous"), true));
+        o.hits.add(new Hit("toggle", hitAround(pp.centerX(), cy, 58 * k), on ? Words.t(c, "Pause") : Words.t(c, "Play"), true));
+        o.hits.add(new Hit("next", hitAround(nextX + 11 * k, cy, 44 * k), Words.t(c, "Next"), true));
 
         // the glass pills: the card blurred again behind them, white .10, a light top edge and a faint ring
         Bitmap pic2 = blurMore(pic, 14f / 330f);
@@ -312,11 +312,11 @@ final class WgDraw {
         drawAt(cv, aL, txL, tp.centerY() - block / 2 + tH + 5 * k, az[0] * 1.21f);
         if (shareOn) {
             iconC(c, cv, R.drawable.wg_i_share, shareX + ic / 2, tp.centerY(), ic, 1);
-            o.hits.add(new Hit("share", hitAround(shareX + ic / 2, tp.centerY(), 44 * k), "Share", true));
+            o.hits.add(new Hit("share", hitAround(shareX + ic / 2, tp.centerY(), 44 * k), Words.t(c, "Share"), true));
         }
         boolean lk = Widgets.liked && !none;
         iconC(c, cv, lk ? R.drawable.wg_i_heart : R.drawable.wg_i_heart_o, heartX + ic / 2, tp.centerY(), ic, 1);
-        o.hits.add(new Hit("like", hitAround(heartX + ic / 2, tp.centerY(), 44 * k), lk ? "Liked. Tap to remove" : "Like", true));
+        o.hits.add(new Hit("like", hitAround(heartX + ic / 2, tp.centerY(), 44 * k), lk ? Words.t(c, "Liked. Tap to remove") : Words.t(c, "Like"), true));
         o.hits.add(new Hit("open", new RectF(tp.left, tp.top, (shareOn ? shareX : heartX) - 8 * k, tp.bottom), ti + ", " + ar, false));
 
         // shuffle, the time strip, repeat (a small dot under shuffle or repeat when it's on)
@@ -325,8 +325,8 @@ final class WgDraw {
         iconC(c, cv, R.drawable.wg_i_rep, rpX + pi / 2, pc, pi, 1);
         if (Widgets.shuf) cv.drawCircle(shX + pi / 2, pc + pi / 2 + 3.5f * k, 1.5f * k, fill(0xFFFFFFFF));
         if (Widgets.rep) cv.drawCircle(rpX + pi / 2, pc + pi / 2 + 3.5f * k, 1.5f * k, fill(0xFFFFFFFF));
-        o.hits.add(new Hit("shuf", hitAround(shX + pi / 2, pc, 44 * k), Widgets.shuf ? "Shuffle is on" : "Shuffle", true));
-        o.hits.add(new Hit("rep", hitAround(rpX + pi / 2, pc, 44 * k), Widgets.rep ? "Repeating this song" : "Repeat", true));
+        o.hits.add(new Hit("shuf", hitAround(shX + pi / 2, pc, 44 * k), Widgets.shuf ? Words.t(c, "Shuffle is on") : Words.t(c, "Shuffle"), true));
+        o.hits.add(new Hit("rep", hitAround(rpX + pi / 2, pc, 44 * k), Widgets.rep ? Words.t(c, "Repeating this song") : Words.t(c, "Repeat"), true));
         o.l1 = new RectF((float) Math.floor(shX + pi + 9 * k), (float) Math.floor(pg.top + 4 * k), (float) Math.ceil(rpX - 9 * k), (float) Math.ceil(pg.bottom - 4 * k));
         if (!layered()) { Bitmap s = playerStrip(c, o); cv.drawBitmap(s, o.l1.left, o.l1.top, null); }
 
@@ -417,24 +417,24 @@ final class WgDraw {
         RectF disc = new RectF(ph.left + 7 * k, top, ph.left + 7 * k + bs, top + bs);
         o.spin = disc; o.spinBm = miniDisc(Widgets.art, Math.round(bs), P[Widgets.MU]);
         if (!on || !layered() || Widgets.saver(c)) cv.drawBitmap(o.spinBm, null, disc, paint());
-        o.hits.add(new Hit("open", disc, "Open Music", true));
+        o.hits.add(new Hit("open", disc, Words.t(c, "Open Music"), true));
         RectF like = new RectF(ph.right - 7 * k - bs, top, ph.right - 7 * k, top + bs);
         RectF share = new RectF(like.left - 5 * k - bs, top, like.left - 5 * k, top + bs);
         boolean shareOn = !none && !Widgets.shareTx.isEmpty();
         boolean lk = Widgets.liked && !none;
         glassBtn(cv, like, phPic, ph, k);
         iconC(c, cv, lk ? R.drawable.wg_i_heart : R.drawable.wg_i_heart_o, like.centerX(), like.centerY(), 14 * k, 1);
-        o.hits.add(new Hit("like", hitAround(like.centerX(), like.centerY(), Math.max(bs, 34 * k)), lk ? "Liked. Tap to remove" : "Like", true));
+        o.hits.add(new Hit("like", hitAround(like.centerX(), like.centerY(), Math.max(bs, 34 * k)), lk ? Words.t(c, "Liked. Tap to remove") : Words.t(c, "Like"), true));
         if (shareOn) {
             glassBtn(cv, share, phPic, ph, k);
             iconC(c, cv, R.drawable.wg_i_share, share.centerX(), share.centerY(), 14 * k, 1);
-            o.hits.add(new Hit("share", hitAround(share.centerX(), share.centerY(), Math.max(bs, 34 * k)), "Share", true));
+            o.hits.add(new Hit("share", hitAround(share.centerX(), share.centerY(), Math.max(bs, 34 * k)), Words.t(c, "Share"), true));
         }
 
         // bottom: the time over the bar, then previous / play / next
         float cs = 27 * k, ctlT = H - 9 * k - cs, cgap = 8 * k, cx0 = W / 2f - cs * 1.5f - cgap;
         int[] ics = {R.drawable.wg_i_prev_s, on ? R.drawable.wg_i_pause_s : R.drawable.wg_i_play_s, R.drawable.wg_i_next_s};
-        String[] acts = {"prev", "toggle", "next"}, names = {"Previous", on ? "Pause" : "Play", "Next"};
+        String[] acts = {"prev", "toggle", "next"}, names = {Words.t(c, "Previous"), on ? Words.t(c, "Pause") : Words.t(c, "Play"), Words.t(c, "Next")};
         for (int i = 0; i < 3; i++) {
             RectF bt = new RectF(cx0 + i * (cs + cgap), ctlT, cx0 + i * (cs + cgap) + cs, ctlT + cs);
             glassBtn(cv, bt, phPic, ph, k);
@@ -446,7 +446,7 @@ final class WgDraw {
         float barB = ctlT - 9 * k, stripT = barB - 2.5f * k - 4 * k - (fm.descent - fm.ascent);
         o.l1 = new RectF((float) Math.floor(12 * k), (float) Math.floor(stripT), (float) Math.ceil(W - 12 * k), (float) Math.ceil(barB));
         if (!layered()) cv.drawBitmap(coverStrip(c, o), o.l1.left, o.l1.top, null);
-        o.hits.add(0, new Hit("open", new RectF(ph), (none ? "Nothing playing" : Widgets.t + ", " + Widgets.a) + ". Open Music", false));
+        o.hits.add(0, new Hit("open", new RectF(ph), (none ? Words.t(c, "Nothing playing") : Widgets.t + ", " + Widgets.a) + ". " + Words.t(c, "Open Music"), false));
 
         rim(cv, all, rad, k, .18f, .08f);
         Widgets.corners(b, rad);
@@ -494,7 +494,7 @@ final class WgDraw {
         float Wd = W / d, Hd = H / d;
         int[] P = Widgets.pal();
         boolean none = Widgets.id.isEmpty(), on = Widgets.playing && !none;
-        String ti = none ? "Nothing playing" : Widgets.t, ar = none ? "genretube Music" : Widgets.a;
+        String ti = none ? Words.t(c, "Nothing playing") : Widgets.t, ar = none ? "genretube Music" : Widgets.a;
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); o.bg = b;
         Canvas cv = new Canvas(b);
         RectF all = new RectF(0, 0, W, H);
@@ -515,7 +515,7 @@ final class WgDraw {
         float icS = 22 * k;
         TextPaint np = text(c, R.font.wg_inter_500, 10.5f * k, white(.72f), .06f);
         Paint.FontMetrics nf = np.getFontMetrics();
-        cv.drawText(up("Now playing") + " \u2022", colL, top - nf.ascent, np);
+        cv.drawText(up(Words.t(c, "Now playing")) + " \u2022", colL, top - nf.ascent, np);
         float y = top + (nf.descent - nf.ascent) + 5 * k;
         // the controls row sits at the bottom of the cover; the title and artist take what's above it
         float rowH = 26 * k, rowB = cvr.bottom, rowT = rowB - rowH;
@@ -535,7 +535,7 @@ final class WgDraw {
 
         // previous, Pause, next
         float cb = 22 * k, g = 5 * k, rc = rowT + rowH / 2;
-        String lab = on ? "Pause" : "Play";
+        String lab = on ? Words.t(c, "Pause") : Words.t(c, "Play");
         TextPaint lp = text(c, R.font.wg_inter_600, 12.5f * k, 0xFFFFFFFF, 0);
         float pillW = lp.measureText(lab) + 26 * k;
         RectF prev = new RectF(colL, rc - cb / 2, colL + cb, rc + cb / 2);
@@ -547,16 +547,16 @@ final class WgDraw {
         for (RectF r : new RectF[]{prev, next}) cv.drawCircle(r.centerX(), r.centerY(), cb / 2, fill(white(.2f)));
         iconC(c, cv, R.drawable.wg_i_prev_s, prev.centerX(), rc, 10 * k, 1);
         iconC(c, cv, R.drawable.wg_i_next_s, next.centerX(), rc, 10 * k, 1);
-        o.hits.add(new Hit("prev", hitAround(prev.centerX(), rc, 36 * k), "Previous", true));
+        o.hits.add(new Hit("prev", hitAround(prev.centerX(), rc, 36 * k), Words.t(c, "Previous"), true));
         o.hits.add(new Hit("toggle", new RectF(pill.left, rc - 18 * k, pill.right, rc + 18 * k), lab, false));
-        o.hits.add(new Hit("next", hitAround(next.centerX(), rc, 36 * k), "Next", true));
+        o.hits.add(new Hit("next", hitAround(next.centerX(), rc, 36 * k), Words.t(c, "Next"), true));
 
         // the note in the top right; the phone or headphones level with the buttons
         icon(c, cv, R.drawable.wg_i_note, W - 14 * k - icS, 13 * k, icS, .85f);
         boolean hp = Widgets.phones(c); Widgets.phonesWas = hp ? 1 : 0;
         float devX = Math.max(next.right + 8 * k, W - 14 * k - icS);
         icon(c, cv, hp ? R.drawable.wg_i_phones : R.drawable.wg_i_phone, devX, rc - icS / 2, icS, .85f);
-        o.hits.add(0, new Hit("open", new RectF(all), none ? "Nothing playing. Open Music" : ti + ", " + ar, false));
+        o.hits.add(0, new Hit("open", new RectF(all), none ? Words.t(c, "Nothing playing. Open Music") : ti + ", " + ar, false));
 
         rim(cv, all, rad, k, .16f, .05f);
         Widgets.corners(b, rad);
@@ -573,7 +573,7 @@ final class WgDraw {
         float Hd = H / k;
         int[] P = Widgets.pal();
         boolean none = Widgets.id.isEmpty();
-        String ti = none ? "Nothing playing" : Widgets.t, ar = none ? "genretube Music" : Widgets.a;
+        String ti = none ? Words.t(c, "Nothing playing") : Widgets.t, ar = none ? "genretube Music" : Widgets.a;
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); o.bg = b;
         Canvas cv = new Canvas(b);
         RectF all = new RectF(0, 0, W, H);
@@ -625,7 +625,7 @@ final class WgDraw {
         Paint edge = paint(); edge.setStyle(Paint.Style.STROKE); edge.setStrokeWidth(1.5f * k); edge.setColor(P[Widgets.LB]);
         cv.drawRoundRect(new RectF(.75f * k, .75f * k, W - .75f * k, H - .75f * k), rad - .75f * k, rad - .75f * k, edge);
 
-        o.hits.add(new Hit("open", new RectF(all), none ? "Lyrics. Nothing playing" : "Lyrics for " + ti + ", " + ar, false));
+        o.hits.add(new Hit("open", new RectF(all), none ? Words.t(c, "Lyrics. Nothing playing") : Words.f(c, "Lyrics for {}", ti + ", " + ar), false));
         if (!layered()) {
             LyPair lp = lyPair(c, o, W, H, i, Widgets.litAt(i, Widgets.pos()), true);
             if (lp.cur != null) cv.drawBitmap(lp.cur, lp.curR.left, lp.curR.top, null);
@@ -642,8 +642,8 @@ final class WgDraw {
         LyPair r = new LyPair();
         String cur, next = ""; boolean note = false;
         String[] tx = Widgets.lyTx;
-        if (Widgets.id.isEmpty()) { cur = "Lyrics show here, line by line"; note = true; }
-        else if (i == -9) { if (Widgets.lyricsHere()) { cur = "No synced lyrics for this song"; note = true; } else cur = Widgets.GAP; }
+        if (Widgets.id.isEmpty()) { cur = Words.t(c, "Lyrics show here, line by line"); note = true; }
+        else if (i == -9) { if (Widgets.lyricsHere()) { cur = Words.t(c, "No synced lyrics for this song"); note = true; } else cur = Widgets.GAP; }
         else if (i < 0) { cur = Widgets.GAP; next = tx.length > 0 ? tx[0] : ""; }
         else { cur = tx[i].isEmpty() ? Widgets.GAP : tx[i]; next = i + 1 < tx.length ? tx[i + 1] : ""; }
         float col = o.lyColW;

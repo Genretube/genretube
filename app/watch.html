@@ -2,6 +2,7 @@
 <html lang="en" data-pv="watch">
 <head>
 <meta charset="utf-8">
+<script src="lang.js"></script>
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script src="gt-sync.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script>/* start the video's lookups now, while the catalog is still loading */(function(){var v=new URLSearchParams(location.search).get('v');if(!/^[\w-]{11}$/.test(v||''))return;var j=function(u){return fetch(u).then(function(r){return r.json()})};window.GT_EARLY={id:v,play:j('/api/play/'+v).then(function(d){try{var q=(d.qualities||[])[0];if(q){var l=document.createElement('link');l.rel='preconnect';l.href=new URL(q.url).origin;document.head.appendChild(l)}}catch(e){}return d}),tr:j('/api/transcript/'+v),cm:j('/api/comments/'+v),rel:j('/api/related/'+v)};['play','tr','cm','rel'].forEach(function(k){window.GT_EARLY[k].catch(function(){})})})()</script>
 <link rel="preload" as="script" href="watch-app.js"><link rel="preload" as="script" href="watch-gestures.js"><link rel="preload" as="script" href="watch-extras.js">
@@ -190,7 +191,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .cnm .dk2{display:none}
 .fol svg{width:15.5px;height:15.5px}
 .fol .cv{width:13.5px;height:13.5px;margin-right:-4px}
-.acts{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*var(--m)) 0;padding:0 var(--m)}
+.acts{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:12px calc(-1*var(--m)) 0;padding:0 var(--m)}
 .acts::-webkit-scrollbar{display:none}
 .acts .btn{flex:none}
 /* phones: what doesn't fit on one line moves into the ⋯ sheet (fitActs) */
@@ -215,7 +216,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .chh{display:flex;align-items:center;gap:7px;margin-bottom:8.5px}
 .chh h2{font:600 13.5px/18px var(--font)}
 .chh .n{color:var(--faint);font-size:12px}
-.chr2{display:flex;align-items:flex-start;gap:8.5px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--m));padding:0 var(--m);scroll-padding-inline:var(--m)}
+.chr2{display:flex;align-items:flex-start;gap:8.5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 calc(-1*var(--m));padding:0 var(--m);scroll-padding-inline:var(--m)}
 .chr2::-webkit-scrollbar{display:none}
 .cc2{flex:none;width:117.5px;text-align:left}
 .cth{position:relative;display:block;aspect-ratio:16/9;border-radius:7px;background:#1a1a1a no-repeat;overflow:hidden}
@@ -292,7 +293,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .pnh{flex:none;display:flex;align-items:center;gap:5px;min-height:46px;padding:0 3.5px 0 13.5px;border-bottom:1px solid var(--line)}
 .pnh h2{font:600 14.5px/18.5px var(--font)}
 .pnh .n{color:var(--faint);font-size:12px}
-.ptabs{flex:1;min-width:0;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin-left:-6px;scroll-padding:0 24px}
+.ptabs{flex:1;min-width:0;display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-left:-6px;scroll-padding:0 24px}
 .ptabs.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 25.5px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 25.5px),transparent)}
 .ptabs.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 25.5px);mask-image:linear-gradient(90deg,transparent,#000 25.5px)}
 .ptabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 25.5px,#000 calc(100% - 25.5px),transparent);mask-image:linear-gradient(90deg,transparent,#000 25.5px,#000 calc(100% - 25.5px),transparent)}
@@ -311,7 +312,7 @@ svg{width:18.5px;height:18.5px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .chi .ct{display:block;margin-top:2.5px;font-size:11px;color:var(--mute)}
 .chi .ct .ts{margin-right:5px}
 .chi.on{background:rgba(255,255,255,.07)}
-.chi.on .ct:after{content:"Playing";margin-left:5px;color:#fff;font-weight:600}
+.chi.on .ct:after{content:var(--l-playing,"Playing");margin-left:5px;color:#fff;font-weight:600}
 
 /* transcript */
 .trs{flex:none;display:flex;align-items:center;gap:8.5px;padding:8.5px 13.5px;border-bottom:1px solid var(--line)}
@@ -340,7 +341,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .nr p{font-size:12.5px;line-height:18px;padding-top:1.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .nr .mo{margin:-3px -8px 0 0;color:var(--mute)}
 .nr .mo svg{width:15.5px;height:15.5px}
-.nr.rc p:before{content:"Recap · ";color:var(--mute)}
+.nr.rc p:before{content:var(--l-recap,"Recap") " · ";color:var(--mute)}
 .nall{margin:7px 13.5px 0 8.5px}
 
 /* learn */
@@ -670,7 +671,7 @@ body.minimized .snack{bottom:calc(109px + env(safe-area-inset-bottom))}
 .rv-alt b{font-size:13px;font-weight:600;flex:none}
 .rv-alt span{color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-alh>svg{width:15.5px;height:15.5px;color:var(--mute)}
-.rv-alr{display:flex;gap:8.5px;padding:7px 12px 0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}
+.rv-alr{display:flex;gap:8.5px;padding:7px 12px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}
 .rv-alr::-webkit-scrollbar{display:none}
 .rv-ac{flex:none;width:127.5px;text-align:left;scroll-snap-align:start}
 .rv-acw{position:relative;display:block;border-radius:8.5px;overflow:hidden}
@@ -690,7 +691,7 @@ body.minimized .snack{bottom:calc(109px + env(safe-area-inset-bottom))}
 .pn[data-kind=read] .pnb{padding-top:0}
 .rv-railw>.rv-rc.all{margin-left:10px}
 .rv-rdv{flex:none;width:1px;height:18.5px;margin-left:8.5px;background:rgba(255,255,255,.14)}
-.rv-rail{position:relative;flex:1;min-width:0;display:flex;gap:7px;padding:8.5px 10px 8.5px 8.5px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8.5px);mask-image:linear-gradient(90deg,transparent,#000 8.5px)}
+.rv-rail{position:relative;flex:1;min-width:0;display:flex;gap:7px;padding:8.5px 10px 8.5px 8.5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8.5px);mask-image:linear-gradient(90deg,transparent,#000 8.5px)}
 .rv-rail::-webkit-scrollbar{display:none}
 .rv-rc{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:29px;padding:0 10px 0 3.5px;border-radius:84px;background:var(--s2);font-size:11px;font-weight:500;white-space:nowrap;color:#e6e6e6;overflow:hidden}
 .rv-rc.on{background:#f1f1f1;color:#0f0f0f;font-weight:600}
@@ -730,7 +731,7 @@ body.minimized .snack{bottom:calc(109px + env(safe-area-inset-bottom))}
 .rv-body li{margin:.3em 0}.rv-body li::marker{color:var(--rv-faint)}
 .rv-body blockquote{margin:1em 0;padding-left:1em;border-left:1.5px solid rgba(232,227,217,.25);font-style:italic}
 .rv-body dl{margin:.6em 0}.rv-body dd{margin-left:1.2em}
-.rv-body table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font:11px/1.4 var(--font);margin:1em 0}
+.rv-body table{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;border-collapse:collapse;font:11px/1.4 var(--font);margin:1em 0}
 .rv-body th,.rv-body td{border:1px solid rgba(255,255,255,.12);padding:5px 7px;text-align:left;vertical-align:top}
 .rv-body math{font-size:1.05em}.rv-body math[display=block]{display:block;margin:.8em 0;overflow-x:auto;overflow-y:hidden}
 .rv-body sup,.rv-body sub{line-height:0}
@@ -966,6 +967,7 @@ button.ok{background:none;border:0;padding:0;font:inherit;cursor:pointer}button.
 .sck-f{display:flex;justify-content:flex-end;padding:10px 16px 6px}
 .wcover{position:fixed;inset:0;z-index:2147483000;background:#000}
 .wload{max-width:1088px;margin:0 auto;padding:0 0 20.5px}.wload-p{aspect-ratio:16/9;background:var(--s1)}.wload-l{height:15.5px;margin:13.5px var(--m) 0;border-radius:5px;background:var(--s1);width:70%}.wload-l.s{width:40%}
+@media (max-width:1023.98px) and (orientation:landscape){.wload{padding:0}.wload-p{aspect-ratio:auto;height:100vh;background-size:contain!important;background-color:#000!important}.wload-l{display:none}}
 @media (min-width:1024px){.wload{padding:20.5px}.wload-p{border-radius:10px}.wload-l{margin-left:0;margin-right:0}}
 .pfail{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);text-align:center}.pfail b{display:block;font-size:16px;margin-bottom:6px}.pfail p{color:var(--mute);font-size:13px;margin:0 0 12px;max-width:420px}.pfail .bt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .wfail{max-width:476px;margin:68px auto;padding:0 var(--m)}.wfail h1{font-size:18.5px;margin-bottom:7px}.wfail p{color:var(--mute);margin-top:7px}.wfail a{color:var(--acc)}
@@ -1020,6 +1022,7 @@ h1,h2,h3{text-wrap:balance}
 <script src="tv.js"></script>
 <script src="paths.js"></script>
 <script src="series.js"></script>
+<script src="net-say.js"></script>
 <script src="watch-data.js"></script>
 
 <script src="liquid.js" defer></script>

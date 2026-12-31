@@ -100,7 +100,8 @@ function simLoad(cid) {
   const c = SIM[cid] || (SIM[cid] = { state: 'loading' });
   if (!c.started) {
     c.started = true; c.hash = location.hash;
-    fetch(`${API}/api/similar/${cid}`).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); c.list = d.channels || []; c.state = 'done'; c.at = Date.now(); simSave(); })
+    // asked just after the page is drawn, not in the middle of drawing it (the first one also loads the slop model)
+    new Promise(ok => setTimeout(ok, 0)).then(() => fetch(`${API}/api/similar/${cid}?bg=1`)).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); c.list = d.channels || []; c.state = 'done'; c.at = Date.now(); simSave(); })
       .catch(e => { if (c.list) { c.state = 'done'; return; } c.state = 'error'; c.err = String(e.message || e); })
       .finally(() => { if (location.hash.includes(cid) || location.hash === c.hash || location.hash === '#home' || location.hash === '') rerenderSoon(); if (c.list && c.list.some(x => x.pending)) setTimeout(() => simRefresh(cid), 8000); });
   }
@@ -167,7 +168,7 @@ function likeChShelf() {
   const seen = new Set(), out = [];
   followed.reverse().forEach(([n, cid]) => { const c = simLoad(cid); (c.list || []).forEach(x => { if (!seen.has(x.id) && !S.creators.has(x.name) && x.id !== cid && !(CREATORS.find(k => k.id === x.id) && S.creators.has(CREATORS.find(k => k.id === x.id).name))) { seen.add(x.id); out.push({ ...x, why: `like ${n}` }); } }); });
   if (!out.length) return '';
-  return `<section class="sec col">${sh('Channels like the ones you follow', { sub: `From ${followed.map(x => x[0]).join(', ')}` })}<ul class="siml two">${out.slice(0, 8).map(simItem).join('')}</ul></section>`;
+  return `<section class="sec col">${sh('Channels like the ones you follow', { sub: window.GTLang ? GTLang.f('From {}', followed.map(x => x[0]).join(', ')) : `From ${followed.map(x => x[0]).join(', ')}` })}<ul class="siml two">${out.slice(0, 8).map(simItem).join('')}</ul></section>`;
 }
 
 // ---------- 3. Up next never runs out ----------
@@ -509,6 +510,12 @@ watchPage = function (id, listKey, mode) {   // eslint-disable-line no-global-as
 const MFY_PART = h => ['night', 'morning', 'afternoon', 'evening'][Math.floor(h / 6)];
 function mfySlot() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '/' + Math.floor(d.getHours() / 6); }
 function mfyNext() { const d = new Date(); d.setHours(Math.floor(d.getHours() / 6) * 6 + 6, 0, 0, 0); return d; }
+// a playlist is for watching: no trailers, specials, announcements, Q&As, livestreams or channel news
+const MFY_FILLER = /\b(trailer|teaser|announcement|announcing|q ?& ?a|ama|livestream|live stream|stream vod|channel update|update video|merch|patreon|giveaway|christmas special|merry christmas|holiday special|i wrote a book|my book|book tour|podcast|bloopers|outtakes|behind the scenes|subscriber special|\d+[km]? subscribers|1m on youtube|we're back|hiatus|apology|sponsor|answers your questions|your questions answered|channel updates?|thanks for 20\d\d|year in review|state of the channel)\b/i;
+// and no bait: a list genretube recommends should not shout
+const MFY_BAIT = /\b(won'?t show|don'?t want you|suck|sucks|debunked|terrifying|insane|shocking|you won'?t believe|exposed|destroyed|gone wrong|must watch|mind[- ]blowing|terrible human( being)?|worst person|is a fraud)\b/i;
+const MFY_T = new Map();   // each title is read once
+const mfyTitle = t => { let r = MFY_T.get(t); if (r === undefined) { r = !MFY_FILLER.test(t) && !MFY_BAIT.test(t); MFY_T.set(t, r); } return r; };
 function mfyBuild() {
   const day = mfySlot();
   index(); const T = taste();
@@ -516,15 +523,11 @@ function mfyBuild() {
   // rebuilt each day, and as soon as what you watch most changes (watch three Roman videos: an Ancient world mix appears)
   const top = topSubs.slice(0, 2).join('|') + '|' + [...S.follow].sort().join(',');
   if (S.p.mfy && S.p.mfy.day === day && S.p.mfy.v === 8 && S.p.mfy.top === top && S.p.mfy.nf === S.follow.size) { S.p.mfy.lists.forEach(L => { COLLECTIONS[L.key] = L; }); return S.p.mfy.lists; }
-  // a playlist is for watching: no trailers, specials, announcements, Q&As, livestreams or channel news
-  const FILLER = /\b(trailer|teaser|announcement|announcing|q ?& ?a|ama|livestream|live stream|stream vod|channel update|update video|merch|patreon|giveaway|christmas special|merry christmas|holiday special|i wrote a book|my book|book tour|podcast|bloopers|outtakes|behind the scenes|subscriber special|\d+[km]? subscribers|1m on youtube|we're back|hiatus|apology|sponsor|answers your questions|your questions answered|channel updates?|thanks for 20\d\d|year in review|state of the channel)\b/i;
-  // and no bait: a list genretube recommends should not shout
-  const BAIT = /\b(won'?t show|don'?t want you|suck|sucks|debunked|terrifying|insane|shocking|you won'?t believe|exposed|destroyed|gone wrong|must watch|mind[- ]blowing|terrible human( being)?|worst person|is a fraud)\b/i;
   // close to what you watched: rare words shared with your history (Rome, Caesar, Empire...) lift a video in your mixes
   const HW = new Map();
   S.p.hist.slice(0, 40).forEach(([id]) => { const v = vid(id); if (!v) return; const w = .4 + Math.min(1, S.p.prog[id] || 0); for (const x of (TOK.get(v.id) || tokens(v.t))) HW.set(x, Math.max(HW.get(x) || 0, idf(x) * w)); });
   const near = v => { let n = 0; for (const x of (TOK.get(v.id) || tokens(v.t))) { const w = HW.get(x); if (w) n += w; } return Math.min(8, n); };
-  const pool = V.filter(v => ok(v) && !v.ext && !seen(v.id) && !isSlopVideo(v) && !(S.p.prog[v.id] > .05) && !FILLER.test(v.t) && !BAIT.test(v.t) && secs(v.dur) >= 360);
+  const pool = V.filter(v => ok(v) && !v.ext && !seen(v.id) && !isSlopVideo(v) && !(S.p.prog[v.id] > .05) && secs(v.dur) >= 360 && mfyTitle(v.t));
   // every 6 hours the mixes draw again: a steady random lift per video for this slot, and what the last mixes had sinks
   const prev = new Set(S.p.mfy && S.p.mfy.lists ? S.p.mfy.lists.flatMap(L => L.ids) : []);
   const sj = id => { let h = 2166136261; const k = day + id; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619) >>> 0; return (h >>> 0) / 4294967296; };
@@ -533,27 +536,27 @@ function mfyBuild() {
   const mk = (key, name, desc, vs, g, s) => { if (vs.length >= 4) lists.push({ key, name, desc, g: g || vs[0].g, s: s || vs[0].s, by: 'genretube, for you', mfy: true, ids: vs.map(v => v.id) }); };
   topSubs.slice(0, 2).forEach((k, i) => {
     const [g, s] = k.split('/');
-    mk('mfy-mix' + i, `${subName(g, s)} mix`, 'The best of what you keep coming back to, one per creator', diversify(pool.filter(v => v.g === g && v.s === s).sort((a, b) => (b.sig + .4 * near(b) + fresh(b)) - (a.sig + .4 * near(a) + fresh(a))), 8, { perCh: 1, strict: true }), g, s);
+    mk('mfy-mix' + i, `${subName(g, s)} mix`, 'The best of what you keep coming back to, one per creator', diversify(rank(pool.filter(v => v.g === g && v.s === s), v => v.sig + .4 * near(v) + fresh(v)), 8, { perCh: 1, strict: true }), g, s);
   });
   // your mix for this part of the day: the creators you follow and the sub-genres you watch most, together
   const mine = new Set(topSubs.slice(0, 5));
   const part = MFY_PART(new Date().getHours());
-  mk('mfy-you', `Your ${part} mix`, 'Creators you follow and the subjects you watch most, mixed', diversify(pool.filter(v => S.creators.has(v.ch) || mine.has(v.g + '/' + v.s)).sort((a, b) => (b.sig + .5 * near(b) + (S.creators.has(b.ch) ? 1 : 0) + fresh(b)) - (a.sig + .5 * near(a) + (S.creators.has(a.ch) ? 1 : 0) + fresh(a))), 10, { perCh: 1, perSub: 3, strict: true }));
+  mk('mfy-you', `Your ${part} mix`, 'Creators you follow and the subjects you watch most, mixed', diversify(rank(pool.filter(v => S.creators.has(v.ch) || mine.has(v.g + '/' + v.s)), v => v.sig + .5 * near(v) + (S.creators.has(v.ch) ? 1 : 0) + fresh(v)), 10, { perCh: 1, perSub: 3, strict: true }));
   const fg = [...S.follow];
   if (fg.length) {
     const g = fg[new Date().getDate() % fg.length];
-    mk('mfy-deep', `Deep cuts in ${genre(g).name}`, 'Loved by the few who found them', diversify(pool.filter(v => v.g === g && isDeep(v)).sort((a, b) => deepScore(b) + fresh(b) - deepScore(a) - fresh(a)), 8, { perCh: 1, strict: true }), g);
+    mk('mfy-deep', `Deep cuts in ${genre(g).name}`, 'Loved by the few who found them', diversify(rank(pool.filter(v => v.g === g && isDeep(v)), v => deepScore(v) + fresh(v)), 8, { perCh: 1, strict: true }), g);
   }
   // one evening: about two hours across your genres
   const eve = []; let tot = 0;
-  for (const v of diversify(pool.filter(v => S.follow.has(v.g) && secs(v.dur) >= 900 && secs(v.dur) <= 3000).sort((a, b) => b.sig + fresh(b) - a.sig - fresh(a)), 40, { perCh: 1, perSub: 1, strict: true })) { if (tot + secs(v.dur) > 7800) continue; eve.push(v); tot += secs(v.dur); if (tot > 6600) break; }
+  for (const v of diversify(rank(pool.filter(v => S.follow.has(v.g) && secs(v.dur) >= 900 && secs(v.dur) <= 3000), v => v.sig + fresh(v)), 40, { perCh: 1, perSub: 1, strict: true })) { if (tot + secs(v.dur) > 7800) continue; eve.push(v); tot += secs(v.dur); if (tot > 6600) break; }
   mk('mfy-evening', 'One evening, about two hours', 'Different subjects that sit well together', eve);
   if (!fg.length) {
     // nothing followed yet: nothing is "outside your usual". Two genres to try, drawn again every 6 hours, and a bit of everything
     const gs = GENRES.map(g => g.id).sort((a, b) => sj(a) - sj(b)).slice(0, 2);
-    gs.forEach((g, i) => mk('mfy-try' + i, `The best of ${genre(g).name}`, 'A way into a genre, one per creator', diversify(pool.filter(v => v.g === g && v.sig >= 1).sort((a, b) => b.sig + fresh(b) - a.sig - fresh(a)), 8, { perCh: 1, perSub: 2, strict: true }), g));
+    gs.forEach((g, i) => mk('mfy-try' + i, `The best of ${genre(g).name}`, 'A way into a genre, one per creator', diversify(rank(pool.filter(v => v.g === g && v.sig >= 1), v => v.sig + fresh(v)), 8, { perCh: 1, perSub: 2, strict: true }), g));
   }
-  mk('mfy-outside', fg.length ? 'Outside your usual' : 'A bit of everything', fg.length ? 'Strong picks from genres you don’t follow' : 'Strong picks from every genre, one per creator', diversify(pool.filter(v => !S.follow.has(v.g) && v.sig >= 1.5).sort((a, b) => b.sig + fresh(b) - a.sig - fresh(a)), 8, { perCh: 1, perSub: 1, strict: true }));
+  mk('mfy-outside', fg.length ? 'Outside your usual' : 'A bit of everything', fg.length ? 'Strong picks from genres you don’t follow' : 'Strong picks from every genre, one per creator', diversify(rank(pool.filter(v => !S.follow.has(v.g) && v.sig >= 1.5), v => v.sig + fresh(v)), 8, { perCh: 1, perSub: 1, strict: true }));
   S.p.mfy = { day, v: 8, top, nf: S.follow.size, lists }; save();
   lists.forEach(L => { COLLECTIONS[L.key] = L; });
   return lists;

@@ -3,7 +3,7 @@
    feed, discovered channels, similar channels, AI labels, transcript search, plus app/topics.py.
    gt-native.js calls GT_JUDGE(deps) once and routes the matching /api/ calls here. */
 window.GT_JUDGE = function (D) {
-  const { it, walk, g, txt, http, getJSON, getText, cached, channel, channelMore, channelResults, comments, nextOf, play, cuesC, wikiSearch, wikiPage, wikiSummary, wikiTitles, wikiSummaries, searchPage, channelsMeta, load } = D;
+  const { it, walk, g, txt, http, getJSON, getText, cached, channel, channelMore, channelResults, comments, nextOf, play, cuesC, wikiSearch, wikiPage, wikiSummary, wikiTitles, wikiSummaries, searchPage, channelsMeta, load, take, kept, rssAll } = D;
   const LONG = 8 * 60, KEEP = 4 * 60;
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const median = a => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -479,18 +479,8 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   }
 
   // ---------- what a check reads (build.py fetchers, phone versions) ----------
-  async function rssFull(cid) {
-    const x = await getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + cid);
-    const doc = new DOMParser().parseFromString(x, 'application/xml');
-    const tag = (e, n) => e.getElementsByTagName(n)[0];
-    return [...doc.getElementsByTagName('entry')].map(e => {
-      const link = tag(e, 'link'), sr = tag(e, 'media:starRating'), stt = tag(e, 'media:statistics');
-      return { id: (tag(e, 'yt:videoId') || {}).textContent || '', t: (tag(e, 'title') || {}).textContent || '', pub: (tag(e, 'published') || {}).textContent || '',
-        short: ((link && link.getAttribute('href')) || '').includes('/shorts/'),
-        likes: sr && sr.getAttribute('count') != null ? parseInt(sr.getAttribute('count'), 10) : null,
-        views: stt && stt.getAttribute('views') != null ? parseInt(stt.getAttribute('views'), 10) : null };
-    });
-  }
+  // the channel's feed, the same kept answer Following and the Feed read (it was asked twice)
+  const rssFull = cid => rssAll(cid, 0, true);
   const ryd = vid => cached(['ryd', vid], 86400, async () => {
     const r = await http('GET', 'https://returnyoutubedislikeapi.com/votes?videoId=' + vid);
     if (r.status !== 200) return null;
@@ -508,7 +498,8 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     return { titles: (o.titles || []).map(t => ({ title: t.title, votes: t.votes, locked: t.locked, original: t.original })) };
   }).catch(() => null);
   // YouTube's own "How this was made" label: 'Made with AI', 'Auto-dubbed', or '' for none
-  const ailabel = vid => cached(['ail', vid], 30 * 86400, async () => {
+  const ailabel = (vid, lv) => kept(['ail', vid], 30 * 86400, async () => {
+    await take(lv === undefined ? 3 : lv);
     const d = JSON.stringify(await nextOf(vid));
     const cid = (/"videoOwnerRenderer".{0,1500}?"browseId":"(UC[\w-]{22})"/.exec(d) || [])[1];
     let l = '';
@@ -560,9 +551,11 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     throw new Error('channel not found');
   }
 
-  // ---------- checks made on this phone, kept for a week ----------
+  // ---------- checks made on this phone, kept for a month (a week meant asking YouTube the same again and again) ----------
   let PC = null;
-  const phoneChecks = () => { if (!PC) { try { PC = JSON.parse(localStorage.getItem('gtn:checks') || '{}'); } catch (e) { PC = {}; } const now = Date.now(); for (const k in PC) if (now - PC[k].at > 7 * 864e5) delete PC[k]; } return PC; };
+  const phoneChecks = () => { if (!PC) { try { PC = JSON.parse(localStorage.getItem('gtn:checks') || '{}'); } catch (e) { PC = {}; } const now = Date.now(); for (const k in PC) { const c = PC[k]; if (now - c.at > 30 * 864e5) delete PC[k]; else if (now - c.at > 7 * 864e5 && c.out && (c.out.videos || []).length > 12) c.out.videos = c.out.videos.slice(0, 12); } } return PC; };
+  // Home, Feed, Search and Following are pages of their own: a check made in one counts in the others, and isn't written over
+  addEventListener('storage', e => { if (e.key === 'gtn:checks') PC = null; });
   const savePC = () => { try { localStorage.setItem('gtn:checks', JSON.stringify(PC)); } catch (e) { const ks = Object.keys(PC).sort((a, b) => PC[a].at - PC[b].at); for (const k of ks.slice(0, ks.length >> 1)) delete PC[k]; try { localStorage.setItem('gtn:checks', JSON.stringify(PC)); } catch (e2) { } } };
   function verdictOf(cid) {
     if (DENYR[cid] !== undefined) return { verdict: 'rejected', g: (V[cid] || {}).g, s: (V[cid] || {}).s, g_sure: false, why: 'On genretube’s hate and fake-news list' + (DENYR[cid] ? ': ' + DENYR[cid] : ''), denied: true };
@@ -584,12 +577,13 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     return { verdict, score: c.score, g: c.g, s: c.s, g_sure: c.sure !== false, why, doubt: verdict === 'passed' && sc.doubt };
   }
   const inflight = {};
-  async function check(raw, fresh, quick) {
+  // light: the channel's page only (one request), for a whole list of subscriptions at once
+  async function check(raw, fresh, quick, light) {
     await ready();
     const cid = await resolve(raw);
     const old = phoneChecks()[cid];
     // a quick result stands until someone opens the channel: then the full check runs
-    if (!fresh && old && old.out && old.out.rules && old.out.rules.evidence && (quick ? Date.now() - old.at < 7 * 864e5 : !old.out.quick && Date.now() - old.at < 6 * 3600e3)) return old.out;
+    if (!fresh && old && old.out && old.out.rules && old.out.rules.evidence && (quick ? Date.now() - old.at < 30 * 864e5 : !old.out.quick && Date.now() - old.at < 6 * 3600e3)) return old.out;
     if (inflight[cid] && (quick || !inflight[cid].quick)) return inflight[cid];
     const pr = inflight[cid] = (async () => {
       const ch = await channel(cid);
@@ -599,15 +593,15 @@ motivation behavior behaviour money markets banks economy writing writer grammar
       const longv = longVids.map(v => v.id);
       // YouTube's AI label on three uploads, long ones first, then the newest others (Shorts): a channel of mostly Shorts
       // was never sampled. A quick check asks for two (AI-made farms passed it with none asked)
-      const alv = longv.concat(videos.filter(v => !longv.includes(v.id)).map(v => v.id)).slice(0, quick ? 2 : 3);
+      const alv = longv.concat(videos.filter(v => !longv.includes(v.id)).map(v => v.id)).slice(0, light ? 0 : quick ? 2 : 3);
       const getTr = v => v ? play(v.id).then(p => {
         const cap = (p.captions || []).find(x => /^en/i.test(x.lang)) || (p.captions || [])[0];
         return cap ? cuesC(v.id, cap.key).then(cs => ({ id: v.id, t: v.t || '', text: (cs || []).slice(0, 90).map(x => x[2]).join(' ') })) : null;
       }).catch(() => null) : Promise.resolve(null);
-      // quick: the channel page and its feed only (2 requests); full: also dislikes, DeArrow, AI labels, comments, transcripts
+      // quick: the channel page, its feed and two AI labels (4 requests); full: also dislikes, DeArrow, AI labels, comments, transcripts
       const none = () => Promise.resolve([]);
       const [rss, rydL, daL, alL, cms, tr1, tr2] = await Promise.all([
-        rssFull(cid).catch(() => []), quick ? none() : Promise.all(longv.map(ryd)), quick ? none() : Promise.all(longv.map(dearrow)), Promise.all(alv.map(ailabel)),
+        light ? [] : rssFull(cid).catch(() => []), quick ? none() : Promise.all(longv.map(ryd)), quick ? none() : Promise.all(longv.map(dearrow)), Promise.all(alv.map(v => ailabel(v, 0).catch(() => null))),
         quick ? none() : Promise.all(longv.slice(0, 2).map(topComments)), quick ? null : getTr(longVids[0]), quick ? null : getTr(longVids[1])]);
       Object.assign(c2, { rss, ryd: rydL, dearrow: daL, ailabel: alL, transcripts: [tr1, tr2].filter(Boolean) });
       const okc = cms.filter(Boolean);
@@ -634,7 +628,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
         { verdict = 'thin'; rules.evidence = ['warn', `too little to judge yet: ${nAll} uploads${subs != null ? ', ' + nf(subs) + ' subscribers' : ''}`]; }
       const rmap = {}; for (const e of rss) rmap[e.id] = e;
       if (quick) rules.evidence[1] += ' · quick check: dislikes, comments and transcripts are read when you open the channel';
-      const out = { id: cid, name: ch.name, handle: ch.handle, desc: ch.desc, g: gg, s, g_sure: sure, placed_by: placed, verdict, score, quick: !!quick, in_catalog: !!(V[cid] && V[cid].cat),
+      const out = { id: cid, name: ch.name, handle: ch.handle, av: ch.av || '', subs: ch.subs || 0, desc: ch.desc, g: gg, s, g_sure: sure, placed_by: placed, verdict, score, quick: !!quick, in_catalog: !!(V[cid] && V[cid].cat),
         rules: Object.fromEntries(Object.entries(rules).map(([k, v]) => [k, { status: v[0], text: v[1] }])),
         videos: videos.filter(v => (v.dur || 0) >= KEEP).map(v => ({ id: v.id, t: v.t, dur: v.dur, views: (rmap[v.id] || {}).views || v.views, likes: (rmap[v.id] || {}).likes ?? null,
           pub: ((rmap[v.id] || {}).pub || '').slice(0, 10) || null, s: placeVideo(v.t, gg, s) })) };
@@ -655,18 +649,22 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   // ---------- the background check queue (server autocheck) ----------
   // background work waits while the page is fetching something the person is waiting for
   const waitIdle = async () => { let n = 0; while (D.idle && !D.idle() && n++ < 200) await new Promise(r => setTimeout(r, 300)); };
-  const AQ = [], AQS = {};
+  const AQ = [], AQS = {}, AQL = new Set(), AQF = new Set();
   let aqRunning = false;
-  // three quick checks at a time (2 requests each), still pausing whenever the page is fetching what you wait for
+  // two quick checks at a time (4 requests each), each waiting for its turn in the app's allowance (GTNet, gt-native.js), and
+  // pausing whenever the page is fetching what you wait for
   async function aqWorker() {
     if (aqRunning) return;
     aqRunning = true;
-    await Promise.all([0, 1, 2].map(async k => {
+    await Promise.all([0, 1].map(async k => {
       await new Promise(r => setTimeout(r, k * 400));
       while (AQ.length) {
         await waitIdle();
+        const c0 = AQ[0];   // search results on the screen may use the allowance to the end, the Feed's and Up next's checks not
+        try { await (AQL.has(c0) ? take(1, 1, 1200) : take(AQF.has(c0) ? 1 : 2, 4, 450)); } catch (e) { break; }   // YouTube said no: the rest waits for the next page
         const cid = AQ.shift(); if (!cid) break;
-        try { await check(cid, false, true); delete AQS[cid]; } catch (e) {
+        if (verdictOf(cid)) { delete AQS[cid]; continue; }   // another page checked it meanwhile
+        try { await check(cid, false, true, AQL.has(cid)); delete AQS[cid]; } catch (e) {
           // YouTube sometimes refuses a request when several run at once: try again twice before giving up
           const n = (AQS[cid] && AQS[cid][2]) || 0;
           if (n < 2) { AQS[cid] = ['pending', Date.now(), n + 1]; setTimeout(() => { if (AQS[cid] && AQS[cid][0] === 'pending') { AQ.push(cid); aqWorker(); } }, n ? 30000 : 8000); }
@@ -677,8 +675,10 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     }));
     aqRunning = false;
   }
-  async function autocheck(ids, first) {
+  async function autocheck(ids, first, light) {
     await ready();
+    if (light) ids.forEach(c => AQL.add(c));
+    if (first) { AQF.clear(); ids.forEach(c => AQF.add(c)); }
     // what the person is looking at right now (search results) goes to the front, ahead of the Feed's background checks
     if (first) for (const cid of ids.slice().reverse()) { const i = AQ.indexOf(cid); if (i > 0) { AQ.splice(i, 1); AQ.unshift(cid); } }
     const out = {};
@@ -700,7 +700,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     const ws = ((text || '').toLowerCase().match(WORD) || []).filter(w => w.length > 2 && !m.stopS.has(w));
     return ws.concat(ws.slice(1).map((b, i) => ws[i] + ' ' + b));
   }
-  function mplace(m, titles, desc, minSim = .08, minShare = .6) {
+  function mplace(m, titles, desc, minSim = .08, minShare = .6, near) {
     const counts = {};
     for (const t of tokens(m, [desc || ''].concat(titles.map(t => t || '')).join(' '))) counts[t] = (counts[t] || 0) + 1;
     const v = {}; let norm = 0;
@@ -713,7 +713,8 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     if (!nb.length || nb[0][1] < minSim) return [null, null];
     const gw = {}, sw = {};
     for (const [i, s] of nb) { const c = m.ch[i]; gw[c.g] = (gw[c.g] || 0) + s; sw[c.g + '/' + c.s] = (sw[c.g + '/' + c.s] || 0) + s; }
-    const gg = argmax(gw), share = gw[gg] / Object.values(gw).reduce((a, b) => a + b, 0);
+    const gg = argmax(gw), all = Object.values(gw).reduce((a, b) => a + b, 0), share = gw[gg] / all;
+    if (near) { near.best = nb[0][1]; near.sh = {}; for (const k in gw) near.sh[k] = gw[k] / all; }   // for shFits
     if (share < minShare) return [null, null];
     const inG = {}; for (const k in sw) if (k.split('/')[0] === gg) inG[k] = sw[k];
     return [gg, argmax(inG).split('/')[1]];
@@ -746,12 +747,104 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     }
     return (HG[o.id] = res);
   }
+  // ---------- channels people added (app/gt-share.js): cloud/share counts them, GitHub gives out one list for everybody ----------
+  // {v:1, g: {history: [[UC…, people, sub-genre]]}, my: [{keys: ['psych rock'], g: 'music', l: [[UC…, people]]}]}, asked for once a
+  // day at most. Nothing in it is trusted: a channel shows only after this phone's own slop check, and in our genres only
+  // when its videos fit. A dozen checks a day at most, in the app's allowance.
+  const SHLIST = 'https://raw.githubusercontent.com/Genretube/genretube/main/gt-shared.json', SHCOUNT = 'https://share.genretube.workers.dev/', SHNEW = 3 * 864e5, SHDAY = 12;
+  const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* full */ } } };
+  const SHNONE = { g: {}, my: [] }; let SL = null, SLp = null, SLn = null;
+  const shRead = o => {
+    if (!o || o.v !== 1 || typeof o.g !== 'object') return null;
+    const l = (a, n) => (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && UCID.test(x[0]) && +x[1] > 0 && DENYR[x[0]] === undefined).slice(0, n).map(x => ({ id: x[0], k: Math.round(+x[1]), s: String(x[2] || '') })), g = {};
+    for (const k in o.g) if (R.genres[k]) { const x = l(o.g[k], 200).map(y => (R.genres[k].subs[y.s] ? y : Object.assign(y, { s: '' }))); if (x.length) g[k] = x; }
+    return { g, my: (Array.isArray(o.my) ? o.my : []).slice(0, 1500).map(x => ({ keys: (Array.isArray(x && x.keys) ? x.keys : []).map(String).slice(0, 40), g: R.genres[x && x.g] ? x.g : '', l: l(x && x.l, 60) })).filter(x => x.l.length) };
+  };
+  // the copy on this phone at once, the new one when it comes: no page waits for it, only the very first one asked for
+  async function sharedList(first) {
+    await ready();
+    if (!SL) SL = await (SLp || (SLp = (async () => { try { const hit = await (await caches.open('gt-data')).match('/shared-list'); if (hit) return shRead(await hit.json()) || SHNONE; } catch (e) { /* none yet */ } return SHNONE; })()));
+    if (!SLn && Date.now() >= ls.get('gt.share.next', 0)) {
+      ls.set('gt.share.next', Date.now() + 6 * 3600e3);   // no answer: later today
+      SLn = (async () => { try { const r = await http('GET', SHLIST + '?t=' + Math.floor(Date.now() / 36e5)), o = r.status === 200 ? shRead(JSON.parse(r.text)) : null;
+        if (o) { SL = o; ls.set('gt.share.next', Date.now() + 864e5); await (await caches.open('gt-data')).put('/shared-list', new Response(r.text, { headers: { 'Content-Type': 'application/json' } })); } } catch (e) { /* offline, or not there yet */ } })().finally(() => { SLn = null; });
+    }
+    if (first && SL === SHNONE && SLn) await SLn;
+    return SL;
+  }
+  // do its videos fit? Agreeing on it isn't enough: both judges have a say. Measured on the 1,191 creators of the app with
+  // enough titles: 62% get into their own genre, and 0.56% of the wrong ones let them in (mostly neighbours, cars and
+  // engineering). Words alone let in three times as many: "recipe" is food history too, so a cooking channel fitted History
+  async function shFits(o, g) {
+    const t = (o.videos || []).map(v => v.t), x = {};
+    if (!t.length || COACH.channel(o.name, t)) return false;
+    const [top] = mplace(await model(), t, o.desc, .08, 0, x); if (!top) return false;
+    const kw = t.filter(y => kwHit(y, g)).length / t.length, sh = x.sh[g] || 0;
+    return (top === g && ((x.best >= .1 && sh >= .6) || kw >= .15)) || (o.g === g && (o.g_sure || kw >= .25) && x.best >= .1 && sh >= .2);
+  }
+  const SHQ = []; let shOnq = false; const shBad = {};
+  async function shRun() {
+    if (shOnq) return; shOnq = true;
+    try { while (SHQ.length) {
+      await waitIdle(); try { await take(3, 4, 900); } catch (e) { break; }   // YouTube said no: the next visit
+      const c = SHQ[0]; try { await check(c, false, true); } catch (e) { shBad[c] = Date.now(); } SHQ.shift();
+      await new Promise(r => setTimeout(r, 600));
+    } } finally { shOnq = false; SHQ.length = 0; }
+  }
+  // what this phone thinks of them: {UC…: {st: 'ok', n, h, av, su} | {st: 'no'} | {st: 'wait'} | {st: 'later'}}. g '': somebody's own
+  // genre, where only slop counts
+  async function sharedCh(ids, g) {
+    await ready(); const out = {}, day = new Date().toISOString().slice(0, 10); let d = ls.get('gt.share.day', {}); if (d.d !== day) d = { d: day, n: 0 };
+    for (const id of ids) {
+      const v = verdictOf(id), p = phoneChecks()[id], o = p && p.out;
+      if (v && (v.verdict !== 'passed' || v.doubt)) { out[id] = { st: 'no' }; continue; }
+      if (V[id] && V[id].cat && (!g || V[id].g === g)) { out[id] = { st: 'ok' }; continue; }   // the app has it already
+      if (o && v) { out[id] = !g || await shFits(o, g) ? { st: 'ok', n: o.name, h: o.handle || '', av: o.av || '', su: o.subs || 0 } : { st: 'no' }; continue; }
+      if (SHQ.includes(id)) { out[id] = { st: 'wait' }; continue; }
+      if (d.n >= SHDAY || Date.now() - (shBad[id] || 0) < 1800e3) { out[id] = { st: 'later' }; continue; }
+      d.n++; SHQ.push(id); out[id] = { st: 'wait' };
+    }
+    ls.set('gt.share.day', d); if (SHQ.length) shRun();
+    return out;
+  }
+  async function shared() { shPost(); return sharedList(true); }
+
+  // ---------- sharing what you add ----------
+  // The number is made from a secret that never leaves the phone, the channel and the genre: the same person is counted
+  // once, and two of their channels can't be told to be from one person. A new install waits three days before it counts.
+  const shNum = async t => { let k = ls.get('gt.share.id', ''); if (!/^[0-9a-f]{32}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); ls.set('gt.share.id', k); }
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k + '|' + t)))].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join(''); };
+  const shSince = () => { let t = ls.get('gt.share.t0', 0); if (!t) { const h = (ls.get('gt.app.v1', {}).hist || []); t = Math.min(Date.now(), +(h[h.length - 1] || {}).at || Date.now()); ls.set('gt.share.t0', t); } return t; };
+  const shBack = { add: 'undo', undo: 'add', not: 'unnot', unnot: 'not' };
+  let shPosting = false;
+  async function shPost() {
+    if (shPosting || Date.now() - shSince() < SHNEW || !ls.get('gt.share.q', []).length) return; shPosting = true;
+    try { for (let n = 0; n < 40; n++) {
+      const x = ls.get('gt.share.q', [])[0]; if (!x) break;
+      const i = await shNum(x.c + '|' + (x.n ? 'my/' + x.g : x.g.split('/')[0])), body = { c: x.c, g: x.g, i }; if (x.n) body.n = x.n;
+      const r = await http('POST', SHCOUNT + x.w, { 'Content-Type': 'application/json', 'User-Agent': 'genretube' }, body);
+      if (!r.status || r.status === 429 || r.status >= 500) break;   // the next time the app is open
+      ls.set('gt.share.q', ls.get('gt.share.q', []).filter(y => y.t !== x.t));
+    } } catch (e) { /* later */ } finally { shPosting = false; }
+  }
+  function share(w, c, g, n) {
+    if (!shBack[w] || !UCID.test(c) || (g && !R.genres[g.split('/')[0]])) return { ok: false };
+    const q = ls.get('gt.share.q', []), key = x => x.c + '|' + x.g.split('/')[0] + '|' + (x.n || ''), me = { w, c, g, n: String(n || '').slice(0, 40) };
+    const at = q.findIndex(x => key(x) === key(me) && x.w === shBack[w]);
+    if (at >= 0 && !shPosting) q.splice(at, 1);   // not gone yet: nothing to take back
+    else { me.t = Date.now() + '.' + Math.random().toString(36).slice(2, 7); q.push(me); }
+    ls.set('gt.share.q', q.slice(-300)); shPost();
+    return { ok: true };
+  }
+
   async function discovered() {
     await ready();
+    const SHG = {}; try { const o = (await sharedList()).g; for (const g in o) for (const x of o[g]) if (!SHG[x.id]) SHG[x.id] = [g, x.s || Object.keys(R.genres[g].subs)[0]]; } catch (e) { /* none */ }
     const out = [];
     for (const [cid, c] of Object.entries(phoneChecks())) {
       if ((V[cid] && V[cid].cat) || c.verdict !== 'passed' || (verdictOf(cid) || {}).verdict !== 'passed') continue;
-      const gs = await homeGenre(c.out);
+      let gs = await homeGenre(c.out);
+      if (!gs && SHG[cid] && await shFits(c.out, SHG[cid][0])) gs = SHG[cid];   // people put it there, and it fits
       if (!gs) continue;
       out.push({ id: cid, name: c.out.name, g: gs[0], s: gs[1], score: c.out.score, at: c.at / 1000, videos: (c.out.videos || []).filter(v => (v.dur || 0) >= LONG).slice(0, 30).map(v => Object.assign({}, v, { s: placeVideo(v.t, gs[0], gs[1]) })) });
     }
@@ -759,7 +852,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   }
 
   // exam coaching and school tuition (India's above all): entrance-exam batches, board-exam "one shots", syllabus lectures,
-  // and the course-selling coding schools. They are kept out of the genres (Raman, 23 Dec: they filled Computing and Learning);
+  // and the course-selling coding schools. They are kept out of the genres (23 Dec: they filled Computing and Learning);
   // search still finds them. Catalog channels were picked by hand and are not judged by it. paths.js uses it too (window.GT_COACH).
   const COACH = (() => {
     // channels that are coaching by their name alone: the big coaching brands, exam names, a school class in the name
@@ -790,14 +883,15 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   async function genreFeed(gg, s) {
     await ready();
     if (!R.genres[gg] || !R.genres[gg].subs[s]) return { videos: [], error: 'unknown genre' };
-    const vids = await cached(['gf', gg, s], 3600, async () => {
+    // three searches, kept for three hours, also between app starts (Home asked up to 36 every time it opened)
+    const vids = await kept(['gf', gg, s], 3 * 3600, async () => {
       const [name, w] = R.genres[gg].subs[s];
       const words = w.replace(/_/g, ' ').split(/\s+/);
       const qs = [[name, 'month'], [name + ' ' + words.slice(0, 2).join(' '), 'year'], [words.slice(2, 5).join(' ') || name, 'month']];
-      const seen = new Set(), out = [];
+      const seen = new Set(), out = []; let bad = 0;
       for (const [q, date] of qs) {
         let lst = [];
-        try { lst = (await searchPage(q, '', date, '')).videos || []; } catch (e) { }
+        try { await take(2, 1, 1200); lst = (await searchPage(q, '', date, '')).videos || []; } catch (e) { bad++; }
         for (const v of lst) {
           if (!v.id || seen.has(v.id) || (v.dur || 0) < LONG || !v.cid) continue;
           seen.add(v.id);
@@ -805,6 +899,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
           out.push(v);
         }
       }
+      if (bad === qs.length) throw new Error('no answer');   // not kept as "nothing found"
       return out;
     });
     const out = [], unknown = [];
@@ -833,13 +928,15 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   }
 
   // ---------- channels like this one (yt.similar + server similar_channels) ----------
-  const similarRaw = cid => cached(['simr', cid], 86400, async () => {
+  // bg: Home's own row asks, not a person on the channel's page. It takes a turn, and reads fewer videos
+  const similarRaw = (cid, bg) => kept(['simr', cid], 7 * 86400, async () => {
+    if (bg) await take(3, 8);
     const home = await it('browse', { browseId: cid });
     const featured = walk(home, 'gridChannelRenderer').filter(c => c.channelId && c.channelId !== cid).map(c => ({ id: c.channelId, name: txt(c.title) }));
     const ch = await channel(cid);
     let seeds = [];
     try { if ((ch.sorts || {}).popular) seeds = seeds.concat((await channelMore(cid, ch.sorts.popular)).videos.slice(0, 5).map(v => v.id)); } catch (e) { }
-    seeds = [...new Set(seeds.concat((ch.videos || []).slice(0, 4).map(v => v.id)))].slice(0, 8);
+    seeds = [...new Set(seeds.concat((ch.videos || []).slice(0, 4).map(v => v.id)))].slice(0, bg ? 5 : 8);
     const count = {}, hits = {}, names = {};
     await Promise.all(seeds.map(async v => {
       let items = [];
@@ -855,9 +952,9 @@ motivation behavior behaviour money markets banks economy writing writer grammar
     const cowatch = Object.keys(count).map(c => [c, names[c], count[c], hits[c].size]).sort((a, b) => b[3] - a[3] || b[2] - a[2]);
     return { featured, cowatch: cowatch.slice(0, 60), seeds: seeds.length };
   });
-  async function similar(cid) {
+  async function similar(cid, bg) {
     await ready();
-    const sim = await similarRaw(cid);
+    const sim = await similarRaw(cid, bg);
     const me = verdictOf(cid) || {};
     if (!me.g) autocheck([cid]);
     const score = {}, name = {}, why = {};
@@ -876,7 +973,7 @@ motivation behavior behaviour money markets banks economy writing writer grammar
         else if (o.g === me.g && why[k] !== 'same sub-genre in genretube') score[k] *= 1.3;
       }
     }
-    const ids = Object.keys(score).sort((a, b) => score[b] - score[a]).filter(k => k !== cid).slice(0, 36);
+    const ids = Object.keys(score).sort((a, b) => score[b] - score[a]).filter(k => k !== cid).slice(0, bg ? 18 : 36);
     const checks = await autocheck(ids);
     const out = [];
     for (const k of ids) {
@@ -893,12 +990,17 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   let dbp = null;
   const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('gtn', 1); r.onupgradeneeded = () => { r.result.createObjectStore('tr'); r.result.createObjectStore('kv'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
   const idb = async (store, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  const kv = {
+    get: k => idb('kv', 'readonly', s => s.get(k)), put: (k, v) => idb('kv', 'readwrite', s => s.put(v, k)),
+    tidy: async ms => { const d = await db(), t0 = Date.now() - ms; return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'), q = t.objectStore('kv').openCursor(IDBKeyRange.bound('k:', 'k;'));
+      q.onsuccess = () => { const c = q.result; if (!c) return; if (!c.value || !(c.value.at > t0)) c.delete(); c.continue(); }; t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
+  };
   const trGet = vid => idb('tr', 'readonly', s => s.get(vid)).catch(() => null);
   async function keepTranscript(vid, key, cs) {
     if (!cs || !cs.length) return;
     try {
       const old = await trGet(vid);
-      if (old && (!old.key.startsWith('a-') || key.startsWith('a-'))) return;   // a human-made track beats an automatic one
+      if (old && old.cues.length && (!old.key.startsWith('a-') || key.startsWith('a-'))) return;   // a human-made track beats an automatic one
       await idb('tr', 'readwrite', s => s.put({ key, cues: cs }, vid));
     } catch (e) { }
   }
@@ -929,11 +1031,17 @@ motivation behavior behaviour money markets banks economy writing writer grammar
   async function tqWorker() {
     if (tqRunning) return;
     tqRunning = true;
-    while (TQ.length) {
+    // twelve a day, one at a time and only when nothing else wants to ask: opening a video keeps its transcript anyway
+    // (this ran through your last 150 videos, one every four seconds, on every start)
+    const day = new Date().toDateString(), read = () => { try { const o = JSON.parse(localStorage.getItem('gtn:tq') || 'null'); return o && o.d === day ? o.n : 0; } catch (e) { return 0; } };
+    while (TQ.length && read() < 12) {
       await new Promise(r => setTimeout(r, 4000));
       await waitIdle();
+      try { await take(5, 2); } catch (e) { break; }
       const vid = TQ.shift();
-      try { await D.transcript(vid); } catch (e) { }
+      try { localStorage.setItem('gtn:tq', JSON.stringify({ d: day, n: read() + 1 })); } catch (e) { }
+      // one with no captions is noted too, so it isn't asked again
+      try { const r = await D.transcript(vid); if (r && !r.key && !(await trGet(vid))) await idb('tr', 'readwrite', s => s.put({ key: '', cues: [] }, vid)); } catch (e) { }
       TQS.delete(vid);
     }
     tqRunning = false;
@@ -1318,6 +1426,6 @@ world war music food water energy video youtube internet`.split(/\s+/));
     })().finally(() => delete topicsBusy[vid]));
   }
 
-  return { ready, verdictOf, check, autocheck, genreFeed, discovered, similar, ailabel, tsearch, tprefetch, keepTranscript, topics,
+  return { ready, verdictOf, check, autocheck, genreFeed, discovered, shared, sharedCh, share: async (...a) => { await ready(); return share(...a); }, similar, ailabel, kv, tsearch, tprefetch, keepTranscript, topics,
     quickFlag, flagOf, titleBait, placeVideo, guessPlace, phoneChecks };
 };

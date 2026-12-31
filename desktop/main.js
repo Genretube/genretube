@@ -7,6 +7,7 @@ app.commandLine.appendSwitch('disk-cache-size', String(100 * 1024 * 1024));
 const path = require('path');
 const fs = require('fs');
 const server = require('./server');
+const ytsign = require('./ytsign');
 
 // checks while developing keep their own data, and their own one-copy lock (the lock goes by this folder), so they
 // never wake the installed app
@@ -76,19 +77,24 @@ const hashOf = url => { try { return new URL(url).hash; } catch (e) { return '';
 const fitMus = () => { if (mus && win) { const [w, h] = win.getContentSize(); mus.setBounds({ x: 0, y: 0, width: w, height: h }); } };
 // the video page under Music draws nothing while Music shows: Music is see-through in places (the window's glass shows there)
 const under = hide => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`document.documentElement.style.visibility=${hide ? "'hidden'" : "''"}`).catch(() => {}); };
+// Music's page; url: where in it to start
+function makeMusic(url) {
+  mus = new WebContentsView({ webPreferences: prefs() });
+  mus.setBackgroundColor('#00000000');
+  if (process.env.GT_HIDDEN) mus.webContents.setAudioMuted(true);
+  win.contentView.addChildView(mus);
+  fitMus();
+  safeNav(mus.webContents, true);
+  mus.webContents.loadURL(BASE + '/music.html' + (url ? hashOf(url) : ''));
+  mus.webContents.on('media-started-playing', () => win && win.webContents.executeJavaScript("document.querySelectorAll('video,audio').forEach(m=>{if(!m.paused)m.pause()})").catch(() => {}));
+}
+// paired with a phone: Music is made ready behind the video pages, so what the phone asks for starts at once
+function keepMusic() { if (!win || mus) return; makeMusic(''); mus.setVisible(false); }
 function showSide(to, url) {
   if (!win) return;
   if (to === 'music') {
-    if (!mus) {
-      mus = new WebContentsView({ webPreferences: prefs() });
-      mus.setBackgroundColor('#00000000');
-      if (process.env.GT_HIDDEN) mus.webContents.setAudioMuted(true);
-      win.contentView.addChildView(mus);
-      fitMus();
-      safeNav(mus.webContents, true);
-      mus.webContents.loadURL(BASE + '/music.html' + (url ? hashOf(url) : ''));
-      mus.webContents.on('media-started-playing', () => win && win.webContents.executeJavaScript("document.querySelectorAll('video,audio').forEach(m=>{if(!m.paused)m.pause()})").catch(() => {}));
-    } else if (url && hashOf(url)) mus.webContents.executeJavaScript('location.hash=' + JSON.stringify(hashOf(url))).catch(() => {});
+    if (!mus) makeMusic(url);
+    else if (url && hashOf(url)) mus.webContents.executeJavaScript('location.hash=' + JSON.stringify(hashOf(url))).catch(() => {});
     mus.setVisible(true);
     mus.webContents.focus();
     side = 'music';
@@ -327,6 +333,7 @@ ipcMain.on('win', (e, cmd) => {
 ipcMain.on('pip', (e, url) => { if (typeof url === 'string' && url) openPip(url); else if (pip && !pip.isDestroyed()) pip.close(); });
 ipcMain.on('mini', (e, on, h) => mini(!!on, +h || 0));
 ipcMain.on('side', (e, to) => showSide(to === 'music' ? 'music' : 'video'));
+ipcMain.on('keepmusic', keepMusic);
 ipcMain.on('open', (e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.on('state', e => { e.returnValue = { max: !!(win && win.isMaximized()), mini: !!miniFrom, pip: !!(pip && !pip.isDestroyed()), side, version: app.getVersion() }; });
 ipcMain.on('pip-to-main', (e, url) => {
@@ -338,19 +345,23 @@ ipcMain.on('pip-to-main', (e, url) => {
   if (typeof url === 'string' && url) win.loadURL(url.startsWith(BASE) ? url : BASE + '/' + url.replace(/^\/+/, ''));
 });
 
-// updates: a newer "windows-v…" release on GitHub is offered once a day; the person downloads the new installer
+// updates: the phone app and this one come out in the same GitHub release. The newest installer in any release is offered
+// once a day (a release with only the phone app is passed over); its version is the one in the file's name
+const EXE = /^genretube-setup-(\d[\d.]*)\.exe$/i;
 const newer = (a, b) => { const p = x => String(x).replace(/^\D+/, '').split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b);
   for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 async function checkUpdate(ask) {
   try {
     const r = await fetch('https://api.github.com/repos/Genretube/genretube/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'genretube-windows' } });
     if (!r.ok) return ask ? { err: true } : null;
-    const rel = (await r.json()).find(x => !x.draft && !x.prerelease && /^windows-v\d/.test(x.tag_name || ''));
-    if (!rel || !newer(rel.tag_name, app.getVersion())) return { v: app.getVersion(), none: true };
-    const exe = (rel.assets || []).find(a => /^genretube-setup-[\d.]+\.exe$/i.test(a.name)
-      && a.browser_download_url.startsWith('https://github.com/Genretube/genretube/releases/download/'));
-    const u = { v: rel.tag_name.replace(/^windows-v/, ''), url: exe ? exe.browser_download_url : rel.html_url, inApp: !!exe };
-    UPD = exe ? { v: u.v, url: exe.browser_download_url, size: exe.size } : null;
+    let exe = null, v = '';
+    for (const x of await r.json()) if (!x.draft && !x.prerelease) for (const a of x.assets || []) {
+      const m = EXE.exec(a.name || '');
+      if (m && String(a.browser_download_url).startsWith('https://github.com/Genretube/genretube/releases/download/') && (!exe || newer(m[1], v))) { exe = a; v = m[1]; }
+    }
+    if (!exe || !newer(v, app.getVersion())) return { v: app.getVersion(), none: true };
+    const u = { v, url: exe.browser_download_url, inApp: true };
+    UPD = { v, url: exe.browser_download_url, size: exe.size };
     if (!ask) { if (win && !win.isDestroyed()) win.webContents.send('update', u); if (mus) mus.webContents.send('update', u); }
     return u;
   } catch (e) { return ask ? { err: true } : null; }
@@ -391,6 +402,21 @@ ipcMain.handle('runupdate', async e => {
   }
 });
 
+// ---------- optional YouTube sign-in (ytsign.js) ----------
+// The page you asked from (Video or Music, the one showing) hears it as on the phone: it asks which account when there are
+// several, then says so. The other one, out of sight, only drops what it fetched before
+const WIN = require('crypto').randomBytes(18).toString('hex');   // sent with every request of the app's own windows (server.js, mine)
+let SIGN = null;
+const tellPage = (wc, js) => { if (wc && !wc.isDestroyed()) wc.executeJavaScript('window.GTSignIn&&' + js).catch(() => {}); };
+const askedFrom = () => side === 'music' && mus ? mus.webContents : win && win.webContents;
+const tellRest = ok => { const a = askedFrom(); for (const w of [win && win.webContents, mus && mus.webContents]) if (w && w !== a) tellPage(w, `GTSignIn.tell(${ok},true)`); };
+const makeSign = () => ytsign.setup(require('electron'), {
+  dir: app.getPath('userData'), base: () => BASE, preload: path.join(__dirname, 'preload.js'), icon: ICON, hidden: !!process.env.GT_HIDDEN, basics,
+  parent: () => win && !win.isDestroyed() ? win : null,
+  told: (ok, more) => { tellPage(askedFrom(), more ? 'GTSignIn.all(true,true)' : `GTSignIn.all(${ok})`); if (ok) tellRest(true); },
+  moved: ok => tellRest(ok),
+});
+
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
 
@@ -420,6 +446,7 @@ app.whenReady().then(() => {
   require('electron').session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://*/*', 'http://*/*'] }, (d, cb) => {
     const h = d.requestHeaders;
     if (!/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(d.url)) { delete h.Referer; delete h.referer; }
+    if (BASE && d.url.startsWith(BASE + '/')) h['X-GT-Win'] = WIN;
     cb({ requestHeaders: h });
   });
   require('electron').session.defaultSession.on('will-download', (e, item) => {
@@ -427,13 +454,16 @@ app.whenReady().then(() => {
     while (fs.existsSync(f)) f = path.join(dir, n.replace(/(\.[^.]+)?$/, ` (${k++})$1`));
     item.setSavePath(f);
   });
-  server.start({
+  // whether you're signed in is known before the first page asks. If that ever fails, genretube opens all the same
+  try { SIGN = makeSign(); } catch (e) { SIGN = null; }
+  Promise.race([SIGN ? SIGN.ready() : null, new Promise(r => setTimeout(r, 3000))]).then(() => server.start({
     base: __dirname,   // inside app.asar once installed; Electron reads it like a folder
     packed: app.isPackaged || !!process.env.GT_PACKED,
     version: app.getVersion(),
     country: (app.getLocaleCountryCode() || 'US').toUpperCase(),
     downloads: app.getPath('downloads'),
     dlDir: path.join(app.getPath('userData'), 'downloads'),   // songs and videos downloaded in the app (not the Downloads folder)
+    sign: SIGN, win: WIN,
     onReady: url => { BASE = url; createMain(); setTimeout(() => checkUpdate(), 15000); setInterval(() => checkUpdate(), 6 * 3600e3); },
-  });
+  }));
 });

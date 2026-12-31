@@ -429,7 +429,7 @@ function welcomePage(step) {
   const chosen = GENRES.filter(g => S.follow.has(g.id));
   const steps = ['Genres', 'Your YouTube', 'Sub-genres', 'How you watch'];
   let body = '';
-  if (step === 1) body = `<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
+  if (step === 1) body = `${window.GTLang ? `<div class="wlang" role="radiogroup" aria-label="Language" translate="no">${Object.entries(GTLang.all).map(([k, n]) => `<button role="radio" data-wlang="${k}" aria-checked="${k === GTLang.cur}">${n}</button>`).join('')}</div>` : ''}<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
       <button class="lrow imp" data-wrestore style="margin-bottom:14px"><span class="li">${I('ext')}</span><span class="lt"><b>Had genretube before?</b><span>Restore the library you exported (follows, history, playlists)</span></span>${I('chevR')}</button>
       <div class="wgg">${GENRES.map(g => { const on = S.follow.has(g.id); return `<button class="wg" style="--g:${g.hue}" data-wpick="${g.id}" aria-pressed="${on}"><span class="gimg"><img src="${img(ART[g.id], true)}" alt="" loading="lazy"></span><span class="wn"><b>${g.name}</b><span class="num">${fmtN(g.count)} videos</span></span><span class="ck">${I(on ? 'check' : 'plus')}</span></button>`; }).join('')}</div>`;
   else if (step === 2) {
@@ -442,11 +442,11 @@ function welcomePage(step) {
   }
   else if (step === 3) body = `<h1>Narrow it down</h1><p class="lead">Sub-genres you follow come first in each genre. Skip this if you want everything.</p>
       ${chosen.map(g => `<section class="wsub"><h2>${gdot(g.id)}${g.name}</h2><div class="chips">${g.subs.map(([k, n, c]) => `<button class="chip" data-fsub="${k}" data-stay aria-pressed="${S.subs.has(k)}">${S.subs.has(k) ? I('check') : I('plus')}${n}<span class="n">${c}</span></button>`).join('')}</div></section>`).join('') || `<p class="hint">Go back and pick at least one genre.</p>`}`;
-  else body = `<h1>How do you like to watch?</h1><p class="lead">Four choices that shape every page. All of them are in Settings later.</p>
+  else body = `<h1>How do you like to watch?</h1><p class="lead">Four choices to start with. You can change them all in Settings.</p>
       <div class="panel">${srow('How long do you usually have?', null, `<div class="chips">${LENS.map(([k, l]) => `<button class="chip" data-pref="defLen" data-val="${k}" aria-pressed="${S.p.defLen === k}">${l}</button>`).join('')}</div>`, { cls: 'wrap' })}
-      ${srow('Skip sponsor segments', 'Jumps past paid promotions automatically', `<button class="sw" role="switch" aria-checked="${S.p.sb.sponsor === 'skip'}" aria-label="Skip sponsor segments" data-sbtoggle></button>`)}
-      ${srow('Community titles', 'Replaces clickbait titles with plain ones', sw('dearrow', 'Community titles'))}
-      ${srow('Hide videos under ten minutes', 'Keeps everything long-form', `<button class="sw" role="switch" aria-checked="${S.p.minLen >= 10}" aria-label="Hide videos under ten minutes" data-minlen></button>`)}</div>`;
+      ${srow('Skip sponsors', 'Jumps past paid promotions read by the creator', `<button class="sw" role="switch" aria-checked="${S.p.sb.sponsor === 'skip'}" aria-label="Skip sponsors" data-sbtoggle></button>`)}
+      ${srow('Fix clickbait titles', 'On the Watch page, shows the title DeArrow users rewrote', sw('dearrow', 'Fix clickbait titles'))}
+      ${srow('Hide short videos', 'Leaves out anything under 10 minutes on Home and in your Feed', `<button class="sw" role="switch" aria-checked="${S.p.minLen >= 10}" aria-label="Hide short videos" data-minlen></button>`)}</div>`;
   const can = step !== 1 || chosen.length > 0;
   return `<div class="welcome col"><div class="wtop"><a class="wm" href="#home">${MARK}<span>genretube</span></a><ol class="steps">${steps.map((s, i) => `<li${i + 1 === step ? ' aria-current="step"' : ''}${i + 1 < step ? ' class="done"' : ''}><span class="num">${i + 1}</span>${s}</li>`).join('')}</ol><a class="skipw" href="#home" data-wdone>Skip</a></div>
     <div class="wbody">${body}</div>
@@ -476,17 +476,29 @@ function snack(msg, undo) {
 function rerender() { const y = scrollY; route(); scrollTo(0, y); }
 // background data (similar channels, checks, live feeds) redraws only once the finger is off and the page is still:
 // a whole-page redraw in the middle of a scroll is a visible hitch, and it repeats while checks are running
-let _rrTouch = false, _rrScroll = 0, _rrT = 0;
+let _rrTouch = false, _rrScroll = 0, _rrT = 0, _rrLast = -1e9;
 addEventListener('touchstart', () => { _rrTouch = true; }, { passive: true, capture: true });
 addEventListener('touchend', () => { _rrTouch = false; _rrScroll = performance.now(); }, { passive: true, capture: true });
 addEventListener('touchcancel', () => { _rrTouch = false; }, { passive: true, capture: true });
 addEventListener('scroll', () => { _rrScroll = performance.now(); }, { passive: true });
+let _rrN = 0;
 function rerenderSoon(hash) {
-  clearTimeout(_rrT);
-  const h = hash === undefined ? location.hash : hash;
+  clearTimeout(_rrT); const n = ++_rrN;
+  const h = hash === undefined ? location.hash : hash; let ready = false;
   const go = () => {
     if (location.hash !== h) return;   // moved on: the new page draws itself
     if (_rrTouch || performance.now() - _rrScroll < 700) { _rrT = setTimeout(go, 400); return; }
+    // Home is the whole page worked out again: it waits for a longer pause (also from Music, or another tab in front of
+    // it: they share one thread), and several pieces of news close together make one redraw
+    if (/^#?(home)?$/.test(h)) {
+      let away = 1e9; try { if (top.GT_TOUCH) away = Date.now() - top.GT_TOUCH; } catch (e) { /* on its own */ }
+      // not while you're on another tab: nobody sees it, and the tab you're on would stand still for it
+      let other = 0; try { other = parent !== window && parent.gtTabWait ? parent.gtTabWait('home') : 0; } catch (e) { other = 0; }
+      if (other || Math.min(away, performance.now() - _rrScroll) < 2500 || performance.now() - _rrLast < 6000) { _rrT = setTimeout(go, 900); return; }
+      // what the page is worked out from is made ready in small pieces first, so the redraw itself is short
+      if (!ready && window.gtHomePrep) { const next = () => { if (n !== _rrN) return; ready = true; go(); }; gtHomePrep().then(next, next); return; }
+      _rrLast = performance.now();
+    }
     rerender();
   };
   go();
@@ -698,15 +710,17 @@ document.addEventListener('click', e => {
   if (d.pref) {
     e.preventDefault();
     const val = d.bool !== undefined ? !getP(d.pref) : d.num !== undefined ? +d.val : d.val;
-    setP(d.pref, val); save(); applyPrefs();
+    setP(d.pref, val);
+    if (window.gtSetPref) { if (d.pref === 'dearrow') gtSetPref('dearrow', val ? 1 : 0); if (d.pref === 'defLen') gtSetPref('deflen', val); }   // Settings has these too
+    save(); applyPrefs();
     if (d.bool !== undefined) t.setAttribute('aria-checked', val); else t.parentNode.querySelectorAll('[data-pref]').forEach(b => b.setAttribute('aria-pressed', b === t));
     if (d.pref === 'defLen') S.len = val;
     if (d.rr !== undefined || d.pref === 'thumbs' || d.pref === 'heroAuto' || d.pref === 'pickCount' || (d.pref === 'history' && location.hash === '#history')) rerender();
     if (d.pref === 'speed' && PS) { PS.rate = +val; const r = document.getElementById('rate'); if (r) r.textContent = val + '×'; }
     return;
   }
-  if (d.sbtoggle !== undefined) { S.p.sb.sponsor = S.p.sb.sponsor === 'skip' ? 'show' : 'skip'; save(); t.setAttribute('aria-checked', S.p.sb.sponsor === 'skip'); return; }
-  if (d.minlen !== undefined) { S.p.minLen = S.p.minLen >= 10 ? 0 : 10; save(); t.setAttribute('aria-checked', S.p.minLen >= 10); return; }
+  if (d.sbtoggle !== undefined) { S.p.sb.sponsor = S.p.sb.sponsor === 'skip' ? 'show' : 'skip'; if (window.gtSetPref) gtSetPref('sb_sponsor', S.p.sb.sponsor === 'skip' ? 1 : 0); save(); t.setAttribute('aria-checked', S.p.sb.sponsor === 'skip'); return; }
+  if (d.minlen !== undefined) { S.p.minLen = S.p.minLen >= 10 ? 0 : 10; if (window.gtSetPref) gtSetPref('minlen', String(S.p.minLen)); save(); t.setAttribute('aria-checked', S.p.minLen >= 10); return; }
   if (d.unmute) { e.preventDefault(); S.p[d.unmute] = S.p[d.unmute].filter(x => x !== d.val); save(); rerender(); return; }
   if (d.shelf) { const o = S.p.order.slice(), i = o.indexOf(d.shelf), j = i + +d.mv; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; S.p.order = o; save(); rerender(); const b = document.querySelector(`[data-shelf="${d.shelf}"][data-mv="${d.mv}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
   if (d.shelfoff) { const k = d.shelfoff; S.p.off = S.p.off.includes(k) ? S.p.off.filter(x => x !== k) : S.p.off.concat(k); save(); rerender(); return; }
@@ -728,6 +742,7 @@ document.addEventListener('click', e => {
         location.replace(location.pathname); };
       r.readAsText(f); };
     i.click(); return; }
+  if (d.wlang) { if (d.wlang !== GTLang.cur) GTLang.set(d.wlang); return; }
   if (d.wpick) { S.follow.has(d.wpick) ? S.follow.delete(d.wpick) : S.follow.add(d.wpick); save(); rerender(); return; }
   if (d.wsignin !== undefined) { fetch('/api/signin').catch(() => {}); return; }
   if (d.wsubs !== undefined) { t.closest('[data-wsubs]').outerHTML = `<div class="srow"><span class="lt"><b>Reading your subscriptions…</b></span></div>`;

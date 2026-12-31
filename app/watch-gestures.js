@@ -30,6 +30,7 @@
   const pts = new Map();
   let g = null;          // current pull: {x, y, t, dy, kind, startVal}
   let pinch0 = 0, tap2T = 0, bright = 1, hudT = null;
+  let nextT = 0;        // "Playing next": the wait before a swipe changes the video
   let pulled = false;   // a pull that started on a button is not a press of that button
   const showHud = txt => { const h = $('#gthud'); if (!h) return; h.textContent = txt; h.hidden = false; clearTimeout(hudT); hudT = setTimeout(() => { h.hidden = true; }, 900); };
   const fsupCards = () => {
@@ -70,6 +71,31 @@
     app.style.transform = ''; app.style.opacity = '';
     const pw = $('#pw'); if (pw) { pw.style.transition = anim ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : ''; pw.style.transform = ''; }
   };
+  /* brightness and volume: the whole range is a bit over half the screen's height, on a phone and on a tablet */
+  const FLICK_MS = 260;
+  const slideLen = () => Math.max(200, Math.min(480, PL.getBoundingClientRect().height * .55));
+  // a slide starts from what the screen is at now: the phone is asked every time (each new video took it for 100%).
+  // Counted the way Android's own slider counts, so half way here is half way there; the phone itself wants plain light
+  const toLight = v => (v <= .5 ? v * v * 4 : Math.exp((v - .55991073) / .17883277) + .28466892) / 12;
+  const toSlider = l => (l * 12 <= 1 ? Math.sqrt(l * 12) * .5 : .17883277 * Math.log(l * 12 - .28466892) + .55991073);
+  const brightNow = () => {
+    try { const l = window.GTNative && typeof GTNative.brightnessNow === 'function' ? +GTNative.brightnessNow() : -1; if (l >= 0) bright = Math.max(.05, Math.min(1, toSlider(l))); } catch (e) { /* the last one set */ }
+    return bright;
+  };
+  const slideTo = (kind, to) => {
+    if (kind === 'bright') {
+      bright = Math.max(.05, Math.min(1, to));
+      if (window.GTNative && typeof GTNative.brightness === 'function') GTNative.brightness(toLight(bright));
+      else { const dim = $('#gtdim'); if (dim) dim.style.opacity = String((1 - bright) * .8); }
+      showHud(`Brightness ${Math.round(bright * 100)}%`); return;
+    }
+    const nv = Math.max(0, Math.min(1, to));
+    if (window.GTNative && typeof GTNative.volume === 'function') { showHud(`Volume ${Math.round(GTNative.volume(nv) * 100)}%`); return; }
+    ST.vol = nv;
+    if (typeof setMute === 'function') setMute(nv === 0);
+    else if (E) { EP.vol = nv; E.applyVol(); }
+    showHud(`Volume ${Math.round(nv * 100)}%`);
+  };
   onPL('pointerdown', e => {
     if (e.pointerType === 'mouse' || ST.mini || ST.locked) return;
     if (e.isPrimary) pts.clear();   // a first finger: any finger still remembered lost its 'up' event and would turn every pull into a pinch
@@ -87,7 +113,9 @@
     // button too (the big play button sits in the middle, where you swipe up for Up next), and a tap still presses it
     if (e.target.closest('.bar,.pmenu,.pend,.ptoast,.crow,.fsup,input,textarea')) return;
     if (!ST.fs && e.target.closest('button,a')) return;
-    g = { x: e.clientX, y: e.clientY, t: performance.now(), dy: 0, kind: '' };
+    // edge: the finger came in from the side of the screen. That is Android's own Back swipe (or the swipe that brings
+    // its buttons back in full screen), so it never changes the video
+    g = { x: e.clientX, y: e.clientY, t: performance.now(), dy: 0, kind: '', edge: e.clientX < 48 || e.clientX > innerWidth - 48 };
   });
   document.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId) || ST.locked) return;
@@ -104,34 +132,20 @@
     if (!g.kind) {
       if (Math.abs(dy) < 14 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
       const r = PL.getBoundingClientRect(), xr = (g.x - r.left) / Math.max(1, r.width);
-      // a quick flick is always Up next (up) or leaving full screen (down), wherever it starts: brightness and volume at
-      // the edges took every swipe that began in the outer quarters, so swiping up worked only now and then
-      const fast = Math.abs(dy) / Math.max(1, performance.now() - g.t) > .35;
-      // brightness and volume at the edges in fullscreen only, for a slow drag: in portrait those strips are where you scroll the page
-      if (ST.fs && fast) g.kind = dy > 0 ? 'exitfs' : 'fsup';
-      else if (xr < .24 && ST.fs) { g.kind = 'bright'; g.startVal = bright; }
-      else if (xr > .76 && ST.fs) { g.kind = 'vol'; g.startVal = (window.GTNative && typeof GTNative.volume === 'function') ? GTNative.volume(-1) : ST.vol; }
+      // full screen: a slide down either side is brightness (left) or volume (right). A quick flick is still Up next (up)
+      // or leaving full screen (down) wherever it starts, and which of the two it was is settled when the finger lifts:
+      // judged by its first few pixels, a slide at normal speed closed full screen
+      if (ST.fs && xr < .3) { g.kind = 'bright'; g.startVal = brightNow(); }
+      else if (ST.fs && xr > .7) { g.kind = 'vol'; g.startVal = (window.GTNative && typeof GTNative.volume === 'function') ? GTNative.volume(-1) : ST.vol; }
       else g.kind = dy > 0 ? (ST.fs ? 'exitfs' : (phone() ? 'down' : '')) : (ST.fs ? 'fsup' : 'up');
       if (!g.kind) { g = null; return; }
       clearTimeout(holdT); down = null; PL.classList.remove('show');
     }
     g.dy = dy;
-    if (g.kind === 'bright') {
-      bright = Math.max(.1, Math.min(1, g.startVal - dy / 220));
-      if (window.GTNative && typeof GTNative.brightness === 'function') GTNative.brightness(bright);
-      else { const dim = $('#gtdim'); if (dim) dim.style.opacity = String((1 - bright) * .8); }
-      showHud(`Brightness ${Math.round(bright * 100)}%`);
-    } else if (g.kind === 'vol') {
-      const nv = Math.max(0, Math.min(1, g.startVal - dy / 220));
-      if (window.GTNative && typeof GTNative.volume === 'function') {
-        const cur = GTNative.volume(nv);
-        showHud(`Volume ${Math.round(cur * 100)}%`);
-      } else {
-        ST.vol = nv;
-        if (typeof setMute === 'function') setMute(nv === 0);
-        else if (E) { EP.vol = nv; E.applyVol(); }
-        showHud(`Volume ${Math.round(nv * 100)}%`);
-      }
+    if (g.kind === 'bright' || g.kind === 'vol') {
+      // nothing changes while it could still be a flick (fast, and only just started)
+      if (!g.on) { const ms = performance.now() - g.t; if (ms < FLICK_MS && Math.abs(dy) / Math.max(1, ms) > .3) return; g.on = true; }
+      slideTo(g.kind, g.startVal - dy / slideLen());
     } else if (g.kind === 'down') {   // the page slides down and the player shrinks toward the corner it will land in
       const p = Math.max(0, Math.min(1, dy / (innerHeight * .55)));
       app.style.transition = ''; app.style.transform = `translateY(${dy * .85}px)`; app.style.opacity = String(1 - p * .55);
@@ -150,9 +164,10 @@
       // swiping sideways to change video works in fullscreen only (in portrait a sideways brush skipped by accident),
       // and the next video waits 2.5 s with Undo
       if (ST.fs && Math.abs(dx) >= 85 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+        if (g.edge) { g = null; return; }
         g = null; pulled = true; setTimeout(() => { pulled = false; }, 350);
         buzz(10);
-        if (dx < 0) { const nx = typeof nextId === 'function' && nextId(); if (nx) { const t = setTimeout(() => openVideo(nx), 2500); ptoast('Playing next', () => { clearTimeout(t); ptoast('Staying on this video'); }); } }
+        if (dx < 0) { const nx = typeof nextId === 'function' && nextId(); if (nx) { clearTimeout(nextT); nextT = setTimeout(() => { if (ST.fs) openVideo(nx); }, 2500); ptoast('Playing next', () => { clearTimeout(nextT); ptoast('Staying on this video'); }); } }
         // a swipe right restarts, or goes to the previous video; it never leaves the page (history.back() opened the mini player)
         else { if (ST.t > 5 || typeof prevVideo !== 'function' || !prevVideo()) { seek(0); ptoast('Restarted'); } else ptoast('Previous video'); }
         return;
@@ -164,9 +179,14 @@
     }
     if (!g || !g.kind) { g = null; return; }
     if (e.type === 'pointerup' && e.clientY) g.dy = e.clientY - g.y;   // a busy page may have sent few moves: go by where the finger lifted
-    const v = g.dy / Math.max(1, performance.now() - g.t), k = g.kind, dy = g.dy; g = null;
+    const ms = performance.now() - g.t, v = g.dy / Math.max(1, ms), dy = g.dy, was = g; let k = g.kind; g = null;
+    if (k === 'bright' || k === 'vol') {
+      if (e.type === 'pointerup' && Math.abs(dy) > 45 && (ms < FLICK_MS ? Math.abs(v) > .4 : ms < 420 && Math.abs(v) > 1)) {   // it was a flick after all
+        if (was.on) slideTo(k, was.startVal);
+        k = dy > 0 ? 'exitfs' : 'fsup';
+      } else if (!was.on) slideTo(k, was.startVal - dy / slideLen());   // a short, quick nudge still counts
+    }
     pulled = true; setTimeout(() => { pulled = false; }, 350);
-    if ((k === 'bright' || k === 'vol') && ST.fs && v < -.8 && dy < -60) { buzz(8); fsupOpen(true); return; }
     if (k === 'bright' || k === 'vol') return;
     if (k === 'fsup' && dy < -50) { buzz(8); fsupOpen(true); return; }
     if (k === 'down' && (dy > innerHeight * .2 || (v > .55 && dy > 60))) { buzz(10); reset(false); minimize(); return; }
@@ -205,6 +225,11 @@
   }
   function ptoastMini(t) { if (typeof snack === 'function') snack(t); }
 
+  // the page behind (under-mini.js): its messages sit above this player when it rests low on the screen, and it steps
+  // aside while a bottom sheet is open there
+  window.gtMiniFloats = true;
+  window.gtMiniGap = () => (ST.mini && !ST.closed && phone() && !tucked && mini.classList.contains('g-mini') && pos.y + size().h > innerHeight - 190 ? Math.min(innerHeight * .6, innerHeight - pos.y) : 0);
+  window.gtMiniAside = on => mini.classList.toggle('g-aside', !!on);
   const _minimize = minimize;
   minimize = function () {   // eslint-disable-line no-global-assign
     const was = ST.mini; _minimize();
@@ -218,7 +243,7 @@
   };
   const _expand = expand;
   expand = function () {   // eslint-disable-line no-global-assign
-    ctHide(); md = null; _expand(); mini.classList.remove('g-mini', 'g-tuck', 'g-tuck-l', 'g-tuck-r'); mini.removeAttribute('style'); tucked = '';
+    ctHide(); md = null; _expand(); mini.classList.remove('g-mini', 'g-tuck', 'g-tuck-l', 'g-tuck-r', 'g-aside'); mini.removeAttribute('style'); tucked = '';
     document.body.classList.remove('g-float');
     app.animate([{ transform: 'translateY(40%)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   };
@@ -313,4 +338,6 @@
     if (mq.matches && ST.playing && !ST.fs && 'ontouchstart' in window) setFS(true);
     else if (!mq.matches && ST.fs && !document.fullscreenElement) setFS(false);
   });
+  // opened with the phone already sideways: full screen from the start (no turn comes to switch it on)
+  setTimeout(() => { if (mq.matches && phone() && 'ontouchstart' in window && ST.playing && !ST.fs && !ST.mini && !document.hidden && !document.documentElement.classList.contains('gt-pip')) setFS(true); }, 60);
 })();

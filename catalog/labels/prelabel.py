@@ -1,7 +1,7 @@
 """First-pass slop labels for the skim page (catalog/labels/index.html).
 
 S = slop (AI-made, faceless template farm, re-uploads, kids bait), G = real people making it, U = unsure.
-These are Claude's guesses from the name and five titles; the user's flips in the page are what count.
+These are first guesses from the name and five titles; the user's flips in the page are what count.
 Run:  python catalog/labels/prelabel.py   (reads app/cache/checks.json, writes catalog/labels/labels.json,
 keeping any label the user already set in that file).
 """

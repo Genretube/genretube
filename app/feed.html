@@ -2,6 +2,7 @@
 <html lang="en" data-pv="feed">
 <head>
 <meta charset="utf-8">
+<script src="lang.js"></script>
 <script>/* a tab opened on its own goes into Video's tab frames (tabs.html, vtabs.js), where the tabs stay loaded */if(window.parent===window&&!window.GTApp)location.replace('tabs.html#'+(location.pathname.split('/').pop()||'home.html')+location.search+location.hash)</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><meta name="mobile-web-app-capable" content="yes"><script src="gt-store.js"></script><script src="gt-sync.js"></script>
 <meta name="referrer" content="no-referrer">
@@ -31,7 +32,7 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .wrap{width:min(1027px,calc(100% - 2*var(--m)));margin-inline:auto}
 
 /* chips: Home's */
-.chips{position:sticky;top:var(--bar);z-index:30;background:#000;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px var(--m) 12px;transition:transform .25s var(--ease)}
+.chips{position:sticky;top:var(--bar);z-index:30;background:#000;display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px var(--m) 12px;transition:transform .25s var(--ease)}
 .chips::-webkit-scrollbar{display:none}
 .chips.up{transform:translateY(-100%)}
 .chip{height:31px;padding:0 12px;border-radius:849px;background:var(--surface);font:500 12px/1 var(--font);display:inline-flex;align-items:center;white-space:nowrap;flex:none;transition:background .15s,color .15s}
@@ -78,7 +79,7 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .srow .sh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .srow h2{font:600 17px/24px var(--font);letter-spacing:-.01em}
 .srow .cnt{font:500 11.5px/1 var(--font);color:var(--muted);background:var(--surface);border-radius:849px;padding:5px 9px;font-variant-numeric:tabular-nums}
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(128px,38%,190px);gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--m));padding-inline:var(--m);scroll-padding-inline:var(--m)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(128px,38%,190px);gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--m));padding-inline:var(--m);scroll-padding-inline:var(--m)}
 .rail::-webkit-scrollbar{display:none}
 .sc{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--surface);scroll-snap-align:start}
 .sc img{width:100%;height:100%;object-fit:cover}
@@ -139,7 +140,7 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .signin .btn.w{background:#fff;color:#000}
 .chip.ytc{background:none;border:1px solid #3a3a3a}
 </style>
-<link rel="stylesheet" href="vui.css"><script src="vui.js" defer></script>
+<link rel="stylesheet" href="feed-filter.css"><link rel="stylesheet" href="vui.css"><script src="vui.js" defer></script>
 <link rel="stylesheet" href="feed8.css">
 </head>
 <body>
@@ -152,9 +153,12 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   <div class="wrap"><div class="fd" id="fd" aria-live="polite"></div><div class="more" id="more"><i class="spin"></i>Finding more…</div></div>
 </main>
 <div class="scrim" id="scrim"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="sheet" id="fs" role="dialog" aria-modal="true" aria-label="Filters"><div class="hdl"></div></div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span></span><button hidden>Undo</button></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="gt-data.js"></script>
+<script src="feed-filter.js"></script>
+<script src="video-menu.js"></script>
 <script src="feed.js"></script>
 <script src="liquid.js" defer></script>
 </body>

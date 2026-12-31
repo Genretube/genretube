@@ -40,8 +40,8 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0 0}
 
 <section id="privacy">
 <h2>Privacy policy</h2>
-<p class="d">Last updated 19 December 2026</p>
-<div class="box"><p>genretube has no servers and no accounts of its own. The developer never receives your data: no analytics, no ads, no tracking, no crash reports.</p></div>
+<p class="d">Last updated 31 December 2026</p>
+<div class="box"><p>genretube has no accounts, no analytics, no ads, no tracking and no crash reports. The developer can never see what you watch or listen to.</p><p>There is one thing you can choose to share: the channels you add to a genre. It is off until you say yes.</p></div>
 
 <h3>What stays on your phone</h3>
 <p>Your watch history, follows, saved videos, playlists, notes, settings, what the Feed has learned, and your YouTube sign-in, if you use it. All of it is stored only in the app on this phone. Settings › Start over, or uninstalling the app, deletes it.</p>
@@ -58,9 +58,11 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0 0}
 <li><b>Google Translate</b>: caption or transcript text when you translate it, and the lyrics of a song that isn't in English, to show an English line under each line. You can turn the lyrics translation off in Music settings.</li>
 <li><b>LRCLIB</b> (lrclib.net): a song's title, artist, album and length, to find its lyrics.</li>
 <li><b>ListenBrainz</b> (listenbrainz.org): only if you connect it in Music settings. The songs you play (title, artist, album and length) and your token, to add them to your ListenBrainz profile.</li>
-<li><b>GitHub</b>: once a day, a check for a newer version of the app and an updated channel list. Nothing about you is sent.</li>
-<li><b>PeerJS</b> (0.peerjs.com): only when you use Watch together, to connect the phones taking part.</li>
-<li><b>ntfy.sh</b>: only when you use Listen together in Music. Room messages (what is playing, the queue, chat) are locked with a key made from the room code before they leave the phone, so ntfy.sh can't read them, and they are sent with storage turned off.</li>
+<li><b>Channels you share</b> (genretube.workers.dev, run on Cloudflare): only if you turn it on. The channel, the genre you put it in, the name of the genre if you made it yourself, and a random number, so nobody is counted twice. The number is different for each channel, so your channels can’t be linked to each other. Like any website, Cloudflare sees your IP address. genretube keeps only a scrambled form of it, different for each channel, so that one home counts once. It is deleted after 90 days. To stop spam, it also counts how often one address sends something, and deletes that the next day. The name of a genre you made is never shown to anyone until 3 people use the same one. You can take back everything you shared in Settings.</li>
+<li><b>GitHub</b>: once a day, a check for a newer version of the app and an updated channel list. Nothing about you is sent. The channels people added come with that list, the same one for everybody, so nobody can see which genres you open.</li>
+<li><b>Phone and laptop</b> (link.genretube.workers.dev, run on Cloudflare): only if you pair your phone and laptop. It carries what the two send each other: your library, what is playing, and presses like play and pause. All of it is locked on your device with a key only those two have, so neither genretube nor Cloudflare can read it. A locked note of what each one played last is kept there, so the other can carry on later. It is deleted after 14 days without use. Like any website, Cloudflare sees your IP address. genretube keeps no record of it.</li>
+<li><b>PeerJS</b> (0.peerjs.com): only when you use Watch together, or control one of your devices from the other, to connect the devices taking part.</li>
+<li><b>ntfy.sh</b>: only when you use Listen together in Music, or when your paired phone and laptop can’t reach the link above. Everything is locked before it leaves your device: room messages (what is playing, the queue, chat) with a key made from the room code, and what your paired devices send each other (your library and what is playing) with a key only those two have. ntfy.sh can't read any of it, and it is sent with storage turned off.</li>
 <li><b>Spotify</b> (open.spotify.com): only when you import a playlist or album. The link you paste, to read its song list. No Spotify account is used.</li>
 <li><b>AutoEQ on GitHub</b> (raw.githubusercontent.com): only when you pick your headphones in Sound. The list of models, and the model you choose.</li>
 <li><b>Radio Browser</b> (radio-browser.info): only when you use Radio. Your searches and the country you pick, to find stations. A station plays straight from its own server.</li>

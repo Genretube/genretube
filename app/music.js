@@ -10,6 +10,7 @@
   const clock = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const wide = () => matchMedia('(min-width:900px)').matches;
   const enc = encodeURIComponent;
+  const why = e => window.GTWhy ? GTWhy(e) : { all: false, s: '', t: '' };
   const HERE = window.GT_DESKTOP ? 'this computer' : 'this phone', HERE_C = window.GT_DESKTOP ? 'This computer' : 'This phone';
   async function j0(u) {
     const r = await fetch(u); let d = null;
@@ -54,6 +55,7 @@
   // the spoken and the live (GitHub #46: podcasts, audiobooks, world radio): played by the same player, never counted as music
   const TALK = x => !!x && (x.kind === 'episode' || x.kind === 'chapter');
   const LIVE = x => !!x && x.kind === 'radio';
+  const fin = m => !!m.duration && isFinite(m.duration) && !LIVE(ST.cur);   // a real length: a live station's is only a placeholder
   const NOTSONG = x => TALK(x) || LIVE(x);
   const canPlay = x => playable(x) || (!!x && !!x.id && (x.kind === 'episode' || (/^(chapter|radio)$/.test(x.kind) && !!x.url)));
   const ssrc = u => '/api/stream?u=' + encodeURIComponent(u);
@@ -184,7 +186,7 @@
     try { ST.t = media() ? media().currentTime || ST.t : ST.t; ST.sat = Date.now(); localStorage.setItem(K, JSON.stringify(ST)); } catch (e) { /* full */ }
   }
   const saveQuiet = () => { if (!saveQ) { saveQ = true; later(writeAll); } };   // a cache inside the state changed, nothing you'd see
-  const save = () => { STV++; saveQuiet(); };
+  const save = () => { STV++; saveQuiet(); if (window.GTMusic && GTMusic.on.kept) GTMusic.on.kept(); };
   function savePos() {
     if (keepOff || !ST.cur) return;
     const m = media(), dk = dayKey(), p = { id: ST.cur.id, t: (m && m.src ? m.currentTime : 0) || ST.t || 0, at: Date.now(), mins: ST.mins, dk, dm: ST.days[dk] || 0 };
@@ -202,6 +204,34 @@
     }
   } catch (e) { /* none */ }
   const saveSet = () => { try { localStorage.setItem(KS, JSON.stringify(SET)); } catch (e) { /* full */ } };
+  /* ---------- Settings (settings8.js) changes Music's settings here, from any page ---------- */
+  const FXK = /^(eq|eqOn|hp|level|skipq|xf|xfalb|amix|speed|semi|lockp|verb)$/;
+  function setApply(keys) {
+    const has = (...k) => k.some(x => keys.includes(x));
+    if (has('skin')) applySkin(SET.skin || 'genretube', true);
+    if (has('tint')) applyArt();
+    if (keys.some(k => FXK.test(k))) fxApply();
+    if (has('trans', 'np', 'seek') && isNP()) renderNP();
+    if (has('dlauto') && SET.dlauto) dlRecon();
+    if (has('dlwifi') && !SET.dlwifi) dlWifi(true);
+    if (has('keepMB') && CANDL) dlTrim();
+    if (has('autobk') && SET.autobk) { SET.lastbk = 0; autoBk(); }
+  }
+  function setv(o) { Object.assign(SET, o); saveSet(); setApply(Object.keys(o)); }
+  // changed in another window (Windows: Settings is on the Video side) or on a Video page with no Music around it
+  addEventListener('storage', e => {
+    if (!e.newValue || keepOff) return; let d = null;
+    if (e.key === KS) {
+      try { d = JSON.parse(e.newValue); } catch (er) { return; } if (!d) return;
+      const ch = Object.keys(d).filter(k => JSON.stringify(d[k]) !== JSON.stringify(SET[k])); if (!ch.length) return;
+      ch.forEach(k => { SET[k] = d[k]; }); setApply(ch); if (window.GTSet) GTSet.paint();
+    } else if (e.key === 'gt.music.do') {
+      try { d = JSON.parse(e.newValue); } catch (er) { return; } if (!d || Date.now() - d.at > 15000) return;
+      if (d.k === 'sleep') sleepSet(d.v);
+      else if (d.k === 'hold') { removeEventListener('pagehide', keepState); keepOff = true; }   // a backup is being put back: nothing here saves over it
+      else if (d.k === 'reload') location.reload();
+    }
+  });
   const keepState = () => { if (keepOff) return; try { ST.t = media() ? media().currentTime : ST.t; } catch (e) { /* not yet */ } savePos(); writeAll(); };
   addEventListener('pagehide', keepState);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (saveQ) writeAll(); savePos(); } });
@@ -230,6 +260,7 @@
     lyrics: 'M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 9.3v2.4M9 9.3h1.6M14 9.3v2.4M14 9.3h1.6',
     queue: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01', pnext: 'M4.5 5.2v5.6l4.6-2.8zM13 6.5h7M13 10.5h7M4.5 15h15.5M4.5 19h15.5', minus: 'M6 12h12',
     shuffle: 'M3 7h3.4c2 0 3.3.9 4.4 2.7l2.4 4.6c1 1.8 2.4 2.7 4.4 2.7H21M18.2 14.2 21 17l-2.8 2.8M3 17h3.4c1.3 0 2.3-.4 3.1-1.1M14.5 8.1c.8-.7 1.8-1.1 3.1-1.1H21M18.2 4.2 21 7l-2.8 2.8',
+    gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
     repeat: 'M17 3l3 3-3 3M4 11.5V10a4 4 0 0 1 4-4h12M7 21l-3-3 3-3M20 12.5V14a4 4 0 0 1-4 4H4',
     inf: 'M7.6 15.4c2.5 0 4.4-3.4 4.4-3.4s1.9-3.4 4.4-3.4a3.4 3.4 0 0 1 0 6.8c-2.5 0-4.4-3.4-4.4-3.4S10.1 8.6 7.6 8.6a3.4 3.4 0 0 0 0 6.8z',
     moon: 'M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z',
@@ -261,6 +292,7 @@
     fwd: 'M19 12.5a7.5 7.5 0 1 1-2.4-5.5M16.5 3v4h-4',
     sort: 'M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5'
   };
+  P.tune = 'M4 7h9.5M18.5 7H20M4 17h1.5M10.5 17H20M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z';
   const ic = (k, f, x = '') => `<svg class="i${f ? ' f' : ''}" viewBox="0 0 24 24" aria-hidden="true"${x}><path d="${P[k]}"/></svg>`;
   const SEAL = tip => `<span class="seal" data-tip="${esc(tip)}" aria-label="${esc(tip)}"><svg viewBox="0 0 16 16"><path d="M2.2 12.8 7 3.2l4.8 9.6z" fill="none" stroke="rgba(235,235,245,.62)" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.6 8.4h6.2" stroke="url(#sg)" stroke-width="1.4" stroke-linecap="round"/><defs><linearGradient id="sg" x1="8" x2="15" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ff5e5e"/><stop offset=".5" stop-color="#ffd25e"/><stop offset="1" stop-color="#3ea6ff"/></linearGradient></defs></svg></span>`;
   const sealFor = tr => !tr ? '' : tr.kind === 'song' ? SEAL('Official audio') : tr.kind === 'video' ? SEAL('Official video') : '';
@@ -323,8 +355,42 @@
   /* ================= playback ================= */
   const au = $('#au');
   let vv = null, vidOn = false, vidId = null, loadTok = 0, listened = 0, lastT = 0, scrobbled = false, nowSent = false, buf = false;
-  const media = () => au;
+  /* One player, two devices (gt-sync.js). While your other device is the one playing, RC stands in for the player here: the
+     same song, queue, words and seek bar, and on the phone what you press goes there ('remote'). On the laptop the song shows
+     too, and pressing play carries it on here ('mirror'). RC: { mode, m: the stand-in player, now(): where the song is,
+     load(at, go), cmd(c, song), name, icon }. */
+  let RC = null, atNow = null;
+  const media = () => RC ? RC.m : au;
   const playing = () => !media().paused && !media().ended;
+  function remote(r) {
+    if (r && !RC) {   // the sound here stops for good: nothing already on its way may start later
+      loadTok++; waiting = null; waitSrc = false; wantGo = false; atNow = null; leaveVideo(true);
+      au.pause(); au.removeAttribute('src'); au.load(); srcFor = ''; buf = false; document.body.classList.remove('buf', 'mini-off');
+    } else if (!r && RC) { ST.t = RC.m.currentTime || 0; lastT = ST.t; }
+    RC = r || null;
+    document.documentElement.classList.toggle('rc', !!RC); document.documentElement.classList.toggle('rc-far', !!RC && RC.mode === 'remote');
+  }
+  // the song goes on here, from the second it is at over there now
+  function hereNow() { if (!RC) return; const f = RC.now, t = f(); remote(null); atNow = f; loadTrack(ST.cur, t, true); if (isNP()) renderNP(); sync(); }
+  const SESQ = 150;
+  const session = () => ({ cur: ST.cur && slim(ST.cur), queue: ST.queue.slice(0, SESQ), radio: ST.radio.slice(0, 60), from: ST.from || '', fromK: ST.fromK || '', shuf: ST.shuf ? 1 : 0, rep: REPN(), auto: ST.auto ? 1 : 0, rmode: ST.rmode || '', loop: REPN() === 1 ? loopGet().slice(0, SESQ) : null });
+  // the other device's song and queue, here. t: where the song is (null: only the queue changed)
+  function take(x, t) {
+    if (!x) return;
+    const was = ST.cur && ST.cur.id, c = x.cur;
+    if (x.queue) {
+      ST.queue = x.queue.slice(); ST.radio = (x.radio || []).slice(); ST.gone = [];
+      ST.shuf = !!x.shuf; ST.rep = +x.rep || 0; ST.auto = !!x.auto; if (x.rmode) ST.rmode = x.rmode;
+      ST.from = x.from || ST.from; ST.fromK = x.fromK || ''; if (x.loop && x.loop.length) loopSet(x.loop);
+    }
+    if (c && c.id !== was) {
+      setCur(c);
+      if (!RC) { loadTok++; waiting = null; waitSrc = false; wantGo = false; au.pause(); au.removeAttribute('src'); au.load(); srcFor = ''; }   // play loads this one
+    } else if (t != null && !RC && au.src && ours(au)) try { au.currentTime = t; } catch (e) { /* not ready */ }
+    if (t != null) { ST.t = t; if (!RC) lastT = t; }
+    save();
+    if (c && c.id !== was) changed(); else { paintQueueIfOpen(); sync(); }
+  }
   const msrc = u => location.host === 'appassets.androidplatform.net' || u.startsWith('/') ? u : '/api/media?u=' + enc(u);   // the phone adds the CORS headers Web Audio needs; elsewhere the proxy does
   const metered = () => { try { return window.GTNative && GTNative.unmetered ? !GTNative.unmetered() : false; } catch (e) { return false; } };
   function pickAudio(d) {
@@ -348,8 +414,34 @@
   const ours = m => m !== au || !!(ST.cur && srcFor === ST.cur.id);
   // a new song reaches the lock screen, the notification and the island at once, not when its sound starts
   const songOut = () => { try { const t = window.top; if (t.GT_SONG && window.GT_MUSIC) t.GT_SONG(window.GT_MUSIC.now()); } catch (e) { /* not ours */ } };
+  /* A song that won't load. When there's no connection, or YouTube refuses this one, the next song would fail too: the music
+     waits on this song and the queue stays as it is (a downloaded song further down plays meanwhile). It goes on by itself when
+     the connection changes. Only a song YouTube says no to is skipped, and after three in a row the music stops as well. */
+  let lostN = 0, waiting = null;
+  function lost(e, at, go) {
+    waitSrc = false; buf = false; document.body.classList.remove('buf');
+    const w = why(e), tok = loadTok, c = ST.cur;
+    const stay = () => { au.removeAttribute('src'); au.load(); ST.t = at || 0; save(); told(); };
+    if (!go) { toast(w.s || 'This song would not play'); stay(); return; }
+    if (!w.all && ++lostN < 3) { toast(w.t && w.t.length < 44 ? w.t : 'This song would not play. Skipping it.'); setTimeout(() => { if (tok === loadTok) next(); }, 1500); return; }
+    const i = w.all ? ST.queue.findIndex(x => isDl(x.id)) : -1;
+    if (i >= 0) {
+      const d = ST.queue.splice(i, 1)[0]; setCur(d); ST.hist.shift(); ST.queue.unshift(c); save();
+      toast(w.s + '. Playing a download'); loadTrack(ST.cur, 0, true); changed(); return;
+    }
+    lostN = 0; stay(); if (w.all) waiting = { id: c.id, at: at || 0, t: Date.now() };
+    toast(w.all ? w.s + '. Your queue is safe' : 'Three songs would not play, so music stopped');
+  }
+  const goOn = () => setTimeout(() => {
+    const x = waiting; if (!x || navigator.onLine === false || !ST.cur || ST.cur.id !== x.id || au.src || vidOn || Date.now() - x.t > 6e5) return;
+    loadTrack(ST.cur, x.at, true);
+  }, 1500);
+  addEventListener('online', goOn);
+  try { if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', goOn); } catch (e) { /* not on this WebView */ }
   async function loadTrack(tr, at, go) {
-    const tok = ++loadTok;
+    if (RC && RC.mode === 'remote') { RC.load(at || 0, !!go); return; }
+    if (RC) remote(null);
+    const tok = ++loadTok, live = atNow; atNow = null; waiting = null;   // live: the song still plays on the other device, so its place moves on until the sound is here
     wantGo = !!go; waitSrc = true;
     leaveVideo(true);
     au.pause(); buf = true; document.body.classList.add('buf');
@@ -368,11 +460,7 @@
     let d;
     try { d = await j('/api/play/' + tr.id); }
     catch (e) {
-      if (tok !== loadTok) return;
-      waitSrc = false;
-      buf = false; document.body.classList.remove('buf');
-      toast(/YouTube says/.test(e.message) ? e.message : 'This song would not play. Skipping it.');
-      if (go) setTimeout(() => { if (tok === loadTok) next(); }, 1500);
+      if (tok === loadTok) lost(e, at, go);
       return;
     }
     if (tok !== loadTok) return;
@@ -381,7 +469,7 @@
     if (!a) { toast('No sound for this one. Skipping it.'); if (go) next(); return; }
     qLabel = a.label; curLd = a.ld; srcFor = tr.id;
     au.src = (window.GTMIX && GTMIX.blobFor(tr.id, a.url)) || msrc(a.url); fxTrack();   // a song Automix already fetched plays from that copy
-    if (at) { const seek = () => { try { au.currentTime = at; } catch (e) { /* not ready */ } }; au.addEventListener('loadedmetadata', seek, { once: true }); }
+    if (at || live) { const seek = () => { try { au.currentTime = live ? live() : at; } catch (e) { /* not ready */ } }; au.addEventListener('loadedmetadata', seek, { once: true }); }
     if (wantGo) au.play().catch(() => { /* needs a tap */ });   // wantGo: play or pause pressed while it came follows that press
     paintTimes();
     // still not playing after 9 s: the saved stream address may have stopped working (a new network), so ask once for
@@ -392,27 +480,27 @@
       j('/api/play/' + tr.id + '?fresh=1').then(d2 => { if (tok !== loadTok || !buf) return; const a2 = pickAudio(d2); if (!a2) return; au.src = msrc(a2.url); if (t) au.addEventListener('loadedmetadata', () => { try { au.currentTime = t; } catch (e) { /* not ready */ } }, { once: true }); au.play().catch(() => { }); }).catch(() => { });
     }, 9000);
   }
-  au.addEventListener('playing', () => { buf = false; document.body.classList.remove('buf'); if (window.GTFX) GTFX.rise(); });
+  au.addEventListener('playing', () => { buf = false; lostN = 0; document.body.classList.remove('buf'); if (window.GTFX) GTFX.rise(); });
   au.addEventListener('waiting', () => { buf = true; });
   // the engine found this song's address would stop about a minute in, and has one that plays through: it moves to it
   // at the same second (gt-native.js verify)
   addEventListener('gt-stream', e => {
     const id = e.detail && e.detail.id, c = ST.cur;
-    if (!c || c.id !== id || c.url || vidOn) return;
+    if (RC || !c || c.id !== id || c.url || vidOn) return;
     j('/api/play/' + id).then(d => {
-      if (ST.cur !== c || vidOn) return;
+      if (RC || ST.cur !== c || vidOn) return;
       const a = pickAudio(d); if (!a) return;
       const t = au.currentTime || 0, go = !au.paused;
       qLabel = a.label; curLd = a.ld; au.src = msrc(a.url); fxTrack();
       au.addEventListener('loadedmetadata', () => { try { au.currentTime = t; } catch (x) { /* not ready */ } if (go) au.play().catch(() => { }); }, { once: true });
     }).catch(() => { });
   });
-  // the next song's address is asked for a few seconds into this one (kept 20 minutes), so Next and the song's end both
+  // the next song's address is asked for as soon as this one plays (kept 20 minutes; it waited 6 s, so skipping quickly was slow), so Next and the song's end both
   // start it at once. The player's own clock drives it: timers sleep while the phone is locked, the song doesn't
   let warmNext = '';
   au.addEventListener('timeupdate', () => {
     const c = ST.cur, n = ST.queue[0] || ST.radio[0];
-    if (!c || !n || n.url || c.url || vidOn || au.paused || au.currentTime < 6 || srcFor !== c.id) return;
+    if (!c || !n || n.url || c.url || vidOn || au.paused || au.currentTime < 1 || srcFor !== c.id) return;
     if (warmNext === c.id + '>' + n.id) return;
     warmNext = c.id + '>' + n.id;
     if (!isDl(n.id)) j('/api/play/' + n.id).catch(() => { });
@@ -421,16 +509,16 @@
   // a stream address runs out after some hours: ask for a fresh one and carry on from the same place
   let retried = '';
   au.addEventListener('error', () => {
-    if (!ST.cur || !au.src) return;
+    if (RC || !ST.cur || !au.src) return;
     if (ST.cur.url) {
       buf = false; document.body.classList.remove('buf');
       if (LIVE(ST.cur) && retried !== ST.cur.id) { retried = ST.cur.id; const c = ST.cur; setTimeout(() => { if (ST.cur === c) { au.src = ssrc(c.url); au.play().catch(() => { }); } }, 1500); return; }
       toast(LIVE(ST.cur) ? 'This station is not on air right now. Try another one.' : 'This chapter would not play. Try again in a moment.'); return;
     }
     const at = au.currentTime || ST.t || 0;
-    if (retried === ST.cur.id) { toast('This song stopped playing. Skipping it.'); next(); return; }
-    retried = ST.cur.id;
-    j('/api/play/' + ST.cur.id + '?fresh=1').then(d => { const a = pickAudio(d); if (!a) return; au.src = msrc(a.url); au.addEventListener('loadedmetadata', () => { au.currentTime = at; au.play().catch(() => { }); }, { once: true }); }).catch(() => next());
+    if (retried === ST.cur.id) { lost(navigator.onLine === false ? '' : new Error('stopped'), at, true); return; }
+    retried = ST.cur.id; const tk = loadTok;
+    j('/api/play/' + ST.cur.id + '?fresh=1').then(d => { const a = pickAudio(d); if (!a) return; au.src = msrc(a.url); au.addEventListener('loadedmetadata', () => { au.currentTime = at; au.play().catch(() => { }); }, { once: true }); }).catch(e => { if (tk === loadTok) lost(e, at, true); });
   });
   ['play', 'pause', 'ended'].forEach(t => au.addEventListener(t, () => { if (t === 'ended') { acc(); onEnded(); } else { if (t === 'play') lastW = performance.now(); sync(); } }));
   // repeat: 0 off, 1 all (the list you played starts again when it ends), 2 this song
@@ -481,6 +569,7 @@
   }
   let radioBusy = false, waitRadio = false;
   async function fillRadio(fresh) {
+    if (RC && RC.mode === 'remote') return;   // the device that plays finds what comes next
     if (!ST.auto || radioBusy || !ST.cur || NOTSONG(ST.cur)) return;
     const seed = ST.queue.length ? ST.queue[ST.queue.length - 1] : ST.cur;
     radioBusy = true;
@@ -513,6 +602,7 @@
     radioBusy = false;
   }
   function next() {
+    if (RC && RC.mode === 'remote') { const n = ST.queue.shift() || ST.radio.shift(); if (n) { setCur(n); changed(); } RC.cmd({ c: 'next' }, n || null); return; }
     if (!ST.queue.length && REPN() === 1) { const L = loopGet(); if (L.length) ST.queue = L; }   // repeat all: the list again, before any radio
     const n = ST.queue.shift() || ST.radio.shift();
     if (!n) { if (ST.auto && !radioBusy) { fillRadio(false).then(() => { if (ST.queue.length || ST.radio.length) next(); }); } else if (radioBusy) waitRadio = true; media().pause(); return; }
@@ -521,6 +611,8 @@
   }
   function prev(hard) {
     const m = media();
+    if (RC && RC.mode === 'remote') { if (hard || m.currentTime <= 4) RC.cmd({ c: 'prev', hard: 1 }); else m.currentTime = 0; return; }
+    if (RC) { const back = !hard && m.currentTime > 4; remote(null); if (back || !ST.hist.length) { loadTrack(ST.cur, 0, true); sync(); return; } hard = true; }   // the laptop: it goes on here
     if (LIVE(ST.cur)) { if (!ST.hist.length) return; hard = true; }
     if ((!hard && m.currentTime > 4) || !ST.hist.length) { m.currentTime = 0; return; }
     const p = ST.hist.shift();
@@ -531,6 +623,7 @@
   const told = () => { sync(); try { const t = window.top; if (t.GT_REPORT) t.GT_REPORT(); } catch (e) { /* not ours */ } };
   function toggle() {
     if (!ST.cur) return;
+    if (RC) { if (RC.mode === 'mirror') hereNow(); else if (RC.m.paused) RC.m.play(); else RC.m.pause(); return; }
     if (waitSrc) { wantGo = !wantGo; told(); return; }   // the song is still on its way: it starts, or not, when it comes
     const m = media();
     if (!m.src) { loadTrack(ST.cur, ST.t, true); return; }
@@ -553,9 +646,9 @@
       else if (a === 'fwd' || a === 'back') { const m = media(); m.currentTime = Math.max(0, m.currentTime + (a === 'back' ? -10 : 10)); }
       else if (a === 'seek') { const m = media(); if (m.src) { m.currentTime = Math.max(0, +arguments[1] || 0); lastT = m.currentTime; lastLine = -2; tick(true); } }
     },
-    pos() { const m = media(); if (!ST.cur) return null; const o = ours(m); return { t: m.src && o ? m.currentTime || 0 : ST.t || 0, d: (o && m.duration && isFinite(m.duration) ? m.duration : 0) || ST.cur.d || 0, r: m.playbackRate || 1 }; },
-    loading() { return waitSrc && wantGo; },   // a song on its way to play: the lock screen keeps showing it playing
-    now() { return ST.cur ? { id: ST.cur.id + (vidOn ? 'v' : ''), t: ST.cur.t, a: an(ST.cur), th: artOut(ST.cur) } : null; }
+    pos() { const m = media(); if (!ST.cur) return null; const o = ours(m); return { t: m.src && o ? m.currentTime || 0 : ST.t || 0, d: (o && fin(m) ? m.duration : 0) || ST.cur.d || 0, r: m.playbackRate || 1 }; },
+    loading() { return (waitSrc && wantGo) || !!(RC && RC.mode === 'remote' && !RC.m.paused); },   // or it plays on the laptop: the lock screen here works it   // a song on its way to play: the lock screen keeps showing it playing
+    now() { const air = airOf(); return ST.cur ? { id: ST.cur.id + (vidOn ? 'v' : '') + (air ? '~' + air.raw : ''), t: ST.cur.t, a: air ? airTxt(air) : an(ST.cur), th: artOut(ST.cur) } : null; }
   };
 
   // counting plays: half the song or four minutes, whichever comes first (the rule Last.fm and ListenBrainz use)
@@ -564,6 +657,7 @@
   // passed, so a jump forward is a seek, not listening. The player's own events call this, so the background counts too.
   let lastW = 0, lastKeep = 0;
   function acc() {
+    if (RC) return;   // counted on the device that plays
     const m = media(); if (!ST.cur || !m.src) return;
     const t = m.currentTime || 0, w = performance.now();
     if (playing() || m.ended) { const dt = t - lastT, wall = lastW ? (w - lastW) / 1000 * Math.max(.5, m.playbackRate || 1) + .5 : .5; if (dt > 0) count(Math.min(dt, wall)); }
@@ -573,7 +667,7 @@
   au.addEventListener('timeupdate', acc);
   au.addEventListener('seeking', () => { lastT = au.currentTime || 0; lastW = performance.now(); });
   function posKeep() {
-    const m = media(), d = (isFinite(m.duration) && m.duration) || ST.cur.d || 0, t = m.currentTime || 0;
+    const m = media(), d = (fin(m) && m.duration) || ST.cur.d || 0, t = m.currentTime || 0;
     ST.pos = ST.pos || {};
     ST.pos[ST.cur.id] = { t: Math.round(t), d: Math.round(d), at: Date.now(), done: d > 60 && t > d - 30, tr: slim(ST.cur) };
     if (ST.cxh) { delete ST.cxh[ST.cur.id]; if (ST.cur.sh) delete ST.cxh[ST.cur.sh.id]; }   // played again: back in Continue listening
@@ -664,15 +758,17 @@
     for (let i = 1; i <= 4; i++) { try { localStorage.setItem(LYK, JSON.stringify(s)); return; } catch (e) { Object.keys(s).sort((a, b) => s[a].at - s[b].at).slice(0, 15 * i).forEach(k => delete s[k]); } }
   }
   const lyUrl = (tr, b, w) => `/api/m/lyrics/${tr.id}?t=${enc(tr.t)}&a=${enc((tr.a[0] || {}).n || '')}&al=${enc(tr.al ? tr.al.n : '')}&d=${tr.d || 0}&b=${enc(b || '')}${w ? '&w=1' : ''}`;
+  // the line under the words is in the app's language: in English for songs in another one, else for every song not in it
+  const LYT = window.GTLang ? GTLang.cur : 'en', lyMore = w => !!(w.lines && (w.gloss || LYT !== 'en'));
   async function lyFetch(tr, b, onWords) {
     const s = lyStore()[tr.id];
     let w = s && s.d;
-    if (w && (w.done || !w.gloss)) { if (onWords) onWords(w); return w; }
+    if (w && (w.done && (w.tl || 'en') === LYT || !lyMore(w))) { if (onWords) onWords(w); return w; }
     if (!w) w = await j(lyUrl(tr, b, 1));
     if (onWords) onWords(w);
-    if (!w.lines || !w.gloss) { lyKeep(tr.id, w); return w; }
+    if (!lyMore(w)) { lyKeep(tr.id, w); return w; }
     const f = await j(lyUrl(tr, b)).catch(() => w);
-    const full = Object.assign({}, f, { done: !!(f.lines && f.lines.some(l => l[2] || l[3])) });
+    const full = Object.assign({}, f, { done: !!(f.lines && f.lines.some(l => l[2] || l[3])), tl: LYT });
     lyKeep(tr.id, full);
     return full;
   }
@@ -756,7 +852,7 @@
       <div class="eyb">Your library</div>
       <a class="pl" href="#liked"><img src="${esc(ST.liked[0] ? art(ST.liked[0]) : 'icons/icon-192.png')}" alt="">Liked songs</a>
       <a class="pl" href="#recent"><img src="${esc(ST.recent[0] ? art(ST.recent[0]) : 'icons/icon-192.png')}" alt="">Recently played</a>
-      ${ST.pls.slice(0, 5).map(p => `<a class="pl" href="#pl/${esc(p.id)}"><img src="${esc(p.tracks[0] ? art(p.tracks[0]) : 'icons/icon-192.png')}" alt="">${esc(p.n)}</a>`).join('')}
+      ${ST.pls.slice(0, 5).map(p => `<a class="pl" href="#pl/${esc(p.id)}"><img src="${esc((window.GTLib && GTLib.cov(p)) || (p.tracks[0] ? art(p.tracks[0]) : 'icons/icon-192.png'))}" alt="">${esc(p.n)}</a>`).join('')}
       ${ST.albums.slice(0, 5).map(x => `<a class="pl" href="#album/${esc(x.bid)}"><img src="${esc(x.th)}" alt="">${esc(x.t)}</a>`).join('')}
       <div class="sp"></div><button class="set" data-settings><img src="icons/icon-192.png" alt="">Music settings</button>`;
     const side = $('#side');
@@ -787,16 +883,66 @@
     el.style.setProperty('--d', d + 'px'); el.style.setProperty('--mt', (Math.abs(d) / 28 + 4).toFixed(1) + 's');
     el.classList.add('mq');
   }
+  /* what a live station is playing: most stations name the song inside their own stream; the app reads it there (GTNative.radioNow
+     and GT_RADIO on the phone, /__radio on Windows) and it shows on the player, the lock screen and Now Playing, with a heart */
+  let AIR = null;   // { id: the station, raw, t, a, hit: the song on YouTube Music }
+  const airOf = () => AIR && AIR.t && LIVE(ST.cur) && AIR.id === ST.cur.id ? AIR : null;
+  const airTxt = x => [x.t, x.a].filter(Boolean).join(' · ');
+  const afold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\b(feat|ft|featuring)\b.*$/, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  function airParse(raw, station) {
+    let s = String(raw || '').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').trim(), a = '', t = '';
+    const ih = /^(.*?)\s*-?\s*text="([^"]*)"/.exec(s);   // how one large group writes it, with its adverts marked as other than M (music)
+    if (ih) { if (/song_spot="[^M]"/i.test(s)) return null; a = ih[1].replace(/[-\s]+$/, ''); t = ih[2]; }
+    else { const p = s.split(/\s+[-–—]\s+/); if (p.length > 1) { a = p.shift(); t = p.join(' - '); } else t = s; }
+    a = a.trim(); t = t.trim();
+    if (t.length < 2 || /^https?:|^www\.|^[\W_]+$/i.test(t) || /\b(advert\w*|commercials?|werbung|publicidad|pubblicit\S*|jingle|station id|spot ?block|unknown|no title)\b/i.test(a + ' ' + t) || (!a && afold(station).includes(afold(t)))) return null;
+    return { t, a };
+  }
+  function airSet(url, raw) {
+    const c = ST.cur; if (!LIVE(c) || c.url !== url || (AIR && AIR.id === c.id && AIR.raw === raw)) return;
+    const p = airParse(raw, c.t);
+    AIR = Object.assign({ id: c.id, raw, t: '', a: '', hit: null }, p);
+    if (p && p.a) { const ft = afold(p.t), fa = afold(p.a); AIR.hit = ST.liked.find(x => afold(x.t) === ft && (x.a || []).some(y => afold(y.n) === fa)) || null; }
+    airPaint(); sync(); songOut();
+  }
+  const airHTML = () => { const x = airOf(); return x ? `<span class="airb" aria-hidden="true"><i></i><i></i><i></i></span><b class="one">${esc(airTxt(x))}</b>${x.a ? `<button class="ib${x.hit && isLiked(x.hit.id) ? ' lv' : ''}" data-a="airlove" aria-label="Add this song to Liked songs">${ic('heart', x.hit && isLiked(x.hit.id))}</button>` : ''}` : ''; };
+  function airPaint() { const el = $('#air'); if (el) { el.innerHTML = airHTML(); el.hidden = !airOf(); } }
+  window.GT_RADIO = airSet;
+  async function airPull() {
+    if (!LIVE(ST.cur) || !playing()) return;
+    try { const N = window.GTNative, d = N && N.radioNow ? JSON.parse(N.radioNow() || '{}') : window.GT_DESKTOP ? await fetch('/__radio').then(r => r.json()) : null; if (d && d.u) airSet(d.u, d.t || ''); } catch (e) { /* the next look */ }
+  }
+  setInterval(airPull, 5000);
+  // the heart: the song is looked up on YouTube Music once, and kept. When no result is clearly it, you choose
+  async function airLove() {
+    const x = airOf(); if (!x) return;
+    if (x.hit) { like(x.hit); airPaint(); return; }
+    if (x.busy) return; x.busy = true;
+    let L = [];
+    try { const d = await j('/api/m/search?f=songs&q=' + enc(x.t + ' ' + x.a)); L = [].concat(d.top && d.top.id ? [d.top] : [], d.songs || []).filter(playable); }
+    catch (e) { x.busy = false; toast('Couldn\u2019t look that song up. Try again in a moment.'); return; }
+    x.busy = false;
+    const seen = new Set(); L = L.filter(y => !seen.has(y.id) && seen.add(y.id)).slice(0, 8);
+    const ft = afold(x.t), fa = afold(x.a), by = y => (y.a || []).some(z => { const n = afold(z.n); return n && fa && (n.includes(fa) || fa.includes(n)); });
+    const sure = L.find(y => afold(y.t) === ft && by(y)) || L.find(y => by(y) && ft && (afold(y.t).startsWith(ft) || ft.startsWith(afold(y.t))));
+    if (sure) { x.hit = sure; if (!isLiked(sure.id)) like(sure); airPaint(); return; }
+    if (!L.length) { toast('That song isn\u2019t on YouTube Music'); return; }
+    AIRL = { x, L };
+    $('#sheet').innerHTML = `<div class="grab" data-a="sclose"></div><h3>Which one is it?</h3><p>${esc(airTxt(x))}</p>
+      ${L.slice(0, 5).map((y, i) => `<div class="row" data-a="airpick" data-i="${i}" role="button" tabindex="0"><img src="${esc(art(y))}" alt=""><div class="tx"><div class="hl one">${esc(y.t)}</div><div class="sub one">${esc(an(y))}</div></div>${ic('heart')}</div>`).join('')}`;
+    shOpen();
+  }
+  let AIRL = null;
   function miniHTML() {
     const tr = ST.cur; if (!tr) return '';
-    const pl = playing();
-    return `<div class="now narrow"><img class="art" src="${esc(art(tr))}" alt=""><div class="tx"><div class="hl one">${esc(tr.t)}</div><div class="sub one">${esc(an(tr))}</div></div>
+    const pl = playing(), air = airOf(), by = RC ? RC.line() : esc(air ? airTxt(air) : an(tr));
+    return `<div class="now narrow"><img class="art" src="${esc(art(tr))}" alt=""><div class="tx"><div class="hl one">${esc(tr.t)}</div><div class="sub one">${by}</div></div>
       <div class="ctl"><button data-a="toggle" aria-label="${pl ? 'Pause' : 'Play'}">${ic(pl ? 'pause' : 'play', 1)}</button><button data-a="next" aria-label="Next">${ic('next', 1)}</button></div>
       <div class="ray"><div class="el"></div></div></div>
-    <div class="now wide" data-a="open"><img class="art" src="${esc(art(tr))}" alt=""><div class="tx" style="min-width:0"><div class="hl one">${esc(tr.t)}</div><div class="sub one" style="display:flex;gap:6px;align-items:center">${esc(an(tr))} ${sealFor(tr)}</div></div></div>
+    <div class="now wide" data-a="open"><img class="art" src="${esc(art(tr))}" alt=""><div class="tx" style="min-width:0"><div class="hl one">${esc(tr.t)}</div><div class="sub one" style="display:flex;gap:6px;align-items:center">${by}${RC ? '' : ' ' + sealFor(tr)}</div></div></div>
     <div class="cen wide"><div class="tr"><button class="tg${ST.shuf ? ' on' : ''}" data-a="shuf" aria-label="Shuffle" style="width:30px;height:30px">${ic('shuffle')}</button><button class="skl" data-a="prev" aria-label="Previous">${ic('prev', 1)}</button><button class="pp" data-a="toggle" aria-label="${pl ? 'Pause' : 'Play'}">${ic(pl ? 'pause' : 'play', 1)}</button><button class="skl" data-a="next" aria-label="Next">${ic('next', 1)}</button><button class="tg${REPN() ? ' on' : ''}" data-a="rep" aria-label="${REPT[REPN()]}" data-tip="${REPT[REPN()]}" style="width:30px;height:30px">${repIc()}</button></div>
       <div class="row2 tn"><span data-t>0:00</span><div class="ray big" data-scrub><div class="el"></div></div><span data-r>-0:00</span></div></div>
-    <div class="rt wide">${window.GT_DESK && GT_DESK.bar ? GT_DESK.bar() : ''}<button data-a="lyr" aria-label="Lyrics">${ic('lyrics')}</button><button data-a="que" aria-label="Queue">${ic('queue')}</button><button data-a="open" aria-label="Full screen">${ic('expand')}</button></div>`;
+    <div class="rt wide">${window.GTSync && GTSync.devBtn ? GTSync.devBtn() : ''}${window.GT_DESK && GT_DESK.bar ? GT_DESK.bar() : ''}<button data-a="lyr" aria-label="Lyrics">${ic('lyrics')}</button><button data-a="que" aria-label="Queue">${ic('queue')}</button><button data-a="open" aria-label="Full screen">${ic('expand')}</button></div>`;
   }
   const isNP = () => document.body.classList.contains('npo');
   let PANEL = null;
@@ -809,11 +955,11 @@
     if (LY.instrumental) return `<div class="nolyr"><b>Instrumental</b>No words in this one.</div>`;
     if (LY.none || !Array.isArray(LY.lines)) return `<div class="nolyr"><b>No lyrics for this song</b>${LY.err ? 'They could not be loaded. Check your connection.' : 'LRCLIB and YouTube Music have none for it yet.'}</div>`;
     const hasRom = LY.lines.some(l => l[2]), hasEn = LY.lines.some(l => l[3]);
-    const modes = [['orig', 'Original']].concat(hasRom ? [['rom', 'Romanised']] : []).concat(hasEn && SET.trans ? [['en', 'English']] : []);
+    const modes = [['orig', 'Original']].concat(hasRom ? [['rom', 'Romanised']] : []).concat(hasEn && SET.trans ? [['en', window.GTLang ? GTLang.name : 'English']] : []);
     if (!modes.some(m => m[0] === ST.lmode)) ST.lmode = 'orig';
     // phone: where the words came from sits at the end of the words, not under them all the time; a pause shorter than
     // 6 seconds keeps its place in the list (the words still follow the song) but draws no dots
-    const lyf = `<div class="lyf">Lyrics · ${esc(LY.src || 'LRCLIB')}${hasEn && SET.trans ? ' · English by Google Translate' : ''}</div>`;
+    const lyf = `<div class="lyf">Lyrics · ${esc(LY.src || 'LRCLIB')}${hasEn && SET.trans ? ` · ${window.GTLang ? GTLang.name : 'English'} by Google Translate` : ''}</div>`;
     return `<div class="lyh">${LY.synced ? `<button class="lsh lof${lyOff() ? ' on' : ''}" data-a="lyoff" aria-label="Timing of the words">${ic('clock')}</button>` : ''}${LY.synced || LY.lines.length ? `<button class="lsh" data-a="lcard" aria-label="Share lyrics">${ic('share')}</button>` : ''}${modes.length > 1 ? `<div class="seg" role="tablist">${modes.map(([k, n]) => `<button data-lm="${k}" class="${ST.lmode === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : '<span class="eyb">Lyrics</span>'}</div>
       ${LY.synced ? `<div class="lyob" id="lyob" hidden><button data-a="lyo-" aria-label="Show the words later">Later</button><span>${lyOffTxt(lyOff())}</span><button data-a="lyo+" aria-label="Show the words earlier">Earlier</button><button class="lyo0" data-a="lyo0">Reset</button></div>` : ''}
       <div class="lyw"${LY.synced ? '' : ' style="overflow-y:auto;-webkit-mask-image:none;mask-image:none"'}><div class="lyc${LY.synced ? '' : ' plain'}${lySides() ? ' duet' : ''}" id="lyc"${LY.synced ? '' : ' style="padding:8px 2px 60px"'}>${LY.lines.map((l, i) => !l[1] ? (LY.synced ? `<div class="ln gap${(n => n && n[0] != null && n[0] - l[0] < 6)(LY.lines[i + 1]) ? ' sg' : ''}" data-li="${i}" data-at="${l[0]}"><p><i></i><i></i><i></i></p></div>` : '<div style="height:18px"></div>') : lyLine(l, i)).join('')}${wide() ? '' : lyf}</div></div>
@@ -867,27 +1013,36 @@
   }
   // the time row's middle label: the sound's quality, or "Mixing" while Automix blends two songs
   const MIXQ = () => !!(window.GTMIX && GTMIX.mixing && !vidOn);
-  const qTxt = (tr, k) => vidOn ? 'Music video' : k === 'turntable' && tr.al && tr.al.n ? tr.al.n : qLabel;
+  const qTxt = (tr, k) => RC ? '' : vidOn ? 'Music video' : k === 'turntable' && tr.al && tr.al.n ? tr.al.n : qLabel;
+  // shuffle and repeat on either side of the play buttons (the Queue has them too). With the words or the Queue open,
+  // the Lyrics and Queue buttons take those places
+  const modeV = k => k === 'shuf' ? +!!ST.shuf : REPN(), modeIc = k => k === 'shuf' ? ic('shuffle') : repIc(), modeName = k => k === 'shuf' ? 'Shuffle' : REPT[REPN()];
+  const modeBtn = k => `<button class="tx2${modeV(k) ? ' on' : ''}" data-a="${k}" data-v="${modeV(k)}" aria-label="${modeName(k)}" aria-pressed="${modeV(k) > 0}">${modeIc(k)}</button>`;
+  const modePaint = () => $$('#np .trans .tx2').forEach(b => {
+    const k = b.dataset.a, v = modeV(k); if (b.dataset.v === String(v)) return;
+    b.dataset.v = v; b.classList.toggle('on', v > 0); b.setAttribute('aria-label', modeName(k)); b.setAttribute('aria-pressed', String(v > 0)); b.innerHTML = modeIc(k);
+  });
   function npHTML() {
     const tr = ST.cur, lv = loved(tr), pl = playing(), k = sty(), live = LIVE(tr), talk = TALK(tr), ns = live || talk;
     return `${bgHTML(k, tr)}
   <div class="in">
     <div class="grab" data-a="close" aria-label="Close"></div>
     <div class="npt"><div class="from"><div class="eyb">Playing from</div><b class="one">${esc(ST.from || 'Music')}</b></div>
-      <div class="sv${vidOn ? ' v' : ''}" id="sv"${live || tr.kind === 'chapter' ? ' style="visibility:hidden"' : ''}><button class="${vidOn ? '' : 'on'}" data-sv="0">${talk ? 'Audio' : 'Song'}</button><button class="${vidOn ? 'on' : ''}" data-sv="1">Video</button></div>
+      ${RC ? `<button class="rcd" data-gts="devs" aria-label="Play on">${RC.icon}<span>${esc(RC.name)}</span></button>` : ''}<div class="sv${vidOn ? ' v' : ''}" id="sv"${live || tr.kind === 'chapter' ? ' style="visibility:hidden"' : ''}><button class="${vidOn ? '' : 'on'}" data-sv="0">${talk ? 'Audio' : 'Song'}</button><button class="${vidOn ? 'on' : ''}" data-sv="1">Video</button></div>
       ${wide() ? `<button class="ib" data-a="more" aria-label="More">${ic('more', 0, ' style="stroke-width:3"')}</button><button class="ib" data-a="close" aria-label="Close">${ic('chevD')}</button>` : ''}</div>
     <div class="left">
       <div class="mini2"><img src="${esc(art(tr))}" alt=""><div class="tx"><div class="hl one">${esc(tr.t)}</div><div class="sub one">${esc(an(tr))}</div></div>${PH() ? `${loveBtn(lv)}<button class="ib" data-a="${PANEL === 'lyr' ? 'lymore' : 'more'}" aria-label="More">${ic('more', 0, ' style="stroke-width:3"')}</button>` : loveBtn(lv, ' style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center"')}</div>
       <div class="stage${vidOn ? ' vid' : ''}">${stageHTML(k, tr)}</div>
       <div class="lock"><img class="lkart" src="${esc(art(tr))}" alt=""><div class="tx">${tr.sh && tr.sh.id ? `<a class="t2" data-l="${tlen(tr.t)}" href="#${tr.kind === 'chapter' ? 'book' : 'show'}/${esc(tr.sh.id)}" data-a="close-go">${ttl(tr.t)}</a>` : tr.al && tr.al.id ? `<a class="t2" data-l="${tlen(tr.t)}" href="#album/${esc(tr.al.id)}" data-a="close-go">${ttl(tr.t)}</a>` : `<div class="t2" data-l="${tlen(tr.t)}">${ttl(tr.t)}</div>`}<div class="by">${(tr.a || []).length ? '<span class="nms">' + tr.a.map(a => a.id ? `<a href="#artist/${a.id}" data-a="close-go" class="one">${esc(a.n)}</a>` : `<span class="one">${esc(a.n)}</span>`).join('<span class="cm">, </span>') + '</span>' : ''}${sealFor(tr)}</div></div>
         ${loveBtn(lv)}<button class="ib" data-a="more" aria-label="More">${ic('more', 0, ' style="stroke-width:3"')}</button></div>
-      <div class="live" data-a="lyr" id="live"></div>
+      <div class="live" data-a="lyr" id="live"${live ? ' style="display:none"' : ''}></div>
+      ${live ? `<div class="airln" id="air"${airOf() ? '' : ' hidden'}>${airHTML()}</div>` : ''}
       ${live ? `<div class="scrub"><div class="onair"><i></i>Live</div></div>
       <div class="tms tn"><span></span><span class="q">${esc(tr.ln || 'Radio')}</span><span></span></div>` : `<div class="scrub"><div class="ray big skb" data-scrub data-wave="${esc(SET.seek || 'wavy')}"><svg class="wvs" aria-hidden="true"></svg><div class="el"></div></div></div>
       <div class="tms tn${!talk && bestShow(ST.t || 0) ? ' hasbp' : ''}"><span data-t>0:00</span>${talk ? `<button class="q tspd" data-a="tspd" aria-label="Speed">${SET.tspeed || 1}×</button>` : `<span class="q${MIXQ() ? ' mixq' : ''}">${esc(MIXQ() ? 'Mixing' : qTxt(tr, k))}</span><button class="bpl" data-a="bestpart" aria-label="Jump to the most replayed part">${ic('peak')}Best part</button>`}<span data-r>-0:00</span></div>`}
-      <div class="trans${k === 'glass' ? ' glass' : ''}">${PH() ? ns ? '<span class="tl"></span>' : `<button class="tl${PANEL === 'lyr' ? ' on' : ''}" data-a="lyr" aria-label="Lyrics">${ic('lyrics')}</button>` : ''}${talk ? `<button class="skl jmp" data-a="jb" aria-label="Back 15 seconds">${ic('rew')}<b>15</b></button>` : `<button class="skl" data-a="prev" aria-label="Previous">${ic('prev', 1)}</button>`}<button class="pp" data-a="toggle" aria-label="${pl ? 'Pause' : 'Play'}">${ic(pl ? 'pause' : 'play', 1)}</button>${talk ? `<button class="skl jmp" data-a="jf" aria-label="Forward 30 seconds">${ic('fwd')}<b>30</b></button>` : `<button class="skl" data-a="next" aria-label="Next">${ic('next', 1)}</button>`}${PH() ? `<button class="tq${PANEL === 'que' ? ' on' : ''}" data-a="que" aria-label="Queue">${ic('queue')}</button>` : ''}</div>
+      <div class="trans${k === 'glass' ? ' glass' : ''}">${PH() ? ns ? '<span class="tl"></span>' : `<button class="tl${PANEL === 'lyr' ? ' on' : ''}" data-a="lyr" aria-label="Lyrics">${ic('lyrics')}</button>` : ''}${PH() && !ns ? modeBtn('shuf') : ''}${talk ? `<button class="skl jmp" data-a="jb" aria-label="Back 15 seconds">${ic('rew')}<b>15</b></button>` : `<button class="skl" data-a="prev" aria-label="Previous">${ic('prev', 1)}</button>`}<button class="pp" data-a="toggle" aria-label="${pl ? 'Pause' : 'Play'}">${ic(pl ? 'pause' : 'play', 1)}</button>${talk ? `<button class="skl jmp" data-a="jf" aria-label="Forward 30 seconds">${ic('fwd')}<b>30</b></button>` : `<button class="skl" data-a="next" aria-label="Next">${ic('next', 1)}</button>`}${PH() && !ns ? modeBtn('rep') : ''}${PH() ? `<button class="tq${PANEL === 'que' ? ' on' : ''}" data-a="que" aria-label="Queue">${ic('queue')}</button>` : ''}</div>
       ${!wide() && !live && (ST.queue[0] || ST.radio[0]) ? (n => `<button class="nxt" data-a="que" aria-label="Next: ${esc(n.t)}. Open the queue"><img src="${esc(art(n))}" alt=""><span class="tx"><small>Next</small><b class="one">${esc(n.t)} · ${esc(an(n))}</b></span>${ic('chevR')}</button>`)(ST.queue[0] || ST.radio[0]) : ''}
-      <div class="bot">${ns ? '' : `<button data-a="lyr" class="${PANEL === 'lyr' ? 'on' : ''}" aria-label="Lyrics">${ic('lyrics')}</button>`}${PH() ? '<span class="bcap">' : ''}<button data-a="sleep" class="${sleepAt || sleepEnd ? 'on' : ''}" aria-label="Sleep timer">${ic('moon')}</button><button data-go="sound" data-a="close-sound" aria-label="Sound">${ic('eq')}</button>${PH() ? '</span>' : ''}<button data-a="que" class="${PANEL === 'que' ? 'on' : ''}" aria-label="Queue">${ic('queue')}${PH() ? nxBadge() : ''}</button></div>
+      <div class="bot">${ns ? '' : `<button data-a="lyr" class="${PANEL === 'lyr' ? 'on' : ''}" aria-label="Lyrics">${ic('lyrics')}</button>`}${PH() ? '<span class="bcap">' : ''}<button data-a="sleep" class="${sleepAt || sleepEnd ? 'on' : ''}" aria-label="Sleep timer">${ic('moon')}</button><button data-go="sound" data-a="close-sound" aria-label="Sound">${ic('eq')}</button>${window.GTSync && GTSync.devBtn ? GTSync.devBtn() : ''}${PH() ? '</span>' : ''}<button data-a="que" class="${PANEL === 'que' ? 'on' : ''}" aria-label="Queue">${ic('queue')}${PH() ? nxBadge() : ''}</button></div>
     </div>
     ${PH() ? '<div class="rdh">Tap to show the controls</div>' : ''}
     <div class="right">
@@ -916,17 +1071,25 @@
     }
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = s;
   }
-  let rafOn = false, amp = 0, lastF = 0, kLine = -1;
+  let rafOn = false, amp = 0, lastF = 0, kLine = -1, wvK = '', fN = 0, fS = 0, fA = 0;
   function npFrame(now) {
     if (!isNP() || document.hidden) { rafOn = false; return; }
     const dt = Math.min(.1, (now - (lastF || now)) / 1000); lastF = now;
     const pl = playing();
     amp += ((pl ? 1 : 0) - amp) * Math.min(1, dt * 5);
-    const w = $('#np .ray.skb'); if (w) drawWave(w, elP($('.el', w)), now / 380, amp);
+    const lite = window.gtSmooth && gtSmooth.lite(), skip = lite && (fA++ & 1);
+    // three seconds of the open player at a time: is this phone keeping up with it?
+    if (pl && !lite && dt > 0) { fN++; if (dt > .027) fS++; if (fN >= 180) { if (window.gtSmooth) gtSmooth.judge(fS / fN > .3); fN = fS = 0; } }
+    const w = $('#np .ray.skb'); if (w && !skip) {
+      const p = elP($('.el', w)), k = amp < .01 ? p.toFixed(4) + w.className + w.clientWidth + w.dataset.wave : '';
+      if (!k || k !== wvK || !w.firstElementChild.firstChild) drawWave(w, p, now / 380, amp < .01 ? 0 : amp);
+      wvK = k;
+    }
     // the beat: the light behind swells with the low end of the song itself
     const b = pl && window.GTFX && GTFX.on ? GTFX.pulse() : 0, amb = $('#amb');
-    if (amb) amb.style.setProperty('--beat', (1 + b * .08).toFixed(4));
-    const cv = $('#np .cover'); if (cv) cv.style.setProperty('--bt', (1 + b * .018).toFixed(4));
+    const bk = b.toFixed(3);
+    if (amb && !lite && amb.__b !== bk) { amb.__b = bk; amb.style.setProperty('--beat', (1 + b * .08).toFixed(4)); }
+    const cv = $('#np .cover'); if (cv && cv.__b !== bk) { cv.__b = bk; cv.style.setProperty('--bt', (1 + b * .018).toFixed(4)); }
     karaoke();
     requestAnimationFrame(npFrame);
   }
@@ -983,12 +1146,13 @@
   if (window.GTFX) { GTFX.enabled = fxNeed; const b = GTFX.build; GTFX.build = () => { const r = b(); if (r) fxApply(); return r; }; }
   // every quarter second while playing: crossfade into the next song, and skip a silent ending
   function fxTick(t, d) {
-    if (!window.GTFX || !GTFX.on || !playing() || vidOn || !d || d < 40 || window.GTMusic && GTMusic.hold || NOTSONG(ST.cur)) return;
+    if (RC || !window.GTFX || !GTFX.on || !playing() || vidOn || !d || d < 40 || window.GTMusic && GTMusic.hold || NOTSONG(ST.cur)) return;
     const n = ST.queue[0] || ST.radio[0], left = d - t;
     if (n && NOTSONG(n)) return;
     if (window.GTMIX && GTMIX.tick(t, d, n)) return;   // Automix (music-mix.js) plays this ending itself; until it's ready, the crossfade below
     if ((SET.xf || SET.amix) && n && REPN() !== 2 && !sleepEnd && xfFor !== ST.cur.id && left <= (SET.xf || 6) && left > 1 && !(SET.xfalb && sameAlb(ST.cur, n))) { xfFor = ST.cur.id; if (GTFX.ghost(SET.xf || 6)) next(); return; }
-    if (SET.skipq && left < 25 && t > 30 && GTFX.quiet() && n) { next(); return; }
+    // a song that ends in silence: a repeated one starts again (it moved on), and one the sleep timer waits for plays out
+    if (SET.skipq && left < 25 && t > 30 && !sleepEnd && GTFX.quiet() && (n || REPN() === 2)) { if (REPN() === 2) { acc(); media().currentTime = 0; } else next(); return; }
     // a long quiet gap inside a song (a hidden track's minutes of nothing, a long pause): hop over it a second and a half at a time
     if (SET.skipq && t > 5 && left >= 25 && GTFX.quiet()) { const m = media(); m.currentTime = Math.min(d - 20, t + 1.5); lastT = m.currentTime; }
   }
@@ -1017,7 +1181,7 @@
   const qbarHTML = () => { const off = qPicked().length ? '' : ' disabled'; return `<div class="qbar">${[['qspn', 'pnext', 'Play next'], ['qsadd', 'plus', 'Add to playlist'], ...(CANDL ? [['qsdl', 'down', 'Download']] : []), ['qsrm', 'minus', 'Remove']].map(([k, i, n]) => `<button data-a="${k}"${off}>${ic(i)}<span>${n}</span></button>`).join('')}</div>`; };
   function queueHTML() {
     if (QSEL && !ST.queue.length && !ST.radio.length) QSEL = null;
-    return `${QSEL ? qselHTML() : ''}<div class="quh"${QSEL ? ' hidden' : ''}><b class="t3">Playing next<small class="qfrom one">From ${esc(ST.from || 'Music')}</small></b><button class="tg${ST.shuf ? ' on' : ''}" data-a="shuf" aria-label="Shuffle">${ic('shuffle')}</button><button class="tg${REPN() ? ' on' : ''}" data-a="rep" aria-label="${REPT[REPN()]}">${repIc()}</button><button class="tg${ST.auto ? ' on' : ''}" data-a="auto" aria-label="Keep playing similar songs">${ic('inf')}</button></div>
+    return `${QSEL ? qselHTML() : ''}<div class="quh"${QSEL ? ' hidden' : ''}><b class="t3">Playing next<small class="qfrom one">${window.GTLang ? GTLang.f('From {}', esc(ST.from || 'Music')) : 'From ' + esc(ST.from || 'Music')}</small></b><button class="tg${ST.shuf ? ' on' : ''}" data-a="shuf" aria-label="Shuffle">${ic('shuffle')}</button><button class="tg${REPN() ? ' on' : ''}" data-a="rep" aria-label="${REPT[REPN()]}">${repIc()}</button><button class="tg${ST.auto ? ' on' : ''}" data-a="auto" aria-label="Keep playing similar songs">${ic('inf')}</button></div>
         <div class="qs">
           ${ST.queue.map((x, i) => qRow(x, 'queue', i)).join('') || '<p class="foot qemp" style="padding:6px 0">Nothing queued. Use ··· on any song to add it.</p>'}
           ${ST.auto && !NOTSONG(ST.cur) ? `<div class="qch"><div class="eyb">Continue playing</div><button class="rmb" data-a="rmpick" aria-label="Change how the music continues">${rmName()}${ic('chevD')}</button></div><div class="seg rmode" role="tablist">${RMODES.map(([k, n]) => `<button data-rm="${k}" class="${ST.rmode === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="why">${rmWhy(ST.rmode)}</div>${ST.radio.map((x, i) => qRow(x, 'radio', i)).join('') || '<p class="foot">Finding similar songs</p>'}` : ''}
@@ -1044,6 +1208,7 @@
   function closeNP() { document.body.classList.remove('npo'); }
   // close Now Playing (or the sheet), then go: the Back that closes it lands first, so it can't undo the new page
   function closeThen(h) {
+    if (window.GT_DESK && window.GTSet && /^(settings|sound|look)(\/|$)/.test(h)) { document.body.classList.remove('sh-on'); goSettings(h.replace(/^settings\/?/, '')); return; }
     document.body.classList.remove('npo', 'sh-on');
     if (VMODE) { VMODE = false; document.body.classList.remove('vmode', 'vgo'); if (location.hash === '#' + h) render(); }
     location.hash = h;
@@ -1091,7 +1256,7 @@
     return (TE = { el: el.map(e => ({ e, ray: e.closest('.ray') })), t: t.map(e => ({ e, v: '' })), r: r.map(e => ({ e, v: '' })), ok: [$('#mini'), ...el, ...t, ...r].filter(Boolean) });
   }
   function paintTimes() {
-    const m = media(), d = (m.duration && isFinite(m.duration) ? m.duration : 0) || (ST.cur && ST.cur.d) || 0, t = m.src ? m.currentTime : ST.t;
+    const m = media(), d = (fin(m) ? m.duration : 0) || (ST.cur && ST.cur.d) || 0, t = m.src ? m.currentTime : ST.t;
     if (document.hidden) return t;   // nothing to see: the clocks catch up when the screen is back
     const f = d ? Math.min(1, t / d) : 0, T = teGet(), a = clock(t), b = '-' + clock(d - t);
     for (const x of T.el) if (!x.ray.classList.contains('drag') && Math.abs((x.e.__p || 0) - f) > .0004) setP(x.e, f);
@@ -1104,7 +1269,7 @@
   function tick(force) {
     const t = paintTimes();
     follow();
-    { const m = media(); fxTick(t, m.duration && isFinite(m.duration) ? m.duration : 0); }
+    { const m = media(); fxTick(t, fin(m) ? m.duration : 0); }
     acc();
     bestTick(t);
     if (document.hidden || !isNP()) return;   // the words below are on Now Playing only
@@ -1134,7 +1299,7 @@
   const bestShow = t => { const b = bestOf(); return !!b && t < b.s - 4; };
   function bestMark() {
     const b = bestOf(), r = $('#np [data-scrub]'); if (!r) return;
-    const m = media(), d = (m.duration && isFinite(m.duration) ? m.duration : ST.cur && ST.cur.d) || 0, o = $('.bpm', r);
+    const m = media(), d = (fin(m) ? m.duration : ST.cur && ST.cur.d) || 0, o = $('.bpm', r);
     if (!b || !d || b.s >= d) { if (o) o.remove(); return; }
     if (o) o.style.left = (b.s / d * 100) + '%'; else r.insertAdjacentHTML('beforeend', `<i class="bpm" style="left:${b.s / d * 100}%" aria-hidden="true"></i>`);
   }
@@ -1191,7 +1356,7 @@
   let lyHold = 0;
   const holdLyrics = e => { const w = e.target.closest && e.target.closest('.lyw'); if (w) { lyHold = Date.now() + 4000; w.classList.add('free'); } };
   ['touchstart', 'touchmove', 'wheel'].forEach(t => document.addEventListener(t, holdLyrics, { passive: true }));
-  setInterval(() => { if (ST.cur && (playing() || isNP() || vidOn)) tick(); sleepTick(); }, 250);
+  setInterval(() => { if (ST.cur && (RC || playing() || isNP() || vidOn)) tick(); sleepTick(); }, 250);
   setInterval(() => { if (playing()) savePos(); }, 5000);
 
   function changed() {   // a new song
@@ -1218,16 +1383,80 @@
       const h = miniHTML();
       if (h !== miniH || !mini.firstElementChild) { miniH = h; mini.innerHTML = h; TE = null; requestAnimationFrame(() => $$('#mini .now.narrow .tx .one').forEach(marq)); }
     } else miniH = '';
+    if (window.GTLib) GTLib.sync();
     const pp = $('#np .trans .pp'); if (pp) { const k = playing() ? 'pause' : 'play'; if (pp.dataset.ic !== k) { pp.dataset.ic = k; pp.innerHTML = ic(k, 1); } }
+    modePaint();
     markNow(); imgFade();
     paintTimes();
   }
   // pictures that weren't ready when they were drawn fade in as they arrive; one already loaded shows at once
   function imgFade() {
-    for (const im of document.querySelectorAll('main img:not([data-f]), #sheet img:not([data-f])')) { im.dataset.f = ''; if (!im.complete) im.classList.add('gtw'); }
+    for (const im of document.querySelectorAll('main img:not([data-f]), #sheet img:not([data-f])')) { im.dataset.f = ''; if (im.dataset.ap && im.getAttribute('src') === NOAV) AIO.observe(im); else if (!im.complete) im.classList.add('gtw'); }
+    for (const r of document.querySelectorAll('main .rail:not([data-r]), main .grid4:not([data-r])')) { r.dataset.r = ''; RIO.observe(r); }
   }
   const imgDone = e => { const im = e.target; if (im && im.tagName === 'IMG' && im.classList.contains('gtw')) { im.classList.remove('gtw'); im.classList.add('gtin'); } };
   document.addEventListener('load', imgDone, true); document.addEventListener('error', imgDone, true);
+
+  /* Pictures. An artist you followed was saved with the banner of their page (1440 x 810), far too heavy for a 48-pixel
+     circle on a phone connection, and the ones added from Liked songs with none at all. So every circle asks for a small
+     one, a person stands in while there is none, and:
+     - a picture that fails is tried twice more, and again when the connection is back (covers too);
+     - an artist with no picture, or whose saved address stopped working, is looked up: three at a time, only while
+       it's on the screen, inside the app's allowance (GTNet), and kept once found. */
+  const NOAV = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#1c1c1f" d="M0 0h96v96H0z"/><g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3.4" stroke-linecap="round"><circle cx="48" cy="37" r="13"/><path d="M22 77c3.6-12.4 13.8-19 26-19s22.4 6.6 26 19"/></g></svg>');
+  const aPic = u => /^https?:/.test(u || '') ? u.replace(/=w\d+-h\d+[^/?#]*$/, '=w360-h360-p-l90-rj') : '';
+  const aImg = (id, u, at = '') => `<img data-ap="${esc(id || '')}" src="${esc(aPic(u) || NOAV)}" alt=""${at ? ' ' + at : ''}>`;
+  const getPic = u => new Promise((ok, no) => { const n = new Image(); n.onload = () => ok(u); n.onerror = () => no(new Error('no picture')); n.src = u; });
+  const AQ = [], AF = new Map(); let aBusy = 0;
+  // a working address for an artist's picture; bad: the one that didn't work
+  function aFind(id, bad) {
+    if (!AF.has(id)) { AF.set(id, new Promise((ok, no) => AQ.push({ id, bad, ok, no }))); aPump(); }
+    return AF.get(id);
+  }
+  function aPump() {
+    while (aBusy < 3 && AQ.length) {
+      const q = AQ.shift(); aBusy++;
+      (async () => {
+        if (!ACACHE[q.id] && window.GTNet) await GTNet.take(2, 1, 200);
+        const A = await artistOf(q.id), u = aPic(A.hero);
+        if (!u || u === q.bad) throw new Error('no picture');
+        await getPic(u);
+        const x = ST.artists.find(y => y.id === q.id); if (x && x.th !== u) { x.th = u; saveQuiet(); }
+        return u;
+      })().then(u => { q.ok(u); }, e => { AF.delete(q.id); q.no(e); }).finally(() => { aBusy--; aPump(); });
+    }
+  }
+  // u: the address that failed, '' when there never was one
+  async function fixPic(im, u) {
+    if (im.__fx || (!u && im.__no)) return; im.__fx = 1;
+    const face = im.dataset.ap != null, id = im.dataset.ap || '', at = face ? NOAV : u;
+    const put = v => { if (im.isConnected && im.getAttribute('src') === at) { im.removeAttribute('data-lost'); im.classList.remove('gtw'); im.src = v; } };
+    if (face && im.getAttribute('src') !== NOAV) im.src = NOAV;
+    try {
+      if (u) for (const w of [900, 3500]) {
+        if (navigator.onLine === false) break;
+        await new Promise(r => setTimeout(r, w)); if (!im.isConnected) return;
+        try { await getPic(u); put(u); return; } catch (e) { /* once more */ }
+      }
+      if (/^UC/.test(id) && navigator.onLine !== false) { try { put(await aFind(id, u)); return; } catch (e) { /* the person stays */ } }
+      im.__no = 1; if (im.isConnected) im.dataset.lost = u;
+    } finally { im.__fx = 0; }
+  }
+  document.addEventListener('error', e => {
+    const im = e.target; if (!im || im.tagName !== 'IMG' || (im.__fn || 0) > 2 || !im.closest('main, #sheet')) return;
+    const u = im.getAttribute('src') || ''; if (!/^https?:/.test(u)) return;
+    im.__fn = (im.__fn || 0) + 1; fixPic(im, u);
+  }, true);
+  const AIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { AIO.unobserve(e.target); if (e.target.getAttribute('src') === NOAV) fixPic(e.target, ''); } }), { rootMargin: '160px' });
+  // a row that scrolls sideways: the browser starts a lazy picture only once it is swiped into view, so the next ones were
+  // blank. When the row comes near the screen, the pictures one screen to each side are loaded with the ones you see.
+  const RIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; RIO.unobserve(e.target);
+    const io = new IntersectionObserver(xs => xs.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); x.target.loading = 'eager'; if (x.target.getAttribute('src') === NOAV) fixPic(x.target, ''); } }), { root: e.target, rootMargin: '0px 100% 0px 100%' });
+    e.target.querySelectorAll('img[loading="lazy"], img[data-ap]').forEach(im => io.observe(im));
+  }), { rootMargin: '400px 0px' });
+  addEventListener('online', () => setTimeout(() => document.querySelectorAll('img[data-lost]').forEach(im => { im.__no = 0; fixPic(im, im.dataset.lost); }), 1200));
+  ST.artists.forEach(a => { if (a && a.th) a.th = aPic(a.th); });
 
   /* ================= cards ================= */
   // every list the pages draw is kept by key, so a tap finds the track or album it was drawn from
@@ -1237,7 +1466,7 @@
   const row = (x, k, i, extra = '') => `<div class="row press${ST.cur && x.id === ST.cur.id ? ' now' : ''}" data-play data-id="${esc(x.id)}" data-k="${k}" data-i="${i}"><img src="${esc(artS(x))}" alt="" loading="lazy" decoding="async" width="48" height="48"><div class="tx"><div class="hl one">${esc(x.t)}</div><div class="sub one">${x.kind === 'video' ? 'Video · ' : x.kind === 'ugc' ? 'Upload · ' : ''}${isDl(x.id) ? ic('down', 0, ' style="width:13px;height:13px;vertical-align:-2px;margin:0 1px 0 -2px;stroke-width:2.4"') : ''}${esc(an(x))}${extra}</div></div><button class="mo" data-a="more" data-k="${k}" data-i="${i}" aria-label="More">${ic('more', 0, ' style="stroke-width:3"')}</button></div>`;
   function card(x, k, i, square) {
     const sub = x.kind === 'album' ? [x.type || 'Album', an(x) || x.y].filter(Boolean).join(' · ') : x.kind === 'playlist' ? (an(x) ? 'Playlist · ' + an(x) : 'Playlist') : x.kind === 'artist' ? (x.plays || 'Artist') : an(x);
-    if (x.kind === 'artist') return `<a class="ci press" href="#artist/${esc(x.bid)}"><img src="${esc(x.th)}" alt="" loading="lazy" decoding="async" width="156" height="156"><b class="one">${esc(x.t)}</b>${x.plays ? `<span class="one">${esc(String(x.plays).replace(/monthly audience/i, 'listeners').replace(/subscribers/i, 'subscribers'))}</span>` : ''}</a>`;
+    if (x.kind === 'artist') return `<a class="ci press" href="#artist/${esc(x.bid)}">${aImg(x.bid, x.th, 'loading="lazy" decoding="async" width="156" height="156"')}<b class="one">${esc(x.t)}</b>${x.plays ? `<span class="one">${esc(String(x.plays).replace(/monthly audience/i, 'listeners').replace(/subscribers/i, 'subscribers'))}</span>` : ''}</a>`;
     if (x.bid && x.kind === 'podcast') return `<a class="sq press" href="#show/${esc(x.bid)}"><img class="art" src="${esc(x.th)}" alt="" loading="lazy" decoding="async" width="156" height="156"><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(an(x) || 'Podcast')}</div></a>`;
     if (x.kind === 'episode') return `<div class="wv press" data-play data-id="${esc(x.id)}" data-k="${k}" data-i="${i}"><img class="art" src="${esc(art(x))}" alt="" loading="lazy" decoding="async"><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc([an(x), x.ago].filter(Boolean).join(' · '))}</div></div>`;
     if (x.bid) return `<a class="sq press" href="#album/${esc(x.bid)}"><img class="art" src="${esc(x.th)}" alt="" loading="lazy" decoding="async" width="156" height="156"><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(sub)}</div></a>`;
@@ -1247,7 +1476,7 @@
   const frameSmall = x => `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`;
   // a small row's picture: a small copy of the cover, and a video's frame without its black bands (mqdefault)
   const artS = tr => art(tr).replace(/\/hqdefault\.jpg$/, '/mqdefault.jpg').replace(/=w(\d+)-h(\d+)/, (m, w) => +w > 226 ? '=w226-h226' : m);
-  const WCHIPS = () => `<button class="wchip" data-go="podcasts">${ic('mic')}Podcasts</button><button class="wchip" data-go="radio">${ic('radio')}Radio</button><button class="wchip" data-go="books">${ic('book')}Audiobooks</button>`;
+  const WCHIPS = () => `<button class="wchip" data-go="mygenres" aria-label="Edit your genres">${ic('tune')}Genres</button><button class="wchip" data-go="podcasts">${ic('mic')}Podcasts</button><button class="wchip" data-go="radio">${ic('radio')}Radio</button><button class="wchip" data-go="books">${ic('book')}Audiobooks</button>`;
   const WTILES = () => `<div class="tiles6 wtl">${[['podcasts', 'Podcasts', 'Shows and audiobooks', 'mic'], ['radio', 'Radio', 'Live from any country', 'radio'], ['charts', 'Charts', 'Any country', 'chart'], ['together', 'Listen together', 'Same song, same second', 'users']].map(([k, n, sub, i]) => `<a class="t6 press" href="#${k}"><span class="ic3">${ic(i)}</span><b>${n}</b><small>${sub}</small></a>`).join('')}</div>`;
   const usable = x => x && (canPlay(x) || (x.bid && /^(album|playlist|artist|podcast)$/.test(x.kind)));
   const shelf = (title, sub, inner, cls = 'rail', link) => `<div class="sh"><h2>${esc(title)}</h2>${link ? `<a class="chev" href="${link}">${ic('chevR')}</a>` : ''}<span class="sp"></span><span class="arw"><button data-scroll="-1" aria-label="Back">${ic('chevL')}</button><button data-scroll="1" aria-label="More">${ic('chevR')}</button></span></div>${sub ? `<div class="shs">${esc(sub)}</div>` : ''}<div class="${cls}">${inner}</div>`;
@@ -1259,10 +1488,16 @@
     return shelf(s.title, s.sub, list.map((x, i) => card(x, k, i)).join(''));
   }
   const head = (title, eyb, right = '') => `${wide() ? '' : modeSw()}<div class="ph"><div class="tx">${eyb ? `<div class="eyb">${esc(eyb)}</div>` : ''}<h1 class="display" data-big>${esc(title)}</h1></div>${right}</div>`;
-  const setBtn = `<button class="prismbtn press" data-settings aria-label="Music settings"><img src="icons/icon-192.png" alt=""></button>`;
+  // a page inside a tab: Back and the title on one row. The Video | Music switch stays on the tabs themselves, one Back away
+  const bhead = (title, eyb, right = '', href = '') => `<div class="ph ph1"><a class="bkc" ${href ? `href="${href}"` : 'href="#" data-a="back"'} aria-label="Back">${ic('chevL')}</a><div class="tx">${eyb ? `<div class="eyb">${esc(eyb)}</div>` : ''}<h1 class="display" data-big>${esc(title)}</h1></div>${right}</div>`;
+  // an album or artist that didn't load: Back and the reason, instead of grey boxes that look like it's still coming
+  const errTop = () => `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>`;
+  const setBtn = `<button class="prismbtn press" data-settings aria-label="Music settings">${ic('gear')}</button>`;
   // Listen Now on a phone: no big title (the tab bar already says where you are), just Video | Music and settings on one row
   const listenHead = () => wide() ? head('Listen Now', 'Music', setBtn) : `<div class="mrow">${modeSw()}${setBtn}</div>`;
   const skel = n => `<div style="margin-top:24px">${Array.from({ length: n }, () => `<div class="skl" style="height:18px;width:40%;margin:26px 0 14px"></div><div style="display:flex;gap:14px;overflow:hidden">${Array.from({ length: 6 }, () => '<div class="skl" style="width:156px;height:156px;flex:none"></div>').join('')}</div>`).join('')}</div>`;
+  // the reason after "could not load": YouTube refusing and a missing connection are different things to do something about
+  const because = e => why(e).t || 'Check your connection.';
   const errBox = (msg, again) => `<div class="err">${esc(msg)}<button data-a="${again}">Try again</button></div>`;
 
   /* ================= pages ================= */
@@ -1275,12 +1510,12 @@
     meshTint();
     // YouTube Music's home, asked twice before giving up on it. Without it the page is still made from what does load
     // (your history, mixes, downloads), with the error on top, and the real reason goes to the console
-    let H = null;
+    let H = null, hErr = null;
     for (let n = 0; n < 2 && !H; n++) {
-      try { H = await j('/api/m/home'); } catch (e) { console.warn('[music] Listen Now: YouTube Music home ' + (n ? 'retry ' : '') + 'failed: ' + (e && e.message), e); }
+      try { H = await j('/api/m/home'); } catch (e) { hErr = e; console.warn('[music] Listen Now: YouTube Music home ' + (n ? 'retry ' : '') + 'failed: ' + (e && e.message), e); }
       if (!live(tok)) return;
     }
-    const homeErr = H ? '' : errBox('Music could not load. Check your connection.', 'reload') + dlShelf();
+    const homeErr = H ? '' : errBox('Music could not load. ' + because(hErr), 'reload') + dlShelf();
     if (!H || typeof H !== 'object') H = { shelves: [], moods: [], failed: 1 };
     if (!Array.isArray(H.shelves)) H.shelves = [];
     LASTH = H;
@@ -1303,7 +1538,7 @@
         + `<p class="note"><img src="icons/icon-192.png" alt="">${lo ? `This week genretube left out ${lo} re-uploads, sped-up versions and AI covers.` : 'genretube leaves out re-uploads, sped-up versions and AI covers.'}</p>`;
     } catch (e) {
       console.error('[music] Listen Now could not be drawn', e);
-      main.innerHTML = (wide() ? listenHead() : `<div class="mrow">${modeSw()}${setBtn}</div>`) + errBox('Music could not load. Check your connection.', 'reload') + dlShelf(); meshTint();
+      main.innerHTML = (wide() ? listenHead() : `<div class="mrow">${modeSw()}${setBtn}</div>`) + errBox('Music could not load. ' + because(e), 'reload') + dlShelf(); meshTint();
       return;
     }
     part('sync', () => { sync(); meshTint(); });
@@ -1707,7 +1942,7 @@
     const d = new Date(), B = band(d), nm = hourName(d);
     return `<div class="mesh2" id="mesh" data-go="mix/hour" style="--c0:${B[4][0]};--c1:${B[4][1]};--c2:${B[4][2]};--top:${topOf(B[4][0])}"><div class="mbg" aria-hidden="true"></div>
       ${wide() ? '' : `<div class="mrow">${modeSw()}${setBtn}</div>`}
-      <div class="mtx"><div class="eyb">${d.toLocaleDateString('en-GB', { weekday: 'long' })} · ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}</div><div class="mt">${esc(nm)}</div><div class="ml">${esc(B[3])}</div></div>
+      <div class="mtx"><div class="eyb" data-clk>${clk(d)}</div><div class="mt">${esc(nm)}</div><div class="ml">${esc(B[3])}</div></div>
       <div class="stack" id="stack">${[0, 1, 2].map(i => `<i style="${posCss(i)}"></i>`).join('')}</div>
       <div class="mbot"><div class="mwho" id="mwho"></div><div class="mfirst" id="mfirst">Putting it together</div></div>
       <button class="play press" data-a="lmix" data-l="hour" aria-label="Play ${esc(nm)}">${ic('play', 1)}</button></div>`;
@@ -1776,7 +2011,7 @@
       <div class="dl">${DEPTH.map(d => `<span>${d[1]}</span>`).join('')}</div><div id="dlist" class="dlist"><div class="skl" style="height:52px;margin-top:8px"></div><div class="skl" style="height:52px;margin-top:8px"></div></div>
       <div class="dialb"><button class="pill press" data-a="dialplay">${ic('play', 1)}Play ${n.toLowerCase()}</button><button class="pill g press" data-go="mix/${k}">Open</button></div></div>`;
     const tok = RT;
-    digList(k).then(l => { if (!live(tok) || DEPTH[DIAL][0] !== k) return; const full = mixFinal(k, l), L = full.slice(0, 4), kk = keep(full, n + ', for you', { seq: true, mix: k }); const el = $('#dlist'); if (el) { el.innerHTML = L.length ? L.map((x, i) => row(x, kk, i)).join('') : '<p class="foot">Play a few more songs and this fills in.</p>'; el.dataset.k = kk; } sync(); }).catch(() => { const el = $('#dlist'); if (el) el.innerHTML = '<p class="foot">That did not load. Check your connection.</p>'; });
+    digList(k).then(l => { if (!live(tok) || DEPTH[DIAL][0] !== k) return; const full = mixFinal(k, l), L = full.slice(0, 4), kk = keep(full, n + ', for you', { seq: true, mix: k }); const el = $('#dlist'); if (el) { el.innerHTML = L.length ? L.map((x, i) => row(x, kk, i)).join('') : '<p class="foot">Play a few more songs and this fills in.</p>'; el.dataset.k = kk; } sync(); }).catch(e => { const el = $('#dlist'); if (el) el.innerHTML = `<p class="foot">That did not load. ${esc(because(e))}</p>`; });
   }
   document.addEventListener('input', e => { const r = e.target.closest('[data-depth]'); if (!r) return; const v = +r.value; if (v === DIAL) return; DIAL = v; const [, n, sub] = DEPTH[v]; const box = r.closest('.depth'); $('.val b', box).textContent = n; $('.val span', box).textContent = sub; clearTimeout(dialT); dialT = setTimeout(dialHTML, 220); });
   let dialT = 0;
@@ -1812,7 +2047,7 @@
     } catch (e) { /* no charts today */ }
   }
   async function playLocal(l) {
-    if (l === 'hour') { try { const o = await hourMix(LASTH), L = mixFinal('hour', o.list); if (!L.length) { toast('Nothing to play yet. Check your connection.'); return; } playList(L, 0, hourName()); ST.fromK = 'hour'; } catch (e) { toast('That did not load. Check your connection.'); } return; }
+    if (l === 'hour') { try { const o = await hourMix(LASTH), L = mixFinal('hour', o.list); if (!L.length) { toast('Nothing to play yet. Check your connection.'); return; } playList(L, 0, hourName()); ST.fromK = 'hour'; } catch (e) { toast(why(e).s || 'That did not load. Check your connection.'); } return; }
     const list = l === 'repeat' ? onRepeat() : forgotten();
     if (list.length) playList(list, 0, l === 'repeat' ? 'On repeat' : 'Forgotten favourites', true);
   }
@@ -1825,7 +2060,7 @@
       const l = await digCuts(seeds, level);
       if (l.length < 3) { toast('Not enough found this time. Try again later.'); return; }
       playList(l, 0, level === 'obscure' ? 'Obscure, for you' : 'Deep cuts, for you');
-    } catch (e) { toast('That did not load. Check your connection.'); }
+    } catch (e) { toast(why(e).s || 'That did not load. Check your connection.'); }
   }
   // Mixes open as playlist pages (#40, #44): cover, songs, Play and Shuffle. Songs you add or take out stay with the mix.
   const MIXT = { deep: ['Deep cuts', 'Under a million plays, from your artists and ones close to them'], obscure: ['Obscure', 'Thousands of plays, from very small artists'], pop: ['Popular', 'The biggest songs of the artists you play most'], repeat: ['On repeat', 'Your songs this week'], forgot: ['Forgotten favourites', 'Loved before, not lately'] };
@@ -1872,7 +2107,7 @@
     const bk = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>`;
     main.innerHTML = bk + `<div class="alh"><div class="skl cv" style="width:min(260px,70vw);aspect-ratio:1;border-radius:16px"></div></div>`;
     let base, meta;
-    try { [base, meta] = await Promise.all([mixBase(key), mixMeta(key)]); } catch (e) { if (live(tok)) main.innerHTML = bk + errBox('This mix could not load. Check your connection.', 'reload'); return; }
+    try { [base, meta] = await Promise.all([mixBase(key), mixMeta(key)]); } catch (e) { if (live(tok)) main.innerHTML = bk + errBox('This mix could not load. ' + because(e), 'reload'); return; }
     if (!live(tok)) return;
     const list = mixFinal(key, base).filter(playable), [t, sub] = meta, k = keep(list, t, { seq: true, mix: key });
     const B = band()[4], g = key === 'hour' ? `linear-gradient(135deg,${B[0]},${B[2]})` : '';
@@ -1891,7 +2126,7 @@
       const d = await j(`/api/m/next/${seed.id}?list=${enc(A.radio || '')}&audio=1`);
       const l = [seed].concat(d.tracks.filter(x => playable(x) && x.id !== seed.id));
       playList(l, 0, A.n + ' radio');
-    } catch (e) { toast('The radio could not start. Check your connection.'); }
+    } catch (e) { toast(why(e).s || 'The radio could not start. Check your connection.'); }
   }
 
   let Q = '', SCOPE = 'top', suggT = 0;
@@ -1937,7 +2172,7 @@
       const songs = [T && T.id && canPlay(T) ? T : null, ...(R.songs || [])].filter((x, i, a) => x && canPlay(x) && a.findIndex(y => y && y.id === x.id) === i).slice(0, 3);
       const al = (R.albums || []).find(x => x.bid), k = songs.length ? keep(songs, 'Search') : '';
       const out = [];
-      if (A && A.bid) out.push(`<a class="row lv press" href="#artist/${esc(A.bid)}"><img class="ci" src="${esc(A.th)}" alt="" loading="lazy"><div class="tx"><div class="hl one">${esc(A.t)}</div><div class="sub one">Artist</div></div><span class="lve">${ic('chevR')}</span></a>`);
+      if (A && A.bid) out.push(`<a class="row lv press" href="#artist/${esc(A.bid)}">${aImg(A.bid, A.th, 'class="ci" loading="lazy"')}<div class="tx"><div class="hl one">${esc(A.t)}</div><div class="sub one">Artist</div></div><span class="lve">${ic('chevR')}</span></a>`);
       songs.forEach((x, i) => out.push(`<div class="row lv press" data-play data-id="${esc(x.id)}" data-k="${k}" data-i="${i}"><img src="${esc(artS(x))}" alt="" loading="lazy"><div class="tx"><div class="hl one">${esc(x.t)}</div><div class="sub one">${x.kind === 'video' ? 'Video' : 'Song'} · ${esc(an(x))}</div></div><span class="lve pl" aria-label="Play">${ic('play', 1)}</span></div>`));
       if (al) out.push(`<a class="row lv press" href="#album/${esc(al.bid)}"><img src="${esc(al.th)}" alt="" loading="lazy"><div class="tx"><div class="hl one">${esc(al.t)}</div><div class="sub one">${esc([al.type || 'Album', an(al)].filter(Boolean).join(' · '))}</div></div><span class="lve">${ic('chevR')}</span></a>`);
       box.innerHTML = out.join('');
@@ -1951,7 +2186,7 @@
   function recHTML() {
     const L = recGet(); if (!L.length) return '';
     const sub = x => x.k === 'artist' ? 'Artist' : x.k === 'song' ? 'Song · ' + (x.a || '') : x.k === 'album' ? x.sub || 'Album' : '';
-    return `<div class="srec" id="srec"><div class="sh"><h2>Recent</h2><span class="sp"></span><button class="rclr" data-a="recclr">Clear</button></div>${L.map((x, i) => `<div class="row rrow press" data-ri="${i}">${x.k === 'q' ? `<span class="rqi">${ic('search')}</span>` : `<img src="${esc(x.th || '')}" alt="" loading="lazy"${x.k === 'artist' ? ' class="ci"' : ''}>`}<div class="tx"><div class="hl one">${esc(x.t)}</div>${sub(x) ? `<div class="sub one">${esc(sub(x))}</div>` : ''}</div><button class="mo" data-a="recx" data-ri="${i}" aria-label="Remove">${ic('x')}</button></div>`).join('')}</div>`;
+    return `<div class="srec" id="srec"><div class="sh"><h2>Recent</h2><span class="sp"></span><button class="rclr" data-a="recclr">Clear</button></div>${L.map((x, i) => `<div class="row rrow press" data-ri="${i}">${x.k === 'q' ? `<span class="rqi">${ic('search')}</span>` : x.k === 'artist' ? aImg(x.bid, x.th, 'class="ci" loading="lazy"') : `<img src="${esc(x.th || '')}" alt="" loading="lazy">`}<div class="tx"><div class="hl one">${esc(x.t)}</div>${sub(x) ? `<div class="sub one">${esc(sub(x))}</div>` : ''}</div><button class="mo" data-a="recx" data-ri="${i}" aria-label="Remove">${ic('x')}</button></div>`).join('')}</div>`;
   }
   function recPaint() { const o = $('#srec'); if (o) { const h = recHTML(); if (h) o.outerHTML = h; else o.remove(); } }
   document.addEventListener('click', e => {
@@ -2009,7 +2244,7 @@
       if (!live(tok)) return;
       box.innerHTML = C.slice(0, 3).map(s => `<div class="sh"><h2>${esc(s.title)}</h2></div><div class="cats">${s.items.map(x => { const ck = x.bid + '|' + (x.p || ''); return `<a class="cat press" data-cat="${esc(ck)}" style="--c:${argb(x.c)}" href="#cat/${enc(x.bid)}/${enc(x.p || '')}/${enc(x.n)}">${CART[ck] ? `<img src="${esc(CART[ck])}" alt="" loading="lazy">` : ''}<b>${esc(x.n)}</b></a>`; }).join('')}</div>`).join('');
       catArt(box, tok);
-    } catch (e) { if (live(tok)) box.innerHTML = errBox('Categories could not load.', 'reload'); }
+    } catch (e) { if (live(tok)) box.innerHTML = errBox('Categories could not load. ' + because(e), 'reload'); }
   }
   // Listen Now's moods for this time of day: YouTube Music's own Moods & moments, as the tiles Search shows them, the ones
   // that suit the hour first (morning: energy and the commute; day: focus; evening: chill; night: sleep and romance)
@@ -2215,7 +2450,7 @@
       else sr.classList.add('srld');
     }
     let R;
-    try { R = await j(url); } catch (e) { if (live(tok) && rid === SRID) { sr.classList.remove('srld'); sr.innerHTML = errBox('Search did not work. Check your connection.', 'research'); } return; }
+    try { R = await j(url); } catch (e) { if (live(tok) && rid === SRID) { sr.classList.remove('srld'); sr.innerHTML = errBox('Search did not work. ' + because(e), 'research'); } return; }
     if (!live(tok) || rid !== SRID || !sr.isConnected) return;
     sr.classList.remove('srld');
     leftOut(R.gone);
@@ -2253,7 +2488,7 @@
     const T = R.top;
     let top = '';
     if (T && T.kind === 'artist' && !wide()) top = `<div class="top thero"><a class="thi" href="#artist/${esc(T.bid)}" aria-label="${esc(T.t)}"><img src="${esc(String(T.th || '').replace(/=w\d+-h\d+/, '=w720-h720'))}" alt=""></a><a class="tx" href="#artist/${esc(T.bid)}"><div class="eyb">Artist</div><div class="t2 thn one">${esc(T.t)}</div><div class="sub one">${esc(T.plays || '')}</div></a><button class="thpl press" data-a="aplay" data-bid="${esc(T.bid)}" aria-label="Play ${esc(T.t)}">${ic('play', 1)}</button></div>`;
-    else if (T && T.kind === 'artist') top = `<a class="top press" href="#artist/${esc(T.bid)}"><img class="circ" src="${esc(T.th)}" alt=""><div class="tx"><div class="eyb">Artist</div><div class="t2 one">${esc(T.t)}</div><div class="sub one">${esc(T.plays || '')}</div></div>${ic('chevR', 0, ' style="color:var(--l3)"')}</a>`;
+    else if (T && T.kind === 'artist') top = `<a class="top press" href="#artist/${esc(T.bid)}">${aImg(T.bid, T.th, 'class="circ"')}<div class="tx"><div class="eyb">Artist</div><div class="t2 one">${esc(T.t)}</div><div class="sub one">${esc(T.plays || '')}</div></div>${ic('chevR', 0, ' style="color:var(--l3)"')}</a>`;
     else if (T && T.bid) top = `<a class="top press" href="#album/${esc(T.bid)}"><img src="${esc(T.th)}" alt="" style="border-radius:10px"><div class="tx"><div class="eyb">${esc(T.type || T.kind)}</div><div class="t2 one">${esc(T.t)}</div><div class="sub one">${esc(an(T))}</div></div>${ic('chevR', 0, ' style="color:var(--l3)"')}</a>`;
     else if (T && T.id) { const k = keep([T], 'Search'); top = `<div class="top press" data-play data-id="${esc(T.id)}" data-k="${k}" data-i="0"><img src="${esc(art(T))}" alt="" style="border-radius:10px"><div class="tx"><div class="eyb">${T.kind === 'video' ? 'Video' : 'Song'}</div><div class="t2 one">${esc(T.t)}</div><div class="sub one" style="display:flex;gap:6px;align-items:center">${esc(an(T))} ${sealFor(T)}</div></div><span class="pill press">${ic('play', 1)}Play</span></div>`; }
     const songs = R.songs.slice(0, wide() ? 6 : 4), sk = keep(R.songs, 'Search');
@@ -2300,7 +2535,7 @@
   async function pAlbum(tok, main, bid) {
     main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div><div class="alh"><div class="skl cv" style="width:min(260px,70vw);aspect-ratio:1;border-radius:14px"></div></div>`;
     let A;
-    try { A = await j('/api/m/album/' + bid); } catch (e) { if (live(tok)) main.innerHTML += errBox('This album could not load.', 'reload'); return; }
+    try { A = await j('/api/m/album/' + bid); } catch (e) { if (live(tok)) main.innerHTML = errTop() + errBox('This album could not load. ' + because(e), 'reload'); return; }
     if (!live(tok)) return;
     if (A.cont) A = Object.assign({}, A, { tracks: A.tracks.slice(), gone: A.gone.slice() });   // its pages are added to this copy, not the cached answer
     leftOut(A.gone);
@@ -2359,10 +2594,10 @@
   async function pArtist(tok, main, cid) {
     main.innerHTML = `<div class="arh"><div class="skl" style="position:absolute;inset:0;border-radius:0"></div><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>${skel(2)}`;
     let A;
-    try { A = await j('/api/m/artist/' + cid); } catch (e) { if (live(tok)) main.innerHTML += errBox('This artist could not load.', 'reload'); return; }
+    try { A = await j('/api/m/artist/' + cid); } catch (e) { if (live(tok)) main.innerHTML = errTop() + errBox('This artist could not load. ' + because(e), 'reload'); return; }
     if (!live(tok)) return;
     const fol = ST.artists.some(x => x.id === cid);
-    ART = { id: cid, n: A.n, th: A.hero };
+    ART = { id: cid, n: A.n, th: aPic(A.hero) };
     const tk = keep(A.top || [], A.n, { seq: true });
     main.innerHTML = `<div class="arh kb"><img src="${esc(A.hero)}" alt="">${signSVG(A.n)}<a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a><button class="fl press${fol ? ' on' : ''}" data-a="follow">${fol ? ic('check') + 'Following' : ic('plus') + 'Follow'}</button><div class="cap"><h1 class="sr">${esc(A.n)}</h1><div class="arl">${esc(A.subs ? A.subs + ' subscribers' : '')}</div><button class="pp press" id="arplay" data-a="playall" data-k="${tk}" aria-label="Play">${ic('play', 1, ' style="width:26px;height:26px"')}</button></div></div>
     <div class="chips arch" style="margin-top:14px">${[['songs', 'Songs'], ['deep', 'Deep cuts'], ...(A.shelves || []).filter(x => /^(albums|singles|videos)/i.test(x.title)).map(x => ['sh:' + x.title, x.title.replace(/ & EPs/i, '')])].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-arc="${esc(k)}">${esc(n)}</button>`).join('')}</div>
@@ -2388,24 +2623,25 @@
     CATCUR = { n: title, bid: bid ? decodeURIComponent(bid) : '', p: decodeURIComponent(p || '') };
     const fol = ST.genres.some(x => x.n === title);
     const fbtn = `<button class="gfl press${fol ? ' on' : ''}" data-a="gfollow">${fol ? 'Following' : 'Follow'}</button>`;
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>${head(title)}${skel(3)}`;
+    main.innerHTML = `${bhead(title)}${skel(3)}`;
     let C;
-    try { C = bid ? await j(`/api/m/category?b=${enc(decodeURIComponent(bid))}&p=${enc(decodeURIComponent(p || ''))}`) : await j('/api/m/mood?p=' + enc(decodeURIComponent(p || ''))); } catch (e) { if (live(tok)) main.innerHTML += errBox('This could not load.', 'reload'); return; }
+    try { C = bid ? await j(`/api/m/category?b=${enc(decodeURIComponent(bid))}&p=${enc(decodeURIComponent(p || ''))}`) : await j('/api/m/mood?p=' + enc(decodeURIComponent(p || ''))); } catch (e) { if (live(tok)) main.innerHTML = bhead(title) + errBox('This could not load. ' + because(e), 'reload'); return; }
     if (!live(tok)) return;
     { const f = C.shelves.flatMap(s => s.items || []).find(x => x.th); if (f) CATCUR.th = f.th.replace(/=w\d+-h\d+/, '=w240-h240'); const g = ST.genres.find(x => x.n === title); if (g && !g.th && CATCUR.th) { g.th = CATCUR.th; save(); } }
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>${head(title, '', fbtn)}${C.shelves.map(shelfOf).join('') || '<div class="empty"><b>Nothing here yet</b></div>'}`;
+    main.innerHTML = `${bhead(title, '', fbtn)}${C.shelves.map(shelfOf).join('') || '<div class="empty"><b>Nothing here yet</b></div>'}`;
     sync();
   }
 
   /* Library: four pinned tiles (Liked songs, Downloaded, Recently played, Your Replay), chips to filter what you saved,
      a sort, a search inside it, and one list (GitHub #48). Where the old "More to do" tiles went: Podcasts and Radio stay
-     as chips on Listen Now and tiles in Search; Charts and Listen together are on Listen Now and in Search; From Spotify,
+     as chips on Listen Now and tiles in Search; Charts and Listen together are on Listen Now and in Search; Bring your music,
      YouTube Music, Make it yours and Sound are in Music settings; Your taste and Genres are at the bottom of Replay. */
   let LCH = '', LSORT = 'r', LMORE = 60, LQ = '', LIBY = 0, PREVK = '';
   const LCHIPS = () => [['pl', 'Playlists'], ['so', 'Songs'], ['al', 'Albums'], ['ar', 'Artists'], ['po', 'Podcasts'], ...(CANDL ? [['dl', 'Downloaded']] : [])];
   const LSORTS = () => ['r', 'a', ...(['so', 'ar', 'dl'].includes(LCH) ? ['m'] : [])];
+  const clk = d => `${d.toLocaleDateString('en-GB', { weekday: 'long' })} · ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}`;
   const nOf = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const lnk = (h, th, t, sub, cls = '') => `<a class="row press${cls}" href="${h}">${th ? `<img src="${esc(th)}" alt="" loading="lazy" decoding="async" width="48" height="48">` : `<div class="mos none">${ic('note')}</div>`}<div class="tx"><div class="hl">${esc(t)}</div><div class="sub">${esc(sub)}</div></div></a>`;
+  const lnk = (h, th, t, sub, cls = '') => `<a class="row press${cls}" href="${h}">${cls === ' lar' ? aImg(h.slice(8), th, 'loading="lazy" decoding="async" width="48" height="48"') : th ? `<img src="${esc(th)}" alt="" loading="lazy" decoding="async" width="48" height="48">` : `<div class="mos none">${ic('note')}</div>`}<div class="tx"><div class="hl">${esc(t)}</div><div class="sub">${esc(sub)}</div></div></a>`;
   // everything you saved, as rows; each list is newest first, so "Recent" takes them in turn
   function libItems(which) {
     const out = [], want = k => !which || which === k;
@@ -2456,17 +2692,20 @@
     const L = which === 'liked' ? ST.liked : ST.recent;
     const title = which === 'liked' ? 'Liked songs' : 'Recently played';
     const k = keep(L, title, which === 'liked' ? { liked: 1 } : null);
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a>${which === 'liked' && (L.length || DW().m.liked) ? `<span style="flex:1"></span>${dlBtn('liked', k, { n: 'Liked songs', kind: 'liked' })}` : ''}</div>${head(title)}
-      ${L.length ? `<div class="btn2"><button class="pill press" data-a="playall" data-k="${k}">${ic('play', 1)}Play</button><button class="pill g press" data-a="shufall" data-k="${k}">${ic('shuffle')}Shuffle</button></div>${L.map((x, i) => row(x, k, i)).join('')}` : `<div class="empty"><b>Nothing yet</b>${which === 'liked' ? 'Tap ♡ in Now Playing to keep a song here.' : 'Songs you play show up here.'}</div>`}`;
+    main.innerHTML = `${bhead(title, '', which === 'liked' && (L.length || DW().m.liked) ? dlBtn('liked', k, { n: 'Liked songs', kind: 'liked' }) : '', '#library')}
+      ${L.length ? `<div class="btn2"><button class="pill press" data-a="playall" data-k="${k}">${ic('play', 1)}Play</button><button class="pill g press" data-a="shufall" data-k="${k}">${ic('shuffle')}Shuffle</button></div>${which === 'liked' ? `<a class="lrow press" href="#fromliked" style="margin-top:8px">${ic('person').replace('class="i"', 'class="i g"')}<div class="tx">Follow these artists<em></em>${ic('chevR')}</div></a>` : ''}${L.map((x, i) => row(x, k, i)).join('')}` : `<div class="empty"><b>Nothing yet</b>${which === 'liked' ? 'Tap ♡ in Now Playing to keep a song here.' : 'Songs you play show up here.'}</div>`}`;
     sync();
   }
   function pSaved(tok, main, which) {
     const title = which === 'albums' ? 'Albums and playlists' : 'Artists';
     const L = which === 'albums' ? ST.albums : ST.artists;
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a></div>${head(title)}
-      ${L.length ? `<div class="lgrid" style="margin-top:14px">${L.map(x => which === 'albums' ? `<a class="sq press" href="#album/${esc(x.bid)}"><img class="art" src="${esc(x.th)}" alt=""><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(an(x))}</div></a>` : `<a class="ci press" href="#artist/${esc(x.id)}" style="width:auto"><img src="${esc(x.th)}" alt="" style="width:100%;height:auto;aspect-ratio:1"><b class="one">${esc(x.n)}</b></a>`).join('')}</div>` : `<div class="empty"><b>Nothing yet</b>${which === 'albums' ? 'Tap + on an album or playlist to keep it here.' : 'Tap Follow on an artist to keep them here.'}</div>`}`;
+    main.innerHTML = `${bhead(title, '', '', '#library')}
+      ${L.length ? `<div class="lgrid" style="margin-top:14px">${L.map(x => which === 'albums' ? `<a class="sq press" href="#album/${esc(x.bid)}"><img class="art" src="${esc(x.th)}" alt=""><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(an(x))}</div></a>` : `<a class="ci press" href="#artist/${esc(x.id)}" style="width:auto">${aImg(x.id, x.th, 'loading="lazy" decoding="async" style="width:100%;height:auto;aspect-ratio:1"')}<b class="one">${esc(x.n)}</b></a>`).join('')}</div>` : `<div class="empty"><b>Nothing yet</b>${which === 'albums' ? 'Tap + on an album or playlist to keep it here.' : 'Tap Follow on an artist to keep them here.'}</div>`}`;
 
-    if (which === 'artists') suggestArtists(tok, main);
+    if (which === 'artists') {
+      if (ST.liked.length) $('.lgrid, .empty', main).insertAdjacentHTML('beforebegin', `<div class="btn2" style="margin-top:14px"><a class="pill g press" href="#fromliked">${ic('heart')}Add from Liked songs</a></div>`);
+      suggestArtists(tok, main);
+    }
   }
   // artists close to the ones you play that you don't follow yet
   async function suggestArtists(tok, main) {
@@ -2493,7 +2732,12 @@
   let PICK = [];
   const plOf = id => ST.pls.find(p => p.id === id);
   function plAdd(p, trs) { let n = 0; for (const tr of trs || []) if (playable(tr) && !p.tracks.some(x => x.id === tr.id)) { p.tracks.push(slim(tr)); n++; } p.up = Date.now(); save(); if (n && DW().m['pl:' + p.id]) dlSoon(); return n; }
-  const plArt = (p, cls) => { const a = [...new Set(p.tracks.map(art))].slice(0, 4); return a.length >= 4 ? `<div class="mos ${cls || ''}">${a.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : a.length ? `<img class="art ${cls || ''}" src="${esc(a[0])}" alt="" loading="lazy">` : `<div class="mos none ${cls || ''}">${ic('note')}</div>`; };
+  // a playlist's picture: the cover you gave it (music-library.js), or its first four songs' covers
+  // its first four different covers: no need to go through a thousand songs for them
+  const four = p => { const a = new Set(); for (const x of p.tracks) { a.add(art(x)); if (a.size > 3) break; } return [...a]; };
+  const plArt = (p, cls) => { const own = window.GTLib && GTLib.cov(p, /cv|art/.test(cls || '')); if (own) return `<img class="art ${cls || ''}" data-cov="${esc(p.id)}" src="${esc(own)}" alt="" loading="lazy">`; const a = four(p); return a.length >= 4 ? `<div class="mos ${cls || ''}">${a.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : a.length ? `<img class="art ${cls || ''}" src="${esc(a[0])}" alt="" loading="lazy">` : `<div class="mos none ${cls || ''}">${ic('note')}</div>`; };
+  const plLen = p => window.GTLib ? GTLib.len(p.tracks) : plSub(p);   // on its own page: hours and minutes
+  const plGlow = p => { const u = (window.GTLib && GTLib.cov(p)) || (p.tracks[0] ? artS(p.tracks[0]) : ''); return u && !wide() ? `<img class="alwash" src="${esc(u)}" alt="" aria-hidden="true">` : ''; };
   const plSub = p => { const m = Math.round(p.tracks.reduce((s, x) => s + (x.d || 0), 0) / 60); return `${p.tracks.length} song${p.tracks.length === 1 ? '' : 's'}${m ? ' · ' + m + ' min' : ''}`; };
   // Add to playlist: tick one playlist or several, then one button does it. A playlist that already has the song starts
   // ticked (untick it to take the song out). With five playlists or more, a box finds one by name
@@ -2560,7 +2804,7 @@
     e.preventDefault();
     const p = plOf(e.target.dataset.id); if (!p) return;
     const typed = ($('#sndi').value || '').trim();
-    const v = [...document.querySelectorAll('#sndc .on')].map(b => b.textContent).concat(typed ? [typed] : []).slice(0, 3);
+    const v = [...document.querySelectorAll('#sndc .on')].map(b => (window.GTLang ? GTLang.src(b) : b.textContent)).concat(typed ? [typed] : []).slice(0, 3);
     p.style = v.join(' + '); p.f = v.length ? 'style' : 'like'; save(); closeSheet(); plSuggest(p, RT);
   });
   let NAMING = '';
@@ -2589,6 +2833,7 @@
     $('#sheet').innerHTML = `<div class="grab" data-a="sclose"></div><h3 class="one">${esc(p.n)}</h3><p>${plSub(p)}</p>
       <div class="box" style="background:var(--s2);border-radius:14px;overflow:hidden;margin-top:14px">
       <button class="opt" data-a="plren" data-id="${esc(p.id)}" style="width:100%;text-align:left"><div class="tx"><b>Rename</b></div></button>
+      ${window.GTLib ? `<button class="opt" data-lb="cov" data-id="${esc(p.id)}" style="width:100%;text-align:left"><div class="tx"><b>Change cover</b></div></button>` : ''}
       ${CANDL && (p.tracks.length || DW().m['pl:' + p.id]) ? `<button class="opt" data-a="dlmark" data-key="pl:${esc(p.id)}" data-k="${keep(p.tracks, p.n)}" data-info="${esc(JSON.stringify({ n: p.n, kind: 'pl', id: p.id }))}" style="width:100%;text-align:left"><div class="tx"><b>${DW().m['pl:' + p.id] ? 'Downloaded' : 'Download'}</b>${DW().m['pl:' + p.id] ? '' : `<span>${SET.dlauto !== false ? 'Songs added later download too' : 'Every song in it'}</span>`}</div></button>` : ''}
       <button class="opt" data-a="pldel" data-id="${esc(p.id)}" style="width:100%;text-align:left"><div class="tx"><b style="color:var(--love)">Delete playlist</b></div></button></div>`;
     shOpen();
@@ -2606,7 +2851,7 @@
     shOpen();
   }
   function pPls(tok, main) {
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a></div>${head('Playlists')}
+    main.innerHTML = `${bhead('Playlists', '', '', '#library')}
       <div class="lgrid" style="margin-top:14px"><button class="sq press plnew" data-a="plnew"><div class="mos none art">${ic('plus')}</div><div class="hl one">New playlist</div><div class="sub one">Name it, then add songs</div></button>
       ${ST.pls.map(p => `<a class="sq press" href="#pl/${esc(p.id)}">${plArt(p, 'art')}<div class="hl one">${esc(p.n)}</div><div class="sub one">${plSub(p)}</div></a>`).join('')}</div>`;
   }
@@ -2615,7 +2860,7 @@
     if (!p) { main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#pls" aria-label="Back">${ic('chevL')}</a></div><div class="empty"><b>This playlist is gone</b></div>`; return; }
     const k = keep(p.tracks, p.n, { seq: true, pl: p.id });
     main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a><span style="flex:1"></span>${p.tracks.length || DW().m['pl:' + p.id] ? dlBtn('pl:' + p.id, k, { n: p.n, kind: 'pl', id: p.id }) : ''}<button class="ib2 press" data-a="plmore" data-id="${esc(p.id)}" aria-label="More">${ic('more', 0, ' style="stroke-width:3"')}</button></div>
-      <div class="alh">${plArt(p, 'cv')}<div class="meta"><div class="t1">${esc(p.n)}</div><div class="foot">${plSub(p)}</div>
+      <div class="alh">${plGlow(p)}${window.GTLib ? GTLib.coverBtn(p) : plArt(p, 'cv')}<div class="meta"><div class="t1">${esc(p.n)}</div><div class="foot">${plLen(p)}</div>
       ${p.tracks.length ? `<div class="btn2"><button class="pill press" data-a="playall" data-k="${k}">${ic('play', 1)}Play</button><button class="pill g press" data-a="shufall" data-k="${k}">${ic('shuffle')}Shuffle</button></div>` : ''}</div></div>
       <div class="mixadd"><button class="pill g press" data-a="addsongs" data-id="${esc(p.id)}">${ic('plus')}Add songs</button></div>
       <div style="margin-top:10px" id="pltrk">${p.tracks.map((x, i) => row(x, k, i)).join('') || `<div class="empty"><b>No songs yet</b>Add some above, or pick from the suggestions below.</div>`}</div>
@@ -2625,8 +2870,9 @@
   }
 
   function pGenres(tok, main) {
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a></div>${head('Genres')}
+    main.innerHTML = `${bhead('Genres', '', '', '#library')}
       <p class="sub" style="margin-top:6px">The genres and moods you follow. Their playlists show up in Listen Now.</p>
+      <div class="btn2" style="margin-top:14px"><a class="pill g press" href="#mygenres">${ic('tune')}Edit genres</a></div>
       ${ST.genres.length ? `<div class="cats" style="margin-top:16px">${ST.genres.map(g => { const ck = g.bid + '|' + (g.p || ''); return `<a class="cat press" style="--c:#26262a" href="${g.bid ? `#cat/${enc(g.bid)}/${enc(g.p || '')}/${enc(g.n)}` : `#mood/${enc(g.p || '')}/${enc(g.n)}`}">${CART[ck] || g.th ? `<img src="${esc(CART[ck] || g.th)}" alt="">` : ''}<b>${esc(g.n)}</b></a>`; }).join('')}</div>`
         : `<div class="empty"><b>No genres yet</b>Open a genre or mood in Search, or a chip in Listen Now, and tap Follow.</div>`}`;
 
@@ -2708,7 +2954,7 @@
       ${S.plays ? `<div class="sh"><h2>Your rhythm</h2><span class="sp"></span><span class="shs">Most around ${hr(peak)}</span></div>
       <div class="rhythm">${S.hours.map((n, h) => `<i style="--h:${(n / hmax).toFixed(3)};--i:${h}"></i>`).join('')}</div>
       <div class="rhl"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>` : ''}
-      ${S.arts.length ? `<div class="sh"><h2>Top artists</h2></div><div class="rail">${S.arts.slice(0, 8).map((a, i) => `<a class="ci press" ${a.id ? `href="#artist/${esc(a.id)}"` : ''}><img data-aimg="${esc(a.id)}" src="icons/icon-192.png" alt="" loading="lazy"><b class="one">${i + 1} · ${esc(a.n)}</b><span>${a.c} play${a.c === 1 ? '' : 's'}</span></a>`).join('')}</div>` : ''}
+      ${S.arts.length ? `<div class="sh"><h2>Top artists</h2></div><div class="rail">${S.arts.slice(0, 8).map((a, i) => `<a class="ci press" ${a.id ? `href="#artist/${esc(a.id)}"` : ''}>${aImg(a.id, '', 'loading="lazy"')}<b class="one">${i + 1} · ${esc(a.n)}</b><span>${a.c} play${a.c === 1 ? '' : 's'}</span></a>`).join('')}</div>` : ''}
       ${S.songs.length ? `<div class="sh"><h2>Top songs</h2></div>${S.songs.slice(0, 10).map((x, i) => row(x.tr, k, i, ` · ${x.c} play${x.c === 1 ? '' : 's'}`)).join('')}` : `<div class="empty"><b>No plays counted ${M === 'all' ? 'yet' : 'this month yet'}</b>A song counts once you have heard half of it, or four minutes.</div>`}
       ${S.arts.length >= 3 ? `<div class="sh"><h2>How spread out</h2></div><div class="donut"><svg viewBox="0 0 42 42">${(() => { let o = 25; return sh.map((v, i) => { const c = `<circle cx="21" cy="21" r="15.915" stroke="${['#ff375f', '#ff9f0a', '#5e5ce6'][i]}" stroke-dasharray="${(v * 100).toFixed(1)} ${(100 - v * 100).toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}"/>`; o -= v * 100; return c; }).join(''); })()}</svg><div class="legend"><div><i style="background:#ff375f"></i>Top 5 artists · ${Math.round(sh[0] * 100)}%</div><div><i style="background:#ff9f0a"></i>Next 20 · ${Math.round(sh[1] * 100)}%</div><div><i style="background:#5e5ce6"></i>Everyone else · ${Math.round(sh[2] * 100)}%</div><div class="lg2">${spread}</div></div></div>` : ''}
       ${S.plays ? `<div class="sh"><h2>Records</h2></div><div class="rec2">${S.best ? `<div><small>Best day</small><b>${S.best[1] >= 60 ? Math.floor(S.best[1] / 60) + 'h ' + Math.round(S.best[1] % 60) + 'm' : Math.round(S.best[1]) + 'm'}</b><span>${new Date(S.best[0]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>` : ''}<div><small>Longest streak</small><b>${S.streak} day${S.streak === 1 ? '' : 's'}</b><span>in a row with music</span></div>${S.songs[0] ? `<div><small>Most played</small><b>${S.songs[0].c}×</b><span class="one">${esc(S.songs[0].tr.t)}</span></div>` : ''}${M !== 'all' ? `<div><small>New to you</small><b>${S.newA.length}</b><span>artist${S.newA.length === 1 ? '' : 's'}, ${S.newS} song${S.newS === 1 ? '' : 's'}</span></div>` : ''}</div>` : ''}
@@ -2720,7 +2966,6 @@
     sync();
     countUp(main);
     requestAnimationFrame(() => requestAnimationFrame(() => { const r = $('.replay', main); if (r) r.classList.add('in'); }));
-    $$('[data-aimg]', main).forEach(im => { if (im.dataset.aimg) artistOf(im.dataset.aimg).then(A => { if (A.hero && live(tok)) im.src = A.hero; }).catch(() => { }); });
   }
   function countUp(root) {
     $$('[data-count]', root).forEach(el => {
@@ -2775,20 +3020,21 @@
     try { if (window.GTNative && GTNative.shareImage) { GTNative.shareImage(b64, text || ''); return; } } catch (e) { /* fall through */ }
     const a = document.createElement('a'); a.href = 'data:image/png;base64,' + b64; a.download = 'genretube.png'; a.click(); toast('Image saved');
   }
+  const T = s => window.GTLang ? GTLang.t(s) : s;   // words drawn on a picture
   async function storyShare() {
     if (!STORY) return; toast('Making your image');
     const { S, ty, heroes, mon } = STORY, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, 1080, 1350);
     const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#ff375f'); g.addColorStop(1, '#5e5ce6');
     rrect(x, 90, 140, 900, 1070, 64); x.fillStyle = g; x.fill();
-    x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 40px Inter, sans-serif'; x.fillText('genretube · ' + mon, 160, 250);
+    x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 40px Inter, sans-serif'; x.fillText('genretube · ' + T(mon), 160, 250);
     x.fillStyle = '#fff'; x.font = '800 200px Inter, sans-serif'; x.fillText(Math.round(S.mins).toLocaleString('en-US'), 150, 480);
-    x.font = '650 44px Inter, sans-serif'; x.fillText('minutes', 160, 550);
+    x.font = '650 44px Inter, sans-serif'; x.fillText(T('minutes'), 160, 550);
     const ims = await Promise.all(heroes.filter(Boolean).map(bitmap));
     ims.filter(Boolean).forEach((im, i) => { x.save(); x.beginPath(); x.arc(250 + i * 190, 760, 80, 0, Math.PI * 2); x.clip(); cover(x, im, 170 + i * 190, 680, 160, 160); x.restore(); });
-    x.font = '750 60px Inter, sans-serif'; x.fillText(ty, 160, 1000);
+    x.font = '750 60px Inter, sans-serif'; x.fillText(T(ty), 160, 1000);
     x.font = '600 36px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText(S.arts.slice(0, 3).map(a => a.n).join(' · ').slice(0, 48), 160, 1070);
-    shareCanvas(c, `My ${mon} on genretube`);
+    shareCanvas(c, T(`My ${mon} on genretube`));
   }
 
   /* lyric cards: pick lines, pick a background, share the picture */
@@ -2885,7 +3131,7 @@
       const lk = loved(tr), sh = LIVE(tr) || tr.kind === 'episode' || tr.kind === 'chapter' ? '' : tr.t + ' · ' + an(tr) + '\nhttps://music.youtube.com/watch?v=' + tr.id;
       const sig = [tr.id, on, nx.map(x => x.t).join('|'), lk, !!ST.shuf, !!ST.rep, ST.from || ''].join('/');
       if (sig === wSig) return; wSig = sig;
-      GTNative.widget(JSON.stringify({ id: tr.id, t: tr.t, a: an(tr), al: tr.al ? tr.al.n : '', art: artOut(tr), playing: on, pos: (o && m.currentTime) || ST.t || 0, dur: (o && m.duration && isFinite(m.duration) ? m.duration : tr.d) || 0, lk, sf: !!ST.shuf, rp: !!ST.rep, ctx: ST.from || '', sh, next: nx }));
+      GTNative.widget(JSON.stringify({ id: tr.id, t: tr.t, a: an(tr), al: tr.al ? tr.al.n : '', art: artOut(tr), playing: on, pos: (o && m.currentTime) || ST.t || 0, dur: (o && fin(m) ? m.duration : tr.d) || 0, lk, sf: !!ST.shuf, rp: !!ST.rep, ctx: ST.from || '', sh, next: nx }));
       if (!LY || LY.id !== tr.id) getLyrics();
     } catch (e) { /* no widgets */ }
   }
@@ -3213,7 +3459,7 @@
       const st = all2 ? `${nOf(c.n, 'song')}${c.mb ? ' · ' + MBTXT(c.mb) : ''}` : c.wait && !c.going ? `${c.done} of ${nOf(c.n, 'song')} · Waiting for Wi-Fi` : `${c.done} of ${nOf(c.n, 'song')}`;
       return `<a class="row press dll" href="${href}"><img src="${esc(th)}" alt=""${key.startsWith('alb:') && M.kind === 'album' ? '' : ' style="border-radius:8px"'}><div class="tx"><div class="hl one">${esc(nm || '')}</div><div class="sub one">${st}</div></div>${all2 ? `<span class="dlok" aria-label="Downloaded">${ic('check')}</span>` : ''}</a>`;
     }).join('');
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a></div>${head('Downloaded')}
+    main.innerHTML = `${bhead('Downloaded', '', '', '#library')}
       <p class="sub" style="margin-top:6px">${all.length} song${all.length === 1 ? '' : 's'}${mbs ? ' · ' + MBTXT(mbs) : ''} on ${HERE}. They play with no connection.</p>
       ${wait.length ? `<div class="dlw"><div class="tx"><b>${nOf(wait.length, 'song')} waiting for Wi-Fi</b><span>They start by themselves on Wi-Fi.</span></div><button class="pill g press" data-a="dlnowall">Download now</button></div>` : ''}
       ${pend.length ? `<div class="sh"><h2>In progress</h2></div>${pend.map(x => `<div class="row"><img src="${esc(x.music.th || art(x.music))}" alt=""><div class="tx"><div class="hl one">${esc(x.music.t)}</div><div class="sub one" data-dlk="${esc(x.id)}">${dlState(x)}</div></div>${x.state === 'failed' ? `<button class="pill g press" data-a="dlretry" data-id="${esc(x.id)}" style="height:32px;padding:0 14px">Retry</button>` : ''}<button class="mo" data-a="dlx" data-id="${esc(x.id)}" aria-label="Remove">${ic('x')}</button></div>`).join('')}` : ''}
@@ -3253,7 +3499,7 @@
   }
   function pSound(tok, main) {
     const x = ST.cur, n = ST.queue[0] || ST.radio[0];
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>${head('Sound')}
+    main.innerHTML = `${bhead('Sound')}
       <p class="sub" style="margin-top:6px">Tuned on ${HERE}, for every song.</p>
       <div class="fx"><div class="fxh"><h4>Equaliser</h4>${swt('eqOn', '', '', SET.eqOn).replace('class="tog"', 'class="tog bare"')}</div><p class="s">Pick a sound, or drag the bands yourself.</p>
         <div class="chips" style="margin:14px 0 0;padding:0">${Object.entries(EQP).map(([k, [nm]]) => `<button class="chip${SET.eqp === k ? ' on' : ''}" data-eqp="${k}">${nm}</button>`).join('')}${SET.eqp === 'custom' ? '<button class="chip on">Custom</button>' : ''}</div>
@@ -3375,7 +3621,7 @@
       turntable: `<div class="pv tt2"><div class="rec2"><i style="background-image:url(${im})"></i></div></div>`,
       canvas: `<div class="pv cv2"><img src="${im}" alt=""><b></b></div>`,
       glass: `<div class="pv gl2"><img src="${im}" alt="" class="bg"><img src="${im}" alt="" class="c"><span class="glass"></span></div>` })[k];
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>${head('Make it yours')}
+    main.innerHTML = `${bhead('Make it yours')}
       <p class="sub" style="margin-top:6px">The look of Music, your way. All of it stays on ${HERE}.</p>
       <div class="sh"><h2>Now Playing</h2></div>
       <div class="looks">${Object.entries(STY).map(([k, n]) => `<button class="look${(SET.np || 'ambient') === k ? ' on' : ''}" data-np="${k}">${prev(k)}<b>${n}</b></button>`).join('')}</div>
@@ -3401,7 +3647,7 @@
     (function f(now) { if (!document.body.contains(rows[0])) return; rows.forEach(r => drawWave(r, elP($('.el', r)) || .4, now / 380, 1)); requestAnimationFrame(f); })(performance.now());
   }
   function backup(auto) {
-    const data = JSON.stringify({ app: 'genretube-music', v: 1, at: Date.now(), st: JSON.parse(localStorage.getItem(K) || '{}'), set: SET, catart: CART });
+    const data = JSON.stringify({ app: 'genretube-music', v: 1, at: Date.now(), st: JSON.parse(localStorage.getItem(K) || '{}'), set: SET, catart: CART, cov: window.GTLib ? GTLib.pics() : undefined });
     const name = `genretube-backup-${dayKey()}.gtb`;
     try {
       if (window.GTNative && GTNative.saveText) {
@@ -3425,6 +3671,12 @@
     r.readAsText(file);
   }
   let RSTORE = null;
+  function restorePut(d) {
+    if (!d) return; if (window.GTSync) GTSync.quiet();
+    try { localStorage.setItem(K, JSON.stringify(d.st)); localStorage.setItem(KS, JSON.stringify(d.set || {})); if (d.catart) localStorage.setItem('gt.music.catart', JSON.stringify(d.catart)); } catch (er) { toast('Not enough space to restore'); return; }
+    removeEventListener('pagehide', keepState); keepOff = true; try { localStorage.removeItem(KP); } catch (er) { /* fine */ }
+    (d.cov && window.GTLib ? GTLib.putPics(d.cov) : Promise.resolve()).catch(() => { }).then(() => location.reload());
+  }
   document.addEventListener('change', e => { if (e.target.id === 'rsf' && e.target.files[0]) restore(e.target.files[0]); });
   function lookClick(t) {
     const np = t.closest('[data-np]'); if (np) { SET.np = np.dataset.np; saveSet(); $$('[data-np]').forEach(c => c.classList.toggle('on', c === np)); toast(STY[SET.np] + ' player'); if (np.closest('#sheet')) { closeSheet(); if (isNP()) renderNP(); } return true; }
@@ -3451,18 +3703,18 @@
     const top = (() => { const b = ST.boost; ST.boost = {}; const l = topArtists(12); ST.boost = b; return l; })();
     const rest = Object.entries(ST.rest || {}).filter(([, r]) => r.until > Date.now());
     const lv = v => ['Much less', 'Less', 'As now', 'More', 'Much more'][v + 2];
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>${head('Your taste', 'Recommendations')}
+    main.innerHTML = `${bhead('Your taste', 'Recommendations')}
       <p class="sub" style="margin-top:6px;line-height:1.45">What Music has learned from your plays, all of it on ${HERE}. Drag a slider to hear more or less of someone.</p>
       ${ST.cur ? `<div class="sh"><h2>Why you got this</h2></div>${whyNow()}` : ''}
       <div class="sh"><h2>Shaping your picks</h2><span class="sp"></span><span class="shs">From ${ST.log.length.toLocaleString('en-US')} plays</span></div>
-      ${top.length ? top.map(a => { const v = (ST.boost || {})[a.id] || 0; return `<div class="tas"><img data-aimg="${esc(a.id)}" src="icons/icon-192.png" alt=""><div class="tx"><div class="tt"><b class="one">${esc(a.n)}</b><span id="bv-${esc(a.id)}">${lv(v)}</span></div><input type="range" min="-2" max="2" step="1" value="${v}" data-boost="${esc(a.id)}" aria-label="More or less of ${esc(a.n)}"></div></div>`; }).join('') : '<p class="foot">Play a few songs and this fills in.</p>'}
+      ${top.length ? top.map(a => { const v = (ST.boost || {})[a.id] || 0; return `<div class="tas">${aImg(a.id, '')}<div class="tx"><div class="tt"><b class="one">${esc(a.n)}</b><span id="bv-${esc(a.id)}">${lv(v)}</span></div><input type="range" min="-2" max="2" step="1" value="${v}" data-boost="${esc(a.id)}" aria-label="More or less of ${esc(a.n)}"></div></div>`; }).join('') : '<p class="foot">Play a few songs and this fills in.</p>'}
       <div class="sh"><h2>Resting for a while</h2><span class="sp"></span><span class="shs">Use ··· on a song</span></div>
-      ${rest.length ? rest.map(([id, r]) => `<div class="tas"><img data-aimg="${esc(id)}" src="icons/icon-192.png" alt=""><div class="tx"><div class="tt"><b class="one">${esc(r.n)}</b><span>Back in ${Math.ceil((r.until - Date.now()) / 864e5)} days</span></div></div><button class="chip" data-a="unrest" data-id="${esc(id)}">Bring back</button></div>`).join('') : '<p class="foot">No one is resting. Tap ··· on any song and Rest, and that artist stays out of your mixes and radios for 30 days.</p>'}
-      ${ST.genres.length ? `<div class="sh"><h2>Genres you follow</h2><a class="chev" href="#genres">${ic('chevR')}</a></div><div class="chips" style="margin-top:0;flex-wrap:wrap">${ST.genres.map(g => `<button data-go="${g.bid ? `cat/${enc(g.bid)}/${enc(g.p || '')}/${enc(g.n)}` : `mood/${enc(g.p || '')}/${enc(g.n)}`}">${esc(g.n)}</button>`).join('')}</div>` : ''}
+      ${rest.length ? rest.map(([id, r]) => `<div class="tas">${aImg(id, '')}<div class="tx"><div class="tt"><b class="one">${esc(r.n)}</b><span>Back in ${Math.ceil((r.until - Date.now()) / 864e5)} days</span></div></div><button class="chip" data-a="unrest" data-id="${esc(id)}">Bring back</button></div>`).join('') : '<p class="foot">No one is resting. Tap ··· on any song and Rest, and that artist stays out of your mixes and radios for 30 days.</p>'}
+      ${ST.genres.length ? `<div class="sh"><h2>Genres you follow</h2><a class="chev" href="#mygenres" aria-label="Edit genres">${ic('chevR')}</a></div><div class="chips" style="margin-top:0;flex-wrap:wrap">${ST.genres.map(g => `<button data-go="${g.bid ? `cat/${enc(g.bid)}/${enc(g.p || '')}/${enc(g.n)}` : `mood/${enc(g.p || '')}/${enc(g.n)}`}">${esc(g.n)}</button>`).join('')}</div>` : ''}
       <div class="sh"><h2>Take it with you</h2></div>
       <div class="chips" style="margin-top:0;flex-wrap:wrap"><button data-a="backup">Export taste</button><button data-a="restore">Import</button><button data-a="fresh">Start fresh</button></div>
       <input type="file" id="rsf" accept=".gtb,.json,application/json" hidden>`;
-    $$('[data-aimg]', main).forEach(im => artistOf(im.dataset.aimg).then(A => { if (A.hero && live(tok)) im.src = A.hero; }).catch(() => { }));
+    imgFade();
   }
   document.addEventListener('input', e => {
     const r = e.target.closest('[data-boost]'); if (!r) return;
@@ -3478,16 +3730,20 @@
   setTimeout(autoBk, 20000); setInterval(autoBk, 6 * 36e5);
   window.GTMusic = {
     hold: false,
+    // for music-library.js: what the Library is drawn and played with
+    lk: () => ({ modeSw, setBtn, dlSongs, dlBtn, nOf, lnk, plSub, plArt, artS, aImg, sync, LISTS, CANDL }),
     // for music-replay.js: helpers that live inside Music
-    rk: () => ({ countUp, bitmap, cover, rrect, wrapText, shareCanvas, hiArt, artS, artistOf, sync, HERE }),
+    rk: () => ({ countUp, bitmap, cover, rrect, wrapText, shareCanvas, hiArt, artS, artistOf, aImg, sync, HERE }),
     // for set-search.js: the pages with settings on them, drawn into a box it reads (they only draw; no network)
     ssPages: () => ({ sound: ['Sound', m => pSound(0, m)], look: ['Make it yours', m => pLook(0, m)] }),
     ST, SET, save, saveSet, toast, j, enc, esc, ic, art, an, slim, playable, clock, dayKey, MON, wide,
-    head, shelf, shelfOf, row, card, keep, skel, errBox, askSheet, closeSheet, menu, loved, like, canPlay, NOTSONG, mono,
-    playList, playOne, like, isLiked, render, route, live: t => live(t), cur: () => ST.cur, playing: () => playing(), media,
+    head, bhead, because, shelf, shelfOf, row, card, keep, skel, errBox, askSheet, closeSheet, menu, loved, like, canPlay, NOTSONG, mono,
+    playList, playOne, like, isLiked, render, route, live: t => live(t), cur: () => ST.cur, playing: () => playing(), media, hues,
     seek(t) { const m = media(); if (m.src) { m.currentTime = t; lastT = t; } else ST.t = t; },
     // the song a row, card or ··· button stands for (Listen together adds it to the room instead of playing it)
     track: el => { const f = el && el.dataset && el.dataset.k != null ? findTrack(el) : null; return f && f.tr ? slim(f.tr) : null; },
+    // one player, two devices (gt-sync.js)
+    remote, take, session, here: hereNow, rc: () => RC, load: (at, go) => loadTrack(ST.cur, at, go), more: () => { if (ST.queue.length + ST.radio.length < 5) fillRadio(!ST.radio.length); }, resync: np => { if (np && isNP()) renderNP(); sync(); if (isNP()) tick(true); },
     toggle, next, prev, addQueue(list, front) { list = list.filter(playable).map(slim); if (front) ST.queue.unshift(...list); else ST.queue.push(...list); save(); paintQueueIfOpen(); },
     sheet(html) { $('#sheet').innerHTML = '<div class="grab" data-a="sclose"></div>' + html; shOpen(); },
     page(k, title, fn) { EXTP[k] = fn; TITLES[k] = title; },
@@ -3495,14 +3751,48 @@
     resetHour() { HM = null; if (ST.mixc) delete ST.mixc.hour; save(); },
     // for the Windows app's window around this page (window.GT_DESK): Now Playing, the words, Music settings, Back
     openNP: p => openNP(p), closeNP: () => closeNP(), isNP: () => isNP(), getLyrics: () => getLyrics(), lyr: () => LY, lineText: l => lineText(l), lyOff: () => lyOff(),
-    settings: () => openSheet(), back: () => window.GT_BACK(),
-    on: {}   // hooks: change (a new song), state (play / pause)
+    settings: p => goSettings(p), back: () => window.GT_BACK(),
+    // for settings8.js: a setting changed there, the sound engine running or not, the sleep timer, backups
+    setv, fxOn: () => !!(window.GTFX && GTFX.on), sleep: v => sleepSet(v), sleepIs: () => sleepEnd ? { end: sleepEnd } : sleepAt ? { at: sleepAt, min: Math.round(sleepLen / 60) } : null, backup: () => backup(), restorePut,
+    on: {}   // hooks: change (a new song), state (play / pause), kept (something here was saved)
   };
   const hook = (k, ...a) => { try { const f = GTMusic.on[k]; if (f) f(...a); } catch (e) { /* theirs */ } };
 
+  /* ================= Music's Settings (settings8.js) ================= */
+  let ASKF = null;
+  const isSet8 = k => !!window.GTSet && /^(settings|sound|look)$/.test(k);
+  // Windows: Settings is a page of the window itself
+  function goSettings(p) {
+    p = String(p || '');
+    if (window.GT_DESK && window.GTSet) { closeSheet(); GT_DESK.video('settings.html#' + (p ? /^[mv](-|$)/.test(p) ? p : 'm-' + p : 'm')); return; }
+    if (!window.GTSet) { openSheet(); return; }
+    closeThen('settings' + (p ? '/' + p : ''));
+  }
+  const SET8 = {
+    kind: 'music', go: p => { location.hash = 'settings' + (p ? '/' + p : ''); }, back: p => { if (MST.length > 1 || VBACK) goBack(); else location.hash = p == null ? 'listen' : 'settings' + (p ? '/' + p : ''); },
+    say: (m, undo) => undo ? toastUndo(m, undo) : toast(m), ask: (t, x, ok, fn) => { ASKF = fn; askSheet(t, x, ok, 'data-a="asks8"'); },
+    music: h => { location.hash = h; }, video: url => videoPage(url),
+    act: {
+      // another app's file: read by Video's own page for it, which is opened with the file in hand
+      importv: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.csv,.zip,application/json,text/csv,application/zip'; i.style.display = 'none'; document.body.appendChild(i);
+        i.onchange = async () => {
+          const f = i.files[0]; i.remove(); if (!f) return; let d = null;
+          if (f.size < 60e6 && !/\.(zip|csv)$/i.test(f.name)) try { d = JSON.parse(await f.text()); } catch (e) { d = null; }
+          if (d && d.v === 2) { try { (window.gtStore ? gtStore.set : (a, b) => localStorage.setItem(a, b))('gt.app.v1', JSON.stringify(d)); toast('Library imported'); GTSet.paint(); } catch (e) { toast('Not enough space to restore'); } return; }
+          if (d && d.app === 'genretube-music') { toast('That is a Music backup. Use Restore Music'); return; }
+          videoPage('index.html#subs'); let n = 0;
+          (function hand() { let w = null; try { for (let q = VF.contentWindow.frames, k = 0; k < q.length; k++) if (q[k].gtImpFile) w = q[k]; } catch (e) { w = null; } if (w) w.gtImpFile(f); else if (++n < 100) setTimeout(hand, 200); })();
+        }; i.click(); },
+    },
+  };
+  function pSettings(pg, path, still) {
+    pg.classList.add('pg-still'); const el = document.createElement('div'); pg.appendChild(el);
+    pg.__y = GTSet.draw(el, path, SET8, !still);
+  }
+
   /* ================= router ================= */
   function route() { const h = location.hash.slice(1) || 'listen'; const [k, ...a] = h.split('/'); return { k, a }; }
-  const TITLES = { listen: 'Listen Now', search: 'Search', library: 'Library', liked: 'Liked songs', recent: 'Recently played', albums: 'Albums', artists: 'Artists', stats: 'Replay', downloads: 'Downloaded', pls: 'Playlists', genres: 'Genres', sound: 'Sound', look: 'Make it yours', taste: 'Your taste' };
+  const TITLES = { listen: 'Listen Now', search: 'Search', library: 'Library', liked: 'Liked songs', recent: 'Recently played', albums: 'Albums', artists: 'Artists', stats: 'Replay', downloads: 'Downloaded', pls: 'Playlists', genres: 'Genres', sound: 'Sound', look: 'Make it yours', taste: 'Your taste', settings: 'Settings' };
   /* pages kept alive: the pages you opened last and the tabs stay drawn, with where you were on them, so Back and a tab
      you come back to are there at once, without asking the catalogue again. A page drawn from your own library is kept
      only while nothing you saved changed (STV); one from the catalogue for half an hour. Anything else is drawn again. */
@@ -3529,7 +3819,8 @@
     if (keep && done) {
       const old = PC.get(CURH); if (old && old.pg !== pg) pcDrop(old);
       PC.delete(CURH);
-      PC.set(CURH, { pg, y: scrollY, tok: RT, at: pg.__at || Date.now(), stv: pg.__stv != null ? pg.__stv : STV, k, g: pgState(k), obs, rs: recentSig(), ts: tasteSig() });
+      PC.set(CURH, { pg, y: scrollY, tok: RT, at: pg.__at || Date.now(), stv: pg.__stv != null ? pg.__stv : STV, k, g: pgState(k), obs, rs: recentSig(), ts: tasteSig(),
+        sl: [...pg.querySelectorAll('.rail,.chips')].map(x => [x, x.scrollLeft]).filter(x => x[1] > 0) });   // a row you had scrolled: out of the page it goes back to its start
       pcTrim();
     } else obs.forEach(o => o.disconnect());
     if (pg) pg.remove();
@@ -3544,6 +3835,9 @@
       : e.k === 'cat' ? `/api/m/category?b=${enc(d(a[0]))}&p=${enc(d(a[1]))}` : `/api/m/mood?p=${enc(d(a[0]))}`;
     j(u).then(() => { if (CURPG === e.pg && CURH === h) render(); }).catch(() => { });
   }
+  // the day and time on Listen Now: the page is kept for hours, so they are written again while you look at it
+  const clkNow = () => { if (!document.hidden) $$('[data-clk]').forEach(e => { const t = clk(new Date()); if (e.textContent !== t) e.textContent = t; }); };
+  document.addEventListener('visibilitychange', clkNow); setInterval(clkNow, 20000);
   // Listen Now came back with a song played since: only its Recently played shelf is drawn again
   function listenPatch(e) {
     if (e.rs === recentSig()) return true;
@@ -3566,6 +3860,7 @@
       if (old.length) { const used = new Set(); PC.forEach(e => e.pg.querySelectorAll('[data-k]').forEach(x => used.add(x.dataset.k))); old.forEach(k => { if (!used.has(k)) delete LISTS[k]; }); } }
     if (/^(listen|studio|search|library)$/.test(r.k)) LASTTAB = r.k;
     chrome();
+    if (window.GTSet && !isSet8(r.k)) GTSet.off();
     $('#navt').textContent = TITLES[r.k] || '';
     CURH = h;
     const e = !same && (o.back || isRoot(h)) ? PC.get(h) : null;
@@ -3575,8 +3870,9 @@
       RT = e.tok; OBS.push(...e.obs); pgSet(e.g);
       e.pg.classList.add('pg-still');
       main.replaceChildren(e.pg); CURPG = e.pg;
-      scrollTo(0, e.y); onScroll(); markNow(true); sync();
-      if (e.k === 'listen') { if ($('#stack img')) meshRun(); if ($('#dial .skl')) dialHTML(); meshTint(); }
+      scrollTo(0, e.y); (e.sl || []).forEach(([x, v]) => { x.scrollLeft = v; }); if (e.k === 'library' && window.GTLib) GTLib.shown();
+      onScroll(); markNow(true); sync();
+      if (e.k === 'listen') { clkNow(); if ($('#stack img')) meshRun(); if ($('#dial .skl')) dialHTML(); meshTint(); }
       pcRefresh(e, h);
       return;
     }
@@ -3584,13 +3880,13 @@
     const tok = RT = ++RTN;
     const pg = document.createElement('div'); pg.className = 'page' + (same || isRoot(h) ? ' pg-still' : '');
     main.replaceChildren(pg); CURPG = pg; pg.__at = Date.now();
-    ({ listen: () => pListen(tok, pg), search: () => pSearch(tok, pg, r.a[0]), library: () => pLibrary(tok, pg), album: () => pAlbum(tok, pg, r.a[0]), artist: () => pArtist(tok, pg, r.a[0]),
+    ({ listen: () => pListen(tok, pg), search: () => pSearch(tok, pg, r.a[0]), library: () => { if (!window.GTLib || !GTLib.page(tok, pg)) pLibrary(tok, pg); }, album: () => pAlbum(tok, pg, r.a[0]), artist: () => pArtist(tok, pg, r.a[0]),
       cat: () => pCat(tok, pg, r.a[0], r.a[1], r.a[2]), mood: () => pCat(tok, pg, '', r.a[0], r.a[1]), liked: () => pList(tok, pg, 'liked'), recent: () => pList(tok, pg, 'recent'),
-      albums: () => pSaved(tok, pg, 'albums'), downloads: () => pDownloads(tok, pg), pls: () => pPls(tok, pg), pl: () => pPl(tok, pg, r.a[0]), mix: () => pMix(tok, pg, r.a.join('/')), genres: () => pGenres(tok, pg), stats: () => (window.GTReplay ? GTReplay.page(tok, pg, r.a[0]) : pStats(tok, pg, r.a[0])), artists: () => pSaved(tok, pg, 'artists'), sound: () => pSound(tok, pg), look: () => pLook(tok, pg), taste: () => pTaste(tok, pg) }[r.k] || (EXTP[r.k] ? () => EXTP[r.k](tok, pg, r.a) : () => pListen(tok, pg)))();
+      albums: () => pSaved(tok, pg, 'albums'), downloads: () => pDownloads(tok, pg), pls: () => pPls(tok, pg), pl: () => pPl(tok, pg, r.a[0]), mix: () => pMix(tok, pg, r.a.join('/')), genres: () => pGenres(tok, pg), stats: () => (window.GTReplay ? GTReplay.page(tok, pg, r.a[0]) : pStats(tok, pg, r.a[0])), artists: () => pSaved(tok, pg, 'artists'), sound: () => window.GTSet ? pSettings(pg, 'sound', same) : pSound(tok, pg), look: () => window.GTSet ? pSettings(pg, 'look', same) : pLook(tok, pg), settings: () => window.GTSet ? pSettings(pg, r.a[0] || '', same) : pLook(tok, pg), taste: () => pTaste(tok, pg) }[r.k] || (EXTP[r.k] ? () => EXTP[r.k](tok, pg, r.a) : () => pListen(tok, pg)))();
     // drawn again in place (a change on this page): it stays where it was; back to a page that had to be drawn again: as near
     // to where you were as it now reaches
     pg.__stv = STV;   // what it was drawn from: anything saved after this makes the kept copy old
-    const y = same ? y0 : e ? e.y : back ? LIBY : 0;
+    const y = same ? y0 : e ? e.y : back ? LIBY : pg.__y || 0;
     scrollTo(0, y); if (y) requestAnimationFrame(() => { if (CURPG === pg && Math.abs(scrollY - y) > 2) scrollTo(0, y); });
     onScroll(); markNow(true); sync();
   }
@@ -3603,13 +3899,19 @@
     const back = popping;
     if (!popping) { if (MST[MST.length - 1] !== h) MST.push(h); } popping = false;
     if (MST.length > 60) MST.splice(0, MST.length - 60);
-    if (VMODE) { VMODE = false; document.body.classList.remove('vmode', 'vgo'); }
+    if (VMODE && !VKEEP) { VMODE = false; document.body.classList.remove('vmode', 'vgo'); } VKEEP = false;
     closeNP();
     // one search to the next (a search you typed, a suggestion, Back to the last one): the same page, its box kept
     if (CURPG && CURPG.isConnected && hashKey(CURH) === 'search' && route().k === 'search' && $('#q', CURPG)) { searchTo(route().a[0], back); return; }
     render({ nav: true, back });
   });
+  // a page of Music opened from Video (its Settings: Kept out, Your taste, Bring your music): Back goes to Video again
+  let VRET = '', VKEEP = false, VBACK = '';
+  try { VBACK = sessionStorage.getItem('gt.vret') || ''; sessionStorage.removeItem('gt.vret'); } catch (e) { /* blocked */ }
+  if (VBACK !== location.hash || isRoot(VBACK)) VBACK = '';
   function goBack() {
+    if (VRET && VRET === location.hash && MST.length > 1 && VF) { VKEEP = true; MST.pop(); popping = true; location.hash = MST[MST.length - 1].slice(1); videoMode(); return true; }
+    if (VBACK && MST.length < 2 && history.length > 1) { VBACK = ''; history.back(); return true; }
     if (MST.length < 2) { if (route().k !== 'listen') { MST.length = 0; MST.push('#listen'); popping = true; location.hash = 'listen'; return true; } return false; }
     MST.pop(); popping = true; location.hash = MST[MST.length - 1].slice(1); return true;
   }
@@ -3630,7 +3932,7 @@
     const off = !!scrolling || isNP() || m.getBoundingClientRect().bottom < 0;
     if (m.classList.contains('moff') !== off) m.classList.toggle('moff', off);
   }
-  function onScroll2() { const big = $('[data-big]'), bar = $('#navbar'); if (['listen', 'search', 'library'].includes(route().k)) { bar.classList.remove('on'); return; } if (!big) { bar.classList.toggle('on', scrollY > 220); return; } bar.classList.toggle('on', big.getBoundingClientRect().bottom < 40); }
+  function onScroll2() { const big = $('[data-big]'), bar = $('#navbar'); if (['listen', 'search', 'library'].includes(route().k) || isSet8(route().k)) { bar.classList.remove('on'); return; } if (!big) { bar.classList.toggle('on', scrollY > 220); return; } bar.classList.toggle('on', big.getBoundingClientRect().bottom < 40); }
   addEventListener('scroll', onScroll, { passive: true });
   let heroT = null;
   function heroRun() {
@@ -3666,7 +3968,7 @@
         ${SET.lb ? '' : `<div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="lbtok" placeholder="ListenBrainz token" autocomplete="off" spellcheck="false"></div>`}</div>
         <button class="lk" data-a="${SET.lb ? 'lboff' : 'lbon'}">${SET.lb ? 'Disconnect' : 'Connect'}</button></div></div></div>
     <div class="grp"><div class="eyb">Yours</div><div class="box">
-      <div class="opt" data-a="gopage" data-v="import" style="cursor:pointer"><div class="tx"><b>From Spotify</b><span>Bring your playlists</span></div>${ic('chevR')}</div>
+      <div class="opt" data-a="gopage" data-v="import" style="cursor:pointer"><div class="tx"><b>Bring your music</b><span>Playlists from Spotify, YouTube or a file</span></div>${ic('chevR')}</div>
       <div class="opt" data-a="gopage" data-v="ytsync" style="cursor:pointer"><div class="tx"><b>YouTube Music</b><span>Keep both in sync</span></div>${ic('chevR')}</div>
       ${window.GTSync ? GTSync.row('music') : ''}
       <div class="opt" data-a="gopage" data-v="look" style="cursor:pointer"><div class="tx"><b>Make it yours</b><span>Player style, seek bar, skins, colour and backups</span></div>${ic('chevR')}</div>
@@ -3677,9 +3979,10 @@
       <div class="opt${QOPEN === 'qm' ? ' qopen' : ''}" data-a="qdata" style="cursor:pointer"><div class="tx"><b>Quality on mobile data</b><span>About ${qMBh(SET.qm)} MB an hour</span></div><em>${QN[SET.qm]}</em></div>${QOPEN === 'qm' ? qPick('qm', QN) : ''}</div></div>
     ${CANDL ? dlSetHTML(sw) : ''}
     <div class="grp"><div class="eyb">Look</div><div class="box">
+      ${window.GTLang ? `<div class="opt${QOPEN === 'lang' ? ' qopen' : ''}" data-a="langs" style="cursor:pointer"><div class="tx"><b>Language</b><span>Menus and buttons. Titles and lyrics stay as they are.</span></div><em${GTLang.saved ? ' translate="no"' : ''}>${GTLang.saved ? GTLang.all[GTLang.saved] : HERE === 'this computer' ? 'Same as my computer' : 'Same as my phone'}</em></div>${QOPEN === 'lang' ? `<div class="qpk">${[['', HERE === 'this computer' ? 'Same as my computer' : 'Same as my phone'], ...Object.entries(GTLang.all)].map(([v, n]) => `<button class="qpo${GTLang.saved === v ? ' on' : ''}" data-a="langset" data-v="${v}"><span class="tx"${v ? ' translate="no"' : ''}><b>${n}</b></span>${GTLang.saved === v ? ic('check') : ''}</button>`).join('')}</div>` : ''}` : ''}
       <div class="opt" data-a="tint" style="cursor:pointer"><div class="tx"><b>Colour from the album</b><span>Music takes on a little of the colour of what's playing</span></div><em>${{ off: 'Off', soft: 'Subtle', strong: 'Strong' }[SET.tint] || 'Subtle'}</em></div></div></div>
     <div class="grp"><div class="eyb">Lyrics</div><div class="box">
-      ${sw('trans', 'Translate lyrics to English', 'A line of English under songs in other languages, from Google Translate')}${lockRow()}${lookRow()}</div></div><div id="ssxb" hidden></div>`;
+      ${sw('trans', `Translate lyrics to ${window.GTLang ? GTLang.name : 'English'}`, `A line of ${window.GTLang ? GTLang.name : 'English'} under songs in other languages, from Google Translate`)}${lockRow()}${lookRow()}</div></div><div id="ssxb" hidden></div>`;
   }
   // the three qualities, each with what an hour of music costs (from the streams your songs really got)
   let QOPEN = '';
@@ -3754,8 +4057,8 @@
     const k = keep(p.tracks, p.n, { seq: true, pl: p.id });
     box.innerHTML = p.tracks.map((x, i) => row(x, k, i)).join('');
     $$('[data-k]', alh).forEach(b => { b.dataset.k = k; });
-    const ft = $('.foot', alh); if (ft) ft.textContent = plSub(p);
-    if (alh.firstElementChild) alh.firstElementChild.outerHTML = plArt(p, 'cv');
+    const ft = $('.foot', alh); if (ft) ft.textContent = plLen(p);
+    const cv = $('.lb-cov', alh); if (cv) cv.outerHTML = GTLib.coverBtn(p); else if (alh.firstElementChild) alh.firstElementChild.outerHTML = plArt(p, 'cv');
     if (CURPG) CURPG.__stv = STV;   // the page on screen is up to date again
     sync();
     return true;
@@ -3846,7 +4149,7 @@
     const tr = ST.cur; if (!tr || !LY || LY.id !== tr.id || !Array.isArray(LY.lines)) { menu(tr, '', true); return; }
     const hasRom = LY.lines.some(l => l[2]), hasEn = LY.lines.some(l => l[3]) && SET.trans;
     const top = [...(LY.synced ? [['lyoff', 'clock', 'Timing of the words']] : []), ...(LY.lines.length ? [['lcard', 'share', 'Share lyrics']] : [])];
-    const modes = [['orig', 'Original words']].concat(hasRom ? [['rom', 'Romanised']] : []).concat(hasEn ? [['en', 'In English']] : []);
+    const modes = [['orig', 'Original words']].concat(hasRom ? [['rom', 'Romanised']] : []).concat(hasEn ? [['en', window.GTLang ? GTLang.f('In {}', GTLang.name) : 'In English']] : []);
     const sp = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"></svg>';
     $('#sheet').innerHTML = `<div class="grab" data-a="sclose"></div><div class="mini2" style="display:flex;margin:6px 0 10px"><img src="${esc(art(tr))}" alt=""><div class="tx"><div class="hl one">${esc(tr.t)}</div><div class="sub one">${esc(an(tr))}</div></div></div>
       ${top.length ? `<div class="mgrp">${top.map(([k, i, n]) => `<button class="opt mit" data-a="${k}">${ic(i)}<div class="tx"><b>${esc(n)}</b></div></button>`).join('')}</div>` : ''}
@@ -3867,11 +4170,22 @@
   /* ================= input ================= */
   function findTrack(el) { const L = LISTS[el.dataset.k]; return L ? { L, i: +el.dataset.i, tr: L.list[+el.dataset.i] } : null; }
   let sleepAt = 0, sleepEnd = '', sleepFading = false, sleepLen = 0;
+  function sleepSet(v) {
+    if (sleepFading && window.GTFX) GTFX.snap(1); sleepFading = false; fxVol();
+    if (v === 'off') { sleepAt = 0; sleepEnd = ''; toast('Sleep timer off'); }
+    else if (v === 'song' || v === 'album') { sleepAt = 0; sleepEnd = v; toast(v === 'song' ? 'Stopping at the end of this song' : 'Stopping at the end of the album'); }
+    else { sleepEnd = ''; sleepLen = +v * 60; sleepAt = Date.now() + sleepLen * 1000; toast(`Stopping in ${v === '60' ? 'an hour' : v + ' minutes'}`); }
+    paintSleep(); const b = $('#np .bot [data-a="sleep"]'); if (b) b.classList.toggle('on', !!(sleepAt || sleepEnd)); sleepTell();
+  }
+  const sleepTell = () => { try { if (sleepAt || sleepEnd) localStorage.setItem('gt.music.sleep', JSON.stringify(sleepEnd ? { end: sleepEnd } : { at: sleepAt, min: Math.round(sleepLen / 60) })); else localStorage.removeItem('gt.music.sleep'); } catch (e) { /* full */ } };
+  sleepTell();   // a timer from before this page loaded is gone
   function sleepOff(keep) {
+    if (!keep) uncut();
     if (sleepFading && window.GTFX) { if (playing() && !keep) { media().pause(); setTimeout(() => GTFX.snap(1), 300); } else GTFX.snap(1); }
     else if (!keep && playing()) media().pause();
     if (!window.GTFX || !GTFX.on) fxVol();
-    sleepAt = 0; sleepEnd = ''; sleepFading = false; paintSleep();
+    sleepAt = 0; sleepEnd = ''; sleepFading = false; paintSleep(); sleepTell();
+    if (window.GTSet) GTSet.paint();
   }
   function sleepTick() {
     if (!sleepAt) return;
@@ -3952,7 +4266,7 @@
       save(); paintQueueIfOpen(); return;
     }
     if (soundClick(t) || lookClick(t)) return;
-    if (t.closest('[data-settings]')) { openSheet(); return; }
+    if (t.closest('[data-settings]')) { goSettings(); return; }
     if (t.closest('#scrim') || t.closest('[data-a="sclose"]')) { closeSheet(); return; }
     if (t.closest('[data-video]') && t.closest('[data-mode]')) { videoMode(); return; }
     const sv = t.closest('[data-sv]'); if (sv) { buzz(); if (sv.dataset.sv === '1') { if (!vidOn) enterVideo(); } else leaveVideo(); return; }
@@ -3964,7 +4278,7 @@
     const arc = t.closest('[data-arc]');
     if (arc) {
       const v = arc.dataset.arc; $$('[data-arc]').forEach(c => c.classList.toggle('on', c === arc));
-      if (v.startsWith('sh:')) { const h = $$('#main .sh h2').find(x => x.textContent === v.slice(3)); if (h) h.closest('.sh').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (v.startsWith('sh:')) { const h = $$('#main .sh h2').find(x => (window.GTLang ? GTLang.src(x) : x.textContent) === v.slice(3)); if (h) h.closest('.sh').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const box = $('#artop'); if (!box || !ART) return;
       if (v === 'songs') { const l = ART.all || []; if (l.length) { const kk = keep(l, ART.n, { seq: true }); box.innerHTML = shelf(`Songs · ${l.length}`, '', l.map((x, i) => row(x, kk, i)).join(''), 'grid4'); sync(); } else render(); return; }
       box.innerHTML = skel(1);
@@ -4032,9 +4346,11 @@
       if (k === 'close') { closeNP(); return; }
       if (k === 'close-go') { closeThen(a.getAttribute('href').slice(1)); return; }
       if (k === 'back') { goBack(); return; }
+      if (k === 'airlove') { buzz(); airLove(); return; }
+      if (k === 'airpick') { const y = AIRL && AIRL.L[+a.dataset.i]; closeSheet(); if (y) { AIRL.x.hit = y; if (!isLiked(y.id)) like(y); airPaint(); } AIRL = null; return; }
       if (k === 'love') { buzz(); like(ST.cur); const lv = loved(ST.cur); $$('#np [data-a="love"]').forEach(b => { b.classList.toggle('lv', lv); const sv = $('svg', b); sv.classList.toggle('f', lv); sv.style.transform = 'scale(1.35)'; setTimeout(() => { sv.style.transform = ''; }, 180); if (lv) burst(b); }); widgetPush(); return; }
       if (k === 'lyr' || k === 'que') { if (!isNP()) { openNP(k); return; } PANEL = PANEL === k && !wide() ? null : k; renderNP(); return; }
-      if (k === 'shuf') { buzz(); ST.shuf = !ST.shuf; if (ST.shuf) { for (let i = ST.queue.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1));[ST.queue[i], ST.queue[r]] = [ST.queue[r], ST.queue[i]]; } } save(); paintQueueIfOpen(); sync(); return; }
+      if (k === 'shuf') { buzz(); ST.shuf = !ST.shuf; if (ST.shuf) { for (let i = ST.queue.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1));[ST.queue[i], ST.queue[r]] = [ST.queue[r], ST.queue[i]]; } } save(); paintQueueIfOpen(); sync(); if (isNP() && PANEL !== 'que') toast(ST.shuf ? 'Shuffle on' : 'Shuffle off'); return; }
       if (k === 'rep') { buzz(); toast(repCycle()); return; }
       if (k === 'auto') { buzz(); ST.auto = !ST.auto; save(); if (ST.auto && !ST.radio.length) fillRadio(true); paintQueueIfOpen(); return; }
       if (k === 'hid') { $('#qhid').classList.toggle('open'); return; }
@@ -4055,12 +4371,7 @@
       if (k === 'qx') { e.stopPropagation(); const l = a.dataset.q === 'queue' ? ST.queue : ST.radio; l.splice(+a.dataset.i, 1); save(); paintQueueIfOpen(); return; }
       if (k === 'sleep') { sleepSheet(); return; }
       if (k === 'sleepset') {
-        const v = a.dataset.v; closeSheet();
-        if (sleepFading && window.GTFX) GTFX.snap(1); sleepFading = false; fxVol();
-        if (v === 'off') { sleepAt = 0; sleepEnd = ''; toast('Sleep timer off'); }
-        else if (v === 'song' || v === 'album') { sleepAt = 0; sleepEnd = v; toast(v === 'song' ? 'Stopping at the end of this song' : 'Stopping at the end of the album'); }
-        else { sleepEnd = ''; sleepLen = +v * 60; sleepAt = Date.now() + sleepLen * 1000; toast(`Stopping in ${v === '60' ? 'an hour' : v + ' minutes'}`); }
-        paintSleep(); const b = $('#np .bot [data-a="sleep"]'); if (b) b.classList.toggle('on', !!(sleepAt || sleepEnd));
+        closeSheet(); sleepSet(a.dataset.v); if (window.GTSet) GTSet.paint();
         return;
       }
       if (k === 'close-sound') { closeThen('sound'); return; }
@@ -4070,7 +4381,8 @@
       if (k === 'fresh') { askSheet('Start fresh?', 'Your plays, stats and what Music has learned are cleared from ' + HERE + '. Liked songs, playlists and saved albums stay.', 'Start fresh', 'data-a="freshok"'); return; }
       if (k === 'freshok') { Object.assign(ST, { plays: {}, log: [], days: {}, dpeer: {}, mins: 0, recent: [], boost: {}, rest: {} }); save(); closeSheet(); toast('A fresh start'); render(); return; }
       if (k === 'restore') { $('#rsf').click(); return; }
-      if (k === 'restoreok') { const d = RSTORE; if (!d) return; try { localStorage.setItem(K, JSON.stringify(d.st)); localStorage.setItem(KS, JSON.stringify(d.set || {})); if (d.catart) localStorage.setItem('gt.music.catart', JSON.stringify(d.catart)); } catch (er) { toast('Not enough space to restore'); return; } removeEventListener('pagehide', keepState); keepOff = true; try { localStorage.removeItem(KP); } catch (er) { /* fine */ } location.reload(); return; }
+      if (k === 'restoreok') { restorePut(RSTORE); return; }
+      if (k === 'asks8') { const f8 = ASKF; ASKF = null; closeSheet(); if (f8) f8(); return; }
       if (k === 'follow') { const i = ST.artists.findIndex(x => x.id === ART.id); if (i >= 0) ST.artists.splice(i, 1); else ST.artists.unshift(ART); a.innerHTML = i >= 0 ? ic('plus') + 'Follow' : ic('check') + 'Following'; a.classList.toggle('on', i < 0); save(); return; }
       if (k === 'save') { const i = ST.albums.findIndex(x => x.bid === ALB.bid); if (i >= 0) ST.albums.splice(i, 1); else ST.albums.unshift(ALB); a.innerHTML = ic(i >= 0 ? 'plus' : 'check'); toast(i >= 0 ? 'Removed from your library' : 'Added to your library'); save(); chrome(); return; }
       if (k === 'clearq') { const i = $('#q'), f = $('#field'); if (i) i.value = ''; if (f) f.classList.remove('has'); const sg = $('#sugg'); if (sg) sg.innerHTML = ''; clearTimeout(suggT); liveRes(''); const pg = i && i.closest('.styp'); if (pg) pg.classList.remove('styp'); location.hash = 'search'; return; }
@@ -4090,6 +4402,8 @@
       if (k === 'mixsave') { mixSave(a); return; }
       if (k === 'playall' || k === 'shufall') { const L = LISTS[a.dataset.k]; if (L) playList(L.list, 0, L.name, k === 'shufall'); return; }
       if (k === 'qwifi' || k === 'qdata') { const f = k === 'qwifi' ? 'q' : 'qm'; QOPEN = QOPEN === f ? '' : f; const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = sheetHTML(); $('#sheet').scrollTop = sc; return; }
+      if (k === 'langs') { QOPEN = QOPEN === 'lang' ? '' : 'lang'; const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = sheetHTML(); $('#sheet').scrollTop = sc; return; }
+      if (k === 'langset') { if (a.dataset.v !== GTLang.saved) GTLang.set(a.dataset.v); return; }
       if (k === 'qset') { SET[a.dataset.f] = a.dataset.v; saveSet(); QOPEN = ''; const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = sheetHTML(); $('#sheet').scrollTop = sc; return; }
       if (k === 'keepmb') { const ord = [500, 1000, 2000, 5000, 10000]; SET.keepMB = ord[(ord.indexOf(SET.keepMB || 1000) + 1) % ord.length]; saveSet(); dlTrim(); const sc = $('#sheet').scrollTop; $('#sheet').innerHTML = sheetHTML(); $('#sheet').scrollTop = sc; return; }
       if (k === 'lbon') { const v = ($('#lbtok') || {}).value; if (!v || !v.trim()) { toast('Paste your ListenBrainz token first'); return; } j('/api/m/lb?b=' + enc(JSON.stringify({ check: 1, token: v.trim() }))).then(d => { if (d.ok) { SET.lb = v.trim(); SET.lbUser = d.user; saveSet(); toast('ListenBrainz connected'); } else toast('That token did not work'); $('#sheet').innerHTML = sheetHTML(); }).catch(() => toast('ListenBrainz could not be reached')); return; }
@@ -4288,7 +4602,7 @@
     // the page's own list (the playlist itself, or the mix's copy) stays in step, so the rows after it still play right
     if ((L.list[i] || {}).id === tr.id) L.list.splice(i, 1);
     save(); buzz(); if (L.liked) widgetPush();
-    const foot = () => { const f = p && route().k === 'pl' && $('.alh .foot'); if (f) f.innerHTML = plSub(p); };
+    const foot = () => { const f = p && route().k === 'pl' && $('.alh .foot'); if (f) f.innerHTML = plLen(p); };
     const par = el.parentNode, nxt = el.nextSibling, h = el.offsetHeight, wd = el.offsetWidth;
     let gone = false, anim = null;
     el.classList.remove('swg'); el.classList.add('swx'); el.style.setProperty('--sx', -wd + 'px'); el.style.setProperty('--sw', wd + 'px');
@@ -4307,7 +4621,7 @@
   document.addEventListener('pointerdown', e => {
     const r = e.target.closest('[data-scrub]'); if (!r || !ST.cur) return;
     e.preventDefault(); r.classList.add('drag'); try { r.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
-    const el = $('.el', r), m = media(), d = (m.duration && isFinite(m.duration) ? m.duration : ST.cur.d) || 0;
+    const el = $('.el', r), m = media(), d = (fin(m) ? m.duration : ST.cur.d) || 0;
     const at = x => { const b = r.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - b.left) / b.width)); };
     let lp = at(e.clientX);
     const vin = $('#np .vin'); if (vin) vin.classList.add('scr');
@@ -4318,7 +4632,7 @@
   document.addEventListener('pointerdown', e => {
     const rec = e.target.closest('#np .vin .rec'); if (!rec || !ST.cur) return;
     e.preventDefault(); try { rec.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
-    const vin = rec.closest('.vin'), m = media(), d = (m.duration && isFinite(m.duration) ? m.duration : ST.cur.d) || 0;
+    const vin = rec.closest('.vin'), m = media(), d = (fin(m) ? m.duration : ST.cur.d) || 0;
     const b = rec.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     const ang = ev => Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
     let a0 = ang(e), t = m.src ? m.currentTime : ST.t || 0, moved = 0;
@@ -4363,7 +4677,9 @@
   let ms = null;
   document.addEventListener('touchstart', e => { ms = e.target.closest('.mini .now.narrow') && !e.target.closest('button') ? e.touches[0].clientY : null; }, { passive: true });
   document.addEventListener('touchend', e => { if (ms != null && e.changedTouches[0].clientY - ms > 36) hideMini(); ms = null; }, { passive: true });
-  function hideMini() { if (playing()) media().pause(); document.body.classList.add('mini-off'); }
+  // stopped by another app's ad and waiting to play on (gt-native.js): the person, or the sleep timer, says no
+  const uncut = () => { try { const t = window.top; if (t.GT_UNCUT) t.GT_UNCUT(); } catch (e) { /* not ours */ } };
+  function hideMini() { if (RC) return; uncut(); if (playing()) media().pause(); document.body.classList.add('mini-off'); }
   au.addEventListener('play', () => document.body.classList.remove('mini-off'));
   // swipe down on Now Playing closes it
   let sy = null;
@@ -4380,6 +4696,7 @@
     if (document.body.classList.contains('sh-on')) { closeSheet(); return true; }
     if (isNP()) { closeNP(); return true; }
     if (VMODE) return frameBack();
+    if (window.GTLib && route().k === 'library' && GTLib.back()) return true;   // a chip or the search inside the Library
     if (goBack()) return true;
     // Music's first page: back to where you came from. The app frame (Video) leaves entries in this page's history,
     // so once it has been open, go to Home outright rather than stepping through them.
@@ -4401,11 +4718,22 @@
     VF.addEventListener('load', vfLoad); VF.addEventListener('load', () => { VF.__ready = true; }, { once: true });
     VF.src = 'tabs.html#home.html'; document.body.appendChild(VF);   // Video's tabs, each kept open (vtabs.js)
   }
-  setTimeout(() => { const go = () => { if (!document.hidden) vfMake(); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else go(); }, 2500);
+  // Music and Video share one thread: loading Video while you tap or scroll in Music held every tap up for seconds. It
+  // waits until the screen has been left alone for a while (GT_TOUCH: the last touch on any page, Video's own included),
+  // and someone who only listens (Video not opened here for two weeks) never pays for it: it loads when they tap Video
+  window.GT_TOUCH = Date.now();
+  ['touchstart', 'touchmove', 'pointerdown', 'scroll', 'keydown'].forEach(k => addEventListener(k, () => { window.GT_TOUCH = Date.now(); }, { passive: true, capture: true }));
+  let vused = 0; try { vused = +localStorage.getItem('gt.vused') || 0; } catch (e) { /* storage blocked */ }
+  if (Date.now() - vused < 14 * 864e5) (function ahead() {
+    if (VF) return;
+    if (document.hidden || Date.now() - window.GT_TOUCH < 5000) { setTimeout(ahead, 1500); return; }
+    if (window.requestIdleCallback) requestIdleCallback(vfMake, { timeout: 4000 }); else vfMake();
+  })();
   document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-mode] [data-video]')) vfMake(); }, true);
   function videoMode() {
     if (window.GT_DESK) { GT_DESK.video('home.html'); return; }   // Windows: Video is the other side of the window
-    closeNP(); closeSheet();
+    VRET = ''; MRET = ''; closeNP(); closeSheet();
+    try { localStorage.setItem('gt.vused', Date.now()); } catch (e) { /* full */ }
     VMODE = true; document.body.classList.add('vgo');   // the words swap at once
     vfMake();
     if (!VF.__ready) {
@@ -4416,11 +4744,14 @@
     }
     document.body.classList.add('vmode');
   }
-  function musicMode() { VMODE = false; document.body.classList.remove('vmode', 'vgo', 'mini-off'); if (CURPG && CURPG.isConnected && CURH === (location.hash || '#listen')) sync(); else render(); }   // the page under Video is still there, where it was
+  function musicMode() { VMODE = false; MRET = ''; MOUT = false; document.body.classList.remove('vmode', 'vgo', 'mini-off', 'vsheet'); setTimeout(() => hook('shown'), 600); if (CURPG && CURPG.isConnected && CURH === (location.hash || '#listen')) sync(); else render(); }   // the page under Video is still there, where it was
   function vfLoad() {
     let w; try { w = VF.contentWindow; w.location.pathname; } catch (e) { return; }
     if (vfBack) vfBack = false; else vfDepth++;
     const p = w.location.pathname;
+    // the privacy policy (opened from Settings here) was left with its own arrow: back to Settings
+    if (MOUT && /\/tabs\.html$/.test(p)) { vfDepth = 1; musicMode(); return; }
+    if (MRET && !/\/tabs\.html$/.test(p) && MRET.split(/[?#]/)[0] === p.split('/').pop()) MOUT = true;
     if (/\/(watch|shorts)\.html$/.test(p)) { toTop(w.location.pathname.slice(1) + w.location.search + w.location.hash); return; }
     if (/\/music\.html$/.test(p)) { vfBack = true; w.history.back(); musicMode(); return; }
     w.document.addEventListener('play', ev => { const v = ev.target; if (v && v.tagName === 'VIDEO' && !v.muted && !v.dataset.nopip) hideMini(); }, true);
@@ -4434,10 +4765,29 @@
   }
   function frameBack() {
     let w; try { w = VF.contentWindow; } catch (e) { musicMode(); return true; }
+    // the page Settings opened over there: Back from it is Music again, and Video steps back to where it was
+    try {
+      if (MOUT) { vfDepth = 1; vfBack = true; w.history.back(); musicMode(); return true; }
+      if (MRET && w.gtTabsOff && w.gtTabsOff(MRET)) { musicMode(); return true; }
+    } catch (e) { /* as usual */ }
     try { if (w.GT_BACK && w.GT_BACK()) return true; } catch (e) { /* its own */ }
     if (vfDepth > 1) { vfDepth--; vfBack = true; w.history.back(); return true; }
     musicMode(); return true;
   }
+  // a page on the Video side, opened from Settings here (Edit Home, your subscriptions, the privacy policy)
+  let MRET = '', MOUT = false;
+  function videoPage(url) {
+    if (window.GT_DESK) { GT_DESK.video(url); return; }
+    const go = () => { try { const w = VF.contentWindow; MRET = url; if (!(w.gtTabsGo && w.gtTabsGo(url))) w.location.href = url; } catch (e) { /* as it is */ } };
+    const was = VF && VF.__ready; videoMode(); MRET = url;
+    if (was) go(); else VF.addEventListener('load', () => setTimeout(go, 0), { once: true });
+  }
+  // and the other way: Settings in Video opens a page of Music (vtabs.js)
+  window.gtMusicPage = h => {
+    if (!VMODE) return; const to = '#' + String(h).replace(/^#/, '');
+    if (location.hash === to) { musicMode(); return; }
+    VMODE = false; document.body.classList.remove('vmode', 'vgo', 'mini-off', 'vsheet'); MRET = ''; location.hash = to; VRET = to;
+  };
   // a video or a Short: the whole screen goes to it (the song stops, its place is kept)
   function toTop(url) {
     if (window.GT_DESK) { GT_DESK.video(url); return; }   // Windows: the video opens on the Video side; the song pauses when it plays
@@ -4447,6 +4797,20 @@
   window.openVideo = id => toTop('watch.html?v=' + id);
   // Video's tab frames (tabs.html) come back to Music here, without leaving the page they show
   window.gtMusicMode = () => { if (VMODE) musicMode(); };
+  // the Video pages under the player bar (under-mini.js): how far up the screen it reaches, so their messages sit above
+  // it, and out of the way while one of their bottom sheets is open
+  window.gtMiniGap = () => {
+    const c = document.body.classList, m = $('#mini');
+    return VMODE && !wide() && m && !m.hidden && c.contains('has-mini') && !c.contains('mini-off') ? Math.max(0, innerHeight - m.offsetTop) : 0;
+  };
+  window.gtMiniAside = on => document.body.classList.toggle('vsheet', !!on && VMODE);
+  let gapWas = 0;
+  const gapTell = () => {
+    const g = window.gtMiniGap(); if (g === gapWas) return; gapWas = g;
+    (function each(w) { for (let i = 0; i < w.frames.length; i++) { try { const f = w.frames[i]; if (f.gtMiniMoved) f.gtMiniMoved(); each(f); } catch (e) { /* another site */ } } })(window);
+  };
+  new MutationObserver(gapTell).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', gapTell);
 
   // back where you left off: the song, its place, the queue (paused until you press play)
   MST.push(location.hash || '#listen');

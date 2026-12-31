@@ -12,7 +12,7 @@ window.gtStore = (function () {
       const d = document.createElement('div');
       d.setAttribute('role', 'alert');
       d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:2147483000;padding:12px 14px;border-radius:12px;background:#5b1f1f;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45)';
-      d.textContent = 'genretube couldn’t save your library: the app’s storage on this device is full. Settings › History and data › Export keeps a copy.';
+      d.textContent = 'genretube couldn’t save your library: the app’s storage on this device is full. Settings › History and data keeps a copy.';
       d.onclick = () => d.remove();
       document.body.appendChild(d);
       setTimeout(() => d.remove(), 12000);
@@ -62,12 +62,12 @@ window.gtFlagHTML = cid => {
   return `<p class="gtflag${x[0] === 's' ? ' st' : ''}"><b>${x[0] === 's' ? 'State media' : 'Warning'}</b><span>${e(x[1])}${src}</span></p>`;
 };
 
-// Shorts have a daily limit (Settings › Feed and Shorts): 15 by default, Off hides them, No limit removes the counter.
+// Shorts have a daily limit (Settings › Home, Feed and Shorts): 15 by default, Off hides them, No limit removes the counter.
 // Counted on this phone per calendar day; once a day the limit can be stretched by 5.
 window.gtShorts = (function () {
   const K = 'gt.shorts.v1';
   const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  const read = () => { let o = null; try { o = JSON.parse(localStorage.getItem(K)); } catch (e) { /* new */ } return o && o.d === day() ? o : { d: day(), n: 0, plus: 0, seen: [] }; };
+  const read = () => { let o = null; try { o = JSON.parse(localStorage.getItem(K)); } catch (e) { /* new */ } return o && o.d === day() ? o : { d: day(), n: 0, plus: 0, seen: [], was: [...((o && o.was) || []), ...((o && o.seen) || [])].slice(-500) }; };
   const write = o => { try { (window.gtStore ? gtStore.set : (k, v) => localStorage.setItem(k, v))(K, JSON.stringify(o)); } catch (e) { /* full */ } };
   const cap = () => { let s = {}; try { s = (JSON.parse(localStorage.getItem('gt.app.v1')) || {}).set || {}; } catch (e) { /* none */ } const c = s.shortsCap; return c === undefined || c === null ? 15 : +c; };
   return {
@@ -79,6 +79,8 @@ window.gtShorts = (function () {
     left() { const c = cap(); if (c < 0) return Infinity; if (c === 0) return 0; const o = read(); return Math.max(0, c + (o.plus ? 5 : 0) - o.n); },
     canStretch: () => cap() > 0 && !read().plus,
     stretch() { const o = read(); if (o.plus) return false; o.plus = 1; write(o); return true; },
+    // watched today or lately: the Feed offers others
+    seen() { const o = read(); return new Set([...(o.was || []), ...(o.seen || [])]); },
     // a Short counts once a day, however often it is replayed
     count(id) { const o = read(); if (o.seen.includes(id)) return; o.seen.push(id); if (o.seen.length > 300) o.seen.shift(); o.n++; write(o); }
   };

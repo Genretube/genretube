@@ -104,13 +104,15 @@
   const INTO = {};
   const into = (k, rx) => { if (k in INTO) return INTO[k]; try { const P = new Map((ST.hist || []).map(h => [h.id, h.p])); return (INTO[k] = Object.values(ST.vx || {}).some(v => rx.test(v.t || '') && (P.get(v.id) || 0) >= .25)); } catch (e) { return (INTO[k] = false); } };
   const filler = t => AIMADE.test(t) || (MIXES.test(t) && !into('mix', MIXES)) || (EXAM.test(t) && !into('exam', EXAM));
-  const isBait = v => BAITW.test(v.t || '') || DRAMA.test(v.t || '') || LIVE_T.test(v.t || '') || filler(v.t || '') || Math.max(v.bait || 0, baitOf(v.t)) >= .6;
+  // (kept per title: the same few thousand are asked about again on every refill)
+  const BT = new Map(), isBait = v => { const t = v.t || '', b = v.bait || 0, m = !b && BT.get(t); if (m !== undefined && m !== false) return m === 1; const r = isBait1(v); if (!b) BT.set(t, r ? 1 : 0); return r; };
+  const isBait1 = v => BAITW.test(v.t || '') || DRAMA.test(v.t || '') || LIVE_T.test(v.t || '') || filler(v.t || '') || Math.max(v.bait || 0, baitOf(v.t)) >= .6;
   // Shorts: no prank skits and no ads (10 of 40 were Just For Laughs Gags; two were ads tagged #ad)
   const SHORT_SLOP = /\b(prank|pranks|pranked|gags|just for laughs|caught cheating|cheating on|2nd family|second family|sponsored|paid partnership|treat yourself|link in bio|use code|giveaway)\b|(^|\s)#(ad|ads|sponsored|partner)\b/i;
   const shortBad = v => SHORT_SLOP.test((v.t || '') + ' ' + (v.ch || '')) || isBait(v);
   // what the Feed already showed you stays away for 3 days, across refreshes and visits
   FS.seen = FS.seen || {}; for (const k in FS.seen) if (Date.now() - FS.seen[k] > 3 * 864e5) delete FS.seen[k];
-  FS.shs = FS.shs || {}; for (const k in FS.shs) if (Date.now() - FS.shs[k] > 6 * 36e5) delete FS.shs[k];   // offered Shorts come back after 6 hours (2 days emptied the pool)
+  FS.shs = FS.shs || {}; { const l = Object.entries(FS.shs).filter(x => Date.now() - x[1] < 3 * 864e5).sort((a, b) => b[1] - a[1]); FS.shs = Object.fromEntries(l.slice(0, 600)); }   // offered Shorts wait behind the new ones for 3 days; they still come when there is nothing newer
   const blocked = v => !v || !v.id || NI.has(v.id) || DISLIKED.has(v.id) || MUT.has(v.cid) || DENY.has(v.cid) || (FLAG.has(v.cid) && !FOL.has(v.cid)) || mutRe.some(r => r.test(v.t || '')) || (FS.imp[v.id] && FS.imp[v.id][0] >= 3) || isBait(v);
 
   // ---------- topic words, so the same subject never comes twice in a row ----------
@@ -128,7 +130,8 @@
     const d = Math.round((Date.now() - new Date(String(v.pub).slice(0, 10) + 'T12:00:00')) / 864e5);
     return d <= 0 ? 'today' : d < 14 ? d + (d === 1 ? ' day ago' : ' days ago') : d < 30 ? Math.floor(d / 7) + ' weeks ago' : d < 365 ? (d < 60 ? '1 month ago' : Math.floor(d / 30) + ' months ago') : (d < 730 ? '1 year ago' : Math.floor(d / 365) + ' years ago');
   };
-  const days = v => v.at ? (Date.now() - v.at) / 864e5 : v.pub ? (Date.now() - new Date(String(v.pub).slice(0, 10) + 'T12:00:00')) / 864e5 : 9999;
+  const NOON = new Map(), noon = p => { let t = NOON.get(p); if (t === undefined) { t = +new Date(String(p).slice(0, 10) + 'T12:00:00'); NOON.set(p, t); } return t; };   // a few hundred dates, shared by thousands of videos
+  const days = v => v.at ? (Date.now() - v.at) / 864e5 : v.pub ? (Date.now() - noon(v.pub)) / 864e5 : 9999;
   const place = v => { const s = SUB[v.s], g = GEN[v.g || (s && s.g)]; return g ? g.n + (s ? ' › ' + s.n : '') : ''; };
   const j = (u, ms = 12000) => Promise.race([fetch(u).then(r => r.ok ? r.json() : Promise.reject(r.status)), new Promise((_, no) => setTimeout(() => no('slow'), ms))]);
 
@@ -147,15 +150,19 @@
   const intoG = g => (gA[g] || 0) >= 1.2 || ST.gfol.includes(g);
   const hashId = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h); };
   const hush = v => { const g = v.g || (SUB[v.s] || {}).g || (CHI[v.cid] || {}).g; return !!g && LATE.has(g) && !intoG(g) && !((chA[v.cid] || 0) > .5) && !FOL.has(v.cid); };
-  const add = (k, v) => { if (!v || !v.id || IN.has(v.id) || WATCHED.has(v.id) || FS.seen[v.id] || blocked(v)) return; if (hush(v) && hashId(v.id) % 25) return; if (AIL[v.id] === 'Made with AI') return; IN.add(v.id); POOL[k].push(v); if (!CHI[v.cid] && !FOL.has(v.cid) && !(v.id in AIL)) ailQ(v.id); };
+  // Settings › Home › Hide short videos (Shorts have their own daily number). No length known: it stays
+  const MINL = (+ST.set.minlen || 0) * 60;
+  const tooShort = v => { if (!MINL) return false; const d = typeof v.dur === 'number' ? v.dur : String(v.dur || '').split(':').reduce((a, x) => a * 60 + (+x || 0), 0); return d > 0 && d < MINL; };
+  const add = (k, v) => { if (!v || !v.id || tooShort(v) || IN.has(v.id) || WATCHED.has(v.id) || FS.seen[v.id] || blocked(v)) return; if (hush(v) && !FL.g.has(gOf(v)) && hashId(v.id) % 25) return; if (AIL[v.id] === 'Made with AI') return; IN.add(v.id); POOL[k].push(v); if (!CHI[v.cid] && !FOL.has(v.cid)) v.ask = 1; };
   // YouTube's own "Made with AI" label, for videos from outside the catalog (related, searches, your YouTube feed):
-  // asked a few at a time; a labelled one leaves the pools, and the Feed if it is already there
+  // asked a few at a time, for the ones on the page (it was asked for every video in the pools, hundreds of lookups each
+  // time the Feed opened); a labelled one leaves the pools, and the Feed if it is already there
   const AIL = (() => { try { return JSON.parse(localStorage.getItem('gt.ail') || '{}') || {}; } catch (e) { return {}; } })(), AILQ = new Set(); let ailT = 0;
   function ailQ(id) { AILQ.add(id); clearTimeout(ailT); ailT = setTimeout(ailAsk, 1200); }
   function ailAsk() {
     const ids = [...AILQ].slice(0, 40); ids.forEach(id => AILQ.delete(id)); if (!ids.length) return;
     j('/api/ailabel?ids=' + ids.join(','), 15000).then(m => {
-      ids.forEach(id => { AIL[id] = (m && m[id]) || ''; if (AIL[id] !== 'Made with AI') return;
+      ids.forEach(id => { if (!m || m[id] == null) return; AIL[id] = m[id]; if (AIL[id] !== 'Made with AI') return;
         for (const k of KS) { const i = POOL[k].findIndex(x => x.id === id); if (i >= 0) POOL[k].splice(i, 1); }
         document.querySelectorAll(`.vc[data-id="${id}"]`).forEach(x => x.remove()); });
       try { localStorage.setItem('gt.ail', JSON.stringify(AIL)); } catch (e) { /* cache only */ }
@@ -170,24 +177,27 @@
     const usual = new Set(pop.slice(0, Math.max(2, Math.ceil(pop.length * .6))));
     const C = [], E = [];
     for (const v of VX.values()) {
-      if (WATCHED.has(v.id) || blocked(v)) continue;
+      if (WATCHED.has(v.id) || (fOn() && !chipOk(v))) continue;   // (with a filter on, the whole catalog is searched for it, not only your best 500)  the slop check comes further down, best first, only for as many as are needed (it read every title in the catalog on each opening)
       // deep cuts: well watched for the size of the channel, and smaller channels first. Ranking by raw views filled the
       // Feed with Mark Rober, MKBHD and Linus while Home was niche
       const su = (CHI[v.cid] || {}).su || 0, reach = v.views && su ? Math.min(3, v.views / Math.max(su, 2e4)) : .3;
       const small = !su ? 0 : su < 3e5 ? .6 : su < 1e6 ? .35 : su < 3e6 ? 0 : -1;
       const q = .35 * Math.log10(1 + reach * 10) + small, f = Math.max(0, 1 - days(v) / 365) * .45;
       const sc = (chA[v.cid] || 0) * 1.2 + (subA[v.s] || 0) * .9 + (gA[v.g] || 0) * .5 + q + f + r() * .9;
-      if (!known || usual.has(v.g) || (chA[v.cid] || 0) > .3) C.push([sc, v]);
+      if (!known || fOn() || usual.has(v.g) || (chA[v.cid] || 0) > .3) C.push([sc, v]);
       else if (su < 2e6 && reach > .2) E.push([q + r() * 1.5, v]);
     }
     C.sort((a, b) => b[0] - a[0]); E.sort((a, b) => b[0] - a[0]);
     // at most 8 from one channel: a followed channel's whole back catalogue filled the 500
     const perC = {};
-    C.filter(([, v]) => (perC[v.cid] = (perC[v.cid] || 0) + 1) <= 8).slice(0, 500).forEach(([sc, v]) => {
+    const best = (L, n, ok) => { const out = []; for (const x of L) { if (out.length >= n) break; if (!blocked(x[1]) && ok(x[1])) out.push(x); } return out; };
+    // and with several genres chosen, an equal share for each of them
+    const perG = {}, share = FL.g.size > 1 ? Math.ceil(500 / FL.g.size) : 1e9;
+    best(C, 500, v => { const g = gOf(v); if ((perG[g] || 0) >= share || (perC[v.cid] = (perC[v.cid] || 0) + 1) > 8) return false; perG[g] = (perG[g] || 0) + 1; return true; }).forEach(([sc, v]) => {
       const a = chA[v.cid] || 0;
       add('C', Object.assign({}, v, { sc, src: 'C', why: FOL.has(v.cid) ? `From <b>${esc(v.ch)}</b>, a channel you follow` : a > .5 ? `More from <b>${esc(v.ch)}</b>, a channel you watch` : `A deep cut in <b>${esc(place(v) || 'genretube')}</b>` }));
     });
-    E.slice(0, 120).forEach(([sc, v]) => add('E', Object.assign({}, v, { sc, src: 'E', why: `Something different: <b>${esc((GEN[v.g] || {}).n || '')}</b>` })));
+    best(E, 120, () => true).forEach(([sc, v]) => add('E', Object.assign({}, v, { sc, src: 'E', why: `Something different: <b>${esc((GEN[v.g] || {}).n || '')}</b>` })));
     // YouTube's co-watch lists the Watch page saved for each video you opened
     let cw = {}; try { cw = JSON.parse(localStorage.getItem('gt.cowatch.v1') || '{}') || {}; } catch (e) { /* none */ }
     hist.slice(0, 12).forEach((h, hi) => {
@@ -241,52 +251,122 @@
   async function newPools() {
     const top = Object.entries(chA).filter(([c, a]) => a > .2 && !FOL.has(c)).sort((a, b) => b[1] - a[1]).slice(0, 30).map(x => x[0]);
     const ids = [...new Set([...ST.fol, ...top])].filter(c => /^UC[\w-]{22}$/.test(c) && !MUT.has(c) && !DENY.has(c) && (FOL.has(c) || !FLAG.has(c))).slice(0, 120);
-    // Shorts (only Shorts) from well-liked creators in your genres, always: the channels most people follow post long
-    // videos and few Shorts, so a Shorts row every 4 videos had almost nothing to show
-    const starter = new Set();
-    {
-      const gs = Object.entries(gA).filter(x => x[1] > 0).map(x => x[0]), per = {};
-      // mid-size channels, drawn afresh each time: the biggest ones by subscribers brought prank skits and ads
-      const pool = CH.filter(c => c.v === 'p' && (c.su || 0) >= 3e4 && (c.su || 0) <= 3e6 && !SHORT_SLOP.test(c.n || '') && !MUT.has(c.id) && !DENY.has(c.id) && !FLAG.has(c.id) && !ids.includes(c.id) && (!gs.length || gs.includes(c.g))).map(c => [rand(), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-      // channels the catalog's check saw posting Shorts go first: picked at random from the rest, a row often had none
-      const shN = c => { const r = (c.r || []).find(x => x[0] === 'shorts'), m = r && /(\d+) of its last/.exec(r[2]); return m ? +m[1] : -1; };
-      const known = pool.filter(c => shN(c) >= 3), other = pool.filter(c => shN(c) < 3);
-      for (const c of [...known, ...other]) { if ((per[c.g] || 0) >= 6) continue; per[c.g] = (per[c.g] || 0) + 1; starter.add(c.id); if (starter.size >= 30) break; }
-    }
-    if (!ids.length && !starter.size) return;
+    await shortsFirst();
+    if (!ids.length) return;
     // small lookups (8 channels), three at a time, each used as it arrives: one lookup of 40 channels ran past its
-    // time limit on phones and brought nothing, so new accounts never saw a Shorts row
-    const st = [...starter], q = [];
-    for (let i = 0; i < Math.max(ids.length, st.length); i += 8) { if (i < st.length) q.push(st.slice(i, i + 8)); if (i < ids.length) q.push(ids.slice(i, i + 8)); }
+    // time limit on phones and brought nothing
+    const q = [];
+    for (let i = 0; i < ids.length; i += 8) q.push(ids.slice(i, i + 8));
     const take = list => {
+      const sh = [];
       for (const x of list || []) {
         if (!x || !x.id) continue;
+        if (x.short) { sh.push(x); continue; }
         const c = CHI[x.cid], v = Object.assign({ av: c && c.av, g: c && c.g, s: c && c.s }, x, { at: x.pub ? Date.parse(x.pub) : null });
         v.pub = String(x.pub || '').slice(0, 10);
-        if (x.short) { if (!blocked(v) && !shortBad(v) && !FS.shs[v.id] && (c || FOL.has(x.cid)) && !SH.some(y => y.id === v.id)) SH.push(v); continue; }
-        if (starter.has(x.cid)) continue;   // their long videos already reach Feed from the catalog
         const d = days(v); if (d > 21) continue;
         add('N', Object.assign(v, { src: 'N', sc: 3 + (1 - d / 21) * 1.5 + (chA[x.cid] || 0) * .2, why: FOL.has(x.cid) ? 'New from a channel you follow' : `New from <b>${esc(x.ch || (c && c.n) || '')}</b>, a channel you watch` }));
       }
       sortPool('N');
-      // newest first, but drawn differently on every pull (the same 40 Shorts came back in the same order)
-      const sk = new Map(SH.map(v => [v, days(v) + rand() * 6]));
-      SH.sort((a, b) => sk.get(a) - sk.get(b));
-      lateShorts();
-      // on the Shorts chip, the first ones show as soon as they come
-      if (CHIP === 'shorts' && SH.length && !fd.querySelector('.sc') && !drawing) { moreEl.innerHTML = '<i class="spin"></i>Finding more…'; draw(10); }
+      if (addShorts(sh)) shortsIn();
     };
     let qi = 0;
-    await Promise.all([0, 1, 2].map(async () => { while (qi < q.length) { const c = q[qi++]; take(await j('/api/feed?shorts=1&ids=' + c.join(','), 15000).catch(() => [])); } }));
+    await Promise.all([0, 1, 2].map(async () => { while (qi < q.length) take(await j('/api/feed?shorts=1&ids=' + q[qi++].join(','), 15000).catch(() => [])); }));
   }
-  // the first cards are drawn before the Shorts arrive: once they do, the rows go in where they belong (every 4 videos)
-  function lateShorts() {
-    if (CHIP !== 'all' || !SH.length) return;
+
+  // ---------- Shorts: who has them, and asking for more ----------
+  // Every creator has a list with only their Shorts, 15 in one request (/api/shorts), and what was found stays on the
+  // phone, so the Feed opens with Shorts it already has. New ones are asked for when few are left that you haven't seen.
+  // (They used to be picked out of thirty creators' uploads, once per opening. With many channels followed, those
+  // lookups rarely got their turn, and a Short shown once stayed away for six hours: the rows stopped coming and the
+  // Shorts chip stayed empty.)
+  const RUN = /[?&]run=1(&|$)/.test(location.search);   // the laptop's Feed runs this page out of sight and reads its rows
+  const SHI = new Set(), SHIN = new Set(), SHFLY = new Set(), SHWAS = window.gtShorts && gtShorts.seen ? gtShorts.seen() : new Set();
+  let SHC = null, shNo = 0, shGo = null;
+  // one from each in turn
+  const turns = (l, key) => { const by = new Map(), out = []; l.forEach(x => (by.get(x[key]) || by.set(x[key], []).get(x[key])).push(x)); const q = [...by.values()]; for (let i = 0; out.length < l.length; i++) q.forEach(x => { if (x[i]) out.push(x[i]); }); return out; };
+  // checked creators, in the order they are asked: your genres' that the catalog's check saw posting Shorts, the others of
+  // your genres, then the rest who post Shorts. Genres take turns, and every day has its own order. Mid-size channels: the
+  // biggest ones by subscribers brought prank skits and ads
+  function shortCreators() {
+    if (SHC) return SHC;
+    const day = new Date().toDateString(), gs = new Set(Object.entries(gA).filter(x => x[1] > 0).map(x => x[0]));
+    const shN = c => { const r = (c.r || []).find(x => x[0] === 'shorts'), m = r && /(\d+) of its last/.exec(r[2]); return m ? +m[1] : -1; };
+    const l = CH.filter(c => c.v === 'p' && (c.su || 0) >= 3e4 && (c.su || 0) <= 3e6 && !SHORT_SLOP.test(c.n || '') && !MUT.has(c.id) && !DENY.has(c.id) && !FLAG.has(c.id)).map(c => [hashId(day + c.id), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const mine = c => !gs.size || gs.has(c.g), posts = c => shN(c) >= 3;
+    return (SHC = [...turns(l.filter(c => mine(c) && posts(c)), 'g'), ...turns(l.filter(c => mine(c) && !posts(c)), 'g').slice(0, 40), ...turns(l.filter(c => !mine(c) && posts(c) && (!LATE.has(c.g) || intoG(c.g))), 'g')].map(c => c.id));
+  }
+  function addShorts(list) {
     let n = 0;
+    for (const x of list || []) {
+      if (!x || !x.id || SHI.has(x.id) || SHWAS.has(x.id) || WATCHED.has(x.id)) continue;
+      const c = CHI[x.cid]; if (!c && !FOL.has(x.cid)) continue;
+      const v = Object.assign({ av: c && c.av, g: c && c.g, s: c && c.s }, x, { at: x.pub ? Date.parse(x.pub) : null, pub: String(x.pub || '').slice(0, 10) });
+      if (blocked(v) || shortBad(v)) continue;
+      SHI.add(v.id); v.k = shK(v); SH.push(v); n++;
+    }
+    if (n) SH.sort((a, b) => a.k - b.k);
+    return n;
+  }
+  // newest first, but in another order on every pull (the same 40 Shorts came back in the same order)
+  const shK = v => Math.min(days(v), 60) + rand() * 12;
+  const shOk = v => !F.shortsShown.has(v.id) && !F.ids.has(v.id) && !F.shKeys.has(shKey(v)) && !blocked(v);
+  const shLeft = fresh => { let n = 0; for (const v of SH) if (!(fresh && FS.shs[v.id]) && shOk(v)) n++; return n; };
+  // new ones came: into the page you're on
+  function shortsIn() {
+    if (CHIP !== 'shorts') return lateShorts();
+    // (a first screen of one creator's Shorts looks wrong: it waits for a third creator)
+    if (shGo && !drawing && !F.shDone && near() && new Set(SH.filter(shOk).map(v => v.cid)).size >= 3) draw(10);
+  }
+  // when the Feed opens: what the phone has, and a few creators more if that is not much
+  async function shortsFirst() {
+    if (!window.gtShorts || gtShorts.off() || !gtShorts.left()) return;
+    // today's first fifty creators; when little is known of them yet, also what other days brought
+    const all = shortCreators();
+    for (const ids of [all.slice(0, 50), all.slice(50, 250)]) {
+      const r = ids.length && await j('/api/shorts?known=1&ids=' + ids.join(','), 6000).catch(() => null);
+      if (r) { (r.have || []).forEach(c => SHIN.add(c)); if (addShorts(r.videos)) shortsIn(); }
+      if (shLeft(true) >= 60) break;
+    }
+    if (shLeft(true) < 24) moreShorts(1, 5);
+  }
+  // ask a few creators more, each used as it arrives: creators you follow who post Shorts first. lv as in /api/shorts: 0 you
+  // are waiting for them, 1 before other lookups, 2 when little was asked lately. After a round without an answer, a minute's rest
+  async function moreShorts(lv, max) {
+    if (!window.gtShorts || gtShorts.off() || !gtShorts.left() || Date.now() < shNo || (lv > 1 && SHFLY.size)) return 0;
+    const q = [...new Set([...SH.filter(v => FOL.has(v.cid)).map(v => v.cid), ...shortCreators()])].filter(c => !SHIN.has(c) && !SHFLY.has(c)).slice(0, max);
+    let got = 0; q.forEach(c => SHFLY.add(c));
+    await Promise.all([0, 1, 2].map(async () => {
+      while (q.length) {
+        const c = q.shift(), r = await j('/api/shorts?lv=' + lv + '&ids=' + c, lv > 1 ? 12e4 : 12e3).catch(() => null);
+        SHFLY.delete(c); if (!r || !(r.have || []).length) continue;
+        SHIN.add(c); got++; if (addShorts(r.videos)) shortsIn();
+      }
+    }));
+    if (!got) shNo = Date.now() + 6e4;
+    return got;
+  }
+  // the Shorts chip has nothing left to show: ask until there is a page of them, or nobody answers
+  function fillShorts() {
+    if (shGo) return shGo;
+    return (shGo = (async () => {
+      moreEl.innerHTML = '<i class="spin"></i>Finding more…';
+      for (let i = 0; i < 4 && CHIP === 'shorts' && shLeft() < 20; i++) if (!await moreShorts(i || fd.querySelector('.sc') ? 1 : 0, 6)) break;
+      shGo = null;
+      if (CHIP !== 'shorts' || F.shDone) return;
+      if (shLeft()) { if (near() && !drawing) draw(10); }
+      else moreEl.innerHTML = fd.querySelector('.sc') ? 'You’ve seen everything that fits for now. Pull down for new picks.' : 'Nothing here yet. Try another chip.';
+    })());
+  }
+  // a row of Shorts after every 4 videos. The first cards are drawn before the Shorts arrive, and later ones may come
+  // while you're far down: a row then goes in below what you're looking at, not among the videos you already passed
+  function lateShorts() {
+    if (!plain() || !SH.length) return;
+    const top = RUN || scrollY < 40, H = innerHeight * .85; let n = 0;
     for (const el of [...fd.children]) {
       if (el.classList.contains('srow')) { n = 0; continue; }
       if (!el.classList.contains('vc')) continue;
-      if (++n >= 4 && el.nextElementSibling && !el.nextElementSibling.classList.contains('srow')) { const r = shortsRow(); if (!r) break; el.insertAdjacentHTML('afterend', r); n = 0; }
+      if (++n >= 4 && el.nextElementSibling && !el.nextElementSibling.classList.contains('srow') && (top || el.getBoundingClientRect().bottom > H)) { const r = shortsRow(); if (!r) break; el.insertAdjacentHTML('afterend', r); n = 0; }
     }
     F.sinceShorts = n; saveSoon();
   }
@@ -310,9 +390,10 @@
   }
   // fresh videos from all of YouTube, found by searching your sub-genres (checked channels only)
   async function genrePools() {
-    let subs = Object.entries(subA).filter(([s2, a]) => a > 0 && SUB[s2]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s2]) => [SUB[s2].g, s2]);
+    const pick = [...FL.g].filter(g2 => GEN[g2]);   // genres chosen in the filters are the ones searched
+    let subs = Object.entries(subA).filter(([s2, a]) => a > 0 && SUB[s2] && (!pick.length || pick.includes(SUB[s2].g))).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s2]) => [SUB[s2].g, s2]);
     if (subs.length < 3) {
-      const gs = ST.gfol.filter(g2 => GEN[g2]).length ? ST.gfol.filter(g2 => GEN[g2]) : Object.keys(GEN).filter(g2 => !LATE.has(g2) || intoG(g2));
+      const gs = pick.length ? pick : ST.gfol.filter(g2 => GEN[g2]).length ? ST.gfol.filter(g2 => GEN[g2]) : Object.keys(GEN).filter(g2 => !LATE.has(g2) || intoG(g2));
       const all = [].concat(...gs.map(g2 => (GEN[g2].subs || []).map(x => [g2, x.id])));
       subs = subs.concat(all.map(x => [rand(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1])).slice(0, 4);
     }
@@ -330,12 +411,20 @@
   // signed in: your YouTube feed leads, a deep cut about one in five. Not signed in: up next, follows, sub-genre searches, deep cuts
   const PAT_YT = ['Y', 'Y', 'N', 'Y', 'C', 'Y', 'Y', 'R', 'Y', 'C'], PAT_FREE = ['R', 'N', 'G', 'R', 'C', 'G', 'N', 'R', 'G', 'C'];
   const F = { shown: [], ids: new Set(), lastCh: [], lastT: [], lastS: '', slot: 0, fam: [], sinceShorts: 0, shortsShown: new Set(), shKeys: new Set(), shLast: '' };
-  let CHIP = 'all';
+  let CHIP = 'all';   // or 'shorts'
+  // the filters (feed-filter.js): any genres together, a length, how new. Everything on the page has to fit them
+  const FL = gtFF.state(), fOn = () => gtFF.count(FL), plain = () => CHIP === 'all' && !fOn(), fKey = () => CHIP + gtFF.key(FL);
+  let ROW = [];   // genres picked in the sheet come first in the chip row
   // genres you made (Genres tab › Made by you): a chip each, filled from the creators you put in them
   const MY = (ST.my || []).filter(m => m.home !== 0 && (m.cs || []).length), MYL = {};
   const myOf = k => k.startsWith('my:') && MY.find(m => m.id === k.slice(3));
   let MYS = new Set();
-  const chipOk = v => CHIP === 'all' || (CHIP.startsWith('my:') ? MYS.has(v.cid) : CHIP === 'new' ? days(v) <= 2 : CHIP === 'short20' ? v.dur && v.dur < 1200 : v.g === CHIP);
+  const myPick = () => MY.filter(m => FL.g.has('my:' + m.id)), myOnly = () => FL.g.size > 0 && [...FL.g].every(k => k.startsWith('my:'));
+  const gOf = v => v.g || (SUB[v.s] || {}).g || (CHI[v.cid] || {}).g || '';
+  // YouTube's lists say "3 days ago" instead of a date
+  const UNIT = { second: 0, minute: 0, hour: 1 / 24, day: 1, week: 7, month: 30, year: 365 };
+  const old = v => { if (v.at || v.pub) return days(v); const m = /(\d+)\s*(second|minute|hour|day|week|month|year)/.exec(v.ago || ''); return m ? m[1] * UNIT[m[2]] : 9999; };
+  const chipOk = v => CHIP === 'all' && (!fOn() || gtFF.ok(FL, gOf(v), FL.age ? old(v) : 0, v.dur, MYS.size && MYS.has(v.cid)));
   async function myLoad(m) {
     if (MYL[m.id]) return MYL[m.id];
     return (MYL[m.id] = (async () => {
@@ -352,24 +441,31 @@
   function fits(v, loose) {
     if (F.ids.has(v.id) || blocked(v) || !chipOk(v)) return false;
     // a genre of yours with few creators can't space channels eight apart
-    const gap = CHIP.startsWith('my:') ? Math.min(loose ? 3 : 8, MYS.size - 1) : loose ? 3 : 8;
+    // (nor can a narrow filter: it loosens step by step, down to several in a row from one channel)
+    const g0 = [8, 3, 1, 0][+loose || 0], gap = myOnly() ? Math.min(g0, MYS.size - 1) : g0;
     if (gap > 0 && F.lastCh.slice(-gap).includes(v.cid)) return false;
     if (!loose && v.s && v.s === F.lastS) return false;
     // channels you follow or watch a lot: at most 2 in any 5 cards, so the rest of the Feed finds you new creators
     // (follows weigh 1.5 in chA, so their whole back catalogue topped the pools and the Feed was only them)
-    if (!loose && !CHIP.startsWith('my:') && fam(v) && (F.fam || []).slice(-4).filter(Boolean).length >= 2) return false;
+    if (!loose && !myOnly() && fam(v) && (F.fam || []).slice(-4).filter(Boolean).length >= 2) return false;
+    if (loose > 1) return true;
     const tp = topics(v.t);
     for (const t of F.lastT.slice(loose ? -1 : -4)) for (const x of tp) if (t.has(x)) return false;
     return true;
   }
   const fam = v => FOL.has(v.cid) || (chA[v.cid] || 0) > .6;
-  function take(k, loose) { const p = POOL[k]; for (let i = 0; i < p.length; i++) if (fits(p[i], loose)) return p.splice(i, 1)[0]; return null; }
+  const inPick = (v, k) => k.startsWith('my:') ? (myOf(k) || { cs: [] }).cs.includes(v.cid) : gOf(v) === k;
+  function take(k, loose, g) { const p = POOL[k]; for (let i = 0; i < p.length; i++) if ((!g || inPick(p[i], g)) && fits(p[i], loose)) return p.splice(i, 1)[0]; return null; }
   function next() {
     const pat = SIGN.signedIn && POOL.Y.length ? PAT_YT : PAT_FREE;
     const order = [pat[F.slot++ % pat.length], 'Y', 'R', 'N', 'G', 'C', 'E'];
     let v = null;
-    for (const k of order) if ((v = take(k))) break;
-    if (!v) for (const k of order) if ((v = take(k, true))) break;
+    if (!fOn()) { for (const k of order) if ((v = take(k))) break; if (!v) for (const k of order) if ((v = take(k, 1))) break; }
+    else {
+      // several genres chosen: they take turns (the one you watch most filled the page on its own)
+      const gs = FL.g.size > 1 ? [...FL.g] : [''];
+      for (const tier of [[0, 1], [2, 3]]) for (let i = 0; !v && i < gs.length; i++) for (const l of tier) { if (v) break; for (const k of order) if ((v = take(k, l, gs[(F.slot + i) % gs.length]))) break; }
+    }
     if (!v) return null;
     F.fam = (F.fam || []).concat(fam(v)).slice(-6);
     F.ids.add(v.id); F.shown.push(v); F.lastCh.push(v.cid); if (F.lastCh.length > 10) F.lastCh.shift();
@@ -415,23 +511,22 @@
   // Shorts: one creator at a time. No two from one creator side by side (also across rows), one each per row while
   // there are enough creators, and the same Short under two entries (same title, same creator) only once
   const shKey = v => (v.cid || v.ch || '') + '|' + String(v.t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 40);
-  function pickShorts(room) {
-    const keys = F.shKeys || (F.shKeys = new Set());
-    const avail = SH.filter(v => !F.shortsShown.has(v.id) && !F.ids.has(v.id) && !blocked(v) && !keys.has(shKey(v)));
-    const one = new Set(avail.map(v => v.cid)).size <= 1, out = [], per = {}, got = new Set();
+  // (most: how many of one creator's when there are too few creators to fill it, never next to each other)
+  function pickShorts(room, most = 2) {
+    const avail = SH.filter(shOk), one = new Set(avail.map(v => v.cid)).size <= 1, out = [], per = {}, got = new Set();
     const fits = (v, i) => (i === 0 ? v.cid !== F.shLast || one : out[i - 1].cid !== v.cid) && (i >= out.length || out[i].cid !== v.cid);
-    for (const v of avail) {
+    // the ones you haven't been offered yet, then those offered longest ago: a Short you scrolled past beats no Shorts
+    for (const l of [avail.filter(v => !FS.shs[v.id]), avail.filter(v => FS.shs[v.id]).sort((a, b) => FS.shs[a.id] - FS.shs[b.id])]) for (let lim = 1; lim <= most; lim++) for (const v of l) {
       if (out.length >= room) break;
       const k = shKey(v); if (got.has(k)) continue;
-      if (!one && ((per[v.cid] || 0) >= 1 || !fits(v, out.length))) continue;
-      per[v.cid] = (per[v.cid] || 0) + 1; got.add(k); out.push(v);
+      let i = out.length;
+      if (!one) {
+        if ((per[v.cid] || 0) >= lim) continue;
+        if (!fits(v, i)) { if (lim < 2) continue; for (i = 1; i < out.length && !fits(v, i); i++); if (i >= out.length) continue; }
+      }
+      per[v.cid] = (per[v.cid] || 0) + 1; got.add(k); out.splice(i, 0, v);
     }
-    if (!one) for (const v of avail) {   // too few creators for a full row: a second one each, never next to its twin
-      if (out.length >= Math.min(room, 4)) break;
-      const k = shKey(v); if (got.has(k) || (per[v.cid] || 0) >= 2) continue;
-      for (let i = 1; i <= out.length; i++) if (fits(v, i)) { out.splice(i, 0, v); per[v.cid] = (per[v.cid] || 0) + 1; got.add(k); break; }
-    }
-    out.forEach(v => keys.add(shKey(v)));
+    out.forEach(v => F.shKeys.add(shKey(v)));
     if (out.length) F.shLast = out[out.length - 1].cid;
     return out;
   }
@@ -449,7 +544,7 @@
     const left = gtShorts.left(); if (!left) return '';
     // the limit counts Shorts you watch (the Shorts player stops at it); a row offers at most what's left today.
     // (Counting every offered Short against it ended the rows after two, while the Shorts chip still had some.)
-    const room = left === Infinity ? 8 : Math.min(8, Math.max(3, left));
+    const room = left === Infinity ? 12 : Math.min(12, Math.max(3, left));
     // at most two from one channel in a row of Shorts
     const l = pickShorts(room);
     if (l.length < 3) return '';
@@ -462,7 +557,7 @@
   function buildShorts(n) {
     const left = gtShorts.left(), room = left === Infinity ? n * 2 : Math.min(n * 2, left - F.shortsShown.size);
     if (room <= 0) { F.shDone = true; return [F.shortsShown.size ? '' : `<p class="emp shemp">You’ve watched today’s ${gtShorts.limit()} Shorts. More tomorrow, or change the limit in Settings.</p>`, 1]; }
-    const l = pickShorts(room);
+    const l = pickShorts(room, 4);
     if (!l.length) return ['', 0];
     l.forEach(v => { F.shortsShown.add(v.id); F.ids.add(v.id); FS.shs[v.id] = Date.now(); }); saveFS();
     const head = F.shortsShown.size === l.length && left !== Infinity ? `<div class="sgh"><span class="cnt">${left} of ${gtShorts.limit()} left to watch today</span></div>` : '';
@@ -473,7 +568,7 @@
     let h = '', got = 0;
     for (let i = 0; i < n; i++) {
       const v = next(); if (!v) break;
-      h += card(v); got++;
+      h += card(v); got++; if (v.ask && !(v.id in AIL)) ailQ(v.id);
       // the Shorts rows (one after every 4 videos) are put in by lateShorts() after drawing, from the cards on the page:
       // a second count here went out of step with it and put two rows one video apart
     }
@@ -486,19 +581,26 @@
     if (SH.length) lateShorts();
     observe();
     drawing = false;
-    if (!got) refill(); else setTimeout(topUp, 400);
+    if (CHIP === 'shorts') { if (!F.shDone) { if (!got) fillShorts(); else if (!shGo && shLeft() < 24) moreShorts(1, 3).then(() => { if (CHIP === 'shorts' && near() && !drawing && !shGo && !F.shDone) draw(10); }); } }
+    else {
+      if (!got) refill(); else setTimeout(topUp, 400);
+      if (plain() && shLeft(true) < 36) moreShorts(2, 3);
+    }
     saveSoon();
     return got;
   }
   // ---------- loading more ----------
-  let filling = null, rounds = 0;
+  let filling = null, rounds = 0, dry = { k: '', at: 0 }, asked = '';
   function poolSize() { return KS.reduce((a, k) => a + POOL[k].length, 0); }
   // how many waiting videos fit the chip you're on (a full pool of other genres used to leave "Finding more…" spinning)
-  function avail(cap = 40) { let n = 0; for (const k of KS) for (const v of POOL[k]) if (fits(v, true) && ++n >= cap) return n; return n; }
+  function avail(cap = 40) { let n = 0; for (const k of KS) for (const v of POOL[k]) if (fits(v, fOn() ? 3 : 1) && ++n >= cap) return n; return n; }
   // the pool is topped up in the background while you still have a screenful or two to scroll: you used to reach the
   // bottom first, and only then did it start asking YouTube (and wait for the slop checks) while "Finding more…" spun
   function refill() {
     if (filling) return filling;
+    const k0 = fKey();
+    // nothing more fits this filter: YouTube isn't asked again for a minute, however much you scroll at the end
+    if (!plain() && dry.k === k0 && Date.now() - dry.at < 6e4) return Promise.resolve();
     filling = (async () => {
       rounds++;
       // what's on the phone first: it's instant, so the next cards never wait for the network
@@ -509,19 +611,25 @@
         slow(promote(), 9000),
         SIGN.signedIn && POOL.Y.length < 8 ? slow(ytPools(true), 12000) : null,
         // fresh finds from YouTube for your sub-genres, every other round (4 searches)
-        rounds % 2 === 0 ? slow(genrePools(), 12000) : null
+        rounds % 2 === 0 || (fOn() && asked !== k0) ? (asked = k0, slow(genrePools(), 12000)) : null
       ]);
       filling = null;
+      if (CHIP === 'shorts') return;
+      // the filters changed while this was asking: ask for the new ones
+      if (fKey() !== k0 && !avail()) return refill();
+      if (!avail() && !plain()) dry = { k: k0, at: Date.now() };
       if (avail()) { if (near() && !drawing) draw(); }
-      else if (CHIP !== 'all' && CHIP !== 'shorts' && fd.children.length) moreEl.innerHTML = 'That’s all for this filter for now. Try All, or pull down for new picks.';
+      else if (fOn() && !fd.querySelector('.vc')) nothing();
+      else if (fOn()) moreEl.innerHTML = 'That’s all for this filter for now. Try All, or pull down for new picks.';
       else { moreEl.innerHTML = fd.children.length ? 'You’ve seen everything that fits for now. Pull down for new picks.' : ''; if (!fd.children.length) empty(); }
     })();
     return filling;
   }
   const topUp = () => { if (!filling && CHIP !== 'shorts' && avail() < 24) refill(); };
   const near = () => moreEl.getBoundingClientRect().top < innerHeight * 2.2;
-  function onScroll() { if (near() && !drawing) { if (avail()) draw(); else refill(); } }
+  function onScroll() { if (near() && !drawing) { if (CHIP === 'shorts') { if (!F.shDone && !shGo && (shLeft() || Date.now() > shNo)) draw(10); } else if (avail()) draw(); else refill(); } }
   addEventListener('scroll', onScroll, { passive: true });
+  function nothing() { fd.innerHTML = '<div class="fnone"><b>Nothing matches yet</b><button data-chip="all">Clear filters</button></div>'; moreEl.hidden = true; }
   function empty() {
     fd.innerHTML = `<div class="empty"><b>Your feed starts with what you watch</b>Watch a few videos or follow a genre, and the Feed fills itself.<br><a href="index.html#genres">Pick genres</a></div>`;
     moreEl.hidden = true;
@@ -542,7 +650,7 @@
   // ---------- the session: coming back from a video puts you where you were ----------
   const SK = 'gt.feed.s';
   function saveSess() {
-    try { sessionStorage.setItem(SK, JSON.stringify({ at: Date.now(), y: scrollY, top: hist[0] && hist[0].id, chip: CHIP, html: fd.innerHTML.length < 400000 ? fd.innerHTML : '', shown: F.shown.slice(-400).map(v => ({ id: v.id, t: v.t, cid: v.cid, ch: v.ch, av: v.av, dur: v.dur, views: v.views, pub: v.pub, at: v.at, ago: v.ago, g: v.g, s: v.s, src: v.src, seed: v.seed, why: v.why })), sh: [...F.shortsShown] })); } catch (e) { /* full */ }
+    try { sessionStorage.setItem(SK, JSON.stringify({ at: Date.now(), y: scrollY, top: hist[0] && hist[0].id, chip: CHIP, fl: gtFF.pack(FL), row: ROW, html: fd.innerHTML.length < 400000 ? fd.innerHTML : '', shown: F.shown.slice(-400).map(v => ({ id: v.id, t: v.t, cid: v.cid, ch: v.ch, av: v.av, dur: v.dur, views: v.views, pub: v.pub, at: v.at, ago: v.ago, g: v.g, s: v.s, src: v.src, seed: v.seed, why: v.why })), sh: [...F.shortsShown] })); } catch (e) { /* full */ }
   }
   // while you scroll it is saved when the phone is idle (a big synchronous write mid-scroll was a dropped frame); leaving saves at once
   function saveSoon() { clearTimeout(saveSoon.t); saveSoon.t = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(saveSess, { timeout: 2000 }) : saveSess()), 800); }
@@ -554,7 +662,7 @@
     const top = hist[0]; if (!top || top.id === prevTop) return;
     const sv = meta(top.id) || { id: top.id, t: '' };
     if (!sv.t) { try { const m = await j('/api/play/' + top.id, 8000); sv.t = m.title || ''; } catch (e) { return; } }
-    const l = (await related(top.id)).filter(x => x.ok && !F.ids.has(x.id) && !WATCHED.has(x.id) && !blocked(x)).slice(0, 3).map((x, i) => Object.assign(relItem(x, sv, i, 0), { why: `Because you just watched <b>“${esc(sv.t)}”</b>` }));
+    const l = (await related(top.id)).filter(x => x.ok && !F.ids.has(x.id) && !WATCHED.has(x.id) && !blocked(x)).map((x, i) => relItem(x, sv, i, 0)).filter(chipOk).slice(0, 3).map(x => Object.assign(x, { why: `Because you just watched <b>“${esc(sv.t)}”</b>` }));
     if (!l.length) return;
     // right after the first card you can see
     const cards = [...fd.querySelectorAll('.vc')];
@@ -571,24 +679,64 @@
   // ---------- chips ----------
   function chips() {
     const gs = Object.entries(gA).filter(([g]) => GEN[g]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
-    const l = [['all', 'All'], ...(window.gtShorts && !gtShorts.off() ? [['shorts', 'Shorts']] : []), ...MY.map(m => ['my:' + m.id, m.n]), ...gs.map(g => [g, GEN[g].n]), ['new', 'New today'], ['short20', 'Under 20 min']];
+    const nm = k => GEN[k] ? GEN[k].n : (myOf(k) || {}).n, row = [...new Set([...ROW, ...MY.map(m => 'my:' + m.id), ...gs])], cb = $('#chips'), x = cb.scrollLeft;
+    const on = k => k === 'all' ? plain() : k === 'shorts' ? CHIP === k : CHIP === 'all' && (k === 'new' ? FL.age === 2 : k === 'short20' ? gtFF.only20(FL) : FL.g.has(k));
+    const l = [['all', 'All'], ...(window.gtShorts && !gtShorts.off() ? [['shorts', 'Shorts']] : []), ...row.map(k => [k, nm(k)]), ['new', 'New today'], ...(gtFF.lenOn(FL) && !gtFF.only20(FL) ? [] : [['short20', 'Under 20 min']])];
     // after "Not now" on the sign-in card, the way back stays here until you sign in
     // genre chips carry the genre's dot; the sign-in chip only shows while the sign-in block at the top doesn't
-    $('#chips').innerHTML = l.map(([k, n]) => `<button class="chip" data-chip="${k}" aria-pressed="${CHIP === k}">${GEN[k] && GEN[k].c ? `<i class="gd" style="--g:${GEN[k].c}"></i>` : ''}${esc(n)}</button>`).join('')
+    cb.innerHTML = gtFF.buttons(FL) + l.map(([k, n]) => `<button class="chip" data-chip="${k}" aria-pressed="${on(k)}">${GEN[k] && GEN[k].c ? `<i class="gd" style="--g:${GEN[k].c}"></i>` : ''}${esc(n)}</button>`).join('')
       + (SIGN.can && !SIGN.signedIn && !signCard() ? `<button class="chip ytc" data-signin>Sign in to YouTube</button>` : '');
+    cb.scrollLeft = x;
+    const p = $('#fph p'); if (p) p.textContent = (CHIP === 'all' && gtFF.text(FL, nm)) || 'Picks from your genres and creators';
+  }
+  // a chip switches its filter on or off next to the others; All clears them, Shorts is on its own
+  function press(k) {
+    if (k === 'all') { if (plain()) return; CHIP = 'all'; gtFF.fill(FL); }
+    else if (k === 'shorts') { if (CHIP === k) return; CHIP = k; gtFF.fill(FL); }
+    else {
+      CHIP = 'all';
+      if (k === 'new') FL.age = FL.age === 2 ? 0 : 2;
+      else if (k === 'short20') gtFF.fill(FL, { g: [...FL.g], age: FL.age, b: gtFF.only20(FL) ? 0 : 20 });
+      else if (k === 'anylen') gtFF.fill(FL, { g: [...FL.g], age: FL.age });
+      else FL.g.has(k) ? FL.g.delete(k) : FL.g.add(k);
+    }
+    again();
   }
   $('#chips').addEventListener('click', e => {
-    const b = e.target.closest('[data-chip]'); if (!b || b.dataset.chip === CHIP) return;   // the sign-in chip has no data-chip
-    CHIP = b.dataset.chip; chips();
-    const mg = myOf(CHIP); MYS = new Set(mg ? mg.cs : []);
+    if (e.target.closest('[data-lx]')) { press('anylen'); return; }
+    const o = e.target.closest('[data-open]'); if (o) { openF(o.dataset.open === 'len'); return; }
+    const b = e.target.closest('[data-chip]'); if (b) press(b.dataset.chip);   // the sign-in chip has no data-chip
+  });
+  fd.addEventListener('click', e => { if (e.target.closest('.fnone [data-chip]')) press('all'); });
+  // the sheet: what you set counts when it closes
+  const fsh = $('#fs'); let FUI = null, was = '';
+  function openF(just) {
+    if (!FUI) FUI = gtFF.mount(fsh, FL, { close: closeF, genres: () => [...MY.map(m => ({ id: 'my:' + m.id, n: m.n })), ...Object.entries(GEN).map(([id, g]) => ({ id, n: g.n, c: g.c }))] });
+    was = fKey(); $('#scrim').classList.add('on'); fsh.classList.add('on'); FUI.open(just);
+  }
+  function closeF() {
+    if (!fsh.classList.contains('on')) return;
+    FUI.done(); $('#scrim').classList.remove('on'); fsh.classList.remove('on');
+    if (fKey() === was) return;
+    if (fOn()) CHIP = 'all';
+    ROW = [...FL.g]; $('#chips').scrollLeft = 0; again();
+  }
+  $('#scrim').addEventListener('click', closeF);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeF(); });
+  // Windows shows the same Feed and sets the same filters
+  window.gtFeedFL = { get: () => ({ chip: CHIP, fl: gtFF.pack(FL) }), set: o => { CHIP = o.chip === 'shorts' ? 'shorts' : 'all'; gtFF.fill(FL, CHIP === 'all' ? o.fl : null); if (o.row) ROW = o.row; again(); }, genres: () => [...MY.map(m => ({ id: 'my:' + m.id, n: m.n })), ...Object.entries(GEN).map(([id, g]) => ({ id, n: g.n, c: g.c }))] };
+  // the page again, with the filters as they are now
+  function again() {
+    chips(); const mg = myPick(); MYS = new Set(mg.flatMap(m => m.cs));
     // put back what was drawn, so another chip can use it, and start the page again
     F.shown.forEach(v => { if (!POOL[v.src]) return; POOL[v.src].push(v); }); KS.forEach(sortPool);
     Object.assign(F, { shown: [], ids: new Set(), lastCh: [], lastT: [], lastS: '', slot: 0, fam: [], sinceShorts: 0, shDone: false });
-    if (CHIP === 'shorts') { F.shortsShown = new Set(); F.shKeys = new Set(); F.shLast = ''; }
+    if (CHIP === 'shorts') { F.shortsShown = new Set(); F.shKeys = new Set(); F.shLast = ''; shNo = 0; }
     fd.innerHTML = ''; moreEl.hidden = false; moreEl.innerHTML = '<i class="spin"></i>Finding more…'; scrollTo(0, 0);
-    if (mg) { const k = CHIP; myLoad(mg).then(() => { if (CHIP === k && !F.shown.length && !draw(10)) moreEl.innerHTML = 'Nothing new from these creators yet.'; }); draw(10); return; }
-    if (!draw(10)) { moreEl.innerHTML = 'Nothing here yet. Try another chip.'; }
-  });
+    if (fOn()) catalogPools();
+    if (mg.length) { const k = fKey(); Promise.all(mg.map(myLoad)).then(() => { if (fKey() === k && !F.shown.length) draw(10); }).catch(() => {}); }
+    draw(10);
+  }
   // the chips hide and come back together with the top bar, as one piece: liquid.js moves both (#47.8)
 
   // ---------- pull to refresh ----------
@@ -610,8 +758,9 @@
     if (refreshing) return;
     refreshing = true; scrollTo(0, 0); ptr.classList.add('go'); ptr.style.height = '48px'; ptrt.textContent = 'Checking new videos for slop…';
     reseed();
-    KS.forEach(k => { POOL[k] = []; }); IN.clear(); SH.length = 0; PEND.clear(); yTok = null; yEnd = false;
-    Object.assign(F, { shown: [], ids: new Set(), lastCh: [], lastT: [], lastS: '', slot: 0, fam: [], sinceShorts: 0, shortsShown: new Set(), shKeys: new Set(), shLast: '' });
+    KS.forEach(k => { POOL[k] = []; }); IN.clear(); PEND.clear(); yTok = null; yEnd = false; shNo = 0;
+    SH.forEach(v => { v.k = shK(v); }); SH.sort((a, b) => a.k - b.k);   // the Shorts stay, in another order: the ones not offered yet come first
+    Object.assign(F, { shown: [], ids: new Set(), lastCh: [], lastT: [], lastS: '', slot: 0, fam: [], sinceShorts: 0, shDone: false, shortsShown: new Set(), shKeys: new Set(), shLast: '' });
     catalogPools();
     // waits at most 7 s: what arrives later joins the pool and comes in as you scroll
     await Promise.race([Promise.all([ytPools(), relatedPools(), newPools(), genrePools()]).catch(() => {}), new Promise(r => setTimeout(r, 7000))]);
@@ -620,7 +769,7 @@
     const [h, got] = build(10);
     await Promise.race([Promise.all(F.shown.slice(0, 3).map(v => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = thumb(v.id); }))), new Promise(r => setTimeout(r, 2500))]);
     fd.innerHTML = signCard() + h; moreEl.hidden = false; moreEl.innerHTML = '<i class="spin"></i>Finding more…';
-    observe(); saveSess();
+    lateShorts(); observe(); saveSess(); if (!got) { if (CHIP === 'shorts') fillShorts(); else if (fOn()) refill(); }
     ptr.classList.remove('go'); ptr.style.height = '0'; refreshing = false;
     toast(got ? `${got} new picks` : 'Nothing new yet');
   }
@@ -645,19 +794,25 @@
 
   // ---------- menus ----------
   const scrim = $('#scrim'), sheet = $('#sheet');
-  function openSheet(h) { sheet.innerHTML = '<div class="hdl"></div>' + h; scrim.classList.add('on'); sheet.classList.add('on'); }
+  function openSheet(h) { const n = $('#snack'); if (n) n.classList.remove('on');   // a note from a moment ago lay over the sheet
+    sheet.innerHTML = '<div class="hdl"></div>' + h; scrim.classList.add('on'); sheet.classList.add('on'); }
   function closeSheet() { scrim.classList.remove('on'); sheet.classList.remove('on'); }
   scrim.addEventListener('click', closeSheet);
   const byId = id => F.shown.find(v => v.id === id) || meta(id);
+  // Play next, the queue and playlists (video-menu.js). What changes there, or on another page, is taken in here
+  const VM = GTVM.mount({ sheet, show: openSheet, close: closeSheet, snack: (t, u) => snack(t, u), video: id => { const v = byId(id); return v && Object.assign({}, v, { cat: VX.has(id) }); },
+    changed: s => { ['later', 'pls', 'q'].forEach(k => { if (Array.isArray(s[k])) ST[k] = s[k]; }); if (s.vx) ST.vx = s.vx; } });
   function menu(id) {
     const v = byId(id); if (!v) return;
     const L = ST.later.includes(id);
     openSheet(`<div class="shd"><h3>${esc(v.t)}</h3><p>${esc(v.ch || '')}</p></div>
+      ${VM.queueRows(id)}
+      <button class="it" data-a="later" data-id="${id}">${I(L ? 'check' : 'later')}<span class="tx">${L ? 'Remove from Watch later' : 'Save to Watch later'}</span></button>
+      ${VM.listRow(id)}
+      <button class="it" data-a="share" data-id="${id}">${I('share')}<span class="tx">Share</span></button>
       <button class="it" data-a="ni" data-id="${id}">${I('no')}<span class="tx">Not interested<small>Fewer videos like this</small></span></button>
       ${v.cid ? `<button class="it" data-a="less" data-id="${id}">${I('less')}<span class="tx">Less from ${esc(v.ch || 'this channel')}<small>Still there when you look for it</small></span></button>` : ''}
-      <button class="it" data-a="later" data-id="${id}">${I(L ? 'check' : 'later')}<span class="tx">${L ? 'Saved to Watch later' : 'Save to Watch later'}</span></button>
-      <button class="it" data-a="share" data-id="${id}">${I('share')}<span class="tx">Share</span></button>
-      <button class="it" data-a="why" data-id="${id}">${I('why')}<span class="tx">Why you’re seeing this</span></button>`);
+      <button class="it" data-a="why" data-id="${id}">${I('why')}<span class="tx">Why am I seeing this?</span></button>`);
   }
   function why(id) {
     const v = byId(id); if (!v) return;
@@ -667,7 +822,7 @@
       : v.src === 'N' ? [I('spark'), FOL.has(v.cid) ? 'A new upload from a channel you follow' : `A new upload from ${esc(v.ch)}, a channel you watch`, ago(v)]
       : v.src === 'E' ? [I('grid'), 'Something outside your usual genres', `${esc((GEN[v.g] || {}).n || '')}, popular with people who like what you like`]
       : [I('grid'), place(v) ? `Matches what you watch: ${esc(place(v))}` : 'Matches what you watch', (chA[v.cid] || 0) > .5 ? `You often watch ${esc(v.ch)}` : 'From the genres you follow and watch'];
-    openSheet(`<div class="shd"><h3>Why you’re seeing this</h3><p>${esc(v.t)}</p></div>
+    openSheet(`<div class="shd"><h3>Why this video</h3><p>${esc(v.t)}</p></div>
       <div class="sig">${src[0]}<div>${src[1]}<small>${src[2]}</small></div></div>
       <div class="sig">${I('shield')}<div>Passed the slop check<small>${okRules.length ? esc(okRules.join(' · ')) : 'Checked on this phone before it was shown'}</small></div></div>
       <div class="sig">${I('check')}<div>Not on the hate or fake-news list</div></div>
@@ -705,7 +860,7 @@
     if (s) {
       e.preventDefault();
       const row = s.closest('.rail, .sgrid') || fd, ids = [...row.querySelectorAll('[data-short]')].map(a => a.dataset.short);
-      const rest = SH.filter(v => !ids.includes(v.id)).slice(0, 30);
+      const rest = turns(SH.filter(v => !ids.includes(v.id) && !FS.shs[v.id]), 'cid').slice(0, 30);
       const list = ids.map(id => SH.find(v => v.id === id)).concat(rest).filter(Boolean).map(v => ({ id: v.id, t: v.t, ch: v.ch, cid: v.cid, av: v.av, views: v.views }));
       try { sessionStorage.setItem('gt.shorts.list', JSON.stringify(list)); } catch (x) { /* full */ }
       saveSess(); location.href = 'shorts.html?v=' + s.dataset.short;
@@ -799,7 +954,8 @@
     catalogPools();
     if (sess && Date.now() - sess.at < 45 * 6e4 && sess.html && sess.shown && sess.shown.length) {
       // coming back: the same feed, where you left it
-      CHIP = sess.chip || 'all'; if (CHIP.startsWith('my:')) { const mg = myOf(CHIP); if (mg) { MYS = new Set(mg.cs); myLoad(mg); } else CHIP = 'all'; } chips();
+      CHIP = sess.chip === 'shorts' ? 'shorts' : 'all'; gtFF.fill(FL, sess.fl); [...FL.g].forEach(k => { if (!GEN[k] && !myOf(k)) FL.g.delete(k); }); ROW = (sess.row || []).filter(k => GEN[k] || myOf(k));
+      MYS = new Set(myPick().flatMap(m => m.cs)); myPick().forEach(myLoad); chips(); if (fOn()) catalogPools();
       fd.innerHTML = sess.html.replace(/<section class="signin"[\s\S]*?<\/section>/, '');
       if (!ret) fd.insertAdjacentHTML('afterbegin', signCard());
       fd.querySelectorAll('.vc').forEach(el => { el.removeAttribute('data-o'); el.classList.remove('gone', 'fresh'); el.style.display = ''; });
@@ -829,7 +985,7 @@
     draw(early ? 6 : 10);
     setTimeout(() => promote().then(() => { if (near()) draw(); }), 25000);
   }
-  // "Hide Shorts" on a Shorts row: a second tap hides them everywhere for good (Settings › Feed and Shorts brings them back)
+  // "Hide Shorts" on a Shorts row: a second tap hides them everywhere for good (Settings › Home, Feed and Shorts brings them back)
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-shhide]'); if (!b) return;
     e.preventDefault();
@@ -839,7 +995,7 @@
     o.set = o.set || {}; o.set.shortsCap = 0; gtStore.set('gt.app.v1', JSON.stringify(o));
     document.querySelectorAll('.srow, .sgrid, .sgh').forEach(x => x.remove());
     if (CHIP === 'shorts') { CHIP = 'all'; }
-    chips(); toast('Shorts are hidden everywhere. Settings › Feed and Shorts brings them back.');
+    chips(); toast('Shorts are hidden everywhere. Settings › Home, Feed and Shorts brings them back.');
   }, true);
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="watch.html"], [data-short]'); if (a) try { sessionStorage.setItem('gt.feed.ret', '1'); } catch (x) { /* full */ } }, true);
   // a page restored from the back-forward cache: the history may have a new video on top

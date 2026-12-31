@@ -1,10 +1,10 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const P={rev:'<path d="M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3"/>',shorts:'<rect x="6.5" y="3" width="11" height="18" rx="3.5"/><path d="m10.5 9.3 4.2 2.7-4.2 2.7z" fill="currentColor"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',chevR:'<path d="m9.5 6 6 6-6 6"/>',chevL:'<path d="m14.5 6-6 6 6 6"/>',chevD:'<path d="m6 9.5 6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',more:'<circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8" fill="currentColor"/><circle cx="4" cy="12" r=".8" fill="currentColor"/><circle cx="4" cy="18" r=".8" fill="currentColor"/>',mute:'<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m22 9-6 6M16 9l6 6"/>',later:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pl:'<path d="M4 6h11M4 11h11M4 16h7"/><path d="M18 13v7M14.5 16.5h7"/>',share:'<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>',back:'<path d="M20 12H5M11 5l-7 7 7 7"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/><path d="M12 8v4.5l3 1.8"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',note:'<path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8.5 13h7M8.5 16.5h5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',laptop:'<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>',shield:'<path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',shieldx:'<path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>',up:'<path d="m6 14.5 6-6 6 6"/>',down:'<path d="m6 9.5 6 6 6-6"/>',play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',shuffle:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',ext:'<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',ok:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.5 2.5 4.6-5"/>',fail:'<circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>',warn:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.3"/>',na:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/>',eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.4 6.4C3.9 8.1 2.5 12 2.5 12s3.5 7 9.5 7a9 9 0 0 0 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',quote:'<path d="M9.5 7H6a1 1 0 0 0-1 1v4h4.5v5M19 7h-3.5a1 1 0 0 0-1 1v4H19v5"/>',arrowUL:'<path d="M17 17 7 7M7 15V7h8"/>',fol:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',sub:'<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
+const P={qnext:'<path d="M6 5.5 15 12l-9 6.5zM18 5.5v13"/>',qadd:'<path d="M4 6.5h16M4 11.5h16M4 16.5h8M15.5 14.5v6l5-3z"/>',rev:'<path d="M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3"/>',shorts:'<rect x="6.5" y="3" width="11" height="18" rx="3.5"/><path d="m10.5 9.3 4.2 2.7-4.2 2.7z" fill="currentColor"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',chevR:'<path d="m9.5 6 6 6-6 6"/>',chevL:'<path d="m14.5 6-6 6 6 6"/>',chevD:'<path d="m6 9.5 6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',more:'<circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8" fill="currentColor"/><circle cx="4" cy="12" r=".8" fill="currentColor"/><circle cx="4" cy="18" r=".8" fill="currentColor"/>',mute:'<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m22 9-6 6M16 9l6 6"/>',later:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pl:'<path d="M4 6h11M4 11h11M4 16h7"/><path d="M18 13v7M14.5 16.5h7"/>',share:'<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>',back:'<path d="M20 12H5M11 5l-7 7 7 7"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/><path d="M12 8v4.5l3 1.8"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',note:'<path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8.5 13h7M8.5 16.5h5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',laptop:'<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>',shield:'<path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',shieldx:'<path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>',up:'<path d="m6 14.5 6-6 6 6"/>',down:'<path d="m6 9.5 6 6 6-6"/>',play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',shuffle:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',ext:'<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',ok:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.5 2.5 4.6-5"/>',fail:'<circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>',warn:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.3"/>',na:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/>',eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.4 6.4C3.9 8.1 2.5 12 2.5 12s3.5 7 9.5 7a9 9 0 0 0 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',quote:'<path d="M9.5 7H6a1 1 0 0 0-1 1v4h4.5v5M19 7h-3.5a1 1 0 0 0-1 1v4H19v5"/>',arrowUL:'<path d="M17 17 7 7M7 15V7h8"/>',fol:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',sub:'<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
 const I=(k,a='')=>`<svg viewBox="0 0 24 24" aria-hidden="true"${a?' '+a:''}>${P[k]}</svg>`;
 const VER='<svg class="ver" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m7.6 12.2 3 3 5.8-6" stroke="#000" stroke-width="2.4"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TODAY=new Date(new Date().toDateString()+' 12:00');   // the real date: the catalog's build date made every age drift as the app got older
-const days=p=>Math.round((TODAY-new Date(p+'T12:00:00'))/864e5);
+const DAYM=new Map(),days=p=>{let d=DAYM.get(p);if(d===undefined){d=Math.round((TODAY-new Date(p+'T12:00:00'))/864e5);DAYM.set(p,d)}return d};
 // how long ago, the way YouTube says it: "17 hours ago", "9 days ago" (up to 13), "2 weeks ago", "3 months ago"
 const agoD=d=>d<=0?'today':d<14?d+(d===1?' day ago':' days ago'):d<30?Math.floor(d/7)+' weeks ago':d<365?(d<60?'1 month ago':Math.floor(d/30)+' months ago'):(d<730?'1 year ago':Math.floor(d/365)+' years ago');
 const ago=p=>p?agoD(days(p)):'';
@@ -14,7 +14,7 @@ const atFromAgo=a=>{const m=String(a||'').match(/(\d+)\s*(second|minute|hour|day
 const fN=n=>!n?'0':n>=1e9?(n/1e9).toFixed(1).replace('.0','')+'B':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+'M':n>=1e3?(n>=1e4?Math.round(n/1e3):(n/1e3).toFixed(1).replace('.0',''))+'K':''+n;
 const nf=n=>Number(n).toLocaleString('en-US');
 const clock=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-const hm=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
+const hm=s=>{const q=Math.round(s/60),h=Math.floor(q/60),m=q%60;return h?`${h} h ${m} min`:`${m} min`};
 const mb=n=>n>=1000?(n/1000).toFixed(1)+' GB':Math.round(n)+' MB';
 // downloads on the phone (DlService): their pictures come from the phone, so they show with no connection
 const PDL=!!(window.GTNative&&GTNative.dlStart),DLOK=new Set(PDL?(()=>{try{return JSON.parse(GTNative.dlList()).filter(x=>x.state==='done').map(x=>x.id)}catch(e){return[]}})():[]);
@@ -28,9 +28,11 @@ const fmtDate=p=>new Date(p+'T12:00:00').toLocaleDateString('en-GB',{day:'numeri
 const CHS=PD.ch,CID={};CHS.forEach(c=>{CID[c.id]=c;c.short=c.n.replace(/Kurzgesagt.*/,'Kurzgesagt').replace(' with Max Miller','')});
 const V=(()=>{const all=PD.v.map(a=>({id:a[0],t:a[1],c:CHS[a[2]],dur:a[3],views:a[4],pub:a[5],s:a[6]}));
   // the same episode uploaded twice by one channel (video and podcast cut): list it once, the more-watched one
+  // (the packed catalog says which rows those are, pack-data.py)
+  if(PD.rep){const r=new Set(PD.rep);window.__VALL=all;return all.filter((v,i)=>!r.has(i))}
   const best=new Map(),key=v=>v.c.id+'|'+String(v.t).toLowerCase().replace(/\b(podcast|audio|full episode|remastered)\b/g,'').replace(/[^a-z0-9]+/g,'');
-  all.forEach(v=>{const k=key(v),b=best.get(k);if(!b||v.views>b.views)best.set(k,v)});
-  window.__VALL=all;return all.filter(v=>best.get(key(v))===v)})(),VID={};(window.__VALL||V).forEach(v=>VID[v.id]=v);
+  const ks=all.map(key);all.forEach((v,i)=>{const b=best.get(ks[i]);if(!b||v.views>b.views)best.set(ks[i],v)});
+  window.__VALL=all;return all.filter((v,i)=>best.get(ks[i])===v)})(),VID={};(window.__VALL||V).forEach(v=>VID[v.id]=v);
 const G={};PD.genres.forEach(g=>{G[g.id]=g;g.S={};(g.hs||[]).forEach(s=>g.S[s.id]=s);g.subs.forEach(s=>g.S[s.id]=s)});   // hs: every sub-genre's name, also the ones too small to offer
 const subName=(g,s)=>(G[g]&&G[g].S[s]||{}).n||'';
 /* videos and channels from outside the catalog: YouTube search, live channel pages, old history */
@@ -41,6 +43,8 @@ const fakeName=t=>{t=String(t||'');return t.replace(INVIS,'')!==t||/[._ ]verifie
 const AVS0=(()=>{try{return JSON.parse(localStorage.getItem('gt.avs')||'{}')||{}}catch(e){return {}}})();   // channel pictures seen anywhere in the app
 // the genre you picked for a channel (ST.cg) always wins over the catalog and the server's guess
 function userG(id){try{const g=ST.cg&&ST.cg[id];return g&&G[g]?g:''}catch(e){return ''}}
+// nobody knows yet what it is about: its g is only the first genre in the list, never something to show or act on
+function noG(c){return !!c.unk&&!c.gg&&!userG(c.id)}
 function mkCh(o){if(CID[o.id])return CID[o.id];const c={id:o.id,n:cleanName(o.n||o.ch||o.name)||'Channel',h:o.h||o.handle||'',av:o.av||AVS0[o.id]||'',b:o.b||o.banner||'',su:o.su||o.subs||0,nv:o.nv||0,g:userG(o.id)||(o.g&&G[o.g]?o.g:PD.genres[0].id),gg:o.g&&G[o.g]?o.g:'',s:o.s||'',vf:o.vf||o.verified?1:0,v:'u',r:[],d:o.d||o.desc||'',src:[],fol:0,unk:1};c.short=c.n;CID[c.id]=c;return c}
 function mkV(o){const at=o.at||atFromAgo(o.ago);if(VID[o.id]){const v=VID[o.id];if(at&&!v.at)v.at=at;if(o.av&&!v.c.av)v.c.av=o.av;if(o.views&&o.views>v.views)v.views=o.views;return v}const c=CID[o.cid]||mkCh({id:o.cid||'UCx'+o.id,n:o.ch,av:o.av,handle:o.handle,g:o.g,s:o.s});if(o.av&&!c.av)c.av=o.av;const v={id:o.id,t:o.t||'Video',c,dur:typeof o.dur==='string'?secsOf(o.dur):(o.dur||0),views:o.views||0,pub:o.pub||pubFromAgo(o.ago),s:o.s||c.s,gg:o.g&&G[o.g]?o.g:'',x:1};if(at)v.at=at;if(o.live)v.live=1;VID[v.id]=v;return v}
 function remember(v){if(v&&v.x)ST.vx[v.id]={id:v.id,t:v.t,cid:v.c.id,ch:v.c.n,av:v.c.av,dur:v.dur,views:v.views,pub:v.pub,g:v.c.g,s:v.s}}
@@ -48,7 +52,7 @@ const dOf=h=>h.at?Math.max(0,Math.floor((Date.now()-h.at)/864e5)):(h.d||0);
 const ghost=id=>({id,t:'Video no longer listed',c:mkCh({id:'UCghost',n:'Unknown channel'}),dur:0,views:0,pub:PD.today,s:''});
 const vget=id=>VID[id]||ghost(id);
 const KEY='gt.app.v1';
-const DEFSET={q:'auto',sp:'1',cc:'off',auto:1,resume:1,aisum:1,sb_sponsor:1,sb_selfpromo:1,sb_interaction:1,sb_intro:0,sb_outro:1,sbbar:1,slop:1,shide:1,shorts:1,dearrow:1,why:1,theme:'dark',thumbs:'orig',dens:'comf',uiscale:'1.06',views:1,dq:'720',wifi:1,shortsCap:'15',preview:'wifi',dtap:'10',start:'home',loud:1,home:['cont','new','genres','subs','later','read'],homeOff:['later']};
+const DEFSET={glow:1,q:'auto',sp:'1',cc:'off',auto:1,resume:1,aisum:1,sb_sponsor:1,sb_selfpromo:1,sb_interaction:1,sb_intro:0,sb_outro:1,sbbar:1,slop:1,shide:1,shorts:1,dearrow:1,why:1,theme:'dark',thumbs:'orig',dens:'comf',uiscale:'1.06',views:1,dq:'720',wifi:1,shortsCap:'15',preview:'wifi',dtap:'10',start:'home',loud:1,home:['cont','new','genres','subs','later','read'],homeOff:['later']};
 function seed(){
   const s={v:2,fol:[],lvl:{},gfol:[],sfol:[],mut:[],mutW:[],ni:[],rec:[],hist:[],hpause:0,later:[],fav:[],pls:[],dl:[],notes:[],vx:{},custom:[],set:Object.assign({},DEFSET)};
   try{importOld(s,JSON.parse(localStorage.getItem('genretube.v1')||'null'))}catch(e){}
@@ -74,16 +78,28 @@ function importOld(s,k){
 }
 let ST;try{ST=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!ST||ST.v!==2)ST=seed();
-ST.set=Object.assign({},DEFSET,ST.set);if(ST.set.qm===undefined)ST.set.qm=String(ST.set.q);ST.vx=ST.vx||{};   // mobile data starts at the one quality there was before
+ST.set=Object.assign({},DEFSET,ST.set);if(window.GTLang)GTLang.caps(ST.set);try{const w=JSON.parse(localStorage.getItem('gt.app.set')||'null');if(w){Object.assign(ST.set,w);localStorage.removeItem('gt.app.set')}}catch(e){}   // chosen in Music's Settings before Video was ever opened (settings8.js)
+if(ST.set.qm===undefined)ST.set.qm=String(ST.set.q);ST.vx=ST.vx||{};   // mobile data starts at the one quality there was before
+if(ST.set.minlen===undefined||ST.set.deflen===undefined){let p={};try{p=(JSON.parse(localStorage.getItem('genretube.v1')||'null')||{}).p||{}}catch(e){}   // chosen in first-run setup before these two were in Settings
+  if(ST.set.minlen===undefined)ST.set.minlen=String(+p.minLen||0);if(ST.set.deflen===undefined)ST.set.deflen=p.defLen||'any'}
+// another page saved the library (a video watched, Watch later, a playlist made in the Feed): take it in. Without this the
+// next save here (a search, a setting) put back the copy this page loaded with, and what was new was gone
+let LIBNEW=0;
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;let s=null;try{s=JSON.parse(e.newValue)}catch(x){return}if(!s||s.v!==2)return;
+  const set=Object.assign(ST.set,s.set||{});Object.assign(ST,s,{set});ST.vx=ST.vx||{};ST.ych=ST.ych||{};LIBNEW=1;
+  Object.values(ST.vx).forEach(o=>{if(o&&!VID[o.id])try{mkV(o)}catch(x){}});Object.values(ST.ych).forEach(o=>{if(o&&!CID[o.id])try{mkCh(o)}catch(x){}})});
+// shown again (the tabs stay loaded): You, History and playlists are drawn from what was watched and saved meanwhile
+addEventListener('pageshow',e=>{if(!e.persisted||!LIBNEW)return;LIBNEW=0;if(!sheetOn&&/^#?(you|history|pl|notes|stats)(\/|$)/.test(location.hash))re()});
 Object.values(ST.vx).forEach(o=>{try{mkV(o)}catch(e){}});
 ST.ych=ST.ych||{};Object.values(ST.ych).forEach(o=>{try{mkCh(o)}catch(e){}});   // channels brought from your YouTube subscriptions: name and picture, kept
 function fatSync(o){if(!o.fat){o.fat={};(o.fol||[]).forEach(c=>o.fat[c]=0)}(o.fol||[]).forEach(c=>{if(!(c in o.fat))o.fat[c]=Date.now()});Object.keys(o.fat).forEach(c=>{if(!o.fol.includes(c))delete o.fat[c]})}
 Object.entries(ST.cg||{}).forEach(([id,g])=>{if(CID[id]&&G[g])CID[id].g=g});
+const origtSync=()=>{try{ST.set.origt?localStorage.setItem('gt.origt','1'):localStorage.removeItem('gt.origt')}catch(e){}};origtSync();   // the engine reads this one
 const save=()=>{fatSync(ST);try{(window.gtStore?gtStore.set:(k,v)=>localStorage.setItem(k,v))(KEY,JSON.stringify(ST))}catch(e){}};
 save();
-// fill in history/playlist videos the catalog doesn't know (one request each, a few at a time)
+// fill in history/playlist videos the catalog doesn't know: fifty in one request (each was a stream lookup of its own, twelve at once)
 const NEED=new Set(),ASKED=new Set();
-function need(ids){ids.forEach(id=>{if(!VID[id]&&!ASKED.has(id)){ASKED.add(id);NEED.add(id)}});if(NEED.size&&!need.t)need.t=setTimeout(async()=>{need.t=0;const l=[...NEED].slice(0,12);l.forEach(i=>NEED.delete(i));let got=0;await Promise.all(l.map(id=>fetch('/api/play/'+id).then(r=>r.json()).then(m=>{if(m&&m.title&&!m.error){const v=mkV({id,t:m.title,cid:m.channel_id,ch:m.channel,dur:m.duration,views:m.views,pub:m.upload_date?m.upload_date.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):undefined});remember(v);got++}}).catch(()=>{})));if(got){save();re()}if(NEED.size)need([])},50)}
+function need(ids){ids.forEach(id=>{if(!VID[id]&&!ASKED.has(id)){ASKED.add(id);NEED.add(id)}});if(NEED.size&&!need.t)need.t=setTimeout(async()=>{need.t=0;const l=[...NEED].slice(0,50);l.forEach(i=>NEED.delete(i));let got=0;await fetch('/api/vmeta?ids='+l.join(',')).then(r=>r.json()).then(d=>{((d&&d.videos)||[]).forEach(m=>{if(!m||!m.id||!m.t)return;const v=mkV({id:m.id,t:m.t,cid:m.cid,ch:m.ch,dur:m.dur});remember(v);got++})}).catch(()=>{});if(got){save();re()}if(NEED.size)need([])},50)}
 const RL={politics:'Politics',length:'Long videos',rate:'Upload pace',shorts:'Shorts',likes:'Likes',dislikes:'Dislikes',comments:'Comments',titles:'Title bait',farm:'Compilations and sleep marathons',ai:'“AI reveals” videos',mystery:'Mystery bait',lists:'Numbered lists',aivoice:'AI voice (from comments)',ailabel:'YouTube “Made with AI” label',dearrow:'Titles rewritten by DeArrow users',active:'Still uploading',outrage:'Political outrage',edgy:'Edgelord or brain-rot bait',evidence:'What there is to judge',genre:'Genre',kids:'Made for children',ainame:'“AI” in its name',aidesc:'AI-made (its own description)',marathon:'Sleep marathons',listfarm:'List channel',template:'Templated titles',trained:'Trained slop check'};
 // a check that isn't a pass says which kind: slop, mostly short videos, or too little to tell yet
 const VD={thin:'Not enough to judge yet',short:'Mostly short videos',nofit:'Not in any genre here'};
@@ -222,7 +238,7 @@ function chAboutD(c){if(!/^UC[\w-]{22}$/.test(c.id))return {st:'err'};if(LIVE.ca
 function crow(v){return `<article class="yc-r">${thumb(v,0)}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${esc(v.t)}</h3></a><p class="mt">${vw(v)}${agoV(v)}</p></div><button class="mo" data-a="vm" data-id="${v.id}" aria-label="More for this video">${I('more')}</button></article>`}
 // Shorts tiles; a tap opens the Shorts player on that list
 const SHL={};
-// Shorts set to Off (Settings › Feed and Shorts) are gone everywhere: Feed, search, channel pages
+// Shorts set to Off (Settings › Home, Feed and Shorts) are gone everywhere: Feed, search, channel pages
 const SHOFF=()=>!!(window.gtShorts&&gtShorts.off());
 function shTile(x,key){return `<a class="sr-sh" href="shorts.html?v=${x.id}" data-a="shortl" data-id="${key}~${x.id}"><img src="https://i.ytimg.com/vi/${x.id}/oar2.jpg" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${x.id}/hqdefault.jpg'"><span class="tx"><b>${esc(x.t||'')}</b>${x.views?`<small>${fN(x.views)} views</small>`:''}</span></a>`}
 function shList(key,l){SHL[key]=l;return l}
@@ -285,7 +301,7 @@ function pgYpl(id){
   const o=LIVE.ypl[id]||(LIVE.ypl[id]={st:'loading'});
   if(o.st==='loading'&&!o.go){o.go=1;fetch('/api/playlist?u='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{if(d.error)throw 0;o.t=d.title;o.vs=(d.videos||[]).filter(x=>x.id).map(x=>mkV(x));o.st='ok';if(cur[0]==='ypl'&&cur[1]===id)re()}).catch(()=>{o.st='err';if(cur[0]==='ypl'&&cur[1]===id)re()})}
   const vs=(o.vs||[]).filter(okV);
-  return `<div class="yc-bar">${back('#you')}<span class="t">${esc(o.t||'Playlist')}</span></div><div class="ypl-h"><h1>${esc(o.t||'')}</h1>${vs.length?`<p>${plural(vs.length,'video')}${vs[0]?' · '+esc(vs[0].c.short||vs[0].c.n):''}</p><div class="yc-acts"><button class="btn w" data-a="play" data-id="${vs[0].id}">${I('play')}Play</button></div>`:''}</div>
+  return `<div class="yc-bar">${back('#you')}<span class="t">${esc(o.t||'Playlist')}</span></div><div class="ypl-h"><h1>${esc(o.t||'')}</h1>${vs.length?`<p>${plural(vs.length,'video')}${vs[0]?' · '+esc(vs[0].c.short||vs[0].c.n):''}</p><div class="yc-acts"><button class="btn w" data-a="play" data-id="${vs[0].id}">${I('play')}Play</button><button class="btn" data-a="yplsave" data-id="${id}">${I('plus')}Save to my playlists</button></div>`:''}</div>
   ${o.st==='loading'?'<p class="yc-empty">Loading…</p>':o.st==='err'?'<p class="yc-empty">YouTube didn’t answer. Try again in a moment.</p>':`${vs.length>5?plFind(vs.length):''}<div class="yc-rows ypl-rows">${vs.map((v,i)=>`<div class="ypl-n" data-plq="${esc((v.t+' '+(v.c.n||'')).toLowerCase())}"><span class="num">${i+1}</span>${crow(v)}</div>`).join('')}</div>`}`;
 }
 function aboutSheet(c){
@@ -319,76 +335,172 @@ function aboutSheet(c){
 }
 
 /* ---------- you ---------- */
-function gsOf(c){const x=(ST.cx||{})[c.id]||[];return [...new Set([...(c.vd==='nofit'?[]:[c.s&&G[c.g]&&G[c.g].S[c.s]?c.g+'/'+c.s:c.g]),...x])]}
+function gsOf(c){const x=(ST.cx||{})[c.id]||[];return [...new Set([...(c.vd==='nofit'||(noG(c)&&x.length)?[]:[c.s&&G[c.g]&&G[c.g].S[c.s]?c.g+'/'+c.s:c.g]),...x])]}
 function genLine(cid){const t=document.createElement('div');t.innerHTML=pgCreator(cid);const n=t.querySelector('.yc-gs'),o=$('.yc-gs');if(n&&o)o.replaceWith(n)}
-function genSheet(cid){const c=CID[cid],x=(ST.cx||{})[cid]||[],gs=[c.g,...x.filter(k=>!k.includes('/')&&k!==c.g)];
+function genSheet(cid){const c=CID[cid],x=(ST.cx||{})[cid]||[],m=noG(c)?'':c.g,gs=[...new Set([m,...x.map(k=>k.split('/')[0])])].filter(Boolean);
   return `<div class="shd">${avi(c,40)}<div class="t"><h3>Genres for ${esc(c.short)}</h3><p>A channel can be in more than one genre and sub-genre. Its videos show up in each one.</p></div></div>
   ${window.myAddSec?myAddSec(cid):''}
-  <div class="lab">Main genre</div><div class="gch">${PD.genres.map(g=>`<button class="sub" data-a="cgmain" data-id="${cid}|${g.id}" aria-pressed="${c.g===g.id}">${gdot(g.id)}${g.n}</button>`).join('')}</div>
-  <div class="lab">Also in</div><div class="gch">${PD.genres.filter(g=>g.id!==c.g).map(g=>`<button class="sub" data-a="cgx" data-id="${cid}|${g.id}" aria-pressed="${x.includes(g.id)}">${gdot(g.id)}${g.n}</button>`).join('')}</div>
-  ${gs.map(gid=>{const g=G[gid];return g&&g.subs.length?`<div class="lab">Sub-genres in ${g.n}</div><div class="gch">${g.subs.map(sb=>{const own=gid===c.g&&c.s===sb.id;return `<button class="sub" data-a="cgx" data-id="${cid}|${gid}/${sb.id}" aria-pressed="${own||x.includes(gid+'/'+sb.id)}"${own?' disabled':''}>${esc(sb.n)}</button>`}).join('')}</div>`:''}).join('')}
+  <div class="lab">Main genre</div><div class="gch">${PD.genres.map(g=>`<button class="sub" data-a="cgmain" data-id="${cid}|${g.id}" aria-pressed="${m===g.id}">${gdot(g.id)}${g.n}</button>`).join('')}</div>
+  <div class="lab">Also in</div><div class="gch">${PD.genres.filter(g=>g.id!==m).map(g=>`<button class="sub" data-a="cgx" data-id="${cid}|${g.id}" aria-pressed="${x.includes(g.id)}">${gdot(g.id)}${g.n}</button>`).join('')}</div>
+  ${gs.map(gid=>{const g=G[gid];return g&&g.subs.length?`<div class="lab">Sub-genres in ${g.n}</div><div class="gch">${g.subs.map(sb=>{const own=gid===m&&c.s===sb.id;return `<button class="sub" data-a="cgx" data-id="${cid}|${gid}/${sb.id}" aria-pressed="${own||x.includes(gid+'/'+sb.id)}"${own?' disabled':''}>${esc(sb.n)}</button>`}).join('')}</div>`:''}).join('')}
   <div class="sft"><button class="btn w" data-a="close">Done</button></div>`}
 function plGet(id){if(id==='later')return{id,n:'Watch later',v:ST.later,sys:1};if(id==='fav')return{id,n:'Liked videos',v:ST.fav,sys:1};if(id==='dl')return{id,n:'Downloads',v:ST.dl.map(d=>d.id),sys:1,dl:1};return ST.pls.find(p=>p.id===id)}
+const ytName=()=>{try{const a=window.GTSignIn&&GTSignIn.account&&GTSignIn.account();return a&&a.n||''}catch(e){return ''}};   // the account chosen after signing in
+const ytOn=()=>{try{return !!(GTNative.signedIn&&GTNative.signedIn())}catch(e){return false}};
+function subLine(){const j=sjGet();return !j||j.state==='done'?'YouTube, NewPipe or Google Takeout':j.state==='ready'?'The report is ready':`Checking ${Object.keys(j.res||{}).length} of ${j.ch.length}`}
+const subShort=()=>{const j=sjGet();return !j||j.state==='done'?'':j.state==='ready'?'Ready':`${Object.keys(j.res||{}).length} of ${j.ch.length}`};   // the same in a word, beside the row's name
+/* You, "The wall" (design-lab/you-settings): the videos you watched drift behind the title, then what you keep, line by
+   line. Made light from the start, as Music's Library is now: a few small rows the graphics chip moves by itself, a flat
+   shade over them (no blur, no mask), still while you can't see them. When something changes, only the lines that changed
+   are drawn again (yuRe), so the wall goes on and no picture blinks. */
+const imgS=id=>img(id).replace('/hqdefault.jpg','/mqdefault.jpg');   // the same picture, small, for small places
+const YU={on:null,hh:0,seen:true,T:0,ob:null,ok:new Map()};
+// every video the wall may show: what you watched, newest first, then what you saved. Nothing hidden or blocked
+function yuIds(){
+  const s=new Set(),T=[],no=new Set(ST.ni),mu=new Set(ST.mut),put=id=>{if(!id||s.has(id)||no.has(id)||VID[id]&&mu.has(VID[id].c.id))return;s.add(id);T.push(id)};
+  ST.hist.forEach(h=>put(h.id));ST.later.forEach(put);ST.fav.forEach(put);ST.dl.forEach(d=>put(d.id));ST.pls.forEach(p=>p.v.forEach(put));return T}
+const yuN=few=>Math.max(3,Math.ceil((Math.min(innerWidth,1280)+190)/185)+(few||innerWidth>720?0:1));   // pictures across one row
+function yuWall(T,n){
+  const L=T.slice(0,Math.min(40,n*5));while(L.length<7)L.push('');
+  const st=Math.max(1,Math.floor(L.length/5)),still=document.documentElement.classList.contains('gt-lite');   // smooth.js: nothing drifts on a phone that can't keep up
+  return [19,16,18,15,17].map((v,r)=>{const h=Array.from({length:n},(_,i)=>{const id=L[(r*(st+(st>1?0:2))+i)%L.length];return id?`<i data-w="${id}"></i>`:'<i></i>'}).join('');return `<div class="yw-r"${still?'':` style="animation-duration:${Math.round(n*185/v)}s"`}>${h}${still?'':h}</div>`}).join('')}
+// a row's pictures are shown together, once they're all here (or after a second): one by one, each had the whole row painted again
+function yuFill(h){
+  $$('.yw-r',h).forEach(r=>{
+    const C=$$('i[data-w]',r),U=[...new Set(C.map(i=>i.dataset.w))],ask=U.filter(id=>!YU.ok.has(id));let left=ask.length,t=0,done=false;
+    const put=()=>{if(done)return;done=true;clearTimeout(t);const good=U.filter(id=>YU.ok.get(id)!=='');let k=0;C.forEach(i=>{const u=YU.ok.get(i.dataset.w)||(YU.ok.get(i.dataset.w)===''&&good.length?YU.ok.get(good[k++%good.length])||img(good[0]):img(i.dataset.w));i.style.backgroundImage=`url("${u}")`})};
+    if(!left){put();return}
+    t=setTimeout(put,1000);
+    // YouTube answers for a deleted video with a small grey picture: another of the row's stands in for it
+    ask.forEach(id=>{const m=new Image(),one=u=>{YU.ok.set(id,u);if(!--left)put()};let again=false;m.onload=()=>one(m.naturalWidth>121?m.src:'');m.onerror=()=>{if(!again&&m.src.includes('dearrow-thumb')){again=true;m.src=YTI(id)}else one('')};m.src=img(id)})})}
+// it moves only while it is what you see: not scrolled away, under a menu, on another tab, under Music or a video
+const yuCovered=()=>{try{if(window.gtHidden&&gtHidden())return true;for(let w=window;w.parent!==w&&w.frameElement;w=w.parent)if(w.parent.document.body.classList.contains('npo'))return true}catch(e){}return false};
+function yuLive(){
+  const h=$('#app>.yw-h');if(!h)return;YU.seen=scrollY<YU.hh-50;
+  const on=YU.seen&&!document.hidden&&!sheetOn&&!yuCovered();if(h.classList.contains('live')!==on)h.classList.toggle('live',on)}
+function yuWatch(on){
+  if(!on){if(YU.ob){YU.ob.disconnect();YU.ob=null}return}
+  if(YU.ob||!window.MutationObserver)return;
+  YU.ob=new MutationObserver(()=>{yuLive();clearTimeout(YU.T);YU.T=setTimeout(yuLive,450)});const o={attributes:true,attributeFilter:['class','style','hidden']};
+  YU.ob.observe(sheet,o);try{for(let w=window;w.parent!==w&&w.frameElement;w=w.parent){YU.ob.observe(w.frameElement,o);if(w.frameElement.parentElement)YU.ob.observe(w.frameElement.parentElement,o);YU.ob.observe(w.parent.document.body,o)}}catch(e){}}
+addEventListener('scroll',()=>{if(YU.ob&&(scrollY<YU.hh-50)!==YU.seen)yuLive()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(YU.ob)yuLive()});addEventListener('pageshow',()=>{if(YU.ob)yuLive()});
+addEventListener('resize',()=>{if(!YU.ob||!YU.on)return;const h=$('#app>.yw-h');if(h)YU.hh=h.offsetHeight;if(!YU.on.fresh&&yuN(YU.on.few)>YU.on.n)re();yuLive()});
+function yuMake(){
+  need(ST.hist.map(h=>h.id).concat(ST.later,ST.fav));
+  const T=yuIds(),fresh=!T.length,few=T.length<12,n=yuN(few),here=window.GTNative?'phone':'device';
+  const sec=(id,h,body,r='')=>`<section class="yw-s" id="yw-${id}">${h?`<div class="yw-hd"><h2${id==='history'?' data-l="History (what you watched)"':''}>${h}</h2>${r}</div>`:''}${body}</section>`;
+  const row=(h,t,s,p,own)=>`<a class="yw-w" href="${h}">${p}<span class="x"><span class="a"${own?' translate="no"':t==='History'?' data-l="History (what you watched)"':''}>${t}</span>${s?`<small>${s}</small>`:''}</span>${I('chevR')}</a>`;
+  const pile=l=>`<span class="yw-p">${l.slice(0,3).reverse().map(id=>`<s><img src="${imgS(id)}" alt="" loading="lazy" decoding="async" width="88" height="50"></s>`).join('')}</span>`,none=k=>`<span class="yw-p no"><s>${I(k)}</s></span>`;
+  const line=(h,t,v,a,own)=>`${a?`<button class="yw-l" data-a="${a}" data-id="${h}">`:`<a class="yw-l" href="${h}">`}<span class="a">${t}</span><span class="v"${own?' translate="no"':''}>${v||''}</span>${I('chevR')}${a?'</button>':'</a>'}`;
+  // the title's own line: the video you stopped in the middle of, else the last one you watched
+  const H=ST.hist.filter(h=>VID[h.id]&&!ST.ni.includes(h.id)&&!ST.mut.includes(VID[h.id].c.id)),un=H.find(h=>h.p>0&&h.p<.95&&!VID[h.id].live),k=un||H[0],kv=k&&VID[k.id],m=un&&kv.dur?Math.max(1,Math.round(kv.dur*(1-un.p)/60)):0;
+  const keep=kv?`<div class="yw-k"><a class="tx" href="#" data-a="play" data-id="${kv.id}"><span class="h" data-l="${un?'Keep watching':'Last watched'}">${un?'Keep watching':'Last watched'}</span><small translate="no">${esc(kv.t)}</small>${m?`<small>${m<60?m+' min':hm(m*60)} left</small>`:`<small translate="no">${esc(kv.c.short)}</small>`}</a><button class="go" data-a="play" data-id="${kv.id}" aria-label="${un?'Resume':'Play'}">${I('play')}</button></div>`:'<div class="yw-k"></div>';
+  const gear=`<a class="yw-g" href="#settings" aria-label="Video settings">${I('gear')}</a>`;
+  const day=new Date().toDateString(),nT=ST.hist.filter(h=>h.at&&new Date(h.at).toDateString()===day).length;
+  const wk=[6,5,4,3,2,1,0].map(d=>Object.values((ST.wlog||{})[stDay(d)]||{}).reduce((a,x)=>a+x,0)),top=Math.max(...wk,1),any=Object.keys(ST.wlog||{}).length;
+  const bars=`<span class="yw-p w" aria-hidden="true">${wk.map(x=>`<i style="height:${Math.max(4,Math.round(x/top*48))}px"></i>`).join('')}</span>`;
+  const seen=H.map(h=>h.id),dlmb=ST.dl.reduce((a,d)=>a+(d.mb||0),0),IC={later:'later',fav:'heart',dl:'dl'};
+  const histR=row('#history','History',!ST.hist.length?(ST.hpause?'Paused. New videos aren’t saved':'Nothing watched yet'):ST.hpause?'Paused. New videos aren’t saved':nT?plural(nT,'video')+' today':plural(ST.hist.length,'video'),seen.length?pile(seen):none('hist'))
+    +row('#stats','Your stats',any?`${stSum(7)?stT(stSum(7)):'0 min'} this week`:'Counting starts with the next video you play',bars);
+  const pls=[plGet('later'),plGet('fav'),...ST.pls,...(CAN_DL?[plGet('dl')]:[])],full=pls.filter(p=>p.v.length),emp=pls.filter(p=>!p.v.length);
+  const lists=[...full,...emp].map(p=>row('#pl/'+p.id,esc(p.n),!p.v.length?'Nothing in it yet':plural(p.v.length,'video')+(p.dl?` · ${mb(dlmb)} on this ${here}`:''),p.v.length?pile(p.v):none(IC[p.id]||'list'),!p.sys)).join('');
+  const nt=ST.notes[ST.notes.length-1],nv=nt&&vget(nt.vid);
+  const note=nt?`<button class="yw-q" data-a="playat" data-id="${nt.vid}|${nt.t}" translate="no"><q>${esc(nt.q||nt.n)}</q><span class="f"><img src="${imgS(nt.vid)}" alt="" loading="lazy" decoding="async" width="78" height="44"><small><span class="a">${esc(nv.t)}</span>${esc(nv.c.short)}</small><em>${I('play')}${clock(nt.t)}</em></span></button>`:'<p class="yw-n">Save a line from any video or its transcript, and it shows up here.</p>';
+  const gen=ST.gfol.filter(g=>G[g]),gens=`<div class="yw-gs">${gen.length?gen.map(g=>`<a href="#g/${g}">${gdot(g)}${G[g].n}</a>`).join(''):`<a href="#genres">${I('plus')}Pick genres</a>`}</div>`;
+  const kept=line('#settings/slop','Slop filter',`${CH3[ST.set.slop]} · ${nf(PD.slop[['relaxed','balanced','strict'][ST.set.slop]])} channels`)+line('mut','Blocked channels',ST.mut.length?nf(ST.mut.length):'None','taste')+line('words','Muted words',ST.mutW.length?ST.mutW.map(w=>'“'+esc(w)+'”').join(', '):'None','taste',ST.mutW.length)+line('ni','Not interested',ST.ni.length?plural(ST.ni.length,'video'):'None','taste');
+  const can=!!(window.GTNative&&GTNative.signIn),inn=can&&ytOn(),nm=inn?ytName():'';
+  const act=(t,s,b)=>`<div class="yw-a"><span class="x"><span class="a">${t}</span><small>${s}</small></span>${b}</div>`;
+  const acts=(can&&!inn?act('Sign in to YouTube','Optional. Your Feed starts from your recommendations','<button data-a="ytin">Sign in</button>'):'')+act('Bring your subscriptions',subLine(),'<a href="#subs">Choose</a>');
+  const acc=line('#settings/data','History and data',`Saved on this ${here}`)
+    +(inn?line('#settings/acc','YouTube account',nm?'Signed in as '+esc(nm):'Signed in'):can&&!fresh?line('yt','Sign in to YouTube','Optional','ytin'):'')
+    +(fresh?'':line('#subs','Bring your subscriptions',subShort()))
+    +(wide()?line('','Open on your phone','','linkdev'):'')
+    +`<button class="yw-l" data-a="hpause" role="switch" aria-checked="${!!ST.hpause}"><span class="a">Pause history</span><span class="v"></span><i class="sw"></i></button>`
+    +line('','Export my data','','export')
+    +(window.GT_UPDATE?line('upd','Check for updates','Version '+esc(GT_UPDATE.version()),'appupd'):'')
+    +line('#settings','Video settings','');
+  const P1=sec('history','',histR),P2=sec('playlists','Playlists',lists,`<button class="yw-g s" data-a="newpl" aria-label="New playlist">${I('plus')}</button>`),
+    P3=sec('notebook','Notebook',note,ST.notes.length?`<a class="yw-all" href="#notes"><span>All</span>${I('chevR')}</a>`:''),P4=sec('genres','Your genres',gens,gen.length?'<a class="yw-all" href="#genres"><span>Edit</span></a>':''),
+    P5=sec('kept','Kept away from you',kept),P6=sec('acc','Account and app',acc);
+  return {fresh,few,n,T,keep,bare:!kv,gear,here,parts:fresh?[`<section class="yw-s yw-ac">${acts}</section>`,P2,sec('history','History',histR),P4,P5,P3,P6]:[P1,P2,P3,P4,P5,P6]}}
 function pgYou(){
-  need(ST.hist.map(h=>h.id).concat(ST.later,ST.fav));const hv=ST.hist.map(h=>VID[h.id]).filter(Boolean),pls=[plGet('later'),plGet('fav'),...ST.pls];
-  const dlmb=ST.dl.reduce((a,d)=>a+d.mb,0),nd=0;
-  const mini=v=>`<article class="ymini">${thumb(v)}<div class="ymt"><a href="#" data-a="play" data-id="${v.id}"><h3>${esc(v.t)}</h3></a><button class="mo" data-a="vm" data-id="${v.id}" aria-label="More for this video">${I('more')}</button></div><p><a href="#c/${v.c.id}">${esc(v.c.short)}</a></p></article>`;
-  const plc=p=>{const v=VID[p.v[0]];return `<article class="ymini ypl"><a class="stk" href="#pl/${p.id}"><span class="th">${v?`<img src="${img(v.id)}" alt="" loading="lazy">`:''}<span class="d">${I('list')}${p.v.length}</span></span></a><div class="ymt"><a href="#pl/${p.id}"><h3>${esc(p.n)}</h3></a><button class="mo" data-a="plmenu" data-id="${p.id}" aria-label="Playlist options">${I('more')}</button></div><p>${p.sys?'Built in':'Private'} · Playlist</p></article>`};
-  const yl=(h,ic,t,s,a)=>`${a?`<button class="yl" data-a="${a}" data-id="${h}">`:`<a class="yl" href="${h}">`}${I(ic)}<span>${t}${s?`<small>${s}</small>`:''}</span>${a?'</button>':'</a>'}`;
-  return `<div class="yu-top"><span class="yu-av">${I('user')}</span><div class="t"><h1>You</h1><a class="yu-sub" href="#settings/data">Saved on this device${I('chevR')}</a></div></div>
-  <div class="yu-chips">${wide()?`<button class="chip" data-a="linkdev">${I('phone')}Open on your phone</button>`:''}<button class="chip" data-a="hpause" aria-pressed="${!!ST.hpause}">${I('eyeoff')}${ST.hpause?'History paused':'Pause history'}</button><button class="chip" data-a="export">${I('dl')}Export my data</button></div>
-  <section class="yc-sh"><div class="yc-shh"><h2>History</h2><a class="btn ln sm" href="#history">View all${I('chevR')}</a></div>${hv.length?`<div class="yrl yrs">${hv.slice(0,12).map(mini).join('')}</div>`:'<p class="yc-empty yc-one">Nothing watched yet</p>'}</section>
-  <section class="yc-sh"><div class="yc-shh"><h2>Playlists</h2><button class="btn ln sm ic" data-a="newpl" aria-label="New playlist">${I('plus')}</button></div>${pls.some(p=>p.v.length)?`<div class="yrl yrs">${pls.filter(p=>p.v.length).map(plc).join('')}</div>`:''}${pls.some(p=>!p.v.length)?`<nav class="yu-list yu-pl0">${pls.filter(p=>!p.v.length).map(p=>yl('#pl/'+p.id,'list',esc(p.n),'No videos yet')).join('')}</nav>`:''}</section>
-  <nav class="yu-list">
-    ${!CAN_DL?'':yl('#pl/dl','dl','Downloads',ST.dl.length?`${plural(ST.dl.length,'video')} · ${mb(dlmb)}`:'')}
-    ${yl('#stats','hist','Your stats',statLine())}
-    ${yl('#notes','note','Notebook',ST.notes.length?plural(ST.notes.length,'saved quote'):'')}
-    <hr>
-    ${yl('#genres','grid','Your genres',ST.gfol.map(g=>G[g]&&G[g].n).filter(Boolean).join(', '))}
-    ${yl('mut','mute','Blocked channels',ST.mut.length?plural(ST.mut.length,'channel'):'','taste')}
-    ${yl('words','eyeoff','Muted words',ST.mutW.map(w=>'“'+esc(w)+'”').join(', '),'taste')}
-    ${yl('ni','x','Not interested',ST.ni.length?plural(ST.ni.length,'hidden video'):'','taste')}
-    ${yl('#settings/slop','shield','Slop filter',`${CH3[ST.set.slop]} · ${nf(PD.slop[['relaxed','balanced','strict'][ST.set.slop]])} kept off Home, marked in search`)}
-    <hr>
-    ${window.GT_UPDATE?yl('upd','dl','Check for updates','Version '+esc(GT_UPDATE.version()),'appupd'):''}
-    ${yl('#settings','gear','Settings','')}
-  </nav>`;
-}
+  const y=YU.on=yuMake();YU.on.wall=y.fresh?[]:y.T.slice(0,Math.min(40,y.n*5));
+  return (y.fresh?`<div class="yw-t0"><div><h1>You</h1><a href="#settings/data"><span>Saved on this ${y.here}</span>${I('chevR')}</a></div>${y.gear}</div>`
+    :`<section class="yw-h${y.bare?' sm':''}"><div class="yw-wall" aria-hidden="true">${yuWall(y.T,y.n)}</div><div class="yw-t"><h1>You</h1>${y.gear}</div>${y.keep}</section><nav class="yw-j" aria-label="On this page">${[['history','History'],['playlists','Playlists'],['notebook','Notebook'],['genres','Genres'],['kept','Kept away']].map(([k,t])=>`<button data-a="yjump" data-id="${k}"${k==='history'?' data-l="History (what you watched)"':''}>${t}</button>`).join('')}</nav>`)
+    +`<div class="yw-b">${y.parts.join('')}</div>`}
+// You again (something was saved, paused, renamed): only what changed. false: the page has to be built anew
+function yuRe(){
+  const o=YU.on,b=$('#app>.yw-b'),h=$('#app>.yw-h');if(!o||!b||!!h===o.fresh)return false;
+  const y=yuMake();if(y.fresh!==o.fresh||y.parts.length!==o.parts.length||b.children.length!==y.parts.length)return false;
+  if(h){const all=new Set(y.T);if(!o.wall.every(id=>all.has(id))||o.wall.length<7&&y.T.length>o.wall.length||yuN(o.few)>o.n)return false;
+    if(y.keep!==o.keep)$('.yw-k',h).outerHTML=y.keep;if(y.bare!==o.bare){h.classList.toggle('sm',y.bare);YU.hh=h.offsetHeight}}
+  y.parts.forEach((p,i)=>{if(p!==o.parts[i])b.children[i].outerHTML=p});
+  YU.on=Object.assign(y,{wall:o.wall,n:o.n,few:o.few});return true}
+function yuIn(){const h=$('#app>.yw-h');YU.hh=h?h.offsetHeight:0;if(!h){yuWatch(false);return}yuFill(h);yuWatch(true);yuLive();setTimeout(yuLive,600)}
 function noteH(n){const v=vget(n.vid);return `<article class="nt"><q>${esc(n.q)}</q>${n.n?`<p class="nn"><b>Your note:</b> ${esc(n.n)}</p>`:''}<div class="row3"><button class="tc" data-a="playat" data-id="${n.vid}|${n.t}">${I('play')}${clock(n.t)}</button><span class="src">${esc(v.t)} · ${esc(v.c.short)}</span><button class="mo" data-a="notemenu" data-id="${n.id}" aria-label="Note options">${I('more')}</button></div></article>`}
-function stDay(n){const d=new Date(Date.now()-n*864e5),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
+function stDay(n){const d=new Date(),p=x=>String(x).padStart(2,'0');d.setHours(12);d.setDate(d.getDate()-n);return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
 function stSum(days){const lim=days?stDay(days-1):'';let t=0;Object.entries(ST.wlog||{}).forEach(([d,m])=>{if(d>=lim)Object.values(m).forEach(x=>t+=x)});return t}
-function stT(s){s=Math.round(s);if(s<60)return s?'under a minute':'none yet';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${m} min`:`${m} min`}
+function stT(s){s=Math.round(s);if(s<60)return s?'under a minute':'none yet';const q=Math.round(s/60),h=Math.floor(q/60),m=q%60;return h?`${h} h ${m} min`:`${m} min`}
 function statLine(){const t=stSum(7);return t?`${stT(t)} this week`:''}
 function stVid(id){const v=VID[id];if(v)return v;const x=(ST.vx||{})[id];if(!x)return null;const c=CID[x.cid]||{id:x.cid,n:x.ch||'Channel',short:x.ch||'Channel',g:x.g||'history',av:x.av||''};return {id,t:x.t||'Video',c,dur:+x.dur||0}}
 const fDate=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-function pgStats(){
-  const wt={};Object.values(ST.wlog||{}).forEach(m=>Object.entries(m).forEach(([id,x])=>wt[id]=(wt[id]||0)+x));
-  const vc=ST.vc||{},days=Object.keys(ST.wlog||{}).sort(),since=days[0];
-  const chs={};const ch=c=>chs[c.id]=chs[c.id]||{c,t:0,ids:new Set(),n:0};
+/* Your stats, "Day by day" (design-lab/your-stats): every slice is a video, as tall as the minutes you gave it. A week by
+   day, a month as a calendar, all time by week or month; the lists under it follow the time you picked. Drawn in parts, so
+   a tap on a day changes that day's videos and nothing else (stRe). */
+const SD={on:null};
+function stMake(){
+  const L=ST.wlog||{},keys=Object.keys(L).sort(),since=keys[0],sum=m=>Object.values(m||{}).reduce((a,x)=>a+x,0),at=k=>new Date(k+'T12:00:00');
+  const r=since?U.srange||'w':'a',N=r==='w'?7:r==='m'?30:0,D=n=>L[stDay(n)]||{};
+  // all time is never drawn by day (that is Week): by week for five weeks, then by month
+  const span=since?Math.round((at(stDay(0))-at(since))/864e5)+1:0,byDay=N;
+  if(byDay&&(U.sday==null||U.sday>=byDay)){U.sday=0;for(let n=0;n<byDay;n++)if(sum(D(n))){U.sday=n;break}}
+  const day=n=>at(stDay(n)),wd=(d,w)=>d.toLocaleDateString('en-GB',{weekday:w}),t0=x=>x?stT(x):'0 min';
+  // one column (W wide), as tall as its minutes: its biggest videos fill it, up to six, none too thin to see
+  const slices=(m,h,W)=>{const l=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);if(!l.length)return '';let t=l.reduce((a,x)=>a+x[1],0);
+    const room=()=>h-3*(l.length-1);while(l.length>1&&l[l.length-1][1]/t*room()<14)t-=l.pop()[1];
+    const pic=(id,big,c)=>`<img${c||''} src="${big?img(id):imgS(id)}" alt="" decoding="async">`;
+    // much taller than wide: the picture itself on top, its colours below it (one picture stretched that far shows nothing)
+    return l.map(([id,x])=>{const p=Math.max(5,Math.floor(x/t*room())),tall=p>W*1.7;return `<i${tall?' class="t"':''} style="height:${p}px">${pic(id,W>90)}${tall?pic(id,0,` class="c" style="height:${Math.round(W*1.4)}px"`):''}</i>`}).join('')};
+  const week=()=>{const T=[6,5,4,3,2,1,0].map(n=>[n,D(n),sum(D(n))]),top=Math.max(...T.map(x=>x[2]),1);
+    return `<div class="wt-w">${T.map(([n,m,x])=>`<button data-a="stday" data-id="${n}" aria-label="${wd(day(n),'long')}, ${t0(x)}"><span class="wt-s">${slices(m,x/top*258,42)}</span><small translate="no">${wd(day(n),'short')}</small></button>`).join('')}</div>`};
+  // each day is the video it had most of; the more minutes, the brighter
+  const month=()=>{const T=Array.from({length:30},(_,k)=>29-k).map(n=>[n,D(n),sum(D(n))]),top=Math.max(...T.map(x=>x[2]),1);
+    return `<div class="wt-m">${Array.from({length:7},(_,k)=>`<em translate="no">${wd(new Date(2024,0,1+k),'narrow')}</em>`).join('')}${'<span></span>'.repeat((day(29).getDay()+6)%7)}${T.map(([n,m,x])=>{const b=Object.entries(m).sort((a,c)=>c[1]-a[1])[0];return `<button data-a="stday" data-id="${n}"${x?'':' class="no"'} aria-label="${day(n).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}, ${t0(x)}">${x?`<img src="${imgS(b[0])}" alt="" decoding="async"><s style="background-color:rgba(0,0,0,${(.62*(1-Math.min(1,x/top*1.25))).toFixed(2)})"></s>`:''}<b translate="no">${day(n).getDate()}</b></button>`}).join('')}</div>`};
+  const cols=()=>{const wk=span<=35,o=new Map();for(const k of keys){const d=at(k);if(wk)d.setDate(d.getDate()-(d.getDay()+6)%7);else d.setDate(1);const q=d.getFullYear()*400+d.getMonth()*32+d.getDate(),g=o.get(q)||{d,m:{}};for(const id in L[k])g.m[id]=(g.m[id]||0)+L[k][id];o.set(q,g)}
+    const l=[...o.values()].slice(-6),few=l.length<4,W=(325-10*(l.length-1))/l.length,top=Math.max(...l.map(g=>sum(g.m)),1),sh=x=>few?t0(x):x>=3600?Math.round(x/3600)+' h':Math.max(1,Math.round(x/60))+' min';
+    const f=(d,o)=>d.toLocaleDateString('en-GB',o),dm={day:'numeric',month:'short'},end=d=>{const e=new Date(d);e.setDate(e.getDate()+6);return e};
+    return `<div class="wt-c">${l.map(g=>`<div><b>${sh(sum(g.m))}</b><span class="wt-s">${slices(g.m,sum(g.m)/top*210,W)}</span><small translate="no">${!wk?f(g.d,{month:'short'}):few?f(g.d,dm)+' – '+f(end(g.d),dm):f(g.d,dm)}</small></div>`).join('')}</div>`};
+  const mo=v=>VID[v.id]?`<button class="mo" data-a="vm" data-id="${v.id}" aria-label="More for this video">${I('more')}</button>`:'<span></span>';
+  const vrow=(v,x)=>`<article class="hrow">${thumb(v)}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${esc(v.t)}</h3></a><p class="mt"><a class="cn" href="#c/${v.c.id}">${esc(v.c.short||v.c.n)}</a>${x?`<br>${x}`:''}</p></div>${mo(v)}</article>`;
+  const dayPart=()=>{const n=U.sday,m=D(n),l=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([id,x])=>[stVid(id),x]).filter(x=>x[0]);
+    return `<section class="wt-d"><h2>${n===0?'Today':n===1?'Yesterday':`<b translate="no">${day(n).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</b>`}${sum(m)?`<span>${stT(sum(m))}</span>`:''}</h2>${l.length?`<div class="rows">${l.map(([v,x])=>vrow(v,stT(x))).join('')}</div>`:sum(m)?'':'<p class="wt-n">Nothing watched on this day</p>'}</section>`};
+  // the lists: in the time picked above; all time also has who you follow and what you watched before the counting began
+  const wt={},vc=ST.vc||{},all=r==='a',lim=N?stDay(N-1):'';for(const k of keys)if(k>=lim)for(const id in L[k])wt[id]=(wt[id]||0)+L[k][id];
+  const chs={},ch=c=>chs[c.id]=chs[c.id]||{c,t:0,ids:new Set(),n:0};
   Object.entries(wt).forEach(([id,x])=>{const v=stVid(id);if(v){const o=ch(v.c);o.t+=x;o.ids.add(id)}});
-  ST.hist.forEach(h=>{const v=stVid(h.id);if(v){const o=ch(v.c);o.ids.add(h.id)}});
-  Object.entries(vc).forEach(([id,n])=>{const v=stVid(id);if(v)ch(v.c).n+=n});
-  ST.fol.forEach(id=>{if(CID[id])ch(CID[id])});
-  const fat=ST.fat||{},fs=id=>!ST.fol.includes(id)?'':fat[id]?`following since ${fDate(fat[id])}`:'following since before December 2026';
-  const tab=U.stab||'ch';
-  const cl=Object.values(chs).sort((a,b)=>b.t-a.t||b.ids.size-a.ids.size);
-  const vl=[...new Set([...Object.keys(wt),...Object.keys(vc)])].map(id=>({v:stVid(id),t:wt[id]||0,n:vc[id]||0})).filter(x=>x.v).sort((a,b)=>b.t-a.t||b.n-a.n);
-  const old=ST.hist.filter(h=>since&&h.at<new Date(since+'T00:00:00').getTime()).length;
-  const body=tab==='ch'?`<div class="lst st-l">${cl.slice(0,U.smore?999:40).map(o=>`<a class="lr" href="#c/${o.c.id}"><span class="lr-i">${avi(o.c,40)}</span><span class="lr-t">${esc(o.c.n)}<small>${[o.t?stT(o.t):'',o.ids.size?plural(o.ids.size,'video'):'',o.n?`${plural(o.n,'view')}`:'',fs(o.c.id)].filter(Boolean).join(' · ')}</small></span></a>`).join('')||'<p class="note" style="padding:12px 0">Nothing yet.</p>'}</div>`
-    :`<div class="rows">${vl.slice(0,U.smore?999:40).map(({v,t,n})=>`<article class="hrow">${thumb(v)}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${esc(v.t)}</h3></a><p class="mt"><a class="cn" href="#c/${v.c.id}">${esc(v.c.short||v.c.n)}</a><br>${[n?`Watched ${n===1?'once':n+' times'}`:'',t?stT(t)+' in all':''].filter(Boolean).join(' · ')}</p></div><span></span></article>`).join('')||'<p class="note" style="padding:12px 0">Nothing yet.</p>'}</div>`;
-  const more=(tab==='ch'?cl:vl).length>40&&!U.smore?`<div class="more"><button class="btn" data-a="smore">Show all</button></div>`:'';
-  return `<div class="hwrap"><div class="hd">${back('#you')}<div class="t"><h1>Your stats</h1><p>${since?`Counted on this device since ${fDate(new Date(since+'T12:00:00'))}`:'Counting starts with the next video you play'}</p></div></div>
-  <div class="st-sum"><div><b>${stT(stSum(1))}</b><span>Today</span></div><div><b>${stT(stSum(7))}</b><span>Last 7 days</span></div><div><b>${stT(stSum(30))}</b><span>Last 30 days</span></div><div><b>${stT(stSum(0))}</b><span>All time</span></div></div>
-  <div class="cr-ctl" style="margin-top:18px">${[['ch','Channels'],['v','Videos']].map(([k,t])=>`<button class="chip" data-a="stab" data-id="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>
-  ${body}${more}
-  ${old?`<p class="note" style="margin-top:14px">${plural(old,'video')} in your history from before ${fDate(new Date(since+'T12:00:00'))} count as watched, but their watch time wasn’t recorded then.</p>`:''}</div>`;
-}
+  if(all){ST.hist.forEach(h=>{const v=stVid(h.id);if(v)ch(v.c).ids.add(h.id)});Object.entries(vc).forEach(([id,n])=>{const v=stVid(id);if(v)ch(v.c).n+=n});ST.fol.forEach(id=>{if(CID[id])ch(CID[id])})}
+  const fat=ST.fat||{},fs=id=>!ST.fol.includes(id)?'':fat[id]?`following since ${fDate(fat[id])}`:'following',tab=U.stab||'ch',cap=6+40*(U.smore||0);
+  const cl=Object.values(chs).sort((a,b)=>b.t-a.t||b.ids.size-a.ids.size),vl=[...new Set([...Object.keys(wt),...(all?Object.keys(vc):[])])].map(id=>({v:stVid(id),t:wt[id]||0,n:vc[id]||0})).filter(x=>x.v).sort((a,b)=>b.t-a.t||b.n-a.n);
+  const told=(t,n)=>(all?[n?`Watched ${n===1?'once':n+' times'}`:'',t?stT(t)+' in all':'']:[stT(t),n>1?`Watched ${n} times in all`:'']).filter(Boolean).join(' · ');
+  const list=tab==='ch'?`<div class="lst st-l">${cl.slice(0,cap).map(o=>`<a class="lr" href="#c/${o.c.id}"><span class="lr-i">${avi(o.c,40)}</span><span class="lr-t">${esc(o.c.n)}<small>${[o.ids.size?plural(o.ids.size,'video'):'',o.n?plural(o.n,'view'):'',fs(o.c.id)].filter(Boolean).join(' · ')}</small></span>${o.t?`<span class="wt-t">${stT(o.t)}</span>`:''}</a>`).join('')||'<p class="wt-n">Nothing yet.</p>'}</div>`
+    :`<div class="rows">${vl.slice(0,cap).map(x=>vrow(x.v,told(x.t,x.n))).join('')||'<p class="wt-n">Nothing yet.</p>'}</div>`;
+  const more=(tab==='ch'?cl:vl).length-cap,big=t0(stSum(N)),old=ST.hist.filter(h=>since&&h.at<new Date(since+'T00:00:00').getTime()).length;
+  return [`<div class="hd">${back('#you')}<div class="t"><a class="crumb st-cr" href="#you">${I('chevL')}You</a><h1>Your stats</h1>${since?'':'<p>Counting starts with the next video you play</p>'}</div></div>`,
+    since?`<div class="wt-top"><p class="wt-big${big.length>10?' l':''}">${big}</p><div class="wt-sg">${[['w','Week'],['m','Month'],['a','All time']].map(([k,t])=>`<button data-a="strange" data-id="${k}" aria-pressed="${r===k}">${t}</button>`).join('')}</div></div>`:'<div></div>',
+    since?`<div class="wt-p">${r==='m'?month():byDay?week():cols()}</div>`:'<div></div>',
+    since&&byDay?dayPart():'<div></div>',
+    `<div class="wt-l"><div class="wt-sw">${[['ch','Channels'],['v','Videos']].map(([k,t])=>`<button data-a="stab" data-id="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${list}${more>0?`<div class="more"><button class="btn" data-a="stmore">${more>40?'Show more':'Show all'}</button></div>`:''}</div>`,
+    `<div class="wt-f">${since?`<p class="note">Counted on this device since ${fDate(at(since))}</p>`:''}${old?`<p class="note" style="margin-top:8px">${plural(old,'video')} in your history from before ${fDate(at(since))} count as watched, but their watch time wasn’t recorded then.</p>`:''}</div>`]}
+function pgStats(){SD.on=stMake();return `<div class="hwrap wts">${SD.on.join('')}</div>`}
+function stMark(){$$('#app [data-a=stday]').forEach(b=>{const on=+b.dataset.id===U.sday;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function stRe(){const o=SD.on,b=$('#app>.wts');if(!o||!b||b.children.length!==o.length)return false;const y=stMake();y.forEach((p,i)=>{if(p!==o[i])b.children[i].outerHTML=p});SD.on=y;stMark();return true}
 function pgHist(){
   const ws=words(U.hq),rs=ws.map(wre);
   const l=ST.hist.map(h=>({h,v:VID[h.id]})).filter(x=>x.v&&rs.every(r=>r.test(x.v.t+' '+x.v.c.n)));
   const grp=[['Today',0,0],['Yesterday',1,1],['Earlier this week',2,6],['Earlier',7,1e9]];
-  const body=grp.map(([t,a,b])=>{const g=l.filter(x=>dOf(x.h)>=a&&dOf(x.h)<=b);return g.length?`<section class="hgrp"><h2>${t}</h2><div class="rows">${g.map(({h,v})=>`<article class="hrow">${thumb(v)}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${ws.length?hl(v.t,ws):esc(v.t)}</h3></a><p class="mt"><a class="cn" href="#c/${v.c.id}">${cname(v.c)}</a><br>${h.p>=1?'Watched':`${Math.round(h.p*100)}% watched`}</p></div><button class="mo" data-a="hrm" data-id="${v.id}" aria-label="Remove from history">${I('x')}</button></article>`).join('')}</div></section>`:''}).join('');
-  return `<div class="hwrap"><div class="hd">${back('#you')}<div class="t"><h1>History</h1><p>${plural(ST.hist.length,'video')} · saved on this device</p></div></div>
+  const body=grp.map(([t,a,b])=>{const g=l.filter(x=>dOf(x.h)>=a&&dOf(x.h)<=b);return g.length?`<section class="hgrp"><h2>${t}</h2><div class="rows">${g.map(({h,v})=>`<article class="hrow">${thumb(v)}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${ws.length?hl(v.t,ws):esc(v.t)}</h3></a><p class="mt"><a class="cn" href="#c/${v.c.id}">${cname(v.c)}</a><br>${h.p>=1?'Watched':`${Math.round(h.p*100)}% watched`}</p></div><button class="mo" data-a="vm" data-id="${v.id}" data-pl="hist" aria-label="More for this video">${I('more')}</button></article>`).join('')}</div></section>`:''}).join('');
+  return `<div class="hwrap"><div class="hd">${back('#you')}<div class="t"><a class="crumb st-cr" href="#you">${I('chevL')}You</a><h1 data-l="History (what you watched)">History</h1><p>${plural(ST.hist.length,'video')} · saved on this device</p></div></div>
   <div class="htools"><label class="find">${I('search')}<input id="hq" type="search" value="${esc(U.hq)}" placeholder="Search your history" autocomplete="off"></label>
   <button class="chip" data-a="hpause" aria-pressed="${!!ST.hpause}">${I(ST.hpause?'play':'eyeoff')}${ST.hpause?'Resume history':'Pause history'}</button><button class="chip" data-a="hclear">${I('trash')}Clear all</button></div>
   ${ST.hpause?'<p class="shint">History is paused. New videos you watch aren’t saved, and recommendations don’t use them.</p>':''}
@@ -434,17 +546,17 @@ function pgPl(id){
   const dmb=id=>(ST.dl.find(d=>d.id===id)||{}).mb||0;
   const rows=vs.map((v,i)=>`<article class="pl-r${U.plEdit?' ed':''}" data-i="${i}" data-plq="${esc((v.t+' '+v.c.n).toLowerCase())}"><span class="n num">${i+1}</span>${thumb(v)}<div><a href="#" data-a="plat" data-id="${id}|${v.id}"><h3>${esc(v.t)}</h3></a><p class="mt"><a class="cn" href="#c/${v.c.id}">${cname(v.c)}</a> · ${p.dl?mb(dmb(v.id))+`<span class="dls" data-dls="${v.id}"></span>`:agoV(v)}</p></div>${U.plEdit?`<div class="pl-mv"><button class="ib" data-a="plmv" data-id="${id}|${i}|-1" aria-label="Move up"${i?'':' disabled'}>${I('up')}</button><button class="ib" data-a="plmv" data-id="${id}|${i}|1" aria-label="Move down"${i<vs.length-1?'':' disabled'}>${I('down')}</button><button class="ib" data-a="plrm" data-id="${id}|${i}" aria-label="Remove">${I('x')}</button></div>`:`<button class="mo" data-a="vm" data-id="${v.id}" data-pl="${id}" aria-label="More for this video">${I('more')}</button>`}</article>`).join('');
   const used=ST.dl.reduce((a,d)=>a+d.mb,0);
-  return `<div class="plw"><section class="pl-hd"><div class="pl-bg" style="${cv?`background-image:url('${cv}')`:''}"></div>${back('#you')}<div class="pl-cv">${cv?`<img src="${cv}" alt="">`:''}</div><h1>${esc(p.n)}</h1><p>${plural(vs.length,'video')} · ${hm(tot)}${p.dl?` · ${mb(used)} saved`:p.sys?'':' · Only you can see it'}</p>
-    <div class="pl-acts">${vs.length?`<button class="btn w" data-a="plplay" data-id="${id}"${vs.length?'':' disabled'}>${I('play')}Play all</button><button class="btn" data-a="plshuf" data-id="${id}"${vs.length>1?'':' disabled'}>${I('shuffle')}Shuffle</button><button class="btn" data-a="plrev" data-id="${id}"${vs.length>1?'':' disabled'}>${I('rev')}Reverse</button>`:''}<button class="btn ic" data-a="plmenu" data-id="${id}" aria-label="Playlist options">${I('more')}</button></div>
-    ${p.dl?`<div class="lst stor" style="margin-top:16px;background:rgba(255,255,255,.06)"><b>${mb(used)}</b> <span style="color:var(--mute);font-size:13px">used by downloads</span><p>${PDL?'Saved in genretube on this phone, so they play with no internet connection.':'Saved on the computer that runs genretube, so they play with no internet connection.'}</p></div>`:''}
+  return `<div class="plw"><section class="pl-hd${cv?'':' nocv'}"><div class="pl-bg" style="${cv?`background-image:url('${cv}')`:''}"></div>${back('#you')}<a class="crumb st-cr" href="#you">${I('chevL')}You</a>${cv?`<div class="pl-cv"><img src="${cv}" alt=""></div>`:''}<h1>${esc(p.n)}</h1>${vs.length?`<p>${plural(vs.length,'video')} · ${hm(tot)}${p.dl?` · ${mb(used)} saved`:p.sys?'':' · Only you can see it'}</p>`:p.sys?'':'<p>Only you can see it</p>'}
+    ${vs.length||!p.sys?`<div class="pl-acts">${vs.length?`<button class="btn w" data-a="plplay" data-id="${id}"${vs.length?'':' disabled'}>${I('play')}Play all</button><button class="btn" data-a="plshuf" data-id="${id}"${vs.length>1?'':' disabled'}>${I('shuffle')}Shuffle</button><button class="btn" data-a="plrev" data-id="${id}"${vs.length>1?'':' disabled'}>${I('rev')}Reverse</button>`:''}<button class="btn ic" data-a="plmenu" data-id="${id}" aria-label="Playlist options">${I('more')}</button></div>`:''}
+    ${p.dl&&vs.length?`<div class="lst stor" style="margin-top:16px;background:rgba(255,255,255,.06)"><b>${mb(used)}</b> <span style="color:var(--mute);font-size:13px">used by downloads</span><p>${PDL?'Saved in genretube on this phone, so they play with no internet connection.':'Saved on the computer that runs genretube, so they play with no internet connection.'}</p></div>`:''}
   </section><div>
   ${vs.length>5&&!U.plEdit?plFind(vs.length):''}${vs.length?`<div class="pl-tools"><span>${U.plEdit?'Move with the arrows. Changes save as you go.':p.id==='later'?wlNote():''}</span>${p.id==='later'&&!U.plEdit?`<button class="btn sm" data-a="wlrules">${I('tune')}Rules</button>`:''}<button class="btn sm${U.plEdit?' w':''}" data-a="pledit">${U.plEdit?'Done':`${I('edit')}Edit order`}</button></div>${rows}`
-    :`<div class="emptyb"><b>Nothing here yet</b>${p.dl?'Tap ⋮ on any video, then Download.':'Tap ⋮ on any video to save it here.'}${p.id==='later'?`<br><button class="btn sm" data-a="wlrules" style="margin-top:12px">${I('tune')}Add new uploads by themselves</button>`:''}</div>`}
+    :`<div class="emptyb"><b>Nothing here yet</b>${p.dl?'Tap ⋮ on any video, then Download. It plays with no internet connection.':'Tap ⋮ on any video to save it here.'}${p.id==='later'?`<br><button class="btn sm" data-a="wlrules" style="margin-top:12px">${I('tune')}Add new uploads by themselves</button>`:''}</div>`}
   </div></div>`;
 }
 function pgNotes(){
   const by={};ST.notes.forEach(n=>(by[n.vid]=by[n.vid]||[]).push(n));
-  return `<div class="hwrap"><div class="hd">${back('#you')}<div class="t"><h1>Notebook</h1><p>${plural(ST.notes.length,'note')} · highlights from what you watched and read</p></div><button class="btn" data-a="notescopy">${I('copy')}Copy all</button></div>
+  return `<div class="hwrap"><div class="hd">${back('#you')}<div class="t"><a class="crumb st-cr" href="#you">${I('chevL')}You</a><h1>Notebook</h1><p>${ST.notes.length?plural(ST.notes.length,'note')+' · highlights':'Highlights'} from what you watched and read</p></div>${ST.notes.length?`<button class="btn" data-a="notescopy">${I('copy')}Copy all</button>`:''}</div>
   ${Object.entries(by).map(([vid,ns])=>{const v=vget(vid);return `<section class="hgrp"><article class="hrow" style="margin-bottom:14px">${thumb(v)}<div><a href="#" data-a="play" data-id="${v.id}"><h3>${esc(v.t)}</h3></a><p class="mt"><a class="cn" href="#c/${v.c.id}">${cname(v.c)}</a><br>${plural(ns.length,'note')}</p></div><span></span></article><div class="nts">${ns.sort((a,b)=>a.t-b.t).map(noteH).join('')}</div></section>`}).join('')||'<div class="emptyb"><b>No notes yet</b>Select text while reading, or tap the quote button on a video’s transcript.</div>'}</div>`;
 }
 
@@ -769,7 +881,7 @@ function pgHome(){
     later(){const l=ST.later.map(id=>vget(id)).filter(v=>v&&v.t&&inG(v)&&prog(v.id)<.95).slice(0,10);l.forEach(v=>seenV.add(v.id));
       return l.length?shelf('From Watch later','',rail(l),`<a class="btn ln sm" href="#pl/later">View all</a>`):''},
     read(){if(G1)return '';const l=homeTopics();
-      return l.length?shelf('Worth reading next','Wikipedia, on topics from videos you watched',`<div class="yrl hm-rd">${l.map(({tp,vid})=>{const v=vget(vid);return `<a class="hm-rc" href="watch.html?v=${vid}&read=${encodeURIComponent(tp.t)}"><span class="hm-rcv">${tp.thumb?`<img src="${esc(tp.thumb)}" alt="" loading="lazy">`:`<b>${esc(tp.t[0])}</b>`}</span><b>${esc(tp.t)}</b><small>${esc(tp.desc||'')}</small><small class="hm-rcf">From ${esc(v&&v.t?v.t:'a video you watched')}</small></a>`}).join('')}</div>`):''}};
+      return l.length?shelf('Worth reading next','Wikipedia, on topics from videos you watched',`<div class="yrl hm-rd">${l.map(({tp,vid})=>{const v=vget(vid);return `<a class="hm-rc" href="watch.html?v=${vid}&read=${encodeURIComponent(tp.t)}"><span class="hm-rcv">${tp.thumb?`<img src="${esc(tp.thumb)}" alt="" loading="lazy">`:`<b>${esc(tp.t[0])}</b>`}</span><b>${esc(tp.t)}</b><small>${esc(tp.desc||'')}</small><small class="hm-rcf">${window.GTLang?GTLang.f('From {}',esc(v&&v.t?v.t:'a video you watched')):'From '+esc(v&&v.t?v.t:'a video you watched')}</small></a>`}).join('')}</div>`):''}};
   need(ST.hist.slice(0,30).map(h=>h.id).concat(ST.later.slice(0,20)));
   const order=(ST.set.home||Object.keys(HOMES)).filter(k=>rows[k]&&!(ST.set.homeOff||[]).includes(k));
   let body=order.map(k=>rows[k]()).join('');
@@ -807,7 +919,7 @@ function pgSub(gid,sid){
   const cu=ST.custom.find(x=>x.id===sid),s=g.S[sid];if(!s&&!cu)return nope();
   let vs,crs;
   if(cu){vs=myVids(cu.cs,cu.w);crs=cu.cs.map(id=>CID[id]).filter(Boolean)}
-  else{gfStart(gid,sid);vs=gAll(gid,sid);crs=uniq(vs.map(v=>v.c)).sort((a,b)=>b.su-a.su)}
+  else{gfStart(gid,sid);vs=gAll(gid,sid);crs=uniq([...myPlaced(gid,sid),...uniq(vs.map(v=>v.c)).sort((a,b)=>b.su-a.su)])}
   vs.sort(U.gsort==='pop'?(a,b)=>b.views-a.views:U.gsort==='short'?(a,b)=>a.dur-b.dur:U.gsort==='long'?(a,b)=>b.dur-a.dur:(a,b)=>b.pub.localeCompare(a.pub));
   const n=U.gmore?vs.length:12,key=gid+'/'+sid,f=ST.sfol.includes(key);
   const name=cu?cu.n:s.n;
@@ -838,7 +950,7 @@ function addRes(){
   const a=U.add,r=a.res;let res='';
   if(r==='none')res=`<div class="sres"><b>Couldn’t find that channel</b><p>Paste the channel’s link (youtube.com/@name) or its @handle exactly.</p></div>`;
   else if(r){const c=CID[r],ck=checksOf(c),pass=c.v==='p';
-    res=`<div class="sres"><div class="top2">${avi(c,48)}<div style="min-width:0"><b>${esc(c.n)}</b><p>${esc(c.h)}${c.su?' · '+fN(c.su)+' subscribers':''} · ${G[c.g].n}${subName(c.g,c.s)?' › '+esc(subName(c.g,c.s)):''}</p></div></div>
+    res=`<div class="sres"><div class="top2">${avi(c,48)}<div style="min-width:0"><b>${esc(c.n)}</b><p>${esc(c.h)}${c.su?' · '+fN(c.su)+' subscribers':''}${noG(c)?'':` · ${G[c.g].n}${subName(c.g,c.s)?' › '+esc(subName(c.g,c.s)):''}`}</p></div></div>
     <ul>${pass?c.r.filter(x=>x[1]==='ok').slice(0,3).map(x=>`<li><span class="st-ok">${I('ok')}</span>${esc(x[2])}</li>`).join(''):ck.fail.map(x=>`<li><span class="st-fail">${I('fail')}</span>${esc(x[2])}</li>`).join('')}</ul>
     <div class="acts">${pass?`<span style="align-self:center;color:var(--mute);font-size:13px">Passed ${ck.ok} of ${ck.tot} checks</span><span style="flex:1"></span><a class="btn" href="#c/${c.id}">Open</a>${isFol(c.id)?'':`<button class="btn w" data-a="follow" data-id="${c.id}">Follow</button>`}`:`<span style="align-self:center;color:#ff9d94;font-size:13px">Likely slop</span><span style="flex:1"></span><a class="btn" href="#c/${c.id}">See all checks</a>`}</div></div>`;}
   return res;
@@ -863,19 +975,24 @@ const SETS=[
   {k:'dtap',n:'Double-tap to skip',d:'Tap twice on the left or right of the video',ch:[['5','5 seconds'],['10','10 seconds'],['15','15 seconds'],['30','30 seconds']]},
   {k:'loud',n:'Level volume',d:'Loud videos turned down and quiet ones up, using YouTube’s own loudness figure for each video'},
   {k:'sp',n:'Default speed',ch:[['0.75','0.75×'],['1','Normal'],['1.25','1.25×'],['1.5','1.5×'],['2','2×']]},
-  {k:'cc',n:'Captions',ch:[['off','Off'],['on','On when available'],['tr','On, translated to English']]},
+  {k:'cc',n:'Captions',ch:[['off','Off'],['on','On when available'],['tr','On, translated to '+(window.GTLang?GTLang.name:'English')]]},
   {k:'auto',n:'Autoplay next video',d:'Only from your genres, never Shorts'},
   {k:'resume',n:'Resume where you left off'},
+  {k:'glow',n:'Ambient glow',d:'A soft light from the video around the player'},
   {k:'aisum',n:'YouTube’s AI summaries',d:'At the top of a video’s description, when YouTube wrote one'},
+  {k:'origt',n:'Original video titles',d:'As the creator wrote them, not YouTube’s English translation'},
   ...(window.GTNative&&GTNative.openLinks?[{k:'ytlinks',n:'Open YouTube links here',act:'ytlinks'}]:[])]},
  {id:'skip',n:'Skip segments',note:'Skips parts other viewers marked, using SponsorBlock.',rows:[
   {k:'sb_sponsor',n:'Sponsors',d:'Paid promotions read by the creator'},{k:'sb_selfpromo',n:'Self-promotion',d:'Merch, Patreon, their other channels'},{k:'sb_interaction',n:'“Like and subscribe” reminders'},{k:'sb_intro',n:'Intro animations'},{k:'sb_outro',n:'End cards and credits'},{k:'sbbar',n:'Show skipped parts on the progress bar'}]},
  {id:'slop',n:'Slop filter',x:'slop',rows:[{k:'dearrow',n:'Fix clickbait titles',d:'On the Watch page, shows the title DeArrow users rewrote'},{k:'why',n:'Show why a channel passed',d:'The check card on every creator page'}]},
- {id:'home',n:'Home',x:'home'},
+ {id:'home',n:'Home',x:'home',rows:[
+  {k:'minlen',n:'Hide short videos',d:'On Home and in your Feed. Shorts have their own setting below',ch:[['0','Off'],['5','Under 5 minutes'],['10','Under 10 minutes'],['20','Under 20 minutes']]},
+  {k:'deflen',n:'How long you usually have',d:'Home’s “How long have you got?” starts on this',ch:[['any','Any length'],['short','Under 20 min'],['mid','20–45 min'],['long','45–90 min'],['xl','Over 90 min']]}]},
  {id:'feed',n:'Feed and Shorts',x:'yt',rows:[
   {k:'shortsCap',n:'Shorts a day',d:'Counted on this phone, starts again at midnight',ch:[['0','Hide forever','No Shorts anywhere: Feed, search, channel pages'],['5','5 a day'],['15','15 a day','Recommended'],['30','30 a day'],['-1','No limit'],['custom','Your own number','Any number from 1 to 500']]},
   {k:'preview',n:'Muted previews in Feed',d:'The video you stop on plays without sound',ch:[['wifi','On Wi-Fi'],['on','Always','Also on mobile data'],['off','Off']]}]},
  {id:'look',n:'Appearance',rows:[
+  ...(window.GTLang?(ST.set.lang=GTLang.saved,[{k:'lang',n:'Language',own:1,ch:[['','Same as my phone'],...Object.entries(GTLang.all)]}]):[]),
   {k:'start',n:'Open the app on',d:'When genretube starts',ch:[['home','Home'],['feed','Feed'],['genres','Genres'],['following','Following'],['music','Music']]},
   {k:'theme',n:'Theme',ch:[['dark','Pure black','Saves battery on AMOLED screens'],['grey','Dark grey','Like YouTube’s dark theme']]},
   {k:'thumbs',n:'Thumbnails',ch:[['orig','Original'],['dearrow','DeArrow','Frames from the video, less clickbait']]},
@@ -889,7 +1006,7 @@ const capOwn=()=>{const v=String(ST.set.shortsCap);return !['0','5','15','30','-
 const chVal=r=>{if(r.k==='shortsCap'&&capOwn())return `${+ST.set.shortsCap} a day`;const o=r.ch.find(x=>x[0]===String(ST.set[r.k]));return o?o[1]:''};
 function stRow(r){
   if(r.act==='ytlinks'){const on=!!(GTNative.linksOn&&GTNative.linksOn());return `<button class="lr ni" data-a="ytlinks"><span class="lr-t">${r.n}<small>${on?'YouTube links from other apps open in genretube':'Turn on in Android settings: Open by default, then add the YouTube links'}</small></span><span class="lr-v">${on?'On':'Off'}${I('chevR')}</span></button>`;}
-  if(r.ch)return `<button class="lr ni" data-a="choose" data-id="${r.k}"><span class="lr-t">${r.n}${r.d?`<small>${r.d}</small>`:''}</span><span class="lr-v">${chVal(r)}${I('chevR')}</span></button>`;
+  if(r.ch)return `<button class="lr ni" data-a="choose" data-id="${r.k}"><span class="lr-t">${r.n}${r.d?`<small>${r.d}</small>`:''}</span><span class="lr-v"${r.own&&ST.set[r.k]?' translate="no"':''}>${chVal(r)}${I('chevR')}</span></button>`;
   return `<button class="lr ni" role="switch" aria-checked="${!!ST.set[r.k]}" data-a="tog" data-id="${r.k}"><span class="lr-t">${r.n}${r.d?`<small>${r.d}</small>`:''}</span><span class="tg"></span></button>`;
 }
 function slopInfo(){
@@ -902,12 +1019,12 @@ const HOMES={cont:'Continue watching',new:'New from creators you follow',genres:
 function stX(x){
   if(x==='slop'){const i=ST.set.slop;return `<div class="lst sl"><div id="slopi">${slopInfo()}</div><input type="range" min="0" max="2" step="1" value="${i}" id="slopr" aria-label="Slop filter strictness" style="--p:${i*50}%"><div class="sl-l">${CH3.map((l,j)=>`<button data-a="slopset" data-id="${j}" aria-pressed="${i===j}">${l}</button>`).join('')}</div></div>`}
   if(x==='yt'){const N=window.GTNative;if(!N||!N.signIn)return '';const on=N.signedIn&&N.signedIn();
-    return `<div class="lst">${on?`<div class="lr ni"><span class="lr-t">YouTube account<small>Signed in. The Feed starts from your YouTube recommendations, slop-checked. The session stays on this phone.</small></span><button class="btn sm" data-a="ytout">Sign out</button></div>${(()=>{const j=sjGet(),done=j?Object.keys(j.res||{}).length:0;return `<div class="lr ni"><span class="lr-t">YouTube subscriptions<small>${!j?'Optional. Checked for slop in the background and sorted into genres; you choose what to follow.':j.state==='checking'?`Checking in the background: ${done} of ${j.ch.length}`:j.state==='ready'?'The report is ready':`Done: following ${j.followed||0}`}</small></span>${!j?'<button class="btn sm" data-a="ytsubs">Bring them</button>':j.state==='done'?'<button class="btn sm" data-a="subagain">Again</button>':'<a class="btn sm" href="#subs">See report</a>'}</div>`})()}`:`<div class="lr ni"><span class="lr-t">YouTube account<small>Optional. Sign in on Google’s own page and the Feed starts from your YouTube recommendations, minus the slop.</small></span><button class="btn sm w" data-a="ytin">Sign in</button></div>`}</div>`;}
+    return `<div class="lst">${on?`<div class="lr ni"><span class="lr-t">YouTube account<small>${ytName()?'Signed in as '+esc(ytName()):'Signed in'}. The Feed starts from your YouTube recommendations, slop-checked. The session stays on this phone.</small></span><button class="btn sm" data-a="ytout">Sign out</button></div>${N.setAccount?`<button class="lr ni" data-a="ytacct"><span class="lr-t">Switch account<small>Another channel of yours, or another Google account</small></span><span class="lr-v">${I('chevR')}</span></button>`:''}${(()=>{const j=sjGet(),done=j?Object.keys(j.res||{}).length:0;return `<div class="lr ni"><span class="lr-t">YouTube subscriptions<small>${!j?'Optional. Checked for slop in the background and sorted into genres; you choose what to follow.':j.state==='checking'?`Checking in the background: ${done} of ${j.ch.length}`:j.state==='ready'?'The report is ready':`Done: following ${j.followed||0}`}</small></span>${!j?'<button class="btn sm" data-a="ytsubs">Bring them</button>':j.state==='done'?'<button class="btn sm" data-a="subagain">Again</button>':'<a class="btn sm" href="#subs">See report</a>'}</div>`})()}`:`<div class="lr ni"><span class="lr-t">YouTube account<small>Optional. Sign in on Google’s own page and the Feed starts from your YouTube recommendations, minus the slop.</small></span><button class="btn sm w" data-a="ytin">Sign in</button></div>`}</div>`;}
   if(x==='home'){return `<p class="note" style="padding:0 4px 8px">Reorder Home’s shelves, hide the ones you don’t want and set how many picks it shows.</p><a class="btn w" href="home.html#edit-home">Edit Home</a>`;const h=ST.set.home;return `<p class="note" style="padding:0 4px 8px">Order and pick the rows on your Home.</p><div class="lst">${h.map((k,i)=>{const off=ST.set.homeOff.includes(k);return `<div class="hm-r${off?' off':''}"><span>${HOMES[k]}</span><button class="ib" data-a="hmv" data-id="${i}|-1" aria-label="Move up"${i?'':' disabled'}>${I('up')}</button><button class="ib" data-a="hmv" data-id="${i}|1" aria-label="Move down"${i<h.length-1?'':' disabled'}>${I('down')}</button><button class="tgb" role="switch" aria-checked="${!off}" data-a="hon" data-id="${k}" aria-label="Show ${HOMES[k]}"><span class="tg"></span></button></div>`}).join('')}</div>`}
   if(x==='dev')return `<div class="lst"><div class="lr"><span class="lr-i">${I(wide()?'laptop':'phone')}</span><span class="lr-t">This device<small>${esc(location.host)}</small></span><span class="pill you">This one</span></div><button class="lr" data-a="linkdev"><span class="lr-i">${I('phone')}</span><span class="lr-t">Open on your phone<small>Same Wi-Fi, no account</small></span><span class="lr-v">${I('chevR')}</span></button>${window.GTSync?GTSync.row('video'):''}</div>`;
   if(x==='devOLD')return `<div class="lst">${ST.devs.map(d=>`<div class="lr"><span class="lr-i">${I(d.k)}</span><span class="lr-t">${esc(d.n)}<small>${esc(d.s)}</small></span>${d.me?'<span class="pill you">This one</span>':`<button class="btn sm" data-a="unlink" data-id="${d.id}">Unlink</button>`}</div>`).join('')}<button class="lr" data-a="linkdev"><span class="lr-i">${I('link')}</span><span class="lr-t">Link another device<small>Scan a code. No account, no password.</small></span><span class="lr-v">${I('chevR')}</span></button></div>`;
   if(x==='dl'){const used=ST.dl.reduce((a,d)=>a+d.mb,0);return `<div class="lst"><a class="lr ni" href="#pl/dl"><span class="lr-t">${plural(ST.dl.length,'download')} · ${mb(used)}<small>Plays with no connection</small></span><span class="lr-v">Manage${I('chevR')}</span></a></div>`}
-  if(x==='data')return `<div class="lst">${stRow({k:'_hp',n:'Pause watch history',d:'New videos aren’t saved or used for suggestions'}).replace(`aria-checked="false" data-a="tog" data-id="_hp"`,`aria-checked="${!!ST.hpause}" data-a="hpause"`)}<button class="lr ni" data-a="hclear"><span class="lr-t">Clear watch history<small>${plural(ST.hist.length,'video')} on this device</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="recclr"><span class="lr-t">Clear search history<small>${plural(ST.rec.length,'recent search','')}</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="freset"><span class="lr-t">Reset Feed<small>Start it fresh, as if you’d never scrolled it</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="export"><span class="lr-t">Export your data<small>History, playlists, notes and follows as one file</small></span><span class="lr-v">${I('dl')}</span></button><button class="lr ni" data-a="import"><span class="lr-t">Import from a file<small>From another device’s export</small></span><span class="lr-v">${I('up')}</span></button></div><p class="note" style="padding:8px 4px 0">Everything stays in this browser. Nothing goes to a Google account.</p>`;
+  if(x==='data')return `<div class="lst">${stRow({k:'_hp',n:'Pause watch history',d:'New videos aren’t saved or used for suggestions'}).replace(`aria-checked="false" data-a="tog" data-id="_hp"`,`aria-checked="${!!ST.hpause}" data-a="hpause"`)}<button class="lr ni" data-a="hclear"><span class="lr-t">Clear watch history<small>${plural(ST.hist.length,'video')} on this device</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="recclr"><span class="lr-t">Clear search history<small>${nf(ST.rec.length)} recent search${ST.rec.length===1?'':'es'}</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="freset"><span class="lr-t">Reset Feed<small>Start it fresh, as if you’d never scrolled it</small></span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="export"><span class="lr-t">Export your data<small>History, playlists, notes and follows as one file</small></span><span class="lr-v">${I('dl')}</span></button><button class="lr ni" data-a="import"><span class="lr-t">Import from a file<small>Another device’s export, or subscriptions and playlists from NewPipe or Google Takeout</small></span><span class="lr-v">${I('up')}</span></button></div><p class="note" style="padding:8px 4px 0">Your library is kept on this ${wide()?'device':'phone'}, not on a server of ours.</p>`;
   if(x==='about')return `<div class="lst"><div class="lr ni"><span class="lr-t">Version<small>${esc((window.GTNative&&GTNative.version&&GTNative.version())||'web')}</small></span></div><div class="lr ni"><span class="lr-t">Catalog<small>Built ${fmtDate(PD.built)} · ${nf(PD.nch)} channels checked, ${nf(PD.nch-PD.nrej)} passed · ${nf(PD.nvid)} videos</small></span></div><a class="lr ni" href="legal.html#privacy"><span class="lr-t">Privacy policy<small>Nothing leaves this phone except to the services that show your videos</small></span><span class="lr-v">${I('chevR')}</span></a><a class="lr ni" href="legal.html#license"><span class="lr-t">License and terms</span><span class="lr-v">${I('chevR')}</span></a><a class="lr ni" href="legal.html#credits"><span class="lr-t">Credits<small>Where channels come from, and the projects genretube is built on</small></span><span class="lr-v">${I('chevR')}</span></a><button class="lr ni" data-a="catup"><span class="lr-t">Check for a newer catalog</span><span class="lr-v">${I('chevR')}</span></button><button class="lr ni" data-a="plog"><span class="lr-t">Copy playback log<small>When videos start slowly or stop to load: send this to the developer</small></span><span class="lr-v">${I('chevR')}</span></button>${window.GT_PHONE?'':`<a class="lr" href="/creator-log" target="_blank" rel="noopener"><span class="lr-t">Creator log<small>Who the daily check added, marked or held back, and why</small></span><span class="lr-v">${I('chevR')}</span></a>`}<button class="lr ni danger" data-a="reset"><span class="lr-t">Start over<small>Clears everything saved on this device</small></span></button></div>`;
   return '';
 }
@@ -917,23 +1034,55 @@ const sjPut=j=>{try{localStorage.setItem('gt.subjob',JSON.stringify(j))}catch(e)
 function subCatOf(j,cid){if(j.cat&&j.cat[cid])return j.cat[cid];const c=CID[cid];if(c&&!c.unk&&G[c.g])return (ST.cg&&ST.cg[cid]&&G[ST.cg[cid]])?ST.cg[cid]:c.g;const r=(j.res||{})[cid];return r&&r.sure&&G[r.g]?r.g:'others'}
 function subOn(j,cid){if(j.sel&&cid in j.sel)return j.sel[cid];const r=(j.res||{})[cid];return !!r&&r.v!=='rejected'}
 function subGroups(j){const m=new Map();j.ch.forEach(c=>{const g=subCatOf(j,c.id);if(!m.has(g))m.set(g,[]);m.get(g).push(c)});return [...m.entries()].sort((a,b)=>(a[0]==='others')-(b[0]==='others')||b[1].length-a[1].length)}
+// subs-file.js: subscriptions and playlists from another app's export or Google Takeout, read on this device
+function impLoad(){return window.GTImport?Promise.resolve():impLoad.p||(impLoad.p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='subs-file.js';s.onload=ok;s.onerror=()=>{impLoad.p=null;no(new Error('Try that again'))};document.head.appendChild(s)}))}
+// what a file holds: channels go through the same check and report as YouTube's list, playlists are added to yours
+async function impFile(f){
+  say('Reading the file…');let r;try{r=await GTImport.read(f)}catch(e){return say(e.message||'That file couldn’t be read')}
+  if(r.subs.length&&window.GT_SUBJOB){GT_SUBJOB(r.subs);if(cur[0]==='subs')re();else go('#subs');say(`Checking ${plural(r.subs.length,'channel')} in the background`)}
+  if(r.lists.length)plBring(r.lists,!r.subs.length);
+}
+async function plBring(lists,open){
+  const all=[...new Set([].concat(...lists.map(l=>l.ids)))].filter(id=>!VID[id]).slice(0,3000);let miss=0;
+  if(all.length)say(`Adding ${plural(lists.length,'playlist')}…`);
+  for(let i=0;i<all.length;i+=200){try{const d=await fetch('/api/vmeta?ids='+all.slice(i,i+200).join(',')).then(r=>r.json());(d.videos||[]).forEach(x=>remember(mkV(x)))}catch(e){}}
+  let n=0,first='';lists.forEach((l,i)=>{const v=l.ids.filter(id=>VID[id]);miss+=l.ids.length-v.length;if(!v.length)return;v.forEach(id=>remember(VID[id]));
+    const sys=/^watch later$/i.test(l.n)?'later':/^(liked videos|favou?rites)$/i.test(l.n)?'fav':'';
+    if(sys)ST[sys]=[...new Set(ST[sys].concat(v))];else{let p=ST.pls.find(x=>x.n===l.n);if(!p){p={id:'p'+Date.now()+i,n:l.n,v:[]};ST.pls.push(p)}p.v=[...new Set(p.v.concat(v))];first=first||p.id}n++});
+  save();if(open&&n===1&&first)go('#pl/'+first);else re();
+  say(n?`Added ${plural(n,'playlist')}${miss?` · ${plural(miss,'video')} no longer on YouTube`:''}`:'Those videos couldn’t be read. Try again in a few minutes.');
+}
 let subT=0;
 function pgSubs(){
-  clearTimeout(subT);const j=sjGet(),hd=t=>`<div class="hd">${back('#settings/feed')}<div class="t"><h1>Your YouTube subscriptions</h1><p>${t}</p></div></div>`;
-  if(!j)return hd('Optional')+`<div class="col" style="padding:0 16px"><p class="note">genretube reads the channels you subscribe to, checks each for slop in the background and sorts them into genres. Nothing is followed until you choose here.</p><button class="btn w" data-a="ytsubs">Bring them</button></div>`;
+  clearTimeout(subT);const j=sjGet(),hd=t=>`<div class="hd">${back('#you')}<div class="t"><a class="crumb st-cr" href="#you">${I('chevL')}You</a><h1>Your subscriptions</h1><p>${t}</p></div></div>`;
+  impLoad();const can=!!(window.GTNative&&GTNative.signIn),on=can&&ytOn();
+  if(!j)return hd('Optional')+`<div class="st-g sjx"><p class="note" style="padding:0 0 14px">genretube reads the channels you subscribe to, checks each for slop in the background and sorts them into genres. Nothing is followed until you choose here.</p>${can?`<button class="btn w" data-a="${on?'ytsubs':'ytin'}">${on?'Bring them':'Sign in to YouTube'}</button> `:''}<button class="btn${can?'':' w'}" data-a="subsfile">Choose a file</button><p class="note" style="padding:18px 0 0">No account? Use an export from NewPipe, LibreTube or FreeTube, or subscriptions.csv from Google Takeout (the whole .zip works too). Playlists in it come along, and the file never leaves this ${wide()?'device':'phone'}.</p></div>`;
   const N2=j.ch.length,done=Object.keys(j.res||{}).length;
   if(j.state==='checking'){subT=setTimeout(()=>{if(cur[0]==='subs')re()},3000);
-    return hd(`${N2} channels`)+`<div class="col" style="padding:0 16px"><p class="note">Checking for slop: ${done} of ${N2}. This runs in the background: use the app as usual and a note tells you when the report is ready.</p><div style="height:6px;border-radius:3px;background:var(--line,#333);overflow:hidden;margin-top:10px"><i style="display:block;height:100%;width:${Math.round(done/N2*100)}%;background:#3ea6ff"></i></div></div>`}
-  if(j.state==='done')return hd(`${N2} channels`)+`<div class="col" style="padding:0 16px"><p class="note">Done. You follow ${j.followed||0} of them now; their new videos come to Home and the Feed.</p><a class="btn w" href="home.html#following">See Following</a> <button class="btn" data-a="subagain">Check again</button></div>`;
+    return hd(`${N2} channels`)+`<div class="st-g sjx"><p class="note">Checking for slop: ${done} of ${N2}. This runs in the background: use the app as usual and a note tells you when the report is ready.</p><div style="height:6px;border-radius:3px;background:var(--line,#333);overflow:hidden;margin-top:10px"><i style="display:block;height:100%;width:${Math.round(done/N2*100)}%;background:#3ea6ff"></i></div></div>`}
+  if(j.state==='done')return hd(`${N2} channels`)+`<div class="st-g sjx"><p class="note">Done. You follow ${j.followed||0} of them now; their new videos come to Home and the Feed.</p><a class="btn w" href="home.html#following">See Following</a> ${on?'<button class="btn" data-a="subagain">Check again</button> ':''}<button class="btn" data-a="subsfile">Choose a file</button></div>`;
   if(!j.seen){j.seen=true;sjPut(j)}
   const R2=j.res||{},rej=j.ch.filter(c=>(R2[c.id]||{}).v==='rejected').length,fol=j.ch.filter(c=>isFol(c.id)).length,sel=j.ch.filter(c=>subOn(j,c.id)&&!isFol(c.id)).length;
   const stat=c=>{const r=R2[c.id]||{};if(isFol(c.id))return 'You already follow it';if(r.v==='rejected')return `<b style="color:#ff6b6b;font-weight:600">Likely slop</b>${r.why?': '+esc(r.why):''}`;if(r.v==='thin')return 'Too new to judge';if(r.v==='unchecked')return 'Couldn’t be checked yet';return r.cat?'Passed · in genretube’s catalog':'Passed the slop check'};
   const row=c=>{const g=subCatOf(j,c.id),f=isFol(c.id),on=subOn(j,c.id);const av=c.av||AVS0[c.id];return `<div class="lr sjr">${av?`<img src="${esc(av)}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer">`:`<span class="sjl">${esc((c.name||'?')[0])}</span>`}<span class="lr-t">${esc(c.name)}<small>${stat(c)}</small></span><button class="sub" data-a="subcat" data-id="${c.id}" style="white-space:nowrap">${g==='others'?'Others':gdot(g)+esc(G[g].n)} ▾</button>${f?'':`<button class="tgb" role="switch" aria-checked="${on}" data-a="subsel" data-id="${c.id}" aria-label="Follow ${esc(c.name)}"><span class="tg"></span></button>`}</div>`};
   const groups=subGroups(j).map(([g,cs])=>`<section class="st-g"><h2 style="display:flex;align-items:center;gap:8px">${g==='others'?'Others':gdot(g)+esc(G[g].n)}<span class="note" style="font-weight:400">${cs.length}</span><span style="flex:1"></span><button class="btn sm" data-a="subgrp" data-id="${g}|1">All</button><button class="btn sm" data-a="subgrp" data-id="${g}|0">None</button></h2>${g==='others'?'<p class="note">genretube couldn’t tell their genre. Tap one to give it a genre.</p>':''}<div class="lst">${cs.map(row).join('')}</div></section>`).join('');
   if(!document.getElementById('sjcss')){const st=document.createElement('style');st.id='sjcss';st.textContent='.sjr{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto auto;gap:10px;align-items:center}.sjr img,.sjl{width:36px;height:36px;border-radius:50%;object-fit:cover}.sjl{display:grid;place-items:center;background:#333;font-weight:600}.sjr .lr-t{min-width:0}.sjr .sub{height:30px;padding:0 10px;font-size:12.5px}';document.head.appendChild(st)}
-  return hd(`${N2} channels · ${N2-rej} passed · ${rej} likely slop${fol?` · ${fol} you already follow`:''}`)+`<div class="stw" style="display:block;padding-bottom:90px">${groups}</div><div style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:20;display:flex;gap:8px;justify-content:center;padding:10px 16px;background:linear-gradient(transparent,var(--bg,#0f0f0f) 30%)"><button class="btn w" data-a="subgo"${sel?'':' disabled'}>Follow ${sel}</button><button class="btn" data-a="subno">Not now</button></div>`;
+  return hd(`${N2} channels · ${N2-rej} passed · ${rej} likely slop${fol?` · ${fol} you already follow`:''}`)+`<div class="stw" style="display:block;padding-bottom:90px">${groups}</div><div class="sjfoot" style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:20;display:flex;gap:8px;justify-content:center;padding:10px 16px;background:linear-gradient(transparent,var(--bg,#0f0f0f) 30%)"><button class="btn w" data-a="subgo"${sel?'':' disabled'}>Follow ${sel}</button><button class="btn" data-a="subno">Not now</button></div>`;
 }
+// Video's Settings (settings8.js): the values it shows as Video's are ST.set here; the rows that are this
+// page's own work (your data, subscriptions, the catalog) call A below
+const SET8={kind:'video',pd:PD,get:k=>ST.set[k],set:(k,v)=>{ST.set[k]=v;save();if(k==='origt')origtSync();if(k==='theme')document.body.dataset.theme=v},
+  hpause:()=>ST.hpause?1:0,histN:()=>ST.hist.length,last:()=>(ST.hist[0]||{}).id,lastv:()=>{const h=ST.hist[0],x=h&&VID[h.id];return x?{id:x.id,t:x.t,c:x.c.short||x.c.n,w:x.views?fN(x.views)+' views':''}:null},
+  go:p=>go('#settings'+(p?'/'+p:'')),back:p=>A.back({dataset:{id:p==null||p===''&&!cur[1]?'#you':p?'#settings/'+p:'#settings'}}),
+  say:(m,undo)=>say(m,undo),ask:(t,x,ok,fn)=>confirmSheet(t,x,ok,fn),
+  video:u=>{const m=/^index\.html(#.+)$/.exec(u);if(m)go(m[1]);else location.href=u},music:h=>{location.href='music.html#'+h},
+  act:{hpause:v=>{ST.hpause=v?1:0;save();say(v?'History paused':'History is on again')},hclear:()=>ST.hist.length?A.hclear():say('Your watch history is empty'),recclr:()=>A.recclr(),freset:()=>A.freset(),
+    export:()=>A.export(),importv:()=>A.import(),reset:()=>A.reset(),catup:()=>A.catup(),plog:()=>A.plog(),linkdev:()=>A.linkdev(),
+    ytsubs:()=>{const j=sjGet();if(j&&j.state==='done')A.subagain();else if(!j&&ytOn())A.ytsubs();else go('#subs')}}};
+let s8y=0;
+window.gtImpFile=f=>impFile(f);   // a file picked in Music's Settings
 function pgSettings(){
+  if(window.GTSet)return '<div id="s8"></div>';
   const body=SETS.filter(g=>(CAN_DL||g.id!=='downloads')&&!(window.GT_PHONE&&g.id==='devices')).map(g=>`<section class="st-g" id="st-${g.id}"><h2>${g.n}</h2>${g.note?`<p class="note">${g.note}</p>`:''}${g.x?stX(g.x):''}${g.rows?`<div class="lst">${g.rows.map(stRow).join('')}</div>`:''}</section>`).join('');
   return `<div class="hd">${back('#you')}<div class="t"><a class="crumb st-cr" href="#you">${I('chevL')}You</a><h1>Settings</h1><p>Saved on this device</p></div></div><form class="st-q" role="search">${I('search')}<input id="stq" class="ss-in" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search settings"><button type="button" class="ss-x" aria-label="Clear">${I('x')}</button></form><div class="stw"><nav class="st-nav" aria-label="Settings sections">${SETS.filter(g=>(CAN_DL||g.id!=='downloads')&&!(window.GT_PHONE&&g.id==='devices')).map(g=>`<a href="#settings/${g.id}" data-st="${g.id}">${g.n}</a>`).join('')}</nav><div id="stb">${body}</div></div>`;
 }
@@ -948,18 +1097,20 @@ function vmSheet(id,plid){
   const v=VID[id];if(!v)return '';
   const L=ST.later.includes(id),F=ST.fav.includes(id),Dd=ST.dl.some(d=>d.id===id);
   return `<div class="shd"><span class="th"><img src="${img(id)}" alt=""></span><div class="t"><h3>${esc(v.t)}</h3><p>${esc(v.c.n)} · ${hm(v.dur)}</p></div></div>
+  <div class="sg"><button class="it" data-a="qnext" data-id="${id}">${I('qnext')}<span class="tx">Play next</span></button>
+  ${(ST.q||[]).includes(id)?`<button class="it" data-a="qrm" data-id="${id}">${I('x')}<span class="tx">Remove from queue</span></button>`:`<button class="it" data-a="qadd" data-id="${id}">${I('qadd')}<span class="tx">Add to queue</span></button>`}</div>
   <div class="sg"><button class="it" data-a="later" data-id="${id}">${I('later')}<span class="tx">${L?'Remove from Watch later':'Save to Watch later'}</span></button>
   <button class="it" data-a="savepl" data-id="${id}">${I('pl')}<span class="tx">Save to playlist…</span></button>
   <button class="it" data-a="fav" data-id="${id}">${I('heart')}<span class="tx">${F?'Remove from Liked videos':'Add to Liked videos'}</span></button>
   ${!CAN_DL&&!Dd?'':`<button class="it" data-a="dl" data-id="${id}">${I(Dd?'trash':'dl')}<span class="tx">${Dd?'Delete download':'Download'}<small>${Dd?mb((ST.dl.find(d=>d.id===id)||{}).mb||0)+' saved':`${dqName(ST.set.dq)} · about ${mb(v.dur*DQF[ST.set.dq]||v.dur*.19)}`}</small></span></button>`}
-  ${plid&&!['later','fav','dl'].includes(plid)?`<button class="it" data-a="plrmv" data-id="${plid}|${id}">${I('x')}<span class="tx">Remove from this playlist</span></button>`:''}
+  ${plid==='hist'?`<button class="it" data-a="hrm" data-id="${id}">${I('trash')}<span class="tx">Remove from history</span></button>`:plid&&!['later','fav','dl'].includes(plid)?`<button class="it" data-a="plrmv" data-id="${plid}|${id}">${I('x')}<span class="tx">Remove from this playlist</span></button>`:''}
   <button class="it" data-a="share" data-id="${id}">${I('share')}<span class="tx">Share</span></button></div>
   <div class="sg"><a class="it" href="#c/${v.c.id}">${avi(v.c,24)}<span class="tx">Go to ${esc(v.c.short)}</span></a>
   <button class="it" data-a="cgen" data-id="${v.c.id}">${I('grid')}<span class="tx">Add ${esc(v.c.short)} to a genre…</span></button>
   <button class="it" data-a="ni" data-id="${id}">${I('x')}<span class="tx">Not interested<small>Hide this video</small></span></button>
   <button class="it" data-a="mute" data-id="${v.c.id}">${I('mute')}<span class="tx">Block ${esc(v.c.short)}<small>Hidden everywhere: Home, Following, search, Up next and comments</small></span></button></div>`;
 }
-function plPick(id){return `<div class="shd"><div class="t"><h3>Save to playlist</h3><p>${esc(VID[id].t)}</p></div></div><div class="sg">${[{id:'later',n:'Watch later',v:ST.later},{id:'fav',n:'Favourites',v:ST.fav},...ST.pls].map(p=>`<button class="it" role="checkbox" aria-checked="${p.v.includes(id)}" data-a="pltog" data-id="${p.id}|${id}">${I('list')}<span class="tx">${esc(p.n)}<small>${plural(p.v.length,'video')}</small></span><span class="chkb">${I('check')}</span></button>`).join('')}</div><div class="sg"><button class="it" data-a="newpl" data-id="${id}">${I('plus')}<span class="tx">New playlist</span></button></div>`}
+function plPick(id){return `<div class="shd"><div class="t"><h3>Save to playlist</h3><p>${esc(VID[id].t)}</p></div></div><div class="sg">${[{id:'later',n:'Watch later',v:ST.later},{id:'fav',n:'Liked videos',v:ST.fav},...ST.pls].map(p=>`<button class="it" role="checkbox" aria-checked="${p.v.includes(id)}" data-a="pltog" data-id="${p.id}|${id}">${I('list')}<span class="tx">${esc(p.n)}<small>${plural(p.v.length,'video')}</small></span><span class="chkb">${I('check')}</span></button>`).join('')}</div><div class="sg"><button class="it" data-a="newpl" data-id="${id}">${I('plus')}<span class="tx">New playlist</span></button></div>`}
 function nameSheet(title,val,go,sub=''){return `<div class="shd"><div class="t"><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></div><label class="field">${I('edit')}<input id="nm" value="${esc(val)}" placeholder="Playlist name" autocomplete="off" autofocus></label><div class="sft"><button class="btn" data-a="close">Cancel</button><button class="btn w" data-a="${go}">Save</button></div>`}
 function tasteSheet(k){
   if(k==='mut')return `<div class="shd"><div class="t"><h3>Blocked channels</h3><p>Hidden everywhere: Home, Following, search, Up next and comments.</p></div></div><div class="lst">${ST.mut.map(id=>{const c=CID[id];return c?`<div class="lr"><span class="lr-i">${avi(c,32)}</span><span class="lr-t">${esc(c.n)}<small>${esc(subName(c.g,c.s))}</small></span><button class="btn sm" data-a="unmute" data-id="${c.id}">Unblock</button></div>`:''}).join('')||'<p class="note" style="padding:12px 20px">No blocked channels.</p>'}</div>`;
@@ -969,13 +1120,13 @@ function tasteSheet(k){
 
 /* ---------- actions ---------- */
 let U={};
-const resetU=p=>{U=Object.assign(U,{hchip:p==='home'?(U.hchip||'all'):'all',hmore:0,ctab:'home',ctopic:'',csort:'new',csort2:'',cq:'',csrch:0,cmore:0,hq:'',plEdit:0,gsort:'new',gmore:0,smore:0,sslop:0,stype:U.stype&&p==='search'?U.stype:'all',sf:U.sf||{sort:'rel',date:'any',len:'any'}})};
+const resetU=p=>{U=Object.assign(U,{hchip:p==='home'?(U.hchip||'all'):'all',hmore:0,ctab:'home',ctopic:'',csort:'new',csort2:'',cq:'',csrch:0,cmore:0,hq:'',plEdit:0,gsort:'new',gmore:0,smore:0,sday:null,sslop:0,stype:U.stype&&p==='search'?U.stype:'all',sf:U.sf||{sort:'rel',date:'any',len:'any'}})};
 function openWatch(id,t,list,order){const v=VID[id];if(v)remember(v);save();
   if(window.parent!==window&&typeof parent.openVideo==='function'){parent.openVideo(id);return}   // inside the Watch page's mini-player background
   location.href='watch.html?v='+id+(t?'&t='+Math.floor(t):'')+(list?'&list='+encodeURIComponent(list)+(order?'&order='+order:''):'')}
 // back from Google's page: what was fetched signed out is already dropped (GTSignIn, gt-native.js); the Settings row
 // changes in place, no reload, then the subscriptions are offered
-window.GT_SIGNIN=window.GT_SIGNIN||(ok=>{try{sessionStorage.removeItem('gt.feed.s')}catch(e){}re();if(ok)say('Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions');else say('Not signed in');return true});
+window.GT_SIGNIN=window.GT_SIGNIN||(ok=>{try{sessionStorage.removeItem('gt.feed.s')}catch(e){}re();if(ok)say(window.GTSignIn&&GTSignIn.word?GTSignIn.word(true):'Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions');else say('Not signed in');return true});
 setTimeout(()=>{try{if(sessionStorage.getItem('gt.justin')){sessionStorage.removeItem('gt.justin');say('Signed in to YouTube',()=>A.ytsubs(),'Bring subscriptions')}}catch(e){}},600);
 const A={
   close(){closeSheet()},
@@ -990,21 +1141,29 @@ const A={
   playat(el,id){const[v,t]=id.split('|');openWatch(v,+t)},
   vm(el,id){openSheet(vmSheet(id,el.dataset.pl),el)},
   later(el,id){remember(VID[id]);const on=tog(ST.later,id);save();closeSheet();say(on?'Saved to Watch later':'Removed from Watch later',()=>{tog(ST.later,id);save();re()});re()},
-  fav(el,id){remember(VID[id]);const on=tog(ST.fav,id);ST.likes=ST.likes||{};if(on)ST.likes[id]=1;else if(ST.likes[id]>0)delete ST.likes[id];save();closeSheet();say(on?'Added to Favourites':'Removed from Favourites',()=>{tog(ST.fav,id);save();re()});re()},
+  fav(el,id){remember(VID[id]);const on=tog(ST.fav,id);ST.likes=ST.likes||{};if(on)ST.likes[id]=1;else if(ST.likes[id]>0)delete ST.likes[id];save();closeSheet();say(on?'Added to Liked videos':'Removed from Liked videos',()=>{tog(ST.fav,id);save();re()});re()},
   dlretry(el,id){const d=ST.dl.find(x=>x.id===id);dlStart(id,d&&d.q||ST.set.dq);say('Trying again…');setTimeout(dlStatus,900)},
   dl(el,id){const i=ST.dl.findIndex(d=>d.id===id);closeSheet();if(i>=0){const d=ST.dl.splice(i,1)[0];save();if(PDL){dlKill(id);say('Download deleted')}else say('Download deleted',()=>{ST.dl.splice(i,0,d);save();re()})}else{if(PDL&&ST.set.wifi&&GTNative.unmetered&&!GTNative.unmetered()){say('Downloads are set to Wi-Fi only. Connect to Wi-Fi, or change it in Settings.');return}remember(VID[id]);ST.dl.unshift({id,mb:Math.round(VID[id].dur*(DQF[ST.set.dq]||.19))});save();dlStart(id,ST.set.dq);say(PDL?'Downloading…':ST.set.wifi?'Downloading on Wi-Fi…':'Downloading…',()=>{ST.dl=ST.dl.filter(d=>d.id!==id);save();if(PDL)dlKill(id);re()},'Cancel')}re()},
   savepl(el,id){resheet(plPick(id))},
+  // the queue Home's menu fills too: Watch plays it after the video on screen
+  qset(q,msg){const was=(ST.q||[]).slice();ST.q=q;save();closeSheet();say(msg,()=>{ST.q=was;save()})},
+  qnext(el,id){remember(VID[id]);A.qset([id,...(ST.q||[]).filter(x=>x!==id)],'First in your queue')},
+  qadd(el,id){remember(VID[id]);const q=[...(ST.q||[]).filter(x=>x!==id),id];A.qset(q,`Added to your queue · ${q.length}`)},
+  qrm(el,id){A.qset((ST.q||[]).filter(x=>x!==id),'Removed from queue')},
   pltog(el,x){const[p,id]=x.split('|');remember(VID[id]);const l=p==='later'?ST.later:p==='fav'?ST.fav:ST.pls.find(q=>q.id===p).v;const on=tog(l,id);save();el.setAttribute('aria-checked',on);el.querySelector('small').textContent=plural(l.length,'video');re()},
-  newpl(el,id){PEND=id||null;resheetOrOpen(nameSheet('New playlist','', 'mkpl',id?'The video goes in first.':''),el)},
-  mkpl(){const n=($('#nm').value||'').trim()||'My playlist';const p={id:'p'+Date.now(),n,v:PEND?[PEND]:[]};PEND=null;ST.pls.push(p);save();closeSheet();say(`Made “${n}”`,()=>{ST.pls=ST.pls.filter(x=>x!==p);save();re()});re()},
+  newpl(el,id){PEND=id||null;resheetOrOpen(nameSheet('New playlist','', 'mkpl',id?'The video goes in first.':'Give it a name, or paste a YouTube playlist link to copy one.'),el)},
+  mkpl(){const n=($('#nm').value||'').trim()||'My playlist';if(/[?&]list=[\w-]+/.test(n)){PEND=null;closeSheet();say('Reading the playlist…');fetch('/api/playlist?u='+encodeURIComponent(n)).then(r=>r.json()).then(d=>{if(d.error||!(d.videos||[]).length)throw 0;A.yplput(d.title,d.videos)}).catch(()=>say('That playlist is empty, private or not on YouTube'));return}const p={id:'p'+Date.now(),n,v:PEND?[PEND]:[]};PEND=null;ST.pls.push(p);save();closeSheet();say(`Made “${n}”`,()=>{ST.pls=ST.pls.filter(x=>x!==p);save();re()});re()},
   plmenu(el,id){const p=plGet(id);openSheet(`<div class="shd"><div class="t"><h3>${esc(p.n)}</h3><p>${plural(p.v.length,'video')}</p></div></div><div class="sg">${id==='later'?`<button class="it" data-a="wlrules">${I('tune')}<span class="tx">Watch later rules<small>Remove finished videos, add new uploads by themselves</small></span></button>`:''}${!p.sys?`<button class="it" data-a="plren" data-id="${id}">${I('edit')}<span class="tx">Rename</span></button>`:''}<button class="it" data-a="pledit2" data-id="${id}">${I('list')}<span class="tx">Edit order</span></button><button class="it" data-a="share">${I('share')}<span class="tx">Share as a list of links</span></button>${id==='later'?`<button class="it" data-a="rmwatched">${I('check')}<span class="tx">Remove watched videos</span></button>`:''}${id==='dl'?`<button class="it danger" data-a="dlall">${I('trash')}<span class="tx">Delete all downloads</span></button>`:''}${!p.sys?`<button class="it danger" data-a="pldel" data-id="${id}">${I('trash')}<span class="tx">Delete playlist</span></button>`:''}</div>`,el)},
+  yplput(t,vs){const v=vs.filter(x=>x.id).map(x=>{const y=mkV(x);remember(y);return y.id}),p={id:'p'+Date.now(),n:t||'Playlist',v:[...new Set(v)]};ST.pls.push(p);save();go('#pl/'+p.id);say(`Saved “${p.n}”`,()=>{ST.pls=ST.pls.filter(x=>x!==p);save();go('#you')})},
+  yplsave(el,id){const o=LIVE.ypl[id];if(o&&o.vs)A.yplput(o.t,o.vs)},
+  subsfile(){impLoad().then(()=>GTImport.pick(impFile)).catch(e=>say(e.message))},
   plren(el,id){resheet(nameSheet('Rename playlist',plGet(id).n,'plren2'));PEND=id;setTimeout(()=>{const i=$('#nm');if(i){i.focus();i.select()}},80)},
   plren2(){const p=plGet(PEND);p.n=($('#nm').value||'').trim()||p.n;save();PEND=null;closeSheet();re()},
   pldel(el,id){closeThen(()=>{const i=ST.pls.findIndex(p=>p.id===id),p=ST.pls[i];ST.pls.splice(i,1);save();if(location.hash==='#pl/'+id)go('#you');else re();say(`Deleted “${p.n}”`,()=>{ST.pls.splice(i,0,p);save();re()})})},
   pledit(){U.plEdit=U.plEdit?0:1;re()},
   pledit2(el,id){closeSheet();U.plEdit=1;if(location.hash!=='#pl/'+id){go('#pl/'+id);setTimeout(()=>{U.plEdit=1;re()},0)}else re()},
   plmv(el,x){const[id,i,d]=x.split('|'),l=plGet(id).v,a=+i,b=a+(+d);if(b<0||b>=l.length)return;
-    if(id==='dl'){const t=ST.dl[a];ST.dl[a]=ST.dl[b];ST.dl[b]=t}else{const t=l[a];l[a]=l[b];l[b]=t}save();re();const r=$(`.pl-r[data-i="${b}"]`);if(r){r.classList.add('moved');const f=r.querySelector(`[data-a=plmv][data-id$="|${+d}"]`)||r.querySelector('[data-a=plmv]:not([disabled])');if(f)f.focus()}},
+    if(id==='dl'){const t=ST.dl[a];ST.dl[a]=ST.dl[b];ST.dl[b]=t}else{const t=l[a];l[a]=l[b];l[b]=t;plGet(id).oat=Date.now()}save();re();const r=$(`.pl-r[data-i="${b}"]`);if(r){r.classList.add('moved');const f=r.querySelector(`[data-a=plmv][data-id$="|${+d}"]`)||r.querySelector('[data-a=plmv]:not([disabled])');if(f)f.focus()}},
   plrm(el,x){const[id,i]=x.split('|');let back;if(id==='dl'){const d=ST.dl.splice(+i,1)[0];if(PDL)dlKill(d.id);else back=()=>ST.dl.splice(+i,0,d)}else{const l=plGet(id).v,v=l.splice(+i,1)[0];back=()=>l.splice(+i,0,v)}save();re();say('Removed',back?()=>{back();save();re()}:null)},
   plrmv(el,x){const[p,id]=x.split('|'),l=plGet(p).v,i=l.indexOf(id);l.splice(i,1);save();closeSheet();re();say('Removed from playlist',()=>{l.splice(i,0,id);save();re()})},
   plplay(el,id){const p=plGet(id);if(p.v[0])openWatch(p.v[0],0,id)},
@@ -1028,11 +1187,14 @@ const A={
   about(el,cid){openSheet(aboutSheet(CID[cid]),null,'dlg')},
   ctopic(el,s){U.ctopic=s;U.ctab='videos';U.cmore=0;re()},
   cgen(el,cid){openSheet(genSheet(cid),el)},
-  cgmain(el,v){const[cid,g]=v.split('|'),c=CID[cid];if(!c||c.g===g)return;ST.cg=ST.cg||{};ST.cg[cid]=g;c.g=g;ST.cx=ST.cx||{};if(ST.cx[cid]){ST.cx[cid]=ST.cx[cid].filter(k=>k!==g&&!k.startsWith(g+'/'));if(!ST.cx[cid].length)delete ST.cx[cid]}save();resheet(genSheet(cid));genLine(cid)},
+  cgmain(el,v){const[cid,g]=v.split('|'),c=CID[cid];if(!c||(c.g===g&&!noG(c)))return;ST.cg=ST.cg||{};ST.cg[cid]=g;c.g=g;ST.cx=ST.cx||{};if(ST.cx[cid]){ST.cx[cid]=ST.cx[cid].filter(k=>k!==g&&!k.startsWith(g+'/'));if(!ST.cx[cid].length)delete ST.cx[cid]}save();resheet(genSheet(cid));genLine(cid)},
   cgx(el,v){const[cid,k]=v.split('|');ST.cx=ST.cx||{};let x=ST.cx[cid]||[];if(x.includes(k)){x=x.filter(y=>y!==k&&(k.includes('/')||!y.startsWith(k+'/')))}else x.push(k);if(x.length)ST.cx[cid]=x;else delete ST.cx[cid];save();resheet(genSheet(cid));genLine(cid)},
   plrev(el,id){const p=plGet(id);if(p.v.length)openWatch(p.v[p.v.length-1],0,id,'rev')},
   plat(el,v){const[id,vid]=v.split('|');openWatch(vid,0,id)},
-  stab(el,k){U.stab=k;re()},
+  stab(el,k){U.stab=k;U.smore=0;re()},
+  strange(el,k){U.srange=k;U.smore=0;re()},
+  stday(el,n){U.sday=+n;re()},
+  stmore(){U.smore=(U.smore||0)+1;re()},
   chmenu(el,cid){const c=CID[cid],m=ST.mut.includes(cid);openSheet(`<div class="sg"><button class="it" data-a="share" data-id="${cid}">${I('share')}<span class="tx">Share channel</span></button><button class="it" data-a="about" data-id="${cid}">${I('info')}<span class="tx">About and slop check</span></button><button class="it" data-a="${m?'unmute':'mute'}" data-id="${cid}">${I('mute')}<span class="tx">${m?'Unblock':'Block'} ${esc(c.short)}<small>${m?'Show its videos again':'Hidden everywhere, also in search and comments'}</small></span></button></div>`,el)},
   ctab(el,k){U.ctab=k;U.cmore=0;re();const t=$('#crtabs')||$('.cr-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView()},
   csort(el,k){U.csort=k;U.cmore=0;$('#crb').innerHTML=crBody(CID[cur[1]])},
@@ -1042,7 +1204,7 @@ const A={
   chkch(el,id){const c=CID[id];U.chk=id;re();fetch('/api/check?c='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{U.chk='';if(d&&d.rules){c.r=Object.entries(d.rules).map(([k,r])=>[k,r.status,r.text]);c.v=d.verdict==='passed'?'p':'r';c.vd=d.verdict;if(d.g&&G[d.g]&&d.g_sure!==false){c.g=d.g;c.s=d.s||''}else if(d.g_sure===false){c.s=''}}re()}).catch(()=>{U.chk='';re();say('The slop check didn’t finish. Try again.')})},
   sretry(){delete LIVE.yt[ytKey(U.sq)];delete LIVE.cs[U.sq.toLowerCase()];$('#srb').innerHTML=srRes(U.sq)},
   csrch(){U.csrch=U.csrch?0:1;U.cq='';re();if(U.csrch)setTimeout(()=>{const i=$('#cq');if(i)i.focus()},30)},
-  hrm(el,id){const i=ST.hist.findIndex(h=>h.id===id),h=ST.hist.splice(i,1)[0];save();re();say('Removed from history',()=>{ST.hist.splice(i,0,h);save();re()})},
+  hrm(el,id){const i=ST.hist.findIndex(h=>h.id===id);if(i<0)return;const h=ST.hist.splice(i,1)[0];save();closeSheet();re();say('Removed from history',()=>{ST.hist.splice(i,0,h);save();re()})},
   ytin(){window.GTNative&&GTNative.signIn&&GTNative.signIn()},
   // optional: your YouTube subscriptions, checked in the background (gt-native); the report page decides what to follow
   async ytsubs(){const j=sjGet();if(j&&(j.state==='ready'||j.state==='checking'))return go('#subs');
@@ -1057,10 +1219,12 @@ const A={
   subgo(){const j=sjGet();if(!j)return;let n=0;ST.cg=ST.cg||{};
     j.ch.forEach(c=>{if(!subOn(j,c.id)||isFol(c.id))return;ST.fol.push(c.id);n++;ST.ych[c.id]={id:c.id,n:c.name,av:c.av,h:c.handle};const g=subCatOf(j,c.id);if(g!=='others'&&(!CID[c.id]||CID[c.id].unk||CID[c.id].g!==g))ST.cg[c.id]=g;if(!CID[c.id])try{mkCh(ST.ych[c.id])}catch(e){}});
     j.state='done';j.seen=true;j.followed=n;sjPut(j);save();re();scrollTo(0,0);say(`Following ${n} of your YouTube channels`)},
-  subno(){const j=sjGet();if(j){j.seen=true;sjPut(j)}history.length>1?history.back():go('#settings/feed')},
+  subno(){const j=sjGet();if(j){j.seen=true;sjPut(j)}history.length>1?history.back():go('#settings/acc')},
   subagain(){localStorage.removeItem('gt.subjob');A.ytsubs()},
+  ytacct(){say('Asking YouTube for your accounts');GTSignIn.choose().then(r=>{if(r==='none')say('YouTube didn’t send your accounts. Try again in a minute')},()=>say('YouTube didn’t send your accounts. Try again in a minute'))},
   ytout(){if(window.GTNative&&GTNative.signOut)GTNative.signOut();try{sessionStorage.removeItem('gt.feed.s')}catch(e){}setTimeout(re,300);say('Signed out of YouTube')},
-  hpause(){ST.hpause=ST.hpause?0:1;save();re();say(ST.hpause?'History paused':'History is on again')},
+  yjump(el,id){const s=$('#yw-'+id),b=$('#gtbar'),j=$('.yw-j');if(s)scrollTo({top:Math.max(0,s.getBoundingClientRect().top+scrollY-(b?b.offsetHeight:0)-(j?j.offsetHeight:0)),behavior:'smooth'})},
+  hpause(el){ST.hpause=ST.hpause?0:1;save();if(el&&el.matches&&el.matches('.yw-l')){el.setAttribute('aria-checked',!!ST.hpause);setTimeout(()=>{if(cur[0]==='you'&&!sheetOn)re()},300)}else re();say(ST.hpause?'History paused':'History is on again')},
   freset(){confirmSheet('Reset Feed?','It forgets what you’ve scrolled past and the channels you asked to see less of. Follows, history and saved videos stay.','Reset',()=>{const K=['gt.feed.v1','gt.feed.rel'],old=K.map(k=>localStorage.getItem(k));try{K.forEach(k=>localStorage.removeItem(k));['gt.feed.s','gt.feed.ret','gt.shorts.list'].forEach(k=>sessionStorage.removeItem(k));}catch(e){}say('Feed reset',()=>{K.forEach((k,i)=>{if(old[i]!=null)try{(window.gtStore?gtStore.set:(a,b)=>localStorage.setItem(a,b))(k,old[i])}catch(e){}})})})},
   hclear(){confirmSheet('Clear watch history?',`${plural(ST.hist.length,'video')} on this device. Continue watching empties too.`,'Clear',()=>{const old=ST.hist;ST.hist=[];save();clearDerived();re();say('History cleared',()=>{ST.hist=old;save();re()})})},
   notemenu(el,id){openSheet(`<div class="sg"><button class="it" data-a="notecp" data-id="${id}">${I('copy')}<span class="tx">Copy quote</span></button><button class="it danger" data-a="notedel" data-id="${id}">${I('trash')}<span class="tx">Delete note</span></button></div>`,el)},
@@ -1071,7 +1235,7 @@ const A={
   taste(el,k){openSheet(tasteSheet(k),el)},
   mwadd(){const i=$('#mw'),w=(i.value||'').trim().toLowerCase();if(!w)return i.focus();if(!ST.mutW.includes(w))ST.mutW.push(w);save();resheet(tasteSheet('words'));re();const n=$('#mw');if(n)n.focus()},
   mwrm(el,w){ST.mutW=ST.mutW.filter(x=>x!==w);save();resheet(tasteSheet('words'));re()},
-  linkdev(){const lan=!/^(localhost|127\.)/.test(location.hostname);openSheet(`<div class="shd"><div class="t"><h3>Open genretube on your phone</h3><p>${lan?`On your phone’s browser, on the same Wi-Fi, open <b>${esc(location.host)}</b>.`:'Start the server with <b>python server.py --lan</b>, then open this computer’s address with port 8765 on your phone, on the same Wi-Fi.'}</p></div></div><p class="note" style="padding:4px 20px 8px">To keep history, playlists and follows the same on both, pair them in Settings › Devices › Phone and laptop.</p><div class="sft"><button class="btn w" data-a="close">OK</button></div>`,null,'dlg')},
+  linkdev(){const lan=!/^(localhost|127\.)/.test(location.hostname);openSheet(`<div class="shd"><div class="t"><h3>Open genretube on your phone</h3><p>${lan?`On your phone’s browser, on the same Wi-Fi, open <b>${esc(location.host)}</b>.`:'Start the server with <b>python server.py --lan</b>, then open this computer’s address with port 8765 on your phone, on the same Wi-Fi.'}</p></div></div><p class="note" style="padding:4px 20px 8px">To keep history, playlists and follows the same on both, pair them in Settings › Accounts and devices › Phone and laptop.</p><div class="sft"><button class="btn w" data-a="close">OK</button></div>`,null,'dlg')},
   unlink(el,id){const i=ST.devs.findIndex(d=>d.id===id),d=ST.devs.splice(i,1)[0];save();re();say(`Unlinked ${d.n}`,()=>{ST.devs.splice(i,0,d);save();re()})},
   // search
   sgx(){setSG(null);re();const i=$('#sq');if(i&&!U.sq)i.focus()},
@@ -1100,7 +1264,7 @@ const A={
   mkg(el,g){if(U.mk.g!==g){U.mk.g=g;U.mk.cs=[];U.mk.q=''}resheet(mkHTML())},
   mkc(el,id){const on=tog(U.mk.cs,id);el.setAttribute('aria-checked',on);mkState()},
   mkdo(){const m=U.mk;if(!m.n.trim()||!m.cs.length)return;let x;if(m.edit){x=ST.custom.find(c=>c.id===m.edit);Object.assign(x,{g:m.g,n:m.n.trim(),cs:m.cs,w:m.w.trim()})}else{x={id:'u'+Date.now().toString(36),g:m.g,n:m.n.trim(),cs:m.cs,w:m.w.trim()};ST.custom.push(x)}if(!ST.sfol.includes(x.g+'/'+x.id))ST.sfol.push(x.g+'/'+x.id);save();U.mk=null;closeThen(()=>{go(`#g/${x.g}/${x.id}`);say(m.edit?'Saved':`Made “${x.n}”. It’s on your Home too`)})},
-  cudel(el,id){const i=ST.custom.findIndex(x=>x.id===id),x=ST.custom[i];confirmSheet(`Delete “${x.n}”?`,'Only your sub-genre goes. The creators and videos stay.','Delete',()=>{ST.custom.splice(i,1);save();go('#g/'+x.g);say(`Deleted “${x.n}”`,()=>{ST.custom.splice(i,0,x);save();go(`#g/${x.g}/${x.id}`)})})},
+  cudel(el,id){const i=ST.custom.findIndex(x=>x.id===id),x=ST.custom[i];confirmSheet(`Delete “${x.n}”?`,'Only your sub-genre goes. The creators and videos stay.','Delete',()=>{const sk=x.g+'/'+x.id;ST.custom.splice(i,1);ST.sfol=ST.sfol.filter(k=>k!==sk);save();go('#g/'+x.g);say(`Deleted “${x.n}”`,()=>{ST.custom.splice(i,0,x);if(!ST.sfol.includes(sk))ST.sfol.push(sk);save();go(`#g/${x.g}/${x.id}`)})})},
   addcr(el){U.add={q:'',res:null};openSheet(addHTML(),null,'dlg')},
   addtry(el,h){$('#addq').value=h;U.add.q=h;A.addchk()},
   addchk(){const raw=($('#addq').value||'').trim();U.add.q=raw;if(!raw){$('#addq').focus();return}
@@ -1114,18 +1278,19 @@ const A={
   addq(){closeSheet();say(`Queued “${U.add.q}” for the next catalog run`)},
   // settings
   ytlinks(){GTNative.openLinks();const back=()=>{if(document.visibilityState!=='visible')return;removeEventListener('visibilitychange',back);route();};addEventListener('visibilitychange',back);},
-  choose(el,k){const r=SETS.flatMap(g=>g.rows||[]).find(r=>r.k===k);openSheet(`<div class="shd"><div class="t"><h3>${r.n}</h3></div></div><div class="sg">${r.ch.map(([v,t,s])=>`<button class="it" role="radio" aria-checked="${k==='shortsCap'&&v==='custom'?capOwn():String(ST.set[k])===v}" data-a="pick" data-id="${k}|${v}"><span class="tx">${t}${s?`<small>${s}</small>`:''}</span><span class="rd"></span></button>`).join('')}</div>`,el)},
+  choose(el,k){const r=SETS.flatMap(g=>g.rows||[]).find(r=>r.k===k);openSheet(`<div class="shd"><div class="t"><h3>${r.n}</h3></div></div><div class="sg">${r.ch.map(([v,t,s])=>`<button class="it" role="radio" aria-checked="${k==='shortsCap'&&v==='custom'?capOwn():String(ST.set[k])===v}" data-a="pick" data-id="${k}|${v}"><span class="tx"${r.own&&v?' translate="no"':''}>${t}${s?`<small>${s}</small>`:''}</span><span class="rd"></span></button>`).join('')}</div>`,el)},
   capset(){const i=document.getElementById('capn'),n=Math.round(+(i&&i.value));if(!(n>=1&&n<=500)){i&&i.focus();return say('Pick a number from 1 to 500');}ST.set.shortsCap=String(n);save();closeSheet();re();},
-  pick(el,x){const[k,v]=x.split('|');if(k==='shortsCap'&&v==='custom'){closeSheet();setTimeout(()=>{openSheet(`<div class="shd"><div class="t"><h3>Shorts a day</h3><p>Any number from 1 to 500. Counted on this phone, starts again at midnight.</p></div></div><div style="padding:4px 20px 8px"><input id="capn" type="number" inputmode="numeric" min="1" max="500" value="${capOwn()?+ST.set.shortsCap:''}" placeholder="e.g. 10" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--line,#333);background:var(--card,#1c1c1c);color:inherit"></div><div class="sft"><button class="btn" data-a="close">Cancel</button><button class="btn w" data-a="capset">Save</button></div>`,null,'dlg');const i=document.getElementById('capn');if(i){i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter')A.capset()})}},60);return;}ST.set[k]=v;save();closeSheet();if(k==='uiscale'&&window.GTNative&&GTNative.setUiScale){GTNative.setUiScale(+v);location.reload();return;}re();},
-  tog(el,k){ST.set[k]=ST.set[k]?0:1;save();el.setAttribute('aria-checked',!!ST.set[k]);if(k==='updnote'&&window.GTNative&&GTNative.setUpdNote)GTNative.setUpdNote(!!ST.set[k])},
+  pick(el,x){const[k,v]=x.split('|');if(k==='shortsCap'&&v==='custom'){closeSheet();setTimeout(()=>{openSheet(`<div class="shd"><div class="t"><h3>Shorts a day</h3><p>Any number from 1 to 500. Counted on this phone, starts again at midnight.</p></div></div><div style="padding:4px 20px 8px"><input id="capn" type="number" inputmode="numeric" min="1" max="500" value="${capOwn()?+ST.set.shortsCap:''}" placeholder="e.g. 10" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--line,#333);background:var(--card,#1c1c1c);color:inherit"></div><div class="sft"><button class="btn" data-a="close">Cancel</button><button class="btn w" data-a="capset">Save</button></div>`,null,'dlg');const i=document.getElementById('capn');if(i){i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter')A.capset()})}},60);return;}if(k==='lang'){closeSheet();if(v!==GTLang.saved)GTLang.set(v);return;}ST.set[k]=v;save();closeSheet();if(k==='uiscale'&&window.GTNative&&GTNative.setUiScale){GTNative.setUiScale(+v);location.reload();return;}re();},
+  tog(el,k){ST.set[k]=ST.set[k]?0:1;save();el.setAttribute('aria-checked',!!ST.set[k]);if(k==='origt')origtSync();if(k==='updnote'&&window.GTNative&&GTNative.setUpdNote)GTNative.setUpdNote(!!ST.set[k])},
   slopset(el,i){setSlop(+i)},
   hmv(el,x){const[i,d]=x.split('|').map(Number),h=ST.set.home,j=i+d;if(j<0||j>=h.length)return;[h[i],h[j]]=[h[j],h[i]];save();re()},
   hon(el,k){tog(ST.set.homeOff,k);save();re()},
   export(){const txt=JSON.stringify(ST,null,1),name='genretube-data-'+new Date().toISOString().slice(0,10)+'.json';if(window.GTNative&&GTNative.saveText){const at=GTNative.saveText(name,txt);say(at?'Saved to '+at:'Couldn’t save the file');return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;a.click();say('Saved '+name)},
-  import(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{if(!i.files||!i.files[0])return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.v===2){ST=d;save();re();say('Library imported')}else say('That file isn’t a genretube export')}catch(e){say('That file isn’t a genretube export')}};r.readAsText(i.files[0])};i.click()},
+  import(){impLoad().then(()=>GTImport.pick(async f=>{let d=null;if(f.size<60e6&&!/\.(zip|csv)$/i.test(f.name))try{d=JSON.parse(await f.text())}catch(e){d=null}
+    if(d&&d.v===2){window.GTSync&&GTSync.quiet();ST=d;save();re();say('Library imported')}else impFile(f)})).catch(e=>say(e.message))},
   plog(){let t='';try{t=JSON.parse(localStorage.getItem('gt.plog')||'[]').join('\n');}catch(e){}if(!t)return say('Nothing logged yet. Watch a few videos first.');t='genretube '+((window.GTNative&&GTNative.version&&GTNative.version())||'web')+'\n'+t;navigator.clipboard.writeText(t).then(()=>say('Playback log copied'),()=>say('Couldn’t copy here'));},
   catup(){if(window.GTNative)return say(`Catalog built ${fmtDate(PD.built)}. New uploads from channels you follow come in live, on Following. A newer catalog comes with app updates.`);fetch('/api/health').then(r=>r.json()).then(d=>say(`Server is running · catalog built ${fmtDate(PD.built)} · ${nf(d.channels||PD.nch)} channels`)).catch(()=>say('The server isn’t answering'))},
-  reset(){confirmSheet('Start over on this device?','Clears history, playlists, notes, follows and settings here. Export first if you want to keep them.','Start over',()=>{localStorage.removeItem(KEY);localStorage.removeItem('genretube.v1');ST=seed();save();re();say('Started over')})},
+  reset(){confirmSheet('Start over on this device?','Clears history, playlists, notes, follows and settings here. Export first if you want to keep them.','Start over',()=>{window.GTSync&&GTSync.quiet();localStorage.removeItem(KEY);localStorage.removeItem('genretube.v1');ST=seed();save();re();say('Started over')})},
 };
 function resheetOrOpen(h,el){if(sheetOn)resheet(h);else openSheet(h,el,'dlg');setTimeout(()=>{const i=$('#nm');if(i)i.focus()},60)}
 function geditHTML(){return `<div class="shd"><div class="t"><h3>Your genres</h3><p>These fill your Home. Order follows how much you watch.</p></div></div><div class="lst">${PD.genres.map(g=>`<button class="lr" role="checkbox" aria-checked="${ST.gfol.includes(g.id)}" data-a="gfol" data-id="${g.id}"><span class="lr-i">${gdot(g.id)}</span><span class="lr-t">${g.n}<small>${nf(g.cr)} creators · ${g.subs.slice(0,3).map(s=>s.n).join(', ')}</small></span><span class="chkb">${I('check')}</span></button>`).join('')}</div><div class="sft"><button class="btn w" data-a="close">Done</button></div>`}
@@ -1171,9 +1336,10 @@ function route(fresh){
   if(sheetOn){sheet.classList.remove('on');scrim.className='scrim';sheetOn=false}
   if(raw!==curKey&&p==='search'&&cur.length){if(cur[0]==='g')setSG({g:cur[1],s:cur[2]||''});else if(cur[0]!=='search')setSG(null)}
   if(raw!==curKey)resetU(p);
-  cur=parts;document.body.dataset.pg=p;document.body.dataset.theme=ST.set.theme;document.body.dataset.dens='comf';
+  cur=parts;document.body.dataset.pg=p==='subs'?'settings':p;document.body.dataset.theme=ST.set.theme;document.body.dataset.dens='comf';
   const R={home:pgHome,ypl:()=>pgYpl(parts[1]),c:()=>pgCreator(parts[1]),you:pgYou,history:pgHist,pl:()=>pgPl(parts[1]),notes:pgNotes,search:()=>pgSearch(parts.slice(1).join('/')),genres:pgGenres,g:()=>!window.gfStart?'':parts[2]?pgSub(parts[1],parts[2]):pgGenre(parts[1]),my:()=>window.pgMy?pgMy(parts[1],parts[2]):'',mye:()=>window.pgMyEdit?pgMyEdit(parts[1]):'',myo:()=>window.pgMyOrg?pgMyOrg(parts[1],parts[2]):'',settings:pgSettings,stats:pgStats,subs:pgSubs};
-  app.innerHTML=(R[p]||pgHome)();
+  s8y=0;const s8=p==='settings'&&window.GTSet;if(window.GTSet&&!s8)GTSet.off();
+  if(s8&&raw===curKey&&$('#s8'))GTSet.paint();else if(raw===curKey&&(p==='you'&&yuRe()||p==='stats'&&stRe())){/* only what changed */}else{app.innerHTML=(R[p]||pgHome)();if(s8)s8y=GTSet.draw($('#s8'),parts[1]||'',SET8,raw!==curKey)||0;if(p==='you')yuIn();else yuWatch(false);if(p==='stats')stMark()}
   moreObs();
   if(p==='pl'&&parts[1]==='dl')setTimeout(dlStatus,0);
   const sec2=p==='home'?'home':['genres','g','my','mye','myo'].includes(p)?'genres':['you','history','pl','notes','settings','stats','subs'].includes(p)?'you':'';
@@ -1207,7 +1373,7 @@ function re(){const y=scrollY;route(false);scrollTo(0,y)}
 // a channel's lists load more as you near the end, as in YouTube's app (no Show more button)
 const MIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;MIO.unobserve(e.target);const k=e.target.dataset.more,c=CID[cur[1]];if(!c||cur[0]!=='c')return;if(k==='videos')A.cmore();else chTabMore(c,k,k==='shorts'||k==='live'?(U.csort2||''):'')}),{rootMargin:'900px'}):null;
 function moreObs(){if(MIO)$$('[data-more]').forEach(el=>MIO.observe(el))}
-addEventListener('hashchange',()=>{const k=location.hash||'#you';if(stack.length>1&&stack[stack.length-2]===k)stack.pop();else stack.push(k);route(true);if(!(cur[0]==='settings'&&cur[1]))scrollTo(0,0)});
+addEventListener('hashchange',()=>{const k=location.hash||'#you';if(stack.length>1&&stack[stack.length-2]===k)stack.pop();else stack.push(k);route(true);if(window.GTSet||!(cur[0]==='settings'&&cur[1]))scrollTo(0,s8y)});
 wlPrune();stack.push(location.hash||'#you');route(true);setTimeout(wlAuto,3000);
 let W0=wide();addEventListener('resize',()=>{if(wide()!==W0){W0=wide();re()}});
 // settings: highlight the section in view (laptop)

@@ -654,12 +654,14 @@
       return { plain: txt(s.description), src: txt(s.footer).replace(/^Source:\s*/, '') };
     }
     // Hindi, Urdu, Punjabi, Japanese...: one call to Google Translate gives both the English and the reading in Latin letters
+    // into the reader's own language, when the app is in one
+    const TL = window.GTLang ? GTLang.cur : 'en';
     async function gloss(lines) {
       const out = { en: [], rom: [] };
       for (let i = 0; i < lines.length;) {
         const chunk = []; let n = 0;
         while (i < lines.length && n + lines[i].length < 3500) { chunk.push(lines[i].trim() || '.'); n += lines[i].length + 1; i++; }
-        const r = await http('POST', 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&dt=rm',
+        const r = await http('POST', 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + TL + '&dt=t&dt=rm',
           { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA }, 'q=' + encodeURIComponent(chunk.join('\n')));
         if (r.status !== 200) throw new Error('translation failed');
         const dd = JSON.parse(r.text), segs = dd[0] || [];
@@ -676,10 +678,10 @@
     // w: the words only, at once; the page asks again for the English and Latin letters, which take longer
     async function lyrics(vid, t, a, al, d, bid, w) {
       const L = await cached(['mlyr3', vid, bid ? 1 : 0], 30 * 24 * H, () => words(t, a, al, d, bid, vid));
-      if (w || !L.lines || !L.gloss) return L;
+      if (w || !L.lines || !(L.gloss || TL !== 'en')) return L;
       try {
-        const g2 = await cached(['mgloss3', vid], 30 * 24 * H, () => gloss(L.lines.map(l => l[1] || '.')));
-        if (g2.lang && g2.lang !== 'en') {
+        const g2 = await cached(TL === 'en' ? ['mgloss3', vid] : ['mgloss3', vid, TL], 30 * 24 * H, () => gloss(L.lines.map(l => l[1] || '.')));
+        if (g2.lang && g2.lang.split('-')[0] !== TL) {
           const rom = L.lines.some(l => l[1] && !LATIN.test(l[1]));
           return Object.assign({}, L, { lang: g2.lang, lines: L.lines.map((l, i) => [l[0], l[1], rom ? g2.rom[i] || '' : '', l[1] ? g2.en[i] || '' : '', l[4] || null]) });
         }
@@ -824,8 +826,33 @@
     }
 
     // ---------- Spotify: a public playlist or album, read from its embed page (no Spotify account) ----------
+    async function spRest(id, pass) {   // every song's address in a public playlist, in order
+      if (!pass) return null;
+      const out = [];
+      for (let n = 0; n < 25; n++) {
+        const r = await http('GET', `https://spclient.wg.spotify.com/playlist/v2/playlist/${id}?format=json${out.length ? `&from=${out.length}&length=500` : ''}`, { 'User-Agent': UA, Accept: 'application/json', Authorization: 'Bearer ' + pass });
+        if (r.status !== 200) return out.length ? out : null;
+        const d = JSON.parse(r.text), c = d.contents || {}, it = (c.items || []).map(x => x.uri || '');
+        if (out.length && (c.pos || 0) !== out.length) break;   // the same page again: keep what came
+        out.push(...it);
+        if (!it.length || !(c.truncated || out.length < (d.length || 0))) break;
+      }
+      return out;
+    }
     async function spotify(u) {
-      const ID = /(playlist|album)(?:[/:]|%2F|%3A)([A-Za-z0-9]{22})/i;
+      const ID = /(playlist|album)(?:[/:]|%2F|%3A)([A-Za-z0-9]{22})/i, page = async p => {
+        const r = await http('GET', 'https://open.spotify.com/embed/' + p, { 'User-Agent': UA, 'Accept-Language': 'en' });
+        if (!r.status || r.status >= 400) return { status: r.status };
+        const j = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(r.text);
+        return { status: r.status, d: j ? g(JSON.parse(j[1]), 'props', 'pageProps', 'state') : null };
+      };
+      // one song by its id: the names of songs past the first hundred, asked for one at a time as the import reaches them
+      if (/^[A-Za-z0-9]{22}$/.test(u || '')) {
+        const p = await page('track/' + u);
+        if (!p.status || p.status === 429 || p.status >= 500) throw new Error('Spotify said ' + p.status);
+        const e = g(p.d, 'data', 'entity') || {};
+        return { t: e.title || e.name || '', a: (e.artists || []).map(a => a.name).filter(Boolean).join(', '), d: Math.round((e.duration || 0) / 1000) };
+      }
       let m = ID.exec(u || '');
       // the Spotify app shares short links (spotify.link/…, spotify.app.link/…): open one and find where it points
       const sh = !m && /https?:\/\/[\w.-]*(?:spotify\.link|spotify\.app\.link|spoti\.fi)\/[^\s"'<>]+/i.exec(u || '');
@@ -836,14 +863,39 @@
       }
       if (!m) throw new Error('That is not a Spotify playlist or album link');
       m = [m[0], m[1].toLowerCase(), m[2]];
-      const r = await http('GET', `https://open.spotify.com/embed/${m[1]}/${m[2]}`, { 'User-Agent': UA, 'Accept-Language': 'en' });
+      const r = await page(m[1] + '/' + m[2]);
       if (!r.status || r.status >= 400) throw new Error(r.status === 404 ? 'Spotify has no public ' + m[1] + ' at that link' : 'Spotify said ' + r.status);
-      const j = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(r.text);
-      if (!j) throw new Error('Spotify changed its page; this could not be read');
-      const e = g(JSON.parse(j[1]), 'props', 'pageProps', 'state', 'data', 'entity') || {};
+      if (!r.d) throw new Error('Spotify changed its page; this could not be read');
+      const e = g(r.d, 'data', 'entity') || {};
       const cover = ((g(e, 'coverArt', 'sources') || []).slice().sort((x, y) => (y.width || 0) - (x.width || 0))[0] || {}).url || '';
-      return { kind: m[1], id: m[2], name: e.name || e.title || 'Spotify ' + m[1], by: e.subtitle || (e.authors || []).map(a => a.name).join(', '), cover,
-        tracks: (e.trackList || []).map(t => ({ t: t.title, a: t.subtitle || '', d: Math.round((t.duration || 0) / 1000) })).filter(t => t.t) };
+      const L = e.trackList || [], row = t => ({ t: t.title, a: (t.subtitle || '').replace(/\u00a0/g, ' '), d: Math.round((t.duration || 0) / 1000) });
+      let tracks = L.map(row).filter(t => t.t), part = false;
+      if (L.length >= 100) {   // the page stops at a hundred: the whole list, with the visitor pass that same page carries
+        const all = m[1] === 'playlist' ? await spRest(m[2], g(r.d, 'settings', 'session', 'accessToken')).catch(() => null) : null;
+        if (all && all.length >= L.length) {
+          const by = new Map(L.map(t => [t.uri, t]));
+          tracks = all.map(x => {
+            const k = by.get(x), lo = /^spotify:local:([^:]*):[^:]*:([^:]*):(\d*)/.exec(x), id = /^spotify:track:([A-Za-z0-9]{22})$/.exec(x), de = s => decodeURIComponent(s.replace(/\+/g, ' '));
+            if (k) return row(k);
+            if (lo) { try { return { t: de(lo[2]), a: de(lo[1]), d: +lo[3] || 0 }; } catch (e) { return {}; } }
+            return id ? { t: '', a: '', d: 0, u: id[1] } : {};
+          }).filter(t => t.t || t.u);
+        } else part = true;
+      }
+      return { kind: m[1], id: m[2], name: e.name || e.title || 'Spotify ' + m[1], by: e.subtitle || (e.authors || []).map(a => a.name).join(', '), cover, tracks, part };
+    }
+
+    // ---------- a YouTube or YouTube Music link: a playlist or album, all of it (Bring your music) ----------
+    async function ylink(u) {
+      const m = /[?&]list=([\w-]+)/.exec(u || '') || /\/browse\/((?:VL|MPREb_)[\w-]+)/.exec(u || '');
+      if (!m) throw new Error('That is not a YouTube playlist link');
+      const id = m[1];
+      if (/^RD(?!CLAK)/.test(id)) throw new Error('That is a mix YouTube makes up as it plays. Save it as a playlist first');
+      const b = /^(VL|MPREb_)/.test(id) ? id : 'VL' + id;
+      let o = null;
+      for (const auth of [false, true]) { try { o = await albumAll(b, auth); } catch (e) { o = null; } if (o && o.tracks && o.tracks.length) break; }   // your own private ones, when signed in
+      if (!o || !o.tracks || !o.tracks.length) throw new Error('YouTube has no public playlist at that link');
+      return { kind: /^(VLOLAK|MPREb_)/.test(b) ? 'album' : 'playlist', id: b, name: o.t || 'YouTube playlist', by: (o.a || []).map(a => a.n).join(', '), cover: o.th || '', tracks: o.tracks };
     }
 
     // ---------- your YouTube Music library (signed in): likes and playlists, both ways ----------
@@ -1077,6 +1129,7 @@
       if ((m = /^\/api\/m\/history\/([\w-]{11})$/.exec(path))) return history(m[1]);
       if (path === '/api/m/charts') { const cc = /^[A-Z]{2}$/.test(qs.get('c') || '') ? qs.get('c') : 'ZZ'; return cached(['mcharts', cc, tag], 6 * H, () => charts(cc)); }
       if (path === '/api/m/spotify') return spotify(qs.get('u') || '');
+      if (path === '/api/m/ylink') return ylink(qs.get('u') || '');
       // Listen together: a sealed message to the room on ntfy.sh (it refuses posts carrying the app's Origin, so it goes from here)
       if (path === '/api/m/ntfy') { const t = qs.get('t') || '', b = qs.get('b') || ''; if (!/^gtm-[a-z0-9]{24,48}$/.test(t) || !b || b.length > 3800) throw new Error('bad room message'); const r = await http('POST', 'https://ntfy.sh/' + t, { 'Content-Type': 'text/plain', Cache: 'no' }, b); return { ok: r.status === 200, status: r.status }; }
       if (path === '/api/m/ylikes') return yLikes();

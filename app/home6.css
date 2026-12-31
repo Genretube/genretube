@@ -75,7 +75,7 @@
   .h6 .sh h2 { font-size: 17px; line-height: 22px; }
   .h6 .sh .end .btn.icon { display: none; }
   .h6 .sh:has(.chips) { grid-template-columns: 1fr; }
-  .h6 .sh .end.wide { grid-column: 1; grid-row: 3; margin: 8px calc(-1 * var(--m)) 0; padding-inline: var(--m); overflow-x: auto; scrollbar-width: none; }
+  .h6 .sh .end.wide { grid-column: 1; grid-row: 3; margin: 8px calc(-1 * var(--m)) 0; padding-inline: var(--m); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 
   /* rails: YouTube-grade mobile card with creator avatar, snap scroll, and larger touch targets */
   .h6 .row, .h6 .row.five { grid-auto-columns: 82%; gap: 12px; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scroll-padding-inline: var(--m); scroll-snap-type: x proximity; }
@@ -138,7 +138,7 @@
   .ghead ~ .col .sh p { font-size: 12px; }
 
   /* start here: three big cards you swipe through */
-  .ghead ~ .col .grid.three { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scroll-padding-inline: var(--m); }
+  .ghead ~ .col .grid.three { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scroll-padding-inline: var(--m); }
   .ghead ~ .col .grid.three::-webkit-scrollbar { display: none; }
   .ghead ~ .col .grid.three .vc { display: block; scroll-snap-align: start; }
   .ghead ~ .col .grid.three .vm { padding-top: 10px; }

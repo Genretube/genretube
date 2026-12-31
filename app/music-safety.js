@@ -57,7 +57,7 @@
     const nv = Object.entries(ST.never || {}).sort((x, y) => y[1].at - x[1].at);
     const ok = (SET.aiok || []).slice().reverse(), L = window.GT_AI_ARTISTS || [], ai = (ST.left && ST.left.ai) || 0;
     const img = id => /^UC/.test(id) ? `<img data-simg="${esc(id)}" src="icons/icon-192.png" alt="">` : `<img src="icons/icon-192.png" alt="">`;
-    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${M.ic('chevL')}</a></div>${M.head('Kept out', 'Music settings')}
+    main.innerHTML = `${M.bhead('Kept out', 'Music settings')}
       <p class="sub" style="margin-top:6px;line-height:1.45">Artists you never want to hear, and music made by AI. All of it stays on this device, and all of it can be undone.</p>
       <div class="sh"><h2>Never played</h2><span class="sp"></span><span class="shs">Use ··· on a song</span></div>
       ${nv.length ? nv.map(([id, r]) => `<div class="tas">${img(id)}<div class="tx"><div class="tt"><b class="one">${esc(r.n)}</b><span>${ago(r.at)}</span></div></div><button class="chip" data-a="unnever" data-id="${esc(id)}">Undo</button></div>`).join('') : '<p class="foot">No one. Tap ··· on any song and Never play, and that artist is gone from your mixes, radios and picks for good.</p>'}

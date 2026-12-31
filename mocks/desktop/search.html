@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Search</title>
 <link rel="icon" href="img/icon-192.png">
@@ -373,7 +374,7 @@ const sgRow = ([g, s]) => { const gg = G[g.id]; return `<a class="sgr" href="gen
 const SHCAP = (() => { const c = pf('shortsCap'); return c == null ? 15 : +c; })();
 const SHLIM = LIVE ? SHCAP : 15, SHLEFT = !LIVE ? 11 : SHCAP < 0 ? Infinity : shortsLeft(SHCAP), SHLINE = SHLEFT === Infinity ? '' : `${SHLEFT} of ${SHLIM} left to watch today`;
 // a Short is checked like a video: its channel gets the app's slop check, and YouTube's own label on the Short counts too
-// and a Short counts as slop when the trained check rates its channel 99% slop-like (doubt), which videos don't (Raman, 23 Dec)
+// and a Short counts as slop when the trained check rates its channel 99% slop-like (doubt), which videos don't (23 Dec)
 const doubtWhy = w => { const m = /(\d+)% slop-like/.exec(w || ''); return 'the trained check rates it ' + (m ? m[1] + '% ' : '') + 'slop-like'; };
 const shWhy = s => s.label ? 'YouTube labels it “Made with AI”' : slopWhy(s) || (s.check && s.check.doubt ? doubtWhy(s.check.why) : '');
 // a Short is still being checked while its channel is looked up, checked, or YouTube's label on it is read
@@ -664,7 +665,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]')) { closePop(); return; }
   const hx = t.closest('[data-shhide]'); if (hx) {
     if (!hx.dataset.sure) { hx.dataset.sure = 1; hx.textContent = 'Hide everywhere?'; hx.classList.add('sure'); setTimeout(() => { if (hx.isConnected) { delete hx.dataset.sure; hx.textContent = 'Hide Shorts'; hx.classList.remove('sure'); } }, 4000); return; }
-    S.shOff = true; if (LIVE) GS.pref('shortsCap', '0'); if (S.tab === 'shorts') S.tab = 'all'; render(true); toast('Shorts are hidden everywhere. Settings › Feed and Shorts brings them back.'); return; }
+    S.shOff = true; if (LIVE) GS.pref('shortsCap', '0'); if (S.tab === 'shorts') S.tab = 'all'; render(true); toast('Shorts are hidden everywhere. Settings › Home, Feed and Shorts brings them back.'); return; }
   if (t.closest('[data-short]')) { e.preventDefault(); location.href = 'watch.html#v=' + t.closest('[data-short]').dataset.short + '&short=1'; return; }
   const ar = t.closest('.srs .ar'); if (ar) { const r = $('.srail', ar.closest('.srs')); r.scrollBy({ left: +ar.dataset.d * (r.clientWidth - 60), behavior: 'smooth' }); return; }
   if (t.closest('[data-addgo]')) { addGo(); return; }

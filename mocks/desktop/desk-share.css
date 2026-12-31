@@ -1,0 +1,33 @@
+/* genretube for Windows: channels people add (desk-share.js). The question, and the rows in a genre of yours */
+.shq{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:var(--scrim);opacity:0;transition:opacity .2s var(--ease)}
+.shq.on{opacity:1}
+.shq-b{width:min(420px,100%);padding:26px 26px 22px;border-radius:20px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 0 0 1px var(--popedge),0 24px 60px rgba(0,0,0,.45);text-align:center;transform:scale(.96);transition:transform .3s var(--settle)}
+.shq.on .shq-b{transform:none}
+.shq-v{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px}
+.shq-v>span:not(.shq-t){width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--f1);color:var(--fg3)}
+.shq-v>span.on{width:62px;height:62px}
+.shq-v>span img{width:100%;height:100%;object-fit:cover}
+.shq-v>span i{font-style:normal;font-size:22px;font-weight:700;color:var(--fg)}
+.shq-v svg{width:18px;height:18px;color:var(--fg3)}
+.shq-t{position:relative;min-width:104px;max-width:170px;height:62px;padding:0 12px;border-radius:12px;display:flex;align-items:flex-end;overflow:hidden;background:var(--c);color:#fff;text-align:left}
+.shq-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shq-t::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(0,0,0,.6))}
+.shq-t b{position:relative;z-index:1;padding-bottom:9px;font-size:13px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shq h3{font-size:20px;font-weight:720;letter-spacing:-.02em;line-height:1.25}
+.shq p{margin-top:10px;font-size:14px;line-height:1.45;color:var(--fg2)}
+.shq p.n{font-size:12.5px;color:var(--fg3)}
+.shq-f{display:flex;gap:10px;margin-top:22px}
+.shq-f button{flex:1;height:42px;padding:0 16px;justify-content:center}
+.sh .mgl.oth{margin:0;padding:4px calc(var(--pad) - 10px) 0}
+.oth .mgr{grid-template-columns:46px minmax(0,1fr) 34px 34px;gap:10px}
+.oth .mga{margin-right:4px}
+.oth .mgx{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--fg3);opacity:0;transition:opacity .15s,background .2s var(--ease)}
+.oth .mgr:hover .mgx,.oth .mgx:focus-visible{opacity:1}
+.oth .mgx:hover{background:var(--f2);color:var(--fg)}
+.oth .mgx svg{width:15px;height:15px}
+.ca small{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:var(--fg3)}
+#addst .adr{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;padding:7px 8px;border-radius:10px;text-align:left}
+#addst .adr:hover{background:var(--f2)}
+#addst .adr img,#addst .adr i{width:36px;height:36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--f2);font-style:normal;font-weight:700}
+#addst .adr b{display:block;font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#addst .adr small{font-size:12px;color:var(--fg3)}

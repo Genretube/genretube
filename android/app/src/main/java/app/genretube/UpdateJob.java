@@ -98,13 +98,13 @@ public class UpdateJob extends JobService {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-            nm.createNotificationChannel(new NotificationChannel(CH, "App updates", NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel(CH, Words.t(c, "App updates"), NotificationManager.IMPORTANCE_DEFAULT));
         Intent it = new Intent(c, MainActivity.class).putExtra(EXTRA, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, ID, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
         b.setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("genretube " + v + " is ready")
-                .setContentText("Tap to update.")
+                .setContentTitle(Words.f(c, "genretube {} is ready", v))
+                .setContentText(Words.t(c, "Tap to update."))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
         try { nm.notify(ID, b.build()); } catch (SecurityException ignored) { }

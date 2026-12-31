@@ -59,7 +59,7 @@
   [data-pv=home] .h6 .row .vm p{font-size:13px;line-height:1.35;margin-top:3px}
   [data-pv=home] .h6 .km{width:36px;height:36px;border-radius:50%;color:var(--pv-l2)}
   [data-pv=home] .h6 .km:active{background:rgba(255,255,255,.1)}
-  [data-pv=home] .h6 .du{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:650 11.5px/1.2 var(--font)}
+  [data-pv=home] .h6 .du{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.74);font:650 11.5px/1.2 var(--font)}
 
   /* How long have you got?: rows you can read */
   [data-pv=home] .h6 .picks{gap:16px}
@@ -69,13 +69,13 @@
   [data-pv=home] .h6 .picks .vm p{font-size:12.5px;line-height:1.35}
 
   /* ---------- a list (series, Made for you, Genre TV, playlists): smaller, with two edges behind it like a pile ---------- */
-  [data-pv=home] .h6 .plg{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:200px;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--m));padding:9px var(--m) 2px;scroll-padding-inline:var(--m)}
+  [data-pv=home] .h6 .plg{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:200px;gap:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--m));padding:9px var(--m) 2px;scroll-padding-inline:var(--m)}
   [data-pv=home] .h6 .plg::-webkit-scrollbar{display:none}
   [data-pv=home] .h6 .plg>*{scroll-snap-align:start;min-width:0}
   [data-pv=home] .h6 .row:has(> .plt){grid-auto-columns:200px;padding-top:9px}
   [data-pv=home] .h6 .plt>.th,[data-pv=home] body .h6 .tvt .th{position:relative;overflow:visible;border-radius:12px;box-shadow:none;background:none}
   [data-pv=home] .h6 .plt>.th>img,[data-pv=home] body .h6 .tvt .th>img{position:relative;z-index:1;border-radius:12px}
-  [data-pv=home] .h6 .plt>.th.mos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:#000;overflow:visible}
+  [data-pv=home] .h6 .plt>.th.mos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:#000;overflow:visible;min-height:0}
   [data-pv=home] .h6 .plt>.th.mos img{position:relative;z-index:1;border-radius:0;width:100%;height:100%;object-fit:cover}
   [data-pv=home] .h6 .plt>.th.mos img:nth-child(1){border-top-left-radius:12px}
   [data-pv=home] .h6 .plt>.th.mos img:nth-child(2){border-top-right-radius:12px}
@@ -94,20 +94,23 @@
   [data-pv=home] .h6 .plt p .gd{display:none}
   [data-pv=home] .h6 .plt>.pcn{display:block;order:2;color:var(--pv-l1)}
   [data-pv=home] .h6 .plt>.pcn + p,[data-pv=home] .h6 .plt>p:has(+ .pcn){margin-top:1px}
+  [data-pv=home] body .h6 .tvt{background:none}
   [data-pv=home] body .h6 .tvt .pl{z-index:2}
   [data-pv=home] body .h6 .tvt b i{display:none}
   /* On air: a glass pill on the picture, as on the board */
-  [data-pv=home] body .h6 .tvt .oa{z-index:2;left:8px;top:8px;padding:4px 9px 4px 8px;border-radius:99px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:650 11.5px/1.2 var(--font);letter-spacing:0}
+  [data-pv=home] body .h6 .tvt .oa{z-index:2;left:8px;top:8px;padding:4px 9px 4px 8px;border-radius:99px;background:rgba(0,0,0,.66);font:650 11.5px/1.2 var(--font);letter-spacing:0}
 
   /* Made for you: when it changes next sits under the row */
   [data-pv=home] .h6 .sec:has(.mfy){position:relative;padding-bottom:26px}
   [data-pv=home] .h6 .sec:has(.mfy) .sh{position:static}
+  /* the rise-in moves the heading with a transform, and that holds its line inside it: for a second the line sat on the title, then dropped under the row. Here it only fades */
+  [data-pv=home] .h6 .sec:has(.mfy) .sh.pv-rv{transform:none!important}
   [data-pv=home] .h6 .sec:has(.mfy) .sh p{position:absolute;left:0;right:0;bottom:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* Continue watching: the time left on the picture, and × on it to take the video out (⋮ has it too) */
-  [data-pv=home] .h6 .vc .th .lft{display:block;position:absolute;left:8px;bottom:12px;z-index:2;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:650 11.5px/1.2 var(--font)}
+  [data-pv=home] .h6 .vc .th .lft{display:block;position:absolute;left:8px;bottom:12px;z-index:2;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.7);color:#fff;font:650 11.5px/1.2 var(--font)}
   [data-pv=home] .h6 .vc .th:has(.lft) .du{display:none}
-  [data-pv=home] .h6 .vc .th .rmx{display:grid;place-items:center;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  [data-pv=home] .h6 .vc .th .rmx{display:grid;place-items:center;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.66);color:#fff;opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
   [data-pv=home] .h6 .vc .th .rmx::before{content:"";position:absolute;inset:-8px}
   [data-pv=home] .h6 .vc .th .rmx .i{width:14px;height:14px;stroke-width:2.4}
   [data-pv=home] .h6 .vc .th .rmx:active{transform:scale(.88)}

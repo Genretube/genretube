@@ -1,7 +1,7 @@
 'use strict';
 /* genretube Music: Replay. Your listening for a week, a month, a year or all time, and a story of it to share.
-   Music's own Replay page (pStats in music.js) stays there as the fallback; this file draws it when loaded, with the same
-   parts plus weeks and years, top albums, your busiest day, and an eight-slide story. Each slide can be shared as a
+   Music's own Replay page (pStats in music.js) stays there as the fallback; this file draws it when loaded: every day is the
+   cover of the song you played most that day, your 24 hours are a clock, and an eight-slide story (board: design-lab/replay). Each slide can be shared as a
    picture (1080 x 1920), and the last one is a poster of the whole period.
 
    Routes: #stats (this month), #stats/2026-11 (a month), #stats/w (this week), #stats/w2026-12-21 (the week of that
@@ -12,6 +12,7 @@
   const { ST, esc, ic, an, dayKey, MON, row, keep, toast } = M;
   const K = () => M.rk();
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const wd = i => new Date(2024, 0, 7 + i).toLocaleDateString('en-GB', { weekday: 'short' });   // Sun, Mon…, in the app's language
   const hr = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
   const nOf = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
   const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -92,7 +93,8 @@
     const night = L.filter(l => { const h = new Date(l.at).getHours(); return h >= 22 || h < 4; }).length;
     const peak = hours.some(Boolean) ? hours.indexOf(Math.max(...hours)) : -1;
     const wday = wk.some(v => v >= 1) ? wk.indexOf(Math.max(...wk)) : -1;
-    return { P, M: P.k === 'all' ? 'all' : P.id, L, mins, arts, songs, albs, plays, newA, newS, hours, wk, best, streak, days: on.size, top5, next20, night, gen: count('g', L), peak, wday };
+    const aid = {}; for (const l of ST.log) if (l.ai) aid[l.a] = l.ai;
+    return { trs, aid, P, M: P.k === 'all' ? 'all' : P.id, L, mins, arts, songs, albs, plays, newA, newS, hours, wk, best, streak, days: on.size, top5, next20, night, gen: count('g', L), peak, wday };
   }
   // minutes in the period before, for "up 20% on last week"
   function prevMins(P) {
@@ -113,94 +115,156 @@
     return ['The All-Rounder', `No one artist ran ${w}: your favourite had ${Math.round((S.arts[0] ? S.arts[0].c : 0) / p * 100)}% of your plays.`];
   }
 
+  /* ---------- what the page and the story are drawn with ---------- */
+  const dkOf = l => dayKey(new Date(l.at));
+  // the song played most in each day (or month): { '2026-12-31': the song }
+  function tops(L, trs, key) {
+    const c = {}, out = {};
+    for (const l of L) { if (!trs[l.id]) continue; const k = key(l), o = c[k] || (c[k] = {}); o[l.id] = (o[l.id] || 0) + 1; }
+    for (const k in c) { let b = ''; for (const id in c[k]) if (!b || c[k][id] > c[k][b]) b = id; out[k] = trs[b]; }
+    return out;
+  }
+  // n covers for the story: the last days', then the top songs', then round again
+  function covers(S, n) {
+    const D = tops(S.L, S.trs, dkOf), L = Object.keys(D).sort().slice(-n).map(d => D[d]);
+    if (L.length < n) L.push(...S.songs.slice(0, n - L.length).map(x => x.tr).filter(t => t.id));
+    return L.length ? Array.from({ length: n }, (_, i) => L[i % L.length]) : [];
+  }
+  // the clock: night is cool, midday is warm. A bar for each hour, as long as you play in it
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const hue = h => { const t = (1 - Math.cos(h / 12 * Math.PI)) / 2; return 'rgb(' + (t < .5 ? mix([124, 140, 255], [255, 140, 122], t * 2) : mix([255, 140, 122], [255, 208, 110], t * 2 - 1)) + ')'; };
+  const arm = (h, v, mx) => { const t = h / 12 * Math.PI - Math.PI / 2, a = 112, b = 114 + v / mx * 52; return [Math.cos(t) * a, Math.sin(t) * a, Math.cos(t) * b, Math.sin(t) * b]; };
+  const dial = (hours, mid, marks) => {
+    const mx = Math.max(1, ...hours);
+    return `<div class="rp-dial"><svg viewBox="-175 -175 350 350" aria-hidden="true">${hours.map((v, h) => { const [x1, y1, x2, y2] = arm(h, v, mx).map(n => n.toFixed(1)); return `<line data-h="${h}" style="--i:${h}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hue(h)}"/>`; }).join('')}</svg>${marks ? '<span class="a">12 am</span><span class="b">6 am</span><span class="c">12 pm</span><span class="d">6 pm</span>' : ''}<div class="mid">${mid}</div></div>`;
+  };
+  const dur = m => m >= 60 ? Math.floor(m / 60) + 'h ' + Math.round(m % 60) + 'm' : Math.round(m) + 'm';
+  const bigger = q => Math.pow(q, 1.25);   // a song you played more is written bigger
+
   /* ---------- the page ---------- */
   function page(tok, main, arg) {
-    const P = period(arg), S = statsFor(P), k = K(), mins = Math.round(S.mins);
+    const P = period(arg), S = statsFor(P), k = K(), mins = Math.round(S.mins), today = dayKey(), wide = M.wide();
     const pm = prevMins(P), pn = prevName(P);
-    const vs = pm >= 10 ? (mins >= pm * 3 ? ` · ${Math.floor(mins / pm)}× more than ${pn}` : ` · ${mins >= pm ? 'up' : 'down'} ${Math.abs(Math.round((mins - pm) / pm * 100))}% on ${pn}`) : '';
-    // the calendar: the week's days, the month's days, the year's weeks, or the last 15 weeks
-    let cells = [], cellW = 'day';
-    if (P.k === 'all') { for (let i = 104; i >= 0; i--) { const d = dayKey(new Date(Date.now() - i * 864e5)); cells.push([d, ST.days[d] || 0]); } }
-    else if (P.k === 'y') {
-      cellW = 'week';
-      for (let m = monday(fromKey(P.from)); dayKey(m) <= P.to; m = addD(m, 7)) { let v = 0; for (let i = 0; i < 7; i++) v += ST.days[dayKey(addD(m, i))] || 0; cells.push([`Week of ${short(m)}`, v]); }
-    } else { for (let d = fromKey(P.from); dayKey(d) <= P.to; d = addD(d, 1)) { const dk = dayKey(d); cells.push([dk, ST.days[dk] || 0]); } }
-    const mx = Math.max(1, ...cells.map(c => c[1]));
-    const hmax = Math.max(1, ...S.hours), peak = S.peak;
-    const p = S.plays || 1, sh = [S.top5 / p, S.next20 / p, Math.max(0, 1 - (S.top5 + S.next20) / p)];
-    const spread = sh[0] >= .6 ? 'You stay close to your favourites.' : sh[0] <= .35 ? 'You spread out widely.' : 'A mix of favourites and new names.';
+    const vs = pm >= 10 ? (mins >= pm * 3 ? `${Math.floor(mins / pm)}× more than ${pn}` : `${mins >= pm ? 'up' : 'down'} ${Math.abs(Math.round((mins - pm) / pm * 100))}% on ${pn}`) : '';
+    // the circles: the week's days, the month's days, the year's weeks, or the last 15 weeks
+    const cells = [], week = P.k === 'y';
+    if (P.k === 'all') { for (let i = 104; i >= 0; i--) { const d = dayKey(addD(new Date(), -i)); cells.push([d, ST.days[d] || 0]); } }
+    else if (week) { for (let m = monday(fromKey(P.from)); dayKey(m) <= P.to; m = addD(m, 7)) { let v = 0; for (let i = 0; i < 7; i++) v += ST.days[dayKey(addD(m, i))] || 0; cells.push([dayKey(m), v]); } }
+    else for (let d = fromKey(P.from); dayKey(d) <= P.to; d = addD(d, 1)) { const dk = dayKey(d); cells.push([dk, ST.days[dk] || 0]); }
+    const mx = Math.max(1, ...cells.map(c => c[1])), best = cells.reduce((b, c) => (c[1] > (b ? b[1] : 0) ? c : b), null);
+    let sel = best ? best[0] : '';
+    // the day's cover, and the line that says what the day you point at was
+    const DT = tops(S.L, S.trs, dkOf), dl = Object.keys(DT).sort().map(d => DT[d]).filter((t, i, a) => a.indexOf(t) === i), kd = keep(dl, P.name);
     const kk = keep(S.songs.slice(0, 25).map(x => x.tr).filter(x => x.id), 'Your most played');
-    const months = [...new Set(ST.log.map(l => dayKey(new Date(l.at)).slice(0, 7)).concat(Object.keys(ST.days).map(d => d.slice(0, 7))))].sort().reverse();
-    const curM = dayKey().slice(0, 7); if (!months.includes(curM)) months.unshift(curM);
-    const years = [...new Set(months.map(m => m.slice(0, 4)))];
+    const line = d => {
+      if (!d) return '';
+      const v = ST.days[d] || 0;
+      if (week) return `<div><b>Week of ${short(fromKey(d))}</b><small>${dur((cells.find(c => c[0] === d) || [0, 0])[1])}</small></div><a class="press" href="#stats/w${esc(d)}" aria-label="Week">${ic('chevR')}</a>`;
+      const t = DT[d], nm = fromKey(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `${t ? `<img src="${esc(k.artS(t))}" alt="">` : '<i></i>'}<div><b>${nm}</b><small>${v >= 1 ? (t ? `${dur(v)}, mostly ${esc(t.t)}` : dur(v)) : 'No music'}</small></div>${t ? `<button class="press" data-play data-id="${esc(t.id)}" data-k="${kd}" data-i="${dl.indexOf(t)}" aria-label="Play">${ic('play', 1)}</button>` : ''}`;
+    };
+    const dayLine = () => sel ? `<div class="rp-day">${line(sel)}</div>` : '';
+    const past = d => d <= today, on = d => (d === sel ? ' on' : '');
+    const cov = (t, at = '') => `<img src="${esc(k.artS(t))}" alt="" decoding="async"${at}>`;
+
+    // the days as covers: a month as a calendar, a week as seven lines, a year or all time as its months
+    const months = [...new Set(ST.log.map(l => dkOf(l).slice(0, 7)).concat(Object.keys(ST.days).map(d => d.slice(0, 7))))].sort(), curM = today.slice(0, 7);
+    if (!months.includes(curM)) months.push(curM);
+    const years = [...new Set(months.map(m => m.slice(0, 4)))].reverse();
+    const MT = P.k === 'w' ? {} : tops(P.k === 'm' ? ST.log : S.L, S.trs, l => dkOf(l).slice(0, 7)), MM = {}; for (const d in ST.days) MM[d.slice(0, 7)] = (MM[d.slice(0, 7)] || 0) + ST.days[d];
+    const month = m => { const v = MM[m] || 0, t = MT[m]; return v >= 1 || t ? `<button class="press${P.id === m ? ' on' : ''}" data-go="stats/${m}">${t ? cov(t, ' loading="lazy"') : '<i></i>'}<b>${MON[+m.slice(5) - 1].slice(0, 3)}</b><small>${v >= 60 ? Math.round(v / 60) + 'h' : Math.round(v) + 'm'}</small></button>` : `<span><i></i><b>${MON[+m.slice(5) - 1].slice(0, 3)}</b></span>`; };
+    let vis;
+    if (P.k === 'w') vis = `<div class="rp-wk" data-rps>${cells.map(([d, v]) => `<button${past(d) ? ` data-d="${d}"` : ' disabled'} class="${on(d)}"><span>${wd(fromKey(d).getDay())}</span>${DT[d] ? cov(DT[d]) : '<u></u>'}<i style="--h:${(v / mx).toFixed(3)}"></i><em>${v >= 1 ? dur(v) : ''}</em></button>`).join('')}</div>${dayLine()}`;
+    else if (P.k === 'm') vis = `<div class="rp-cal"><div class="hd">${[1, 2, 3, 4, 5, 6, 0].map(i => `<span>${wd(i)}</span>`).join('')}</div><div class="gr" data-rps>${'<s></s>'.repeat((fromKey(P.from).getDay() + 6) % 7)}${cells.map(([d, v], i) => `<button${past(d) ? ` data-d="${d}"` : ' disabled'} class="${DT[d] ? '' : 'no'}${on(d)}" style="--i:${i}" aria-label="${short(fromKey(d))}">${DT[d] ? cov(DT[d]) : +d.slice(8)}</button>`).join('')}</div></div>${dayLine()}`;
+    else vis = `<div class="rp-mg">${(week ? Array.from({ length: 12 }, (_, i) => P.y + '-' + String(i + 1).padStart(2, '0')) : months.slice(-24)).map(month).join('')}</div>`;
+
+    const sh = (t, r = '') => `<div class="sh"><h2>${t}</h2><span class="sp"></span>${r ? `<span class="shs">${r}</span>` : ''}</div>`;
     const seg = [['w', 'Week'], ['m', 'Month'], ['y', 'Year'], ['all', 'All time']].map(([v, n]) => `<button data-go="stats${v === 'm' ? '' : '/' + v}" class="${P.k === v ? 'on' : ''}">${n}</button>`).join('');
-    const nav = P.k === 'all' ? `<div class="eyb">${esc(P.label)}</div>` : `<div class="rpn">${P.prevId ? `<a class="rpa press" href="#stats/${esc(P.prevId)}" aria-label="Earlier">${ic('chevL')}</a>` : `<span class="rpa off">${ic('chevL')}</span>`}<div class="eyb">${esc(P.label)}</div>${P.nextId ? `<a class="rpa press" href="#stats/${esc(P.nextId)}" aria-label="Later">${ic('chevR')}</a>` : `<span class="rpa off">${ic('chevR')}</span>`}</div>`;
-    const daysOf = P.k === 'all' ? 'days with music' : P.k === 'y' ? `days of ${new Date(P.y, 1, 29).getDate() === 29 ? 366 : 365}` : `days of ${cells.length}`;
-    const dur = m => m >= 60 ? Math.floor(m / 60) + 'h ' + Math.round(m % 60) + 'm' : Math.round(m) + 'm';
-    const recs = [
-      S.best ? `<div><small>Best day</small><b>${dur(S.best[1])}</b><span>${fromKey(S.best[0]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>` : '',
-      `<div><small>Longest streak</small><b>${S.streak} day${S.streak === 1 ? '' : 's'}</b><span>in a row with music</span></div>`,
-      S.songs[0] ? `<div><small>Most played</small><b>${S.songs[0].c}×</b><span class="one">${esc(S.songs[0].tr.t)}</span></div>` : '',
-      P.k !== 'all' ? `<div><small>New to you</small><b>${S.newA.length}</b><span>artist${S.newA.length === 1 ? '' : 's'}, ${S.newS} song${S.newS === 1 ? '' : 's'}</span></div>` : '',
-      peak >= 0 ? `<div><small>Peak hour</small><b>${hr(peak)}</b><span>when most of your plays start</span></div>` : '',
-      P.k !== 'w' && S.wday >= 0 ? `<div><small>Busiest day</small><b>${DAYS[S.wday]}</b><span>${dur(S.wk[S.wday])} in all</span></div>` : ''
-    ].filter(Boolean);
-    const empty = { w: 'this week yet', m: 'this month yet', y: 'this year yet', all: 'yet' }[P.k];
-    main.innerHTML = `<div class="replay rp2"><div class="ph" style="padding-bottom:0"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a></div>
-      <div class="ttlrow"><div>${nav}<h1 class="display" data-big>Replay</h1></div></div>
+    const step = (id, i, n) => id ? `<a class="rpa press" href="#stats/${esc(id)}" aria-label="${n}">${ic(i)}</a>` : `<span class="rpa off">${ic(i)}</span>`;
+    const name = P.k === 'm' && !(window.GTLang && GTLang.on) ? P.label.replace(/ (\d{4})$/, ' <em>$1</em>') : esc(P.label);
+    const range = P.k === 'w' && P.cur ? `<small>${short(P.start)} – ${short(addD(P.start, 6))}</small>` : '';
+    const hrs = Math.round(mins / 60), of = P.k === 'all' ? '' : P.k === 'y' ? (new Date(P.y, 1, 29).getDate() === 29 ? 366 : 365) : cells.length;
+    const hero = `<div class="rp-hero"><div class="rp-hd"><div class="rp-bar"><a class="bkc" href="#library" aria-label="Back">${ic('chevL')}</a><b>Replay</b>${S.plays ? `<button class="bkc press" data-rpa="poster" data-per="${esc(P.id)}" aria-label="Share">${ic('share')}</button>` : '<span></span>'}</div>
       <div class="seg stseg rpseg">${seg}</div>
-      <div style="margin-top:22px"><div class="big" data-count="${mins}">0</div><div class="bigs">minutes · ${Math.round(mins / 60)} hour${Math.round(mins / 60) === 1 ? '' : 's'}${vs}</div></div>
-      <div class="tiles3" style="margin-top:16px"><div><b data-count="${S.plays}">0</b><span>plays</span></div><div><b data-count="${S.arts.length}">0</b><span>artists</span></div><div><b data-count="${S.days}">0</b><span>${daysOf}</span></div></div>
-      ${S.plays ? `<button class="storyb press" data-a="story" data-m="${esc(P.id)}"><span>${esc(P.name)}, as a story</span>${ic('play', 1)}</button>` : ''}
-      <div class="sh"><h2>${cellW === 'week' ? 'Listening weeks' : 'Listening days'}</h2><span class="sp"></span><span class="shs">${S.streak > 1 ? `Longest streak ${S.streak}` : P.k === 'all' ? 'Last 15 weeks' : ''}</span></div>
-      <div class="heat${P.k === 'w' ? ' rpw' : ''}">${cells.map(([d, v], i) => `<i title="${esc(d)}" style="--i:${i};${v >= 1 ? `background:rgba(255,159,10,${(.18 + .82 * Math.min(1, v / mx)).toFixed(2)})` : ''}"></i>`).join('')}</div>
-      ${P.k === 'w' ? `<div class="rhl rpwd">${cells.map(([d]) => `<span>${DAYS[fromKey(d).getDay()].slice(0, 3)}</span>`).join('')}</div>` : ''}
-      ${S.plays ? `<div class="sh"><h2>Your rhythm</h2><span class="sp"></span><span class="shs">Most around ${hr(peak)}</span></div>
-      <div class="rhythm">${S.hours.map((n, h) => `<i style="--h:${(n / hmax).toFixed(3)};--i:${h}"></i>`).join('')}</div>
-      <div class="rhl"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>` : ''}
-      ${S.arts.length ? `<div class="sh"><h2>Top artists</h2></div><div class="rail">${S.arts.slice(0, 8).map((a, i) => `<a class="ci press" ${a.id ? `href="#artist/${esc(a.id)}"` : ''}><img data-aimg="${esc(a.id)}" src="icons/icon-192.png" alt="" loading="lazy"><b class="one">${i + 1} · ${esc(a.n)}</b><span>${a.c} play${a.c === 1 ? '' : 's'}</span></a>`).join('')}</div>` : ''}
-      ${S.songs.length ? `<div class="sh"><h2>Top songs</h2></div>${S.songs.slice(0, 10).map((x, i) => row(x.tr, kk, i, ` · ${x.c} play${x.c === 1 ? '' : 's'}`)).join('')}` : `<div class="empty"><b>No plays counted ${empty}</b>A song counts once you have heard half of it, or four minutes.</div>`}
-      ${S.albs.length ? `<div class="sh"><h2>Top albums</h2></div><div class="rpal">${S.albs.slice(0, 5).map((a, i) => `<a class="row press rprk"${a.id ? ` href="#album/${esc(a.id)}"` : ''}><span class="rkn">${i + 1}</span><img src="${esc(k.artS(a.tr))}" alt="" loading="lazy"><div class="tx"><div class="hl one">${esc(a.n)}</div><div class="sub one">${esc(a.a)} · ${a.c} play${a.c === 1 ? '' : 's'}</div></div></a>`).join('')}</div>` : ''}
-      ${S.arts.length >= 3 ? `<div class="sh"><h2>How spread out</h2></div><div class="donut"><svg viewBox="0 0 42 42">${(() => { let o = 25; return sh.map((v, i) => { const c = `<circle cx="21" cy="21" r="15.915" stroke="${['#ff375f', '#ff9f0a', '#5e5ce6'][i]}" stroke-dasharray="${(v * 100).toFixed(1)} ${(100 - v * 100).toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}"/>`; o -= v * 100; return c; }).join(''); })()}</svg><div class="legend"><div><i style="background:#ff375f"></i>Top 5 artists · ${Math.round(sh[0] * 100)}%</div><div><i style="background:#ff9f0a"></i>Next 20 · ${Math.round(sh[1] * 100)}%</div><div><i style="background:#5e5ce6"></i>Everyone else · ${Math.round(sh[2] * 100)}%</div><div class="lg2">${spread}</div></div></div>` : ''}
-      ${S.plays ? `<div class="sh"><h2>Records</h2></div><div class="rec2">${recs.join('')}</div>` : ''}
-      ${S.newA.length ? `<div class="sh"><h2>New to you</h2></div><div class="chips" style="margin-top:0;flex-wrap:wrap">${S.newA.slice(0, 24).map(n => `<button>${esc(n)}</button>`).join('')}</div>` : ''}
-      ${S.gen.length ? `<div class="sh"><h2>Genres you played from</h2></div><div class="chips" style="margin-top:0;flex-wrap:wrap">${S.gen.slice(0, 12).map(([n, c]) => `<button>${esc(n)} · ${c}</button>`).join('')}</div><p class="foot" style="margin-top:10px">YouTube Music doesn't tag songs with a genre, so this counts the genre and mood pages you played from.</p>` : ''}
-      ${P.k === 'm' && months.length > 1 ? `<div class="sh"><h2>Other months</h2></div>${years.map(y => `<div class="yr">${y}</div><div class="chips wrap">${months.filter(m => m.startsWith(y)).map(m => `<button data-go="stats/${m}" class="${P.id === m ? 'on' : ''}">${MON[+m.slice(5) - 1].slice(0, 3)}</button>`).join('')}</div>`).join('')}` : ''}
-      ${P.k === 'y' && years.length > 1 ? `<div class="sh"><h2>Other years</h2></div><div class="chips wrap">${years.map(y => `<button data-go="stats/y${y}" class="${String(P.y) === y ? 'on' : ''}">${y}</button>`).join('')}</div>` : ''}
-      <div style="margin-top:26px"><a class="lrow press" href="#taste">${ic('person').replace('class="i"', 'class="i g"')}<div class="tx">Your taste<em></em>${ic('chevR')}</div></a><a class="lrow press" href="#genres">${ic('grid').replace('class="i"', 'class="i g"')}<div class="tx">Genres<em>${ST.genres.length || ''}</em>${ic('chevR')}</div></a></div>
-      <p class="foot" style="margin-top:22px">Counted on ${k.HERE} only.</p></div>`;
+      <div class="rp-t"><h1 data-big>${name}${range}</h1>${P.k === 'all' ? '' : `<span>${step(P.prevId, 'chevL', 'Earlier')}${step(P.nextId, 'chevR', 'Later')}</span>`}</div></div>
+      <div class="rp-vis">${vis}</div>
+      ${mins || S.plays ? `<div class="rp-txt"><div class="rp-num${mins > 9999 ? ' s' : ''}"><b data-count="${mins}">0</b><span>minutes</span></div>
+      ${mins >= 60 || vs ? `<p class="rp-f">${[mins >= 60 && nOf(hrs, 'hour'), vs].filter(Boolean).map(x => `<span>${x}</span>`).join(', ')}</p>` : ''}<p class="rp-f2"><span>${nOf(S.plays, 'play')}</span>, <span>${nOf(S.arts.length, 'artist')}</span>, ${of ? `<span>${S.days}</span> <span>days of ${of}</span>` : `<span>${S.days} days with music</span>`}</p>
+      ${S.plays ? `<button class="pill press rp-story" data-rpa="story" data-per="${esc(P.id)}">${ic('play', 1)}<span>${esc(P.name)}, as a story</span></button>` : ''}</div>` : ''}</div>`;
+
+    const T1 = S.songs[0], [ty, why] = typeFor(S), p = S.plays || 1, spl = [S.top5 / p, S.next20 / p, Math.max(0, 1 - (S.top5 + S.next20) / p)];
+    const empty = { w: 'this week yet', m: 'this month yet', y: 'this year yet', all: 'yet' }[P.k];
+    const songs = T1 ? `${sh('Top songs')}<div class="rp-one press" data-play data-id="${esc(T1.tr.id)}" data-k="${kk}" data-i="0"><img src="${esc(M.art(T1.tr))}" alt="" decoding="async"><div><b>${esc(T1.tr.t)}</b><span>${esc(an(T1.tr))}</span><small>${nOf(T1.c, 'play')}</small></div><button class="mo" data-a="more" data-k="${kk}" data-i="0" aria-label="More">${ic('more', 0, ' style="stroke-width:3"')}</button></div><div class="rp-songs">${S.songs.slice(1, 10).map((x, i) => row(x.tr, kk, i + 1, ` · ${nOf(x.c, 'play')}`)).join('')}</div>` : `<div class="empty"><b>No plays counted ${empty}</b>A song counts once you have heard half of it, or four minutes.</div>`;
+    const arts = S.arts.length ? `${sh('Top artists')}<div class="rail rp-ar">${S.arts.slice(0, 8).map((a, i) => `<a class="ci press" ${a.id ? `href="#artist/${esc(a.id)}"` : ''}>${k.aImg(a.id, '', 'loading="lazy"')}<b class="one">${i + 1}. ${esc(a.n)}</b><span>${nOf(a.c, 'play')}</span></a>`).join('')}</div>` : '';
+    const type = S.plays ? `<div class="rp-ty"><p>Your listening type</p><h3>${ty}</h3><span>${esc(why)}</span></div>` : '';
+    const peakMid = `<b>${hr(Math.max(0, S.peak))}</b><span>${nOf(S.hours[S.peak] || 0, 'play')}</span>`;
+    const rhythm = S.plays ? `${sh('Your rhythm', `Most around ${hr(S.peak)}`)}${dial(S.hours, peakMid, 1)}` : '';
+    const days = mins ? `${sh(week ? 'Listening weeks' : 'Listening days', S.streak > 1 ? `Longest streak ${S.streak}` : P.k === 'all' ? 'Last 15 weeks' : '')}<div class="rp-dot ${P.k}" data-rps>${P.k === 'm' || P.k === 'w' ? [1, 2, 3, 4, 5, 6, 0].map(i => `<em>${wd(i)}</em>`).join('') : ''}${P.k === 'm' ? '<u></u>'.repeat((fromKey(P.from).getDay() + 6) % 7) : ''}${cells.map(([d, v]) => `<i${past(d) ? ` data-d="${d}"` : ''} class="${on(d)}"><s style="--z:${Math.sqrt(v / mx).toFixed(3)}"></s></i>`).join('')}</div>${dayLine()}` : '';
+    const albs = S.albs.length ? `${sh('Top albums')}<div class="rail rp-al">${S.albs.slice(0, 5).map((a, i) => `<a class="press"${a.id ? ` href="#album/${esc(a.id)}"` : ''}><img src="${esc(M.art(a.tr))}" alt="" loading="lazy" decoding="async"><b class="one">${i + 1}. ${esc(a.n)}</b><span class="one">${esc(a.a)} · ${nOf(a.c, 'play')}</span></a>`).join('')}</div>` : '';
+    const fresh = S.newA.length ? `${sh('New to you', nOf(S.newA.length, 'artist'))}<div class="rail rp-new">${S.newA.slice(0, 24).map(n => `<a class="ci press" ${S.aid[n] ? `href="#artist/${esc(S.aid[n])}"` : ''}>${k.aImg(S.aid[n] || '', '', 'loading="lazy"')}<b>${esc(n)}</b></a>`).join('')}</div>` : '';
+    const rec = (a, b, c) => `<div><dt>${a}<small class="one">${c}</small></dt><dd>${b}</dd></div>`;
+    const recs = S.plays ? `${sh('Records')}<dl class="rp-rec">${[
+      S.best ? rec('Best day', dur(S.best[1]), fromKey(S.best[0]).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) : '',
+      rec('Longest streak', nOf(S.streak, 'day'), 'in a row with music'), T1 ? rec('Most played', T1.c + '×', esc(T1.tr.t)) : '',
+      P.k !== 'all' ? rec('New to you', nOf(S.newA.length, 'artist'), nOf(S.newS, 'song')) : '',
+      S.peak >= 0 ? rec('Peak hour', hr(S.peak), 'when most of your plays start') : '',
+      P.k !== 'w' && S.wday >= 0 ? rec('Busiest day', DAYS[S.wday], `${dur(S.wk[S.wday])} in all`) : ''].join('')}</dl>` : '';
+    const spread = S.arts.length >= 3 ? `${sh('How spread out')}<p class="rp-say">${spl[0] >= .6 ? 'You stay close to your favourites.' : spl[0] <= .35 ? 'You spread out widely.' : 'A mix of favourites and new names.'}</p><div class="rp-sp">${spl.map(v => `<i style="flex:${Math.max(.012, v).toFixed(3)}"></i>`).join('')}</div><div class="rp-spl">${['Top 5 artists', 'Next 20', 'Everyone else'].map((n, i) => `<span><b>${Math.round(spl[i] * 100)}%</b><span>${n}</span></span>`).join('')}</div>` : '';
+    const gens = S.gen.length ? `${sh('Genres you played from')}<div class="rp-gen">${S.gen.slice(0, 12).map(([n, c]) => `<div><b>${esc(n)}</b><i style="--h:${(c / S.gen[0][1]).toFixed(3)}"></i><em>${c}</em></div>`).join('')}</div><p class="foot" style="margin-top:10px">YouTube Music doesn't tag songs with a genre, so this counts the genre and mood pages you played from.</p>` : '';
+    const other = P.k === 'm' && months.length > 1 ? sh('Other months') + years.map(y => `${years.length > 1 ? `<div class="yr">${y}</div>` : ''}<div class="rail rp-mo">${months.filter(m => m.startsWith(y)).reverse().map(month).join('')}</div>`).join('')
+      : week && years.length > 1 ? `${sh('Other years')}<div class="rp-yr">${years.map(y => `<button data-go="stats/y${y}" class="${String(P.y) === y ? 'on' : ''}">${y}</button>`).join('')}</div>` : '';
+    const links = `<div class="rp-ln"><a class="lrow press" href="#taste">${ic('person').replace('class="i"', 'class="i g"')}<div class="tx">Your taste<em></em>${ic('chevR')}</div></a><a class="lrow press" href="#genres">${ic('grid').replace('class="i"', 'class="i g"')}<div class="tx">Genres<em>${ST.genres.length || ''}</em>${ic('chevR')}</div></a></div>`, foot = `<p class="foot" style="margin-top:22px">Counted on ${k.HERE} only.</p>`;
+    main.innerHTML = `<div class="replay rp3">${hero}${wide
+      ? `${arts}<div class="rp-2"><div>${songs}${recs}</div><div>${rhythm}${days}${type}</div></div>${albs}${fresh}<div class="rp-2"><div>${spread}</div><div>${gens}</div></div>${other}${links}${foot}`
+      : songs + arts + type + rhythm + days + albs + fresh + recs + spread + gens + other + links + foot}</div>`;
     k.sync();
     k.countUp(main);
+    wire(main.querySelector('.rp3'), S, peakMid, d => { sel = d; return line(d); });
     requestAnimationFrame(() => requestAnimationFrame(() => { const r = main.querySelector('.replay'); if (r) r.classList.add('in'); }));
-    main.querySelectorAll('[data-aimg]').forEach(im => { if (im.dataset.aimg) k.artistOf(im.dataset.aimg).then(A => { if (A.hero && M.live(tok)) im.src = A.hero; }).catch(() => { }); });
   }
+  // tap a day, or slide along the days and round the clock. A swipe up or down still scrolls the page
+  function wire(root, S, rest, line) {
+    if (!root) return;
+    let now = '', back = 0;
+    const day = c => { const d = c.dataset.d; if (d === now) return; now = d; root.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x.dataset.d === d)); const h = line(d); root.querySelectorAll('.rp-day').forEach(x => { x.innerHTML = h; }); };
+    root.addEventListener('click', e => { const c = !e.detail && e.target.closest('[data-rps] [data-d]'); if (c) day(c); });   // Enter on a keyboard, a screen reader
+    root.addEventListener('pointerdown', e => {
+      const box = e.target.closest('[data-rps]'), dl = !box && e.target.closest('.rp-dial'); if (!box && !dl) return;
+      const id = e.pointerId, x0 = e.clientX, y0 = e.clientY; let live = false;
+      const at = ev => {
+        if (box) { const q = document.elementFromPoint(ev.clientX, ev.clientY), c = q && q.closest('[data-d]'); if (c && box.contains(c)) day(c); return; }
+        const r = dl.getBoundingClientRect(), t = Math.atan2(ev.clientY - r.top - r.height / 2, ev.clientX - r.left - r.width / 2) + Math.PI / 2, h = (Math.round(t / Math.PI * 12) + 24) % 24;
+        clearTimeout(back); dl.classList.add('hv'); dl.querySelectorAll('line').forEach(x => x.classList.toggle('on', +x.dataset.h === h)); dl.querySelector('.mid').innerHTML = `<b>${hr(h)}</b><span>${nOf(S.hours[h], 'play')}</span>`;
+      };
+      const mv = ev => { if (ev.pointerId !== id) return; if (!live) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; live = true; if (box) box.classList.add('sc'); } at(ev); };
+      const end = ev => {
+        if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+        if (!live && ev.type === 'pointerup') at(ev);
+        if (box) box.classList.remove('sc'); else if (dl.classList.contains('hv')) { clearTimeout(back); back = setTimeout(() => { dl.classList.remove('hv'); dl.querySelector('.mid').innerHTML = rest; }, 2200); }
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    });
+  }
+  // the story, and the share button at the top: the story's last slide, the poster (not data-m: that is Music's ··· menu)
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rpa]'); if (b) story(b.dataset.per, b.dataset.rpa === 'poster'); });
 
   /* ---------- the story: eight slides, 9:16. Tap the right to go on, the left to go back, hold to pause, pull down to
      close. Each slide shares as a picture; the last is a poster of the whole period ---------- */
   let SS = null;
-  const BG = {
-    mins: 'radial-gradient(80% 60% at 20% 20%,#ff375f,transparent 60%),radial-gradient(80% 60% at 80% 80%,#5e5ce6,transparent 60%),#0a0012',
-    arts: 'radial-gradient(90% 50% at 85% 10%,#bf5af2,transparent 65%),radial-gradient(70% 50% at 0% 100%,#5e5ce6,transparent 70%),#07000f',
-    song: 'radial-gradient(80% 60% at 50% 20%,#ff9f0a,transparent 60%),#140800',
-    songs: 'radial-gradient(90% 55% at 10% 0%,#ff453a,transparent 65%),radial-gradient(70% 50% at 100% 100%,#ff9f0a,transparent 70%),#120200',
-    habits: 'radial-gradient(90% 60% at 80% 15%,#0a84ff,transparent 65%),radial-gradient(70% 50% at 10% 95%,#64d2ff,transparent 70%),#000814',
-    type: 'radial-gradient(70% 50% at 50% 30%,#30d158,transparent 70%),radial-gradient(60% 60% at 50% 100%,#0a84ff,transparent 70%),#00100a',
-    poster: 'linear-gradient(160deg,#1c1c1e,#000)'
-  };
-  async function story(arg) {
+  async function story(arg, last) {
     const P = period(arg), S = statsFor(P), k = K();
     if (!S.plays) { toast('Nothing counted yet'); return; }
     const [ty, why] = typeFor(S), mins = Math.round(S.mins), top = S.arts[0], song = S.songs[0];
     const d = mins / 1440, ann = d >= 1 ? `That's ${d >= 2 ? 'more than ' + Math.floor(d) + ' whole days' : 'more than a whole day'}.` : `That's ${Math.round(mins / 60)} hour${Math.round(mins / 60) === 1 ? '' : 's'}.`;
     const bestD = S.best ? fromKey(S.best[0]).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     const L = [
-      { k: 'mins', h: P.name, num: mins, p: `minutes of music. ${ann}` },
+      { k: 'mins', h: P.name, num: mins, p: `minutes of music. ${ann}`, wall: covers(S, 28) },
       top && { k: 'artist', h: 'Your top artist', name: top.n, id: top.id, p: `${nOf(top.c, 'play')}, more than anyone else${P.word ? ' this ' + P.word : ''}.` },
-      S.arts.length >= 2 && { k: 'arts', h: 'Your top artists', list: S.arts.slice(0, 5).map(a => ({ t: a.n, s: nOf(a.c, 'play'), id: a.id })) },
+      S.arts.length >= 2 && { k: 'arts', h: 'Your top artists', list: S.arts.slice(0, 5).map(a => ({ t: a.n, s: nOf(a.c, 'play'), id: a.id, q: 1 })) },
       song && { k: 'song', h: P.word ? `Your song of the ${P.word}` : 'Your most played song', tr: song.tr, p: song.tr.t, s: `${an(song.tr)} · played ${nOf(song.c, 'time')}` },
-      S.songs.length >= 2 && { k: 'songs', h: 'Your top songs', list: S.songs.slice(0, 5).map(x => ({ t: x.tr.t, s: `${an(x.tr)} · ${nOf(x.c, 'play')}`, tr: x.tr })) },
+      S.songs.length >= 2 && { k: 'songs', h: 'Your top songs', list: S.songs.slice(0, 5).map(x => ({ t: x.tr.t, s: `${an(x.tr)} · ${nOf(x.c, 'play')}`, tr: x.tr, q: bigger(x.c / song.c) })) },
       S.peak >= 0 && { k: 'habits', h: 'Your rhythm', big: hr(S.peak), p: 'is when you listen most.', p2: P.k !== 'w' && S.wday >= 0 ? `${DAYS[S.wday]}s are your biggest day.` : bestD ? `Your biggest day was ${bestD}.` : '', hours: S.hours },
-      { k: 'type', h: 'Your listening type', name: ty, p: why },
+      { k: 'type', h: 'Your listening type', name: ty, p: why, id: top && top.id },
       { k: 'poster', h: 'Share ' + P.short }
     ].filter(Boolean);
     const slides = L.map((s, i) => Object.assign(s, { i, dur: s.list ? 6800 : 5200 }));
@@ -210,7 +274,7 @@
     el.className = 'story rpst';
     requestAnimationFrame(() => el.classList.add('on'));
     SS = { P, S, ty, slides, n: slides.length, i: 0, acc: 0, last: performance.now(), paused: false, el, imgs: {} };
-    go(0);
+    go(last ? slides.length - 1 : 0);
     requestAnimationFrame(loop);
     // pictures, as they arrive: the top artist's photo, the top five's faces
     const ids = [...new Set(slides.flatMap(s => s.id ? [s.id] : s.list ? s.list.map(x => x.id).filter(Boolean) : []))];
@@ -223,16 +287,16 @@
   }
   function slideHTML(s, k, shareB) {
     const sb = `<button class="rsb press" data-rs="share">${ic('share')}${shareB}</button>`;
-    const head = `<h5>${esc(s.h)}</h5>`;
-    if (s.k === 'mins') return `<div class="slide" data-k="mins"><div class="bgm" style="background:${BG.mins}"></div>${head}<div class="num" data-count="${s.num}">0</div><p>${esc(s.p)}</p>${sb}</div>`;
-    if (s.k === 'artist') return `<div class="slide" data-k="artist"><div class="bgm rsph"${s.id ? ` data-aid="${esc(s.id)}"` : ''}></div><div class="bgm" style="background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.1) 35%,rgba(0,0,0,.88))"></div>${head}<p class="bigname">${esc(s.name)}</p><p class="sm">${esc(s.p)}</p>${sb}</div>`;
-    if (s.k === 'arts' || s.k === 'songs') return `<div class="slide" data-k="${s.k}"><div class="bgm" style="background:${BG[s.k]}"></div>${head}<ol class="rs5">${s.list.map((x, i) => `<li style="--i:${i}"><b>${i + 1}</b>${s.k === 'arts' ? `<img class="rsc" src="icons/icon-192.png"${x.id ? ` data-aid="${esc(x.id)}"` : ''} alt="">` : `<img src="${esc(k.artS(x.tr))}" alt="">`}<div><span>${esc(x.t)}</span><small>${esc(x.s)}</small></div></li>`).join('')}</ol>${sb}</div>`;
-    if (s.k === 'song') return `<div class="slide" data-k="song"><div class="bgm" style="background:${BG.song}"></div>${head}<img class="scov" src="${esc(k.hiArt(s.tr))}" alt=""><p>${esc(s.p)}</p><p class="sm">${esc(s.s)}</p>${sb}</div>`;
-    if (s.k === 'habits') { const mx = Math.max(1, ...s.hours); return `<div class="slide" data-k="habits"><div class="bgm" style="background:${BG.habits}"></div>${head}<div class="num rshr">${esc(s.big)}</div><p>${esc(s.p)}</p><div class="rsbars">${s.hours.map((n, h) => `<i style="--h:${(n / mx).toFixed(3)};--i:${h}"${h === SS_peak(s) ? ' class="pk"' : ''}></i>`).join('')}</div><div class="rhl"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>${s.p2 ? `<p class="sm">${esc(s.p2)}</p>` : ''}${sb}</div>`; }
-    if (s.k === 'type') return `<div class="slide" data-k="type"><div class="bgm" style="background:${BG.type}"></div>${head}<p class="bigname" style="margin-top:30px">${esc(s.name)}</p><p>${esc(s.p)}</p>${sb}</div>`;
-    return `<div class="slide" data-k="poster"><div class="bgm" style="background:${BG.poster}"></div>${head}<div class="rspv"><img alt=""></div><div class="btns"><button class="pill press" data-rs="poster">${ic('share')}${DESK ? 'Save poster' : 'Share poster'}</button></div></div>`;
+    const head = `<h5>${esc(s.h)}</h5>`, NO = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+    if (s.k === 'mins') return `<div class="slide rq" data-k="mins"><div class="rq-wall">${s.wall.map(t => `<img src="${esc(k.artS(t))}" alt="">`).join('')}</div>${head}<div class="rq-b"><div class="rq-n${s.num > 9999 ? ' s' : ''}" data-count="${s.num}">0</div><p>${esc(s.p)}</p></div>${sb}</div>`;
+    if (s.k === 'artist') return `<div class="slide rq" data-k="artist"><div class="bgm rsph"${s.id ? ` data-aid="${esc(s.id)}"` : ''}></div><div class="bgm rq-sh"></div>${head}<div class="rq-b"><b class="rq-t" translate="no">${esc(s.name)}</b><p>${esc(s.p)}</p></div>${sb}</div>`;
+    if (s.k === 'arts') return `<div class="slide rq" data-k="arts">${head}<div class="rq-l c">${s.list.map((x, i) => `<div style="--i:${i}"><img src="${NO}"${x.id ? ` data-aid="${esc(x.id)}"` : ''} alt=""><span><b translate="no">${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join('')}</div>${sb}</div>`;
+    if (s.k === 'songs') return `<div class="slide rq" data-k="songs">${head}<div class="rq-l">${s.list.map((x, i) => `<div style="--i:${i};--q:${x.q.toFixed(3)}"><img src="${esc(k.artS(x.tr))}" alt=""><span><b translate="no">${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join('')}</div>${sb}</div>`;
+    if (s.k === 'song') return `<div class="slide rq" data-k="song"><div class="bgm rq-bl" style="background-image:url(&quot;${esc(k.artS(s.tr))}&quot;)"></div>${head}<img class="rq-cv" src="${esc(k.hiArt(s.tr))}" alt=""><div class="rq-b"><b class="rq-t" translate="no">${esc(s.p)}</b><p>${esc(s.s)}</p></div>${sb}</div>`;
+    if (s.k === 'habits') return `<div class="slide rq" data-k="habits">${head}${dial(s.hours, `<b>${esc(s.big)}</b>`)}<div class="rq-b"><p class="rq-s">${esc(s.p)}</p>${s.p2 ? `<p>${esc(s.p2)}</p>` : ''}</div>${sb}</div>`;
+    if (s.k === 'type') return `<div class="slide rq" data-k="type"><div class="bgm rq-bl"${s.id ? ` data-aid="${esc(s.id)}"` : ''}></div>${head}<div class="rq-b m"><b class="rq-t xl">${esc(s.name)}</b><p>${esc(s.p)}</p></div>${sb}</div>`;
+    return `<div class="slide rq" data-k="poster">${head}<div class="rspv"><img alt=""></div><div class="btns"><button class="pill press" data-rs="poster">${ic('share')}${DESK ? 'Save poster' : 'Share poster'}</button></div></div>`;
   }
-  const SS_peak = s => s.hours.indexOf(Math.max(...s.hours));
   function go(i) {
     if (!SS) return; i = Math.max(0, Math.min(SS.n - 1, i)); SS.i = i; SS.acc = 0;
     SS.el.querySelectorAll('.slide').forEach((x, n) => x.classList.toggle('on', n === i));
@@ -303,18 +367,23 @@
 
   /* ---------- pictures: every slide at 1080 x 1920, and the poster ---------- */
   const W = 1080, H = 1920, PADX = 96;
-  const rad = (x, cx, cy, r, col, a = 1) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = a; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1; };
-  function paintBg(x, kind) {
-    const base = { mins: '#0a0012', arts: '#07000f', song: '#140800', songs: '#120200', habits: '#000814', type: '#00100a', artist: '#111', poster: '#000' }[kind] || '#000';
-    x.fillStyle = base; x.fillRect(0, 0, W, H);
-    if (kind === 'mins') { rad(x, W * .2, H * .2, W * .95, '#ff375f'); rad(x, W * .8, H * .8, W * .95, '#5e5ce6'); }
-    if (kind === 'arts') { rad(x, W * .85, H * .1, W * 1, '#bf5af2'); rad(x, 0, H, W * .9, '#5e5ce6'); }
-    if (kind === 'song') { rad(x, W * .5, H * .2, W * .95, '#ff9f0a'); }
-    if (kind === 'songs') { rad(x, W * .1, 0, W * 1, '#ff453a'); rad(x, W, H, W * .9, '#ff9f0a'); }
-    if (kind === 'habits') { rad(x, W * .8, H * .15, W * 1, '#0a84ff'); rad(x, W * .1, H * .95, W * .9, '#64d2ff'); }
-    if (kind === 'type') { rad(x, W * .5, H * .3, W * .85, '#30d158'); rad(x, W * .5, H, W * .9, '#0a84ff'); }
-    if (kind === 'poster') { rad(x, W * .1, H * .05, W * .9, '#ff375f', .85); rad(x, W * .95, H * .3, W * .8, '#5e5ce6', .8); }
+  const shade = (x, ...st) => { const g = x.createLinearGradient(0, 0, 0, H); for (const [at, a] of st) g.addColorStop(at, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  // a picture, very soft, behind the words: drawn tiny, then stretched in steps
+  function soft(x, im, dark) {
+    x.fillStyle = '#111'; x.fillRect(0, 0, W, H); if (!im) return;
+    let c = null;
+    for (const n of [1, 4, 16]) { const d = document.createElement('canvas'); d.width = 18 * n; d.height = 32 * n; const y = d.getContext('2d'); y.imageSmoothingQuality = 'high'; if (c) y.drawImage(c, 0, 0, d.width, d.height); else K().cover(y, im, -3, -5, 24, 42); c = d; }
+    x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, H); x.fillStyle = `rgba(0,0,0,${dark})`; x.fillRect(0, 0, W, H);
   }
+  const black = x => { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); };
+  function tile(x, im, X, Y, D, R, round) {
+    x.save(); if (round) { x.beginPath(); x.arc(X + D / 2, Y + D / 2, D / 2, 0, Math.PI * 2); x.closePath(); } else K().rrect(x, X, Y, D, D, R);
+    x.clip(); if (im) K().cover(x, im, X, Y, D, D); else { x.fillStyle = '#1d1d20'; x.fillRect(X, Y, D, D); } x.restore();
+  }
+  // each cover is asked for once, however often it shows
+  async function pics(L) { const m = new Map(); for (const t of L) { const u = K().artS(t); if (!m.has(u)) m.set(u, K().bitmap(u)); } return Promise.all(L.map(t => m.get(K().artS(t)))); }
+  const faceOf = async id => K().bitmap((SS && SS.imgs[id]) || (id ? await K().artistOf(id).then(A => A.hero, () => '') : ''));
+  const lines = (x, L, X, Y, step) => L.forEach((l, i) => x.fillText(l, X, Y + i * step));
   // text that fits: the size comes down to fit, then it wraps, never cut mid-word
   function fitText(x, t, maxW, big, min, wt, maxLines) {
     const k = K(); let f = big;
@@ -324,62 +393,52 @@
     if (ls.length > maxLines) { ls = ls.slice(0, maxLines); let l = ls[maxLines - 1]; while (l.length > 1 && x.measureText(l + '…').width > maxW) l = l.slice(0, -1); ls[maxLines - 1] = l.trim() + '…'; }
     return { f: min, ls };
   }
+  const T = s => window.GTLang ? GTLang.t(s) : s;   // pictures are drawn, not written into the page: their words are translated here
   const oneLine = (x, t, maxW) => { if (x.measureText(t).width <= maxW) return t; let l = t; while (l.length > 1 && x.measureText(l + '…').width > maxW) l = l.slice(0, -1); return l.trim() + '…'; };
   function foot(x, P) {
     x.globalAlpha = .85; x.fillStyle = '#fff'; x.font = '700 38px Inter, sans-serif'; x.textAlign = 'left'; x.fillText('genretube', PADX, H - 96);
-    x.globalAlpha = .6; x.font = '600 34px Inter, sans-serif'; x.textAlign = 'right'; x.fillText(P.label, W - PADX, H - 96); x.textAlign = 'left'; x.globalAlpha = 1;
+    x.globalAlpha = .6; x.font = '600 34px Inter, sans-serif'; x.textAlign = 'right'; x.fillText(T(P.label), W - PADX, H - 96); x.textAlign = 'left'; x.globalAlpha = 1;
   }
-  function heading(x, t) { x.fillStyle = '#fff'; x.globalAlpha = .82; x.font = '700 46px Inter, sans-serif'; x.fillText(t, PADX, 270); x.globalAlpha = 1; }
+  function heading(x, t) { x.fillStyle = '#fff'; x.globalAlpha = .82; x.font = '700 46px Inter, sans-serif'; x.fillText(oneLine(x, T(t), W - PADX * 2), PADX, 270); x.globalAlpha = 1; }
   async function drawSlide(s, P) {
     const k = K(), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     x.textBaseline = 'alphabetic';
-    if (s.k === 'artist') {
-      paintBg(x, 'artist');
-      const u = SS && SS.imgs[s.id] || (s.id ? await k.artistOf(s.id).then(A => A.hero, () => '') : ''), im = await k.bitmap(u);
-      if (im) k.cover(x, im, 0, 0, W, H); else rad(x, W * .5, H * .3, W, '#5e5ce6');
-      const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,.3)'); g.addColorStop(.35, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.9)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-      heading(x, s.h);
-      const n = fitText(x, s.name, W - PADX * 2, 150, 84, 800, 3); x.fillStyle = '#fff';
-      n.ls.forEach((l, i) => { x.font = `800 ${n.f}px Inter, sans-serif`; x.fillText(l, PADX, H - 380 - (n.ls.length - 1 - i) * n.f * 1.02); });
-      x.globalAlpha = .85; x.font = '600 48px Inter, sans-serif'; k.wrapText(x, s.p, W - PADX * 2).slice(0, 2).forEach((l, i) => x.fillText(l, PADX, H - 290 + i * 60)); x.globalAlpha = 1;
-    } else {
-      paintBg(x, s.k); heading(x, s.h); x.fillStyle = '#fff';
-      if (s.k === 'mins') {
-        x.font = '800 300px Inter, sans-serif'; x.fillText(s.num.toLocaleString('en-US'), PADX - 12, 720);
-        x.font = '700 64px Inter, sans-serif'; k.wrapText(x, s.p, W - PADX * 2).slice(0, 4).forEach((l, i) => x.fillText(l, PADX, 860 + i * 80));
-      } else if (s.k === 'arts' || s.k === 'songs') {
-        const ims = await Promise.all(s.list.map(async it => k.bitmap(s.k === 'arts' ? (SS && SS.imgs[it.id]) || (it.id ? await k.artistOf(it.id).then(A => A.hero, () => '') : '') : k.hiArt(it.tr))));
-        s.list.forEach((it, i) => {
-          const y = 430 + i * 250;
-          x.font = '800 88px Inter, sans-serif'; x.globalAlpha = .9; x.fillText(String(i + 1), PADX, y + 118); x.globalAlpha = 1;
-          const X = PADX + 100, S2 = 176;
-          x.save(); if (s.k === 'arts') { x.beginPath(); x.arc(X + S2 / 2, y + S2 / 2, S2 / 2, 0, Math.PI * 2); x.clip(); } else { k.rrect(x, X, y, S2, S2, 22); x.clip(); }
-          if (ims[i]) k.cover(x, ims[i], X, y, S2, S2); else { x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(X, y, S2, S2); }
-          x.restore(); x.fillStyle = '#fff';
-          const tx = X + S2 + 40, tw = W - PADX - tx;
-          x.font = '750 58px Inter, sans-serif'; x.fillText(oneLine(x, it.t, tw), tx, y + 82);
-          x.globalAlpha = .7; x.font = '500 40px Inter, sans-serif'; x.fillText(oneLine(x, it.s, tw), tx, y + 140); x.globalAlpha = 1;
-        });
-      } else if (s.k === 'song') {
-        const im = await k.bitmap(k.hiArt(s.tr)), S2 = 800, X = (W - S2) / 2, Y = 380;
-        x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 80; x.shadowOffsetY = 40; k.rrect(x, X, Y, S2, S2, 40); x.fillStyle = '#222'; x.fill(); x.restore();
-        if (im) { x.save(); k.rrect(x, X, Y, S2, S2, 40); x.clip(); k.cover(x, im, X, Y, S2, S2); x.restore(); }
-        const t = fitText(x, s.p, W - PADX * 2, 78, 52, 800, 2); x.fillStyle = '#fff';
-        t.ls.forEach((l, i) => { x.font = `800 ${t.f}px Inter, sans-serif`; x.fillText(l, PADX, Y + S2 + 150 + i * t.f * 1.1); });
-        x.globalAlpha = .8; x.font = '600 46px Inter, sans-serif'; x.fillText(oneLine(x, s.s, W - PADX * 2), PADX, Y + S2 + 150 + t.ls.length * t.f * 1.1 + 20); x.globalAlpha = 1;
-      } else if (s.k === 'habits') {
-        x.font = '800 260px Inter, sans-serif'; x.fillText(s.big, PADX - 10, 700);
-        x.font = '700 64px Inter, sans-serif'; x.fillText(s.p, PADX, 820);
-        const mx = Math.max(1, ...s.hours), pk = SS_peak(s), bw = (W - PADX * 2) / 24, base = 1380, top = 1000;
-        s.hours.forEach((n, h) => { const bh = Math.max(8, (n / mx) * (base - top)); x.fillStyle = h === pk ? '#fff' : 'rgba(255,255,255,.38)'; k.rrect(x, PADX + h * bw + 3, base - bh, bw - 6, bh, 6); x.fill(); });
-        x.fillStyle = '#fff'; x.globalAlpha = .6; x.font = '600 34px Inter, sans-serif';
-        [['12 am', 0], ['6 am', 6], ['12 pm', 12], ['6 pm', 18]].forEach(([l, h]) => x.fillText(l, PADX + h * bw, base + 56)); x.globalAlpha = 1;
-        if (s.p2) { x.font = '700 56px Inter, sans-serif'; k.wrapText(x, s.p2, W - PADX * 2).slice(0, 3).forEach((l, i) => x.fillText(l, PADX, 1580 + i * 70)); }
-      } else if (s.k === 'type') {
-        const n = fitText(x, s.name, W - PADX * 2, 140, 90, 800, 2);
-        n.ls.forEach((l, i) => { x.font = `800 ${n.f}px Inter, sans-serif`; x.fillText(l, PADX, 760 + i * n.f * 1.02); });
-        x.font = '700 58px Inter, sans-serif'; k.wrapText(x, s.p, W - PADX * 2).slice(0, 6).forEach((l, i) => x.fillText(l, PADX, 760 + n.ls.length * n.f * 1.02 + 70 + i * 74));
-      }
+    const w = W - PADX * 2, ink = (f, a = 1) => { x.fillStyle = '#fff'; x.globalAlpha = a; x.font = f + 'px Inter, sans-serif'; };
+    // a big name with a line or two under it, standing on the bottom of the picture
+    const stand = (name, sub, big, min) => {
+      ink('600 48', .85); const L = k.wrapText(x, sub, w).slice(0, 3), y = H - 210 - L.length * 62; lines(x, L, PADX, y + 62, 62);
+      const t = fitText(x, name, w, big, min, 800, 3); ink('800 ' + t.f); lines(x, t.ls, PADX - 4, y - (t.ls.length - 1) * t.f * 1.02 - 26, t.f * 1.02); x.globalAlpha = 1;
+    };
+    const tail = t => t.replace(/ · ([^·]+)$/, (m, a) => ' · ' + T(a));
+    black(x);
+    if (s.k === 'mins') {
+      const D = 276, G = 20, ims = await pics(s.wall);
+      ims.forEach((im, i) => tile(x, im, -42 + i % 4 * (D + G), -60 + Math.floor(i / 4) * (D + G), D, 26));
+      shade(x, [0, .5], [.2, .05], [.42, .3], [.7, 1], [1, 1]); heading(x, s.h);
+      ink('600 54', .85); const L = k.wrapText(x, T(s.p), w).slice(0, 3), y = H - 210 - L.length * 68; lines(x, L, PADX, y + 68, 68);
+      const t = fitText(x, s.num.toLocaleString('en-US'), w, 350, 180, 800, 1); ink('800 ' + t.f); x.fillText(t.ls[0], PADX - 16, y - 34);
+    } else if (s.k === 'artist') {
+      const im = await faceOf(s.id); if (im) k.cover(x, im, 0, 0, W, H);
+      shade(x, [0, .45], [.3, .02], [.5, .05], [1, .92]); heading(x, s.h); stand(s.name, T(s.p), 170, 84);
+    } else if (s.k === 'song') {
+      const im = await k.bitmap(k.hiArt(s.tr)), S2 = W - PADX * 2; soft(x, im, .42); heading(x, s.h);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 90; x.shadowOffsetY = 40; k.rrect(x, PADX, 350, S2, S2, 44); x.fillStyle = '#222'; x.fill(); x.restore();
+      tile(x, im, PADX, 350, S2, 44); stand(s.p, tail(s.s), 120, 64);
+    } else if (s.k === 'arts' || s.k === 'songs') {
+      const A = s.k === 'arts', ims = await Promise.all(s.list.map(it => A ? faceOf(it.id) : k.bitmap(k.hiArt(it.tr)))), D = s.list.map((it, i) => A ? 310 - i * 34 : Math.round(160 + 150 * it.q)), F = s.list.map((it, i) => A ? 86 - i * 7 : Math.round(56 + 34 * it.q));
+      heading(x, s.h); const sum = D.reduce((n, d) => n + d, 0), gap = Math.min(56, (1330 - sum) / Math.max(1, D.length - 1)); let y = 360 + Math.max(0, (1330 - sum - gap * (D.length - 1)) / 2);
+      s.list.forEach((it, i) => {
+        tile(x, ims[i], PADX, y, D[i], 28, A); const X = PADX + D[i] + 46, tw = W - PADX - X, t = fitText(x, it.t, tw, F[i], 44, 800, 2), h = t.ls.length * t.f * 1.06 + 56, y1 = y + D[i] / 2 - h / 2 + t.f * .82;
+        ink('800 ' + t.f); lines(x, t.ls, X, y1, t.f * 1.06); ink('500 40', .66); x.fillText(oneLine(x, A ? T(it.s) : tail(it.s), tw), X, y1 + (t.ls.length - 1) * t.f * 1.06 + 58); x.globalAlpha = 1; y += D[i] + gap;
+      });
+    } else if (s.k === 'habits') {
+      heading(x, s.h); const Z = 2.62, cx = W / 2, cy = 830, mx = Math.max(1, ...s.hours); x.save(); x.lineCap = 'round'; x.lineWidth = 14 * Z;
+      s.hours.forEach((v, h) => { const a = arm(h, v, mx); x.strokeStyle = hue(h); x.beginPath(); x.moveTo(cx + a[0] * Z, cy + a[1] * Z); x.lineTo(cx + a[2] * Z, cy + a[3] * Z); x.stroke(); }); x.restore();
+      const t = fitText(x, T(s.big), 430, 150, 70, 800, 1); ink('800 ' + t.f); x.textAlign = 'center'; x.fillText(t.ls[0], cx, cy + t.f * .35); x.textAlign = 'left';
+      ink('750 66'); const L = k.wrapText(x, T(s.p), w).slice(0, 2); lines(x, L, PADX, 1470, 76); if (s.p2) { ink('600 48', .8); lines(x, k.wrapText(x, T(s.p2), w).slice(0, 2), PADX, 1470 + L.length * 76 + 14, 60); x.globalAlpha = 1; }
+    } else if (s.k === 'type') {
+      soft(x, s.id ? await faceOf(s.id) : null, .45); heading(x, s.h); const t = fitText(x, T(s.name), w, 190, 100, 800, 3), y = 880 - t.ls.length * t.f * .5; ink('800 ' + t.f); lines(x, t.ls, PADX - 6, y, t.f);
+      ink('600 54', .88); lines(x, k.wrapText(x, T(s.p), w).slice(0, 6), PADX, y + (t.ls.length - 1) * t.f + 110, 72); x.globalAlpha = 1;
     }
     foot(x, P);
     return c;
@@ -388,37 +447,33 @@
   async function poster() {
     if (!SS) return null;
     const { P, S, ty } = SS, k = K(), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-    paintBg(x, 'poster'); x.fillStyle = '#fff';
-    x.globalAlpha = .9; x.font = '700 44px Inter, sans-serif'; x.fillText(P.k === 'all' ? 'genretube · All time' : 'genretube · ' + P.label, PADX, 230); x.globalAlpha = 1;
-    x.font = '800 250px Inter, sans-serif'; x.fillText(Math.round(S.mins).toLocaleString('en-US'), PADX - 10, 500);
-    x.font = '650 56px Inter, sans-serif'; x.fillText('minutes of music', PADX, 590);
-    // the top three artists' faces
-    const top3 = S.arts.slice(0, 3), ims = await Promise.all(top3.map(async a => k.bitmap((SS && SS.imgs[a.id]) || (a.id ? await k.artistOf(a.id).then(A => A.hero, () => '') : ''))));
-    top3.forEach((a, i) => { const X = PADX + i * 200, Y = 680, D = 220; x.save(); x.beginPath(); x.arc(X + D / 2, Y + D / 2, D / 2, 0, Math.PI * 2); x.closePath(); x.lineWidth = 12; x.strokeStyle = '#000'; x.stroke(); x.clip(); if (ims[i]) k.cover(x, ims[i], X, Y, D, D); else { x.fillStyle = '#2c2c2e'; x.fillRect(X, Y, D, D); } x.restore(); });
-    const col = (label, items, X, Y, w) => {
-      x.fillStyle = '#fff'; x.globalAlpha = .55; x.font = '700 32px Inter, sans-serif'; x.fillText(label.toUpperCase(), X, Y); x.globalAlpha = 1;
-      items.forEach((t, i) => { x.font = '650 46px Inter, sans-serif'; x.fillText(oneLine(x, `${i + 1}  ${t}`, w), X, Y + 76 + i * 66); });
+    black(x);
+    const D = 137, G = 12, ims = await pics(covers(S, 35)), A5 = S.arts.slice(0, 5), S5 = S.songs.slice(0, 5), [af, sf] = await Promise.all([Promise.all(A5.map(a => faceOf(a.id))), pics(S5.map(s => s.tr))]);
+    ims.forEach((im, i) => tile(x, im, 24 + i % 7 * (D + G), 24 + Math.floor(i / 7) * (D + G), D, 16));
+    x.fillStyle = '#fff'; const num = fitText(x, Math.round(S.mins).toLocaleString('en-US'), W - PADX * 2, 240, 140, 800, 1); x.font = `800 ${num.f}px Inter, sans-serif`; x.fillText(num.ls[0], PADX - 10, 1000);
+    x.font = '650 54px Inter, sans-serif'; x.fillText(T('minutes of music'), PADX, 1078);
+    const half = (W - PADX * 2 - 50) / 2, col = (label, L, pic, round, X) => {
+      x.fillStyle = '#fff'; x.globalAlpha = .6; x.font = '650 34px Inter, sans-serif'; x.fillText(T(label), X, 1186); x.globalAlpha = 1;
+      L.forEach((t, i) => { const Y = 1212 + i * 66; tile(x, pic[i], X, Y, 52, 9, round); x.fillStyle = '#fff'; x.font = '650 38px Inter, sans-serif'; x.fillText(oneLine(x, t, half - 70), X + 68, Y + 40); });
     };
-    const half = (W - PADX * 2 - 50) / 2;
-    col('Top artists', S.arts.slice(0, 5).map(a => a.n), PADX, 1050, half);
-    col('Top songs', S.songs.slice(0, 5).map(s => s.tr.t), PADX + half + 50, 1050, half);
-    x.fillStyle = '#fff'; x.globalAlpha = .55; x.font = '700 32px Inter, sans-serif'; x.fillText('LISTENING TYPE', PADX, 1520); x.globalAlpha = 1;
-    const n = fitText(x, ty, W - PADX * 2, 96, 64, 800, 1); x.font = `800 ${n.f}px Inter, sans-serif`; x.fillText(n.ls[0], PADX, 1620);
-    x.globalAlpha = .7; x.font = '600 40px Inter, sans-serif';
-    x.fillText(`${S.plays.toLocaleString('en-US')} plays · ${S.arts.length.toLocaleString('en-US')} artists · ${S.days} days with music`, PADX, 1700); x.globalAlpha = 1;
-    x.globalAlpha = .85; x.font = '700 38px Inter, sans-serif'; x.fillText('genretube', PADX, H - 96); x.globalAlpha = 1;
+    col('Top artists', A5.map(a => a.n), af, true, PADX); col('Top songs', S5.map(s => s.tr.t), sf, false, PADX + half + 50);
+    x.fillStyle = '#fff'; x.globalAlpha = .6; x.font = '650 34px Inter, sans-serif'; x.fillText(T('Listening type'), PADX, 1608); x.globalAlpha = 1;
+    const n = fitText(x, T(ty), W - PADX * 2, 84, 56, 800, 1); x.font = `800 ${n.f}px Inter, sans-serif`; x.fillText(n.ls[0], PADX - 2, 1690);
+    x.globalAlpha = .7; x.font = '600 36px Inter, sans-serif';
+    x.fillText(oneLine(x, T(`${S.plays.toLocaleString('en-US')} plays · ${S.arts.length.toLocaleString('en-US')} artists · ${S.days} days with music`), W - PADX * 2), PADX, 1744); x.globalAlpha = 1;
+    foot(x, P);
     return c;
   }
   let busy = false;
   async function shareSlide(i) {
     if (!SS || busy) return; const s = SS.slides[i]; if (s.k === 'poster') return sharePoster();
     busy = true; SS.paused = true; toast('Making your image');
-    try { const c = await drawSlide(s, SS.P); K().shareCanvas(c, SS.P.share); } catch (e) { toast('The image could not be made'); }
+    try { const c = await drawSlide(s, SS.P); K().shareCanvas(c, T(SS.P.share)); } catch (e) { toast('The image could not be made'); }
     busy = false; if (SS) SS.paused = false;
   }
   async function sharePoster() {
     if (!SS || busy) return; busy = true; SS.paused = true;
-    try { const c = SS.posterC || await poster(); if (c) K().shareCanvas(c, SS.P.share); } catch (e) { toast('The image could not be made'); }
+    try { const c = SS.posterC || await poster(); if (c) K().shareCanvas(c, T(SS.P.share)); } catch (e) { toast('The image could not be made'); }
     busy = false; if (SS) SS.paused = false;
   }
 

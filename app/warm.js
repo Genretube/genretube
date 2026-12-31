@@ -26,12 +26,12 @@
 (function () {
   let t = 0, last = '';
   const box = el => el && el.matches && el.matches('input[type=search],#q,#sq');
-  const pre = q => {
-    q = (q || '').trim(); if (q.length < 2 || q === last) return; last = q;
+  const pre = (q, sure) => {
+    q = (q || '').trim(); if (q.length < 3 || q === last) return; last = q;
     const e = encodeURIComponent(q);
     fetch('/api/vsearch?q=' + e + '&sort=&date=&len=', { keepalive: true }).catch(() => {});
-    fetch('/api/csearch?q=' + e, { keepalive: true }).catch(() => {});
+    if (sure) fetch('/api/csearch?q=' + e, { keepalive: true }).catch(() => {});
   };
-  addEventListener('input', e => { if (!box(e.target)) return; clearTimeout(t); const v = e.target.value; t = setTimeout(() => pre(v), 300); }, true);
-  addEventListener('keydown', e => { if (e.key === 'Enter' && box(e.target)) pre(e.target.value); }, true);
+  addEventListener('input', e => { if (!box(e.target)) return; clearTimeout(t); const v = e.target.value; t = setTimeout(() => pre(v), 700); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Enter' && box(e.target)) pre(e.target.value, 1); }, true);
 })();

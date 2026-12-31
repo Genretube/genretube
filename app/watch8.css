@@ -46,7 +46,7 @@
   [data-pv=watch] .chi.on b{color:#fff}
   [data-pv=watch] .chi.on .ct{color:var(--pv-l1)}
   [data-pv=watch] .chi.on .ct:after{content:none}
-  [data-pv=watch] .chi.on .ct::before{content:"Playing · ";font-weight:650;color:#fff}
+  [data-pv=watch] .chi.on .ct::before{content:var(--l-playing,"Playing") " · ";font-weight:650;color:#fff}
 
   /* transcript, read like lyrics: the line being said is white, the rest grey */
   [data-pv=watch] .trs{padding:0 18px 6px;gap:8px}

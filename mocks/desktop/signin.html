@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-noengine>
+<head>
+<meta charset="utf-8">
+<script src="p/lang.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>genretube for Windows · Sign in to YouTube</title>
+<link rel="icon" href="img/icon-192.png">
+<style>
+/* The window for signing in to YouTube (desktop/ytsign.js): this bar is genretube's, everything under it is Google's own
+   page, in a view this page can't look into. While that view is hidden, the words below say what is happening. */
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(img/inter-493f806e55.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(img/inter-6327a85b52.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#f5f5f7;font-family:Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none;cursor:default}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default}
+header{position:relative;height:57px;display:flex;align-items:center;gap:4px;padding:0 10px 1px 18px;-webkit-app-region:drag;box-shadow:inset 0 -1px 0 rgba(255,255,255,.09)}
+header button{-webkit-app-region:no-drag}
+.bk{width:34px;height:34px;margin-left:-9px;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .2s}
+.bk svg{width:19px;height:19px}
+.w{flex:1;min-width:0}
+.w b,.w small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w b{font-size:14px;line-height:19px;font-weight:650;letter-spacing:-.01em}
+.w b svg{width:12px;height:12px;margin-right:6px;vertical-align:-1px;color:rgba(245,245,247,.62)}
+.w small{font-size:12px;line-height:16px;color:rgba(245,245,247,.55)}
+.cx{height:34px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:600;flex:none;transition:background .2s}
+.bk:hover,.cx:hover{background:rgba(255,255,255,.09)}
+:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
+[hidden]{display:none!important}
+/* Google's page is loading: a line runs along the bar */
+.ln{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden;opacity:0;transition:opacity .25s}
+.ln::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;border-radius:2px;background:#fff;animation:run 1.15s cubic-bezier(.45,0,.55,1) infinite}
+.busy .ln{opacity:.85}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+main{height:calc(100% - 57px);display:grid;place-items:center;padding:0 36px 70px;text-align:center}
+main b{display:block;font-size:22px;line-height:1.2;font-weight:760;letter-spacing:-.025em}
+main p{margin-top:8px;font-size:14px;line-height:1.5;color:rgba(245,245,247,.6);max-width:36ch}
+main button{height:40px;margin-top:22px;padding:0 20px;border-radius:99px;background:#fff;color:#000;font-size:14px;font-weight:650;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+main button:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.ln::after{animation-duration:3s}}
+</style>
+</head>
+<body class="busy">
+<header>
+  <button class="bk" id="bk" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+  <div class="w"><b id="at">Sign in to YouTube</b><small>Your session stays on this PC</small></div>
+  <button class="cx" id="cx">Cancel</button>
+  <i class="ln"></i>
+</header>
+<main id="m" aria-live="polite"></main>
+<script>
+const $ = s => document.querySelector(s), A = window.GTApp || {};
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>';
+const SAY = {
+  opening: '<div><b>Opening Google’s sign-in page</b></div>',
+  finishing: '<div><b>Signing you in</b></div>',
+  error: '<div><b>Google’s page didn’t open</b><p>Check your internet connection, then try again.</p><button id="again">Try again</button></div>',
+};
+let was = '';
+// s: { phase: opening | page | finishing | error, busy, host, safe, back }
+function draw(s) {
+  document.body.classList.toggle('busy', s.phase !== 'error' && (s.busy || s.phase !== 'page'));
+  $('#bk').hidden = !s.back;
+  // whose page this is, so you can see it is Google's before typing a password
+  if (s.phase === 'page' && s.host) { $('#at').innerHTML = (s.safe ? LOCK : '') + '<span translate="no"></span>'; $('#at span').textContent = s.host; }
+  else $('#at').textContent = 'Sign in to YouTube';
+  if (s.phase !== was) { was = s.phase; $('#m').innerHTML = SAY[was] || ''; if (was === 'error') $('#again').focus(); }
+}
+draw({ phase: 'opening', busy: true });
+if (A.onSignin) { A.onSignin(draw); A.signin('hello'); }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && A.signin) A.signin({ bk: 'back', cx: 'cancel', again: 'retry' }[b.id]); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && A.signin) A.signin('cancel'); });
+</script>
+</body>
+</html>

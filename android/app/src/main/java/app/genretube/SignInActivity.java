@@ -25,8 +25,10 @@ public class SignInActivity extends Activity {
             + "&continue=" + Uri.encode("https://www.youtube.com/signin?action_handle_signin=true&app=m&hl=en&next=https%3A%2F%2Fm.youtube.com%2F");
     // after Google has signed you in, this sets the same session on YouTube
     static final String YT_HANDOFF = "https://www.youtube.com/signin?action_handle_signin=true&app=m&hl=en&next=https%3A%2F%2Fm.youtube.com%2F";
+    // a second Google account next to the one already signed in (Settings, Switch account)
+    static final String ADD = "https://accounts.google.com/AddSession?service=youtube&uilel=3&hl=en&continue=" + Uri.encode(YT_HANDOFF);
     WebView wv;
-    boolean done, handed;
+    boolean done, handed, add;
     String lastUrl = "";
     long since = System.currentTimeMillis();
     final android.os.Handler tick = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -53,9 +55,16 @@ public class SignInActivity extends Activity {
     final Runnable poll = new Runnable() {
         @Override public void run() {
             if (done || wv == null) return;
-            if (signedIn()) { finishOk(); return; }
+            if (!add && signedIn()) { finishOk(); return; }
             String u = wv.getUrl() == null ? "" : wv.getUrl();
             String h = Uri.parse(u).getHost() == null ? "" : Uri.parse(u).getHost();
+            // adding one: the first is signed in all along, so it is over only once Google has gone on to YouTube
+            if (add) {
+                if (onYouTube(u)) { finishOk(); return; }
+                if (!handed && h.endsWith("google.com") && !h.startsWith("accounts.")) { handed = true; wv.loadUrl(YT_HANDOFF); }
+                tick.postDelayed(this, 1000);
+                return;
+            }
             // Google is done with you (after 2-step, "skip" on its extra prompts) but never went on to YouTube: go there
             boolean onLogin = h.startsWith("accounts.google.") && (u.contains("/signin") || u.contains("/ServiceLogin") || u.contains("/challenge") || u.contains("/v3/"));
             // or it sits on one of its own pages for 6 seconds (the hang after "skip"): go there too
@@ -65,6 +74,11 @@ public class SignInActivity extends Activity {
             tick.postDelayed(this, 1000);
         }
     };
+
+    static boolean onYouTube(String u) {
+        String h = Uri.parse(u == null ? "" : u).getHost();
+        return h != null && (h.equals("youtube.com") || h.endsWith(".youtube.com")) && !h.startsWith("accounts.") && !u.contains("/signin");
+    }
 
     static boolean signedIn() {
         String ck = CookieManager.getInstance().getCookie("https://www.youtube.com");
@@ -77,6 +91,7 @@ public class SignInActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        add = getIntent().getBooleanExtra("add", false);
         getWindow().setStatusBarColor(Color.BLACK);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -88,12 +103,12 @@ public class SignInActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(16), dp(8), dp(8), dp(8));
         TextView t = new TextView(this);
-        t.setText("Sign in to YouTube. Your session stays on this phone.");
+        t.setText(Words.t(this, "Sign in to YouTube. Your session stays on this phone."));
         t.setTextColor(0xFFB4B4B4);
         t.setTextSize(13);
         bar.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button cancel = new Button(this);
-        cancel.setText("Cancel");
+        cancel.setText(Words.t(this, "Cancel"));
         cancel.setAllCaps(false);
         cancel.setTextColor(Color.WHITE);
         cancel.setBackgroundColor(Color.TRANSPARENT);
@@ -123,12 +138,15 @@ public class SignInActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (signedIn()) finishOk();
+                if (add ? onYouTube(url) : signedIn()) finishOk();
             }
         });
         root.addView(wv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
-        wv.loadUrl(START);
+        // someone asking to sign in isn't signed in: a session YouTube no longer takes would otherwise pass for a new one,
+        // and this page would close before Google had asked anything
+        if (!add && signedIn()) CookieManager.getInstance().removeAllCookies(ok -> { if (wv != null) wv.loadUrl(START); });
+        else wv.loadUrl(add ? ADD : START);
         tick.postDelayed(poll, 1000);
     }
 

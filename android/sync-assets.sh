@@ -14,4 +14,5 @@ cd ../android
 cp gt-native.js gt-music.js gt-judge.js gt-slopmodel.js gt-slopscore.js "$W/"
 cp ../catalog/slop_model.json "$W/gt-slopmodel.json"
 PYTHONIOENCODING=utf-8 python export_verdicts.py "$W"
+python pack-data.py "$W"
 du -sh "$W"

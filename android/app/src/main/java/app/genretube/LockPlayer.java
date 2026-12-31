@@ -139,7 +139,7 @@ final class LockPlayer {
             if (Build.VERSION.SDK_INT >= 26) {
                 if (nm.getNotificationChannel(CH) == null) {
                     // full-screen intents only work on a high-importance channel; it makes no sound and no buzz
-                    NotificationChannel ch = new NotificationChannel(CH, "Lyrics on the lock screen", NotificationManager.IMPORTANCE_HIGH);
+                    NotificationChannel ch = new NotificationChannel(CH, Words.t(c, "Lyrics on the lock screen"), NotificationManager.IMPORTANCE_HIGH);
                     ch.setSound(null, null); ch.enableVibration(false); ch.enableLights(false); ch.setShowBadge(false);
                     ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                     nm.createNotificationChannel(ch);

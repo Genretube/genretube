@@ -278,7 +278,9 @@ html[data-pv=following] .sh h2{font:750 21px/26px var(--font);letter-spacing:-.0
   /* every slide the same shape: the buttons sit on one line whatever the title's length */
   [data-pv=home] .h6 .hs{display:flex;flex-direction:column}
   [data-pv=home] .h6 .hs .cap{flex:1;display:flex}
-  [data-pv=home] .h6 .hs .cap>div{flex:1}
+  /* a long channel name is cut with dots: it made the card wider than the phone, and Save went off the edge */
+  [data-pv=home] .h6 .hs .cap>div{flex:1;min-width:0}
+  [data-pv=home] .h6 .hs .ml>span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   [data-pv=home] .h6 .hs .bt{margin-top:auto;padding-top:18px}
 }
 /* a rail with a single card: the card takes the full width, lined up with the hero and the tab bar (82% left a gap on the right) */

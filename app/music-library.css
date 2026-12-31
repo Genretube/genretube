@@ -1,0 +1,201 @@
+/* genretube Music: the Library (music-library.js) and a playlist's own cover. Rows, squares, circles, chips, pills and
+   sheets are the app's own (music.css, music8.css); here is only what the Library adds: the wall of covers, the stack of
+   records, the bar that stays at the top, A to Z, and the cover sheet. Colours come from the skin's own variables. */
+
+/* your liked covers, drifting behind the title */
+.lb{position:relative}
+.lb-hero{position:relative;height:396px;margin:0 -20px;overflow:hidden}
+/* the covers fade into the page itself (which can be coloured by the song), not into black */
+.lb-wm{position:absolute;inset:0;-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.14) 0,rgba(0,0,0,.4) 25%,rgba(0,0,0,.9) 46%,rgba(0,0,0,.66) 62%,rgba(0,0,0,.12) 84%,transparent 97%);mask:linear-gradient(180deg,rgba(0,0,0,.14) 0,rgba(0,0,0,.4) 25%,rgba(0,0,0,.9) 46%,rgba(0,0,0,.66) 62%,rgba(0,0,0,.12) 84%,transparent 97%)}
+.lb-wp{position:absolute;inset:0;will-change:transform}
+/* it slides slower than the page (music-library.js does it where this isn't known) */
+@supports (animation-timeline:scroll()){.lb-wp{animation:lb-par linear both;animation-timeline:scroll(root block);animation-range:0 560px}}
+@keyframes lb-par{to{transform:translate3d(0,179.2px,0)}}
+.lb-wall{position:absolute;left:-90px;right:-90px;top:-116px;display:flex;flex-direction:column;gap:9px;transform:rotate(-9deg);transform-origin:50% 234px}
+.lb-wr{display:flex;gap:9px;width:max-content;animation:lb-drift 120s linear infinite paused}
+.lb-wr:nth-child(even){animation-direction:reverse}
+.lb-hero.live .lb-wr{animation-play-state:running}
+@keyframes lb-drift{to{transform:translateX(calc(-50% - 4.5px))}}
+.lb-wr i{display:block;width:124px;height:124px;border-radius:9px;flex:none;background:var(--s1) center/cover no-repeat}
+.lb-wr i:not([style]):not([data-u]){box-shadow:inset 0 0 0 1px var(--hair)}
+.lb-hero .lb-top{position:absolute;left:0;right:0;top:0;z-index:3;padding:0 20px}
+.lb-mrow{display:flex;align-items:center;gap:10px;padding:10px 0 12px}
+.lb-mrow .mode{margin:0 auto 0 0}
+.lb-mrow .prismbtn{margin:0}
+.lb-mrow .lbtn:first-child{margin-left:auto}
+.lb-hero .lbtn,.lb-hero .prismbtn{background:rgba(0,0,0,.5)}
+.lb-top .display{padding:4px 0 6px}
+.lb-lk{position:absolute;left:20px;right:20px;bottom:26px;z-index:3;display:flex;align-items:center;gap:12px}
+.lb-lk .tx{flex:1;min-width:0;text-align:left;color:var(--l1)}
+.lb-lk b,.lb-new b{display:block;font-size:28px;line-height:33px;font-weight:800;letter-spacing:-.032em}
+.lb-lk small{display:block;font-size:14px;line-height:19px;color:var(--l2);margin-top:2px}
+.lb-go{width:56px;height:56px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;flex:none}
+.lb-go svg{width:27px;height:27px}
+.lb-sf{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--l1);display:grid;place-items:center;flex:none}
+.lb-sf svg{width:22px;height:22px}
+
+/* nothing saved yet */
+.lb-new{position:absolute;left:20px;right:20px;bottom:0;z-index:3}
+.lb-new p{color:var(--l2);font-size:15px;line-height:1.45;margin-top:6px;max-width:320px}
+.lb-stack{display:flex;flex-direction:column;gap:10px;padding:20px 0 18px;max-width:420px}
+.lb-stack .pill{height:48px;font-size:15.5px;justify-content:center;padding:0 18px}
+
+/* the chips stay at the top while you scroll */
+.chips.lb-chips{position:sticky;top:0;z-index:9;margin:0 -20px;padding:10px 20px;transition:background .2s}
+.lb-chips.stk{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.lb-chips button.x{width:36px;padding:0;display:grid;place-items:center}
+.lb-chips button.x svg{width:16px;height:16px;stroke-width:2.4}
+.lb-in .lb-body{animation:lb-up .42s var(--settle)}
+@keyframes lb-up{from{opacity:0;transform:translateY(14px)}}
+
+/* recently played, downloaded, replay */
+.lb-qs{margin-top:6px}
+.lb-q{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--hair);color:var(--l1)}
+.lb-q:last-child{border-bottom:0}
+.lb-q>svg{width:23px;height:23px;stroke-width:1.8;flex:none}
+.lb-q b{flex:1;min-width:0;font-size:16px;line-height:20px;font-weight:600;letter-spacing:-.005em}
+.lb-q small{font-size:13.5px;line-height:18px;color:var(--l2);font-variant-numeric:tabular-nums;text-align:right}
+.lb-qt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lb-qt b,.lb-qt small{flex:none;text-align:left}
+.lb-st{display:flex;padding-left:12px;flex:none}
+.lb-st img{width:36px;height:36px;border-radius:7px;object-fit:cover;margin-left:-12px;background:var(--s2)}
+.lb-st img:not(:last-child){-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M0 0H24.58A9.5 9.5 0 0 0 21.5 7V29A9.5 9.5 0 0 0 24.58 36H0Z'/%3E%3C/svg%3E") 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M0 0H24.58A9.5 9.5 0 0 0 21.5 7V29A9.5 9.5 0 0 0 24.58 36H0Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.lb-bars{display:flex;align-items:flex-end;gap:3px;height:26px;flex:none}
+.lb-bars i{display:block;width:4px;border-radius:2px;background:var(--l4)}
+.lb-bars i:last-child{background:var(--l1)}
+
+/* a row's title opens the whole of it */
+.lb-sh>button{flex:1;min-width:0;display:flex;align-items:center;gap:7px;color:inherit;text-align:left;min-height:28px}
+.lb-sh em{font-style:normal;color:var(--l3);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.lb-sh>button>svg{width:18px;height:18px;stroke-width:2.2;color:var(--l3);margin-left:auto;flex:none}
+#main .lb-rail{gap:14px;scroll-snap-type:x proximity}
+#main .lb-rail .sq,#main .lb-rail .sq .art{width:156px}
+#main .lb-rail .sq .art{height:156px}
+#main .lb-rail.s .sq,#main .lb-rail.s .sq .art{width:128px}
+#main .lb-rail.s .sq .art{height:128px}
+#main .lb-rail .ci,#main .lb-rail .ci img{width:104px}
+#main .lb-rail .ci img{height:104px}
+.lb .sq,.lb .lnw{text-align:left;color:inherit}
+.lb .sq .mos.none{color:var(--l1);background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair)}
+.lb .sq .mos.none svg{width:32px;height:32px}
+.lb-rail.drag,.lb-fl.drag{scroll-snap-type:none!important;cursor:grabbing}
+.lb-rail img,.lb-fl img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+
+/* albums: a stack of records you flick through */
+/* (isolation: the records are layered among themselves, up to 100, never over the player and the tabs) */
+.lb-fl{--sz:200px;--st:86px;position:relative;isolation:isolate;display:flex;height:264px;margin:0 -20px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb-fl::-webkit-scrollbar{display:none}
+.lb-fl::before,.lb-fl::after{content:"";flex:none;width:calc(50% - var(--st) / 2)}
+.lb-fl button{position:relative;flex:none;width:var(--st);height:100%;scroll-snap-align:center}
+/* the box turns; the cover and its reflection are painted in it once, not on every frame */
+.lb-rc{position:absolute;left:50%;top:8px;width:var(--sz);height:var(--sz);margin-left:calc(var(--sz) / -2);will-change:transform}
+.lb-fl img{display:block;width:100%;height:100%;border-radius:8px;object-fit:cover;background:var(--s2);-webkit-box-reflect:below 5px linear-gradient(transparent 68%,rgba(0,0,0,.24))}
+.lb-fc{position:relative;z-index:2;text-align:center;padding:0 20px;margin-top:-6px;min-height:42px}
+.lb-fc b{display:block;font-size:17px;line-height:22px;font-weight:650;letter-spacing:-.015em}
+.lb-fc span{display:block;font-size:14px;line-height:19px;color:var(--l2)}
+.lb-fc>div{animation:lb-t .32s var(--settle)}
+@keyframes lb-t{from{opacity:0;transform:translateY(5px)}}
+.lb-all{display:flex;width:max-content;margin:14px auto 0;padding:0 20px;height:40px;justify-content:center}
+
+/* one kind, or everything */
+.lb .lbar{margin:0 0 6px;min-height:40px}
+.lb .btn2{margin:4px 0 12px}
+.lb .btn2.lb-one .pill{flex:none;padding:0 18px 0 14px}
+#main .lb-grid{margin-top:4px;gap:20px 14px}
+#main .lb-grid.a3{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
+#main .lb-grid .ci{width:auto}
+#main .lb-grid .ci img{width:100%;height:auto;aspect-ratio:1}
+.lb-more{margin:16px auto 0;display:flex}
+.lb-find{display:flex;align-items:center;gap:12px;padding:10px 0}
+.lb-find .field{flex:1;min-width:0;margin:0}
+.lb-find input::-webkit-search-cancel-button{display:none}
+.lb-find>button{font-size:15px;font-weight:600;color:var(--l1);min-height:44px;flex:none}
+
+/* A to Z down the side, and the letter you're on */
+.lb-body.az{padding-right:16px}
+.lb-az{position:fixed;right:2px;top:150px;bottom:calc(var(--tab) + var(--mini) + 34px + env(safe-area-inset-bottom));width:26px;z-index:12;display:flex;flex-direction:column;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.lb-az span{flex:0 1 19px;min-height:0;display:grid;place-items:center;font-size:10.5px;line-height:1;font-weight:650;color:var(--l2)}
+.lb-az span.on{color:var(--l1)}
+.lb-azb{position:fixed;right:42px;top:0;width:64px;height:64px;margin-top:-32px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:28px;line-height:1;font-weight:750;z-index:13;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s var(--spring);pointer-events:none}
+.lb-azb.on{opacity:1;transform:none}
+
+/* a playlist's cover: tap it to change it */
+.lb-cov{position:relative;display:block;flex:none;padding:0;border-radius:14px}
+.lb-cov .mos.none{color:var(--l3)}
+.lb-cov>span{position:absolute;right:-10px;bottom:-10px;width:44px;height:44px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(0,0,0,.5)}
+.lb-cov>span svg{width:22px;height:22px}
+.alh:has(.lb-cov) .t1{margin-top:26px}
+.lb-cs{margin-top:14px}
+.lb-cs .opt{width:100%;text-align:left;color:inherit;padding:8px 2px;box-shadow:none}
+.lb-cs .opt>svg{width:22px;height:22px;flex:none}
+.lb-cs .opt[aria-pressed]>svg{margin-left:auto}
+.lb-cs p{padding:10px 2px;color:var(--l2);font-size:14px}
+.lb-pick{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -20px 8px;padding:0 20px}
+.lb-pick::-webkit-scrollbar{display:none}
+.lb-pick button{flex:none}
+.lb-pick img{display:block;width:76px;height:76px;border-radius:9px;object-fit:cover;background:var(--s2)}
+.lb-crop{width:300px;height:300px;max-width:100%;margin:16px auto 0;border-radius:16px;overflow:hidden;background:#000;cursor:grab;touch-action:none}
+.lb-crop img{display:block;max-width:none;transform-origin:0 0;-webkit-user-select:none;user-select:none}
+.lb-zoom{display:block;width:300px;max-width:100%;margin:18px auto 2px;accent-color:var(--l1)}
+.sheet .lb-zoom+.btn2{max-width:none;margin-bottom:0}
+
+/* skins */
+.skin-mono .lb-wr i,.skin-mono .lb-fl img,.skin-mono .lb-pick img,.skin-mono .lb-cov{border-radius:0}
+.skin-mono .lb-go,.skin-mono .lb-cov>span,.skin-mono .lb-azb{background:#e52a20;color:#fff}
+.skin-glass .lb-wm{-webkit-mask:linear-gradient(#000 40%,transparent 92%);mask:linear-gradient(#000 40%,transparent 92%)}
+.skin-glass .lb-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.08) 46%,transparent 70%)}
+.skin-glass .lb-chips.stk{background:rgba(12,12,14,.9)}
+.skin-warm .lb-hero .lbtn,.skin-warm .lb-hero .prismbtn{background:rgba(239,231,218,.72);color:var(--l1)}
+.skin-warm .lb-sf{background:rgba(43,33,24,.12)}
+.skin-warm .lb-go,.skin-warm .lb-cov>span,.skin-warm .lb-azb{background:#2b2118;color:#efe7da}
+.gt-lite .lb-wr{animation:none!important}
+/* no blur there: what scrolls under the chips would show through */
+.gt-lite .lb-chips.stk{background:#151517}
+
+@media (max-width:720px){
+  :root:not(.desk) .lb-mrow .lbtn,:root:not(.desk) .lb-mrow .prismbtn{width:40px;height:40px}
+  :root:not(.desk) .alh .lb-cov .cv{display:grid}
+  :root:not(.desk) .alh .lb-cov img.cv{display:block}
+}
+
+/* tablet and laptop */
+@media (min-width:900px){
+  .lb-hero{height:372px;margin:-8px -44px 0}
+  .lb-wall{left:-120px;right:-120px;top:-120px;transform:rotate(-6deg);transform-origin:50% 300px}
+  .lb-wr i{width:152px;height:152px}
+  .lb-wm{-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.8) 34%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.1) 86%,transparent 98%);mask:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.8) 34%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.1) 86%,transparent 98%)}
+  .lb-top{position:relative;padding-top:18px}
+  .lb-hero .lb-top{padding:26px 44px 0}
+  .lb-mrow{position:absolute;right:0;top:18px;padding:0;z-index:2}
+  .lb-hero .lb-mrow{right:44px;top:30px}
+  .lb-lk{left:44px;right:44px;bottom:34px}
+  .lb-lk .tx{flex:0 1 auto}
+  .lb-lk b{font-size:44px;line-height:48px}
+  .lb-lk .lb-sf{order:2}.lb-lk .lb-go{margin-left:18px}
+  .lb-new{left:44px;right:44px}
+  .lb-stack{flex-direction:row}
+  .chips.lb-chips{margin:0 -44px;padding:12px 44px}
+  .lb-qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}
+  .lb-qs .lb-q{border-bottom:1px solid var(--hair)}
+  .lb-qs:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lb-sh>button{flex:0 1 auto}.lb-sh .arw{margin-left:auto}
+  #main .lb-rail{margin:0 -44px;padding:0 44px;gap:18px}
+  #main .lb-rail .sq,#main .lb-rail .sq .art{width:176px}#main .lb-rail .sq .art{height:176px}
+  #main .lb-rail.s .sq,#main .lb-rail.s .sq .art{width:150px}#main .lb-rail.s .sq .art{height:150px}
+  #main .lb-rail .ci,#main .lb-rail .ci img{width:132px}#main .lb-rail .ci img{height:132px}
+  .lb-fl{--sz:250px;--st:112px;height:326px;margin:0 -44px;cursor:grab}
+  .lb-all{margin-left:0}
+  #main .lb-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:24px 18px}
+  #main .lb-grid.a3{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:24px 18px}
+  .lb-find{max-width:620px}
+  .lb-body.az{padding-right:0}
+  .alh:has(.lb-cov) .t1{margin-top:0}
+  .lb-pick{margin:0 -24px 8px;padding:0 24px}
+}
+@media (min-width:900px) and (max-width:1240px){.lb-qs,.lb-qs:has(>:nth-child(2):last-child){grid-template-columns:1fr}}
+/* genretube for Windows: under the window's glass title bar (52px), which has its own Back and search */
+html.desk .lb-hero{height:416px;margin-top:-52px}
+html.desk .lb-hero .lb-top{padding-top:70px}
+html.desk .lb-hero .lb-mrow{top:74px}
+html.desk .lb-chips{top:52px}
+@media (prefers-reduced-motion:reduce){.lb-wr,.lb-in .lb-body,.lb-fc>div{animation:none!important}}

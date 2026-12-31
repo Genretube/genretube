@@ -324,16 +324,16 @@ public class LockPlayerActivity extends Activity {
         LinearLayout ctl = new LinearLayout(this);
         ctl.setOrientation(LinearLayout.HORIZONTAL);
         ctl.setGravity(Gravity.CENTER);
-        View prev = button(R.drawable.lk_prev, 34, "Previous", () -> act("prev"));
+        View prev = button(R.drawable.lk_prev, 34, Words.t(this, "Previous"), () -> act("prev"));
         FrameLayout ppw = new FrameLayout(this);
         GradientDrawable pc = new GradientDrawable(); pc.setShape(GradientDrawable.OVAL); pc.setColor(Color.WHITE);
         ppw.setBackground(pc);
         pp = new ImageView(this);
         pp.setColorFilter(Color.BLACK);
         ppw.addView(pp, new FrameLayout.LayoutParams(px(30), px(30), Gravity.CENTER));
-        ppw.setContentDescription("Play");
+        ppw.setContentDescription(Words.t(this, "Play"));
         press(ppw, () -> { flip = true; shownPlay = !shownPlay; paintPlay(); act("toggle"); });
-        View next = button(R.drawable.lk_next, 34, "Next", () -> act("next"));
+        View next = button(R.drawable.lk_next, 34, Words.t(this, "Next"), () -> act("next"));
         ctl.addView(prev, new LinearLayout.LayoutParams(px(64), px(64)));
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(70), px(70)); pl.leftMargin = px(30); pl.rightMargin = px(30);
         ctl.addView(ppw, pl);
@@ -348,7 +348,7 @@ public class LockPlayerActivity extends Activity {
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(px(36), px(4)); hl.gravity = Gravity.CENTER_HORIZONTAL; hl.topMargin = px(22);
         col.addView(handle, hl);
         hint = text(interM, 12, 0x73FFFFFF);
-        hint.setText("Swipe up to unlock");
+        hint.setText(Words.t(this, "Swipe up to unlock"));
         LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-2, -2); il.gravity = Gravity.CENTER_HORIZONTAL; il.topMargin = px(8);
         col.addView(hint, il);
 
@@ -572,7 +572,7 @@ public class LockPlayerActivity extends Activity {
 
     void paintPlay() {
         pp.setImageResource(shownPlay ? R.drawable.lk_pause : R.drawable.lk_play);
-        ((View) pp.getParent()).setContentDescription(shownPlay ? "Pause" : "Play");
+        ((View) pp.getParent()).setContentDescription(shownPlay ? Words.t(this, "Pause") : Words.t(this, "Play"));
     }
 
     void paintArt(Bitmap art, boolean now) {

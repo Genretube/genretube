@@ -9,8 +9,7 @@ const STOP = new Set(('a an and are as at be been before being between both but 
   'about after again all almost also always among another any because every first full get got going good great guide history hour hours inside life little long look lot lots make making minute minutes most never next official one part people play playing review said say says story stories thing things think time two three four five video videos watch watching way ways whole world year years').split(' '));
 const TOKRE = /[a-z0-9]{2,}/g, DIG = /^\d+$/;
 const tokens = (t, tags) => {
-  const clean = ((t || '') + ' ' + (Array.isArray(tags) ? tags.slice(0, 8).join(' ') : '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-  const m = clean.match(TOKRE);
+  const m = ((t || '') + ' ' + (Array.isArray(tags) ? tags.slice(0, 8).join(' ') : '')).toLowerCase().match(TOKRE);
   if (!m) return [];
   const words = [], out = [], seenT = new Set();
   for (const x of m) {
@@ -25,18 +24,35 @@ const tokens = (t, tags) => {
   return out;
 };
 let TOK = null, DF = null;
-let IDXN = -1;
-function index() {   // only the videos added since the last call are read: the list grows while you browse
-  if (TOK && IDXN === V.length) return;
-  if (!TOK) { TOK = new Map(); DF = new Map(); }
-  for (const v of V) {
+let IDXN = -1, IDXI = 0;
+function index(until) {   // only the videos added since the last call are read: the list grows while you browse
+  if (TOK && IDXN === V.length) return true;
+  if (!TOK) { TOK = new Map(); DF = new Map(); IDXI = 0; }
+  if (IDXI > V.length) IDXI = 0;
+  while (IDXI < V.length) {   // "until": stop at that moment and go on from here next time (Home starts in small pieces)
+    if (until && !(IDXI & 63) && performance.now() > until) return false;
+    const v = V[IDXI++];
     if (TOK.has(v.id)) continue;
     const ts = tokens(v.t, v.tags);
     TOK.set(v.id, ts);
     for (const x of ts) DF.set(x, (DF.get(x) || 0) + 1);
   }
   IDXN = V.length;
+  return true;
 }
+// strongest first, each video's score worked out once (inside a sort it was worked out again for every comparison).
+// top: only that many are wanted: they come back in a new list, and the thousands below them are never sorted
+const rank = (list, score, top) => {
+  const n = list.length, sc = new Float64Array(n), at = [];
+  for (let i = 0; i < n; i++) sc[i] = score(list[i]);
+  const cut = top && n > top * 2 ? sc.slice().sort()[n - top] : NaN;
+  for (let i = 0; i < n; i++) if (cut !== cut || sc[i] >= cut) at.push(i);
+  at.sort((a, b) => sc[b] - sc[a]);
+  const out = at.map(i => list[i]);
+  if (top) return out.slice(0, top);
+  for (let i = 0; i < n; i++) list[i] = out[i];
+  return list;
+};
 const idf = x => {
   const base = Math.log((V.length + 1) / ((DF.get(x) || 0) + 1));
   return x.includes('_') ? base * 1.35 : base;   // bigrams carry sharper topic signal
@@ -188,16 +204,21 @@ function diversify(list, n, o = {}) {
 }
 
 // every catalog video scored against the one you're on, once per video (and again only when your taste changes)
-let RSC = { key: '', m: null };
-function relatedTo(w, base) {
+let RSC = { key: '', m: null, i: 0 };
+// until: stop there and carry on at the next call (Home's preparation does it in small pieces); true once all are scored
+function relFill(w, until) {
   index(); const T = taste();
-  const key = w.id + '|' + tasteKey + '|' + V.length;
-  if (RSC.key !== key) {
+  // the list grows while you browse: only the new ones are scored (one new video used to score all of them again)
+  const key = w.id + '|' + tasteKey;
+  if (RSC.key !== key || RSC.i > V.length) RSC = { key, m: new Map(), i: 0 };
+  if (RSC.i < V.length) {
     const wt = new Map((TOK.get(w.id) || tokens(w.t, w.tags)).map(x => [x, idf(x)]));
     const simW = v => { let s = 0; for (const x of TOK.get(v.id) || tokens(v.t, v.tags)) { const i = wt.get(x); if (i) s += i; } return s; };
     const cwMap = readCoWatch(), wCo = new Set(cwMap[w.id] || []);
-    const m = new Map();
-    for (const v of V) {
+    const m = RSC.m;
+    for (; RSC.i < V.length; RSC.i++) {
+      if (until && !(RSC.i & 31) && performance.now() > until) return false;
+      const v = V[RSC.i];
       const fresh = v.pub ? 0.65 * Math.exp(-Math.max(0, daysAgo(v.pub)) / 45) : 0;
       const tTopic = Math.max(-1.5, Math.min(2.5, tokSim(v, T.tok)));
       const sTopic = Math.max(0, Math.min(2.0, tokSim(v, T.sessTok)));
@@ -212,10 +233,13 @@ function relatedTo(w, base) {
         + v.sig / 6 + qualityScore(v) + fresh
       );
     }
-    RSC = { key, m };
   }
+  return true;
+}
+function relatedTo(w, base, top) {
+  relFill(w);
   const sc = v => (RSC.m.get(v) ?? 0) - (seen(v.id) ? 6 : 0) - (S.p.prog[v.id] ? 1 : 0);
-  return base.map(v => [v, sc(v)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return rank(base, sc, top || base.length || 1);
 }
 
 upPool = function (w, f) {   // eslint-disable-line no-global-assign

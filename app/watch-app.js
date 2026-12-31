@@ -106,9 +106,12 @@ const DTAP=[5,10,15,30].includes(+SH.set.dtap)?+SH.set.dtap:10;
   ST.liked=SH.likes[W.id]||0;
   if(SH.later.includes(W.id))ST.saved.add('later');if(SH.fav.includes(W.id))ST.saved.add('fav');SH.pls.forEach(p=>{if((p.v||[]).includes(W.id))ST.saved.add('p:'+p.id)});
   ST.notes=SH.notes.filter(n=>n.vid===W.id).map(n=>({id:n.id,t:+n.t||0,x:n.n||n.q,q:n.n?n.q:undefined,kind:n.kind,src:n.src,hid:n.hid,said:n.said}));
-  const s=SH.set;ST.autoplay=s.auto!==0;ST.qk=onMobile()?'qm':'q';const qv=ST.qk==='qm'&&s.qm!=null?s.qm:s.q;ST.quality=qv&&qv!=='auto'?String(qv):'auto';ST.cc=s.cc==='on'&&!!W.cap;
+  const s=SH.set;ST.autoplay=s.auto!==0;ST.qk=onMobile()?'qm':'q';const qv=ST.qk==='qm'&&s.qm!=null?s.qm:s.q;ST.quality=qv&&qv!=='auto'?String(qv):'auto';if(window.GTLang)GTLang.caps(s);ST.cc=!!s.cc&&s.cc!=='off'&&!!W.cap;
+  // Settings › Captions › On, translated to …: this video's own captions in that language, or a translation
+  if(ST.cc&&s.cc==='tr'&&window.GTLang){const k=GTLang.cap(W.caps);if(k==='')ST.cc=false;else if(k!==null&&k!==W.cap)W.capWant=k;}
   const sp=SH.wset.sp&&SH.wset.sp[W.cid];ST.rate=sp||+s.sp||1;
   ['vol','muted','level','silence','voice','glow','autoPip','ccSize','ccBg'].forEach(k=>{if(SH.wset[k]!==undefined)ST[k]=SH.wset[k]});
+  if(s.glow!==undefined)ST.glow=!!s.glow;document.body.classList.toggle('noglow',!ST.glow);   // Settings › Playback has the same switch
 })();
 const SKIPC=new Set(['sponsor','selfpromo','interaction','intro','outro'].filter(k=>SH.set['sb_'+k]));
 const SBN={sponsor:'sponsor',selfpromo:'self-promotion',interaction:'a reminder to subscribe',intro:'the intro',outro:'the end cards'};
@@ -116,7 +119,7 @@ function notesSave(){SH.notes=SH.notes.filter(n=>n.vid!==W.id).concat(ST.notes.m
 function syncAll(){
   const i=SH.fol.indexOf(W.cid);if(ST.follow){if(i<0)SH.fol.push(W.cid);SH.lvl[W.cid]=ST.follow;}else if(i>=0)SH.fol.splice(i,1);
   if(ST.liked)SH.likes[W.id]=ST.liked;else delete SH.likes[W.id];
-  notesSave();SH.set.auto=ST.autoplay?1:0;
+  notesSave();SH.set.auto=ST.autoplay?1:0;SH.set.glow=ST.glow?1:0;
   ['vol','muted','level','silence','voice','glow','autoPip','ccSize','ccBg'].forEach(k=>SH.wset[k]=ST[k]);
   shSave();
 }
@@ -379,7 +382,7 @@ function setHTML(pg){
   const sw=(k,l,on,sub)=>`<button class="it" role="menuitemcheckbox" aria-checked="${on}" data-pt="${k}"><span class="tx">${l}${sub?`<small>${sub}</small>`:''}</span><span class="tg"></span></button>`;
   const back=t=>`<button class="it ph" data-pm="">${I('chevL')}<span class="tx"><b>${t}</b></span></button>`;
   if(!pg)return `<h3 class="sph">Playback</h3><div class="sg0">${row('quality','Quality',qLabel(),'hd')}${row('speed','Speed',ST.rate===1?'Normal':ST.rate+'×','speed')}${row('cc','Captions',ST.cc?capName(W.cap):'Off','cc')}${W.audios.length>1?row('audio','Audio track',audName(),'audio'):''}${window.GT_PHONE?'':row('sound','Sound',[ST.level&&'Stable volume',ST.silence&&'Skip silences',ST.voice&&'Voice'].filter(Boolean).join(' · ')||'Normal','eq')}${row('sleep','Sleep timer',ST.sleep?(ST.sleep===-2?'End of chapter':ST.sleep<0?'End of video':ST.sleep+' min'):'Off','moon')}${row('ab','A–B repeat',ST.ab?(ST.ab.b!=null?`${clock(ST.ab.a)}–${clock(ST.ab.b)}`:`from ${clock(ST.ab.a)}`):'Off','repeat')}</div>
-    <div class="sg">${sw('bedtime','Bedtime audio',ST.bedtime,'Audio only + Voice boost + dimmed screen')}${sw('lock','Lock screen',ST.locked,'Prevent accidental taps')}${sw('loop','Loop this video',ST.loop)}${sw('autoplay','Autoplay next',ST.autoplay)}${wide()?sw('glow','Ambient glow',ST.glow,'A soft light from the video around the player'):''}${sw('autoPip','Picture in picture when you leave',ST.autoPip,'Keeps playing in a small window')}</div>
+    <div class="sg">${sw('bedtime','Bedtime audio',ST.bedtime,'Audio only + Voice boost + dimmed screen')}${sw('lock','Lock screen',ST.locked,'Prevent accidental taps')}${sw('loop','Loop this video',ST.loop)}${sw('autoplay','Autoplay next',ST.autoplay)}${sw('glow','Ambient glow',ST.glow,'A soft light from the video around the player')}${sw('autoPip','Picture in picture when you leave',ST.autoPip,'Keeps playing in a small window')}</div>
     ${wide()?`<div class="sg">${window.GT_PHONE?'':row('keys','Keyboard shortcuts','','kb')}</div>`:''}`;
   // speed: steps of 0.05 with − and +, the slider, and the usual speeds one tap away (the menu stays open while you tune)
   if(pg==='speed')return back('Speed')+`<div class="spd"><button data-ps="spstep:-0.05" aria-label="Slower by 0.05">${I('minus')}</button><b class="num" id="ratev">${ST.rate.toFixed(2)}×</b><button data-ps="spstep:0.05" aria-label="Faster by 0.05">${I('plus')}</button></div><div class="pmsl"><input type="range" min="0.25" max="4" step="0.05" value="${ST.rate}" id="rate" aria-label="Speed"></div><div class="spc">${[.5,.75,1,1.1,1.2,1.25,1.5,1.75,2,2.5,3].map(v=>`<button class="chip" data-ps="spset:${v}" aria-pressed="${Math.abs(ST.rate-v)<.001}">${v===1?'Normal':v+'×'}</button>`).join('')}</div><p class="note">Remembered for ${esc(W.ch)}. Hold the video for 2×.</p>`;
@@ -387,7 +390,7 @@ function setHTML(pg){
   if(pg==='cc')return back('Captions')+rad('cc','off','Off',!ST.cc)+capList().map(c=>rad('cc',c.key,c.name,ST.cc&&W.cap===c.key,c.auto?'Made automatically by YouTube':'Written by the creator')).join('')+(W.caps.length?`<div class="sg">${row('cctr','Auto-translate',ST.cc&&String(W.cap).startsWith('t-')?trName(W.cap.slice(2)):'Off','')}</div>`:'')+`<div class="sg">${row('ccsize','Size',Math.round(ST.ccSize*100)+'%','')}${row('ccbg','Background',ST.ccBg==='box'?'Dark box':'None','')}</div>`;
   if(pg==='ccsize')return back('Caption size')+[.75,1,1.25,1.5,2].map(s=>rad('ccsize',s,Math.round(s*100)+'%',ST.ccSize===s)).join('');
   if(pg==='ccbg')return back('Caption background')+rad('ccbg','box','Dark box',ST.ccBg==='box')+rad('ccbg','shadow','None, outlined text',ST.ccBg==='shadow');
-  if(pg==='cctr')return back('Auto-translate')+`<p class="note" style="padding:4px 14px 8px">YouTube translates this video’s captions into the language you pick.</p>`+TRL.map(([c,n])=>rad('cc','t-'+c,n,ST.cc&&W.cap==='t-'+c)).join('');
+  if(pg==='cctr')return back('Auto-translate')+`<p class="note" style="padding:4px 14px 8px">Google Translate turns this video’s captions into the language you pick.</p>`+TRL.map(([c,n])=>rad('cc','t-'+c,n,ST.cc&&W.cap==='t-'+c)).join('');
   if(pg==='audio')return back('Audio track')+W.audios.map(a=>rad('audio',a.lang||'',a.name+(a.original?' · original':''),(E&&E.curA()&&E.curA().lang)===a.lang,a.original?'The creator’s own voice':'Dubbed')).join('');
   if(pg==='sound')return back('Sound')+sw('level','Stable volume',ST.level,'Evens out loud and quiet parts, and loud and quiet videos')+sw('silence','Skip silences',ST.silence,'Speeds through pauses in talks')+sw('voice','Voice boost',ST.voice,'Clearer speech, less rumble');
   if(pg==='sleep')return back('Sleep timer')+[[0,'Off'],[10,'10 minutes'],[20,'20 minutes'],[30,'30 minutes'],[60,'1 hour'],[-2,'End of this chapter'],[-1,'End of this video']].map(([n,l])=>rad('sleep',n,l,ST.sleep===n)).join('');
@@ -398,15 +401,15 @@ function setHTML(pg){
 let pmOpen=false;
 function openSet(pg=''){
   const html=setHTML(pg);
-  if(pmOpen||((wide()||ST.fs)&&!(sheetOn&&$('#sheet').dataset.kind==='set'))){const m=$('#pmenu');m.innerHTML=html;m.hidden=false;pmOpen=true;showCtl();clearTimeout(hideT);return;}
+  if(pmOpen||((wide()||ST.fs)&&!(sheetOn&&$('#sheet').dataset.kind==='set'))){const m=$('#pmenu');m.innerHTML=html;m.hidden=false;pmOpen=true;PL.classList.add('pm-on');showCtl();clearTimeout(hideT);return;}
   $('#sheet').dataset.kind='set';openSheet(html,null);
 }
-function closePm(){if(!pmOpen)return;$('#pmenu').hidden=true;pmOpen=false;armHide();}
+function closePm(){if(!pmOpen)return;$('#pmenu').hidden=true;pmOpen=false;PL.classList.remove('pm-on');armHide();}
 function pset(k,v){
   if(k==='spstep'||k==='spset'){ST.rate=Math.max(.25,Math.min(4,Math.round((k==='spset'?+v:ST.rate+ +v)*100)/100));if(E)E.setRate(ST.rate);SH.wset.sp=SH.wset.sp||{};SH.wset.sp[W.cid]=ST.rate;shSave();spDraw();return;}
   if(k==='speed'){ST.rate=+v;if(E)E.setRate(ST.rate);SH.wset.sp=SH.wset.sp||{};SH.wset.sp[W.cid]=ST.rate;shSave();ptoast(+v===1?'Normal speed':v+'×');return openSet('');}
   if(k==='quality'){const was=ST.quality;ST.quality=v;if(E&&v!=='audio'){EP.quality=String(v);E.muxFallback=false;const t=E.t,w=E.want;E.load(t);if(w)E.play();SH.set[ST.qk||'q']=String(v);shSave();}if(v==='audio'){if(!ST.listen)setListen(true);}else{if(was==='audio'&&ST.listen)setListen(false);ptoast(v==='auto'?'Quality: Auto':v+'p');}return openSet('');}
-  if(k==='cc'){if(v.startsWith('t-')&&!W.caps.some(c=>c.key===v))W.caps.push({key:v,lang:v.slice(2),name:trName(v.slice(2))+' (auto-translated)',auto:true,tr:1});if(v!=='off'&&v!==W.cap)loadCap(v);setCC(v!=='off');SH.set.cc=v==='off'?'off':'on';shSave();return openSet('cc');}
+  if(k==='cc'){if(v!=='off'&&v!==W.cap)trCap(v);setCC(v!=='off');SH.set.cc=v==='off'?'off':window.GTLang&&GTLang.on&&v==='t-'+GTLang.cur?'tr':'on';shSave();return openSet('cc');}
   if(k==='ccsize'){ST.ccSize=+v;$('#pl').style.setProperty('--ccs',v);SH.wset.ccSize=ST.ccSize;shSave();return openSet('cc');}
   if(k==='ccbg'){ST.ccBg=v;$('#ccb').classList.toggle('sh',v==='shadow');SH.wset.ccBg=ST.ccBg;shSave();return openSet('cc');}
   if(k==='audio'){if(E){E.alang=v;const t=E.t,w=E.want;E.load(t);if(w)E.play();}return openSet('');}
@@ -550,7 +553,7 @@ function sbFrame(el,t){
       el.style.backgroundImage=`url("${f.url}")`;el.style.backgroundSize=`${cols*100}% ${rows*100}%`;el.style.backgroundPosition=`${c/(cols-1)*100}% ${rows>1?r/(rows-1)*100:0}%`;return;}
     acc+=f.d;}
 }
-// every action stays on the row (Raman: never move Share or the others into ⋯). They fit a 341px phone with counts like
+// every action stays on the row (never move Share or the others into ⋯). They fit a 341px phone with counts like
 // "79K | 659"; when longer counts don't fit, the row scrolls sideways under ⋯, which stays pinned at the right end
 // over a soft fade (.ovf). The counts arrive after the row is drawn, so this runs again whenever the row changes (#47.12)
 function wireFit(row){row.__fit=1;let q=0;const again=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitActs();});};const ro=new ResizeObserver(again);const obs=()=>[...row.children].forEach(c=>{if(!c.__ro){c.__ro=1;ro.observe(c);}});obs();new MutationObserver(()=>{obs();again();}).observe(row,{childList:true,subtree:true,characterData:true});}
@@ -643,9 +646,12 @@ function setPlaying(on){
 const togglePlay=()=>setPlaying(!ST.playing);
 function setPlayIcon(){const k=ST.playing?'pause':'play';$$('[data-k=play]').forEach(b=>{if(b.dataset.ic!==k){b.dataset.ic=k;b.innerHTML=I(k);b.setAttribute('aria-label',(ST.playing?'Pause':'Play')+(b.closest('.mini')?'':' (k)'));}});}
 let hideT=null;
+// a tapped button counts as "hovered" on a touch screen until something else is tapped: only a real mouse resting on the bar keeps the controls up
+let ptrKind='';['pointerdown','pointermove'].forEach(ev=>addEventListener(ev,e=>{ptrKind=e.pointerType||'';},{capture:true,passive:true}));
+function hideCtl(){if(!PL)return;clearTimeout(hideT);PL.classList.remove('show');}
 function showCtl(){if(!PL)return;PL.classList.add('show');PL.classList.remove('hidec');armHide();}
-function armHide(){clearTimeout(hideT);hideT=setTimeout(()=>{const over=$('.crow').matches(':hover')||BAR.matches(':hover');if(ST.playing&&!dragging&&!pmOpen&&!over&&!ST.ended){PL.classList.remove('show');if(wide())PL.classList.add('hidec');}},wide()?2600:3200);}
-function setCC(on){if(on&&!W.cap){ptoast('This video has no captions');return;}ST.cc=on;$$('[data-k=cc]').forEach(b=>b.setAttribute('aria-pressed',on));lastCue=-2;if(!on)CCB.hidden=true;ptoast(on?'Captions: '+capName(W.cap):'Captions off');}
+function armHide(){clearTimeout(hideT);hideT=setTimeout(()=>{const over=ptrKind==='mouse'&&($('.crow').matches(':hover')||BAR.matches(':hover'));if(ST.playing&&!dragging&&!pmOpen&&!over&&!ST.ended){PL.classList.remove('show');if(wide())PL.classList.add('hidec');}},wide()?2600:3200);}
+function setCC(on){if(on&&!W.cap){ptoast('This video has no captions');return;}ST.cc=on;$$('[data-k=cc]').forEach(b=>b.setAttribute('aria-pressed',on));lastCue=-2;if(!on)CCB.hidden=true;ptoast(on?'Captions: '+capName(W.capWant||W.cap):'Captions off');}
 function setMute(on){ST.muted=on;EP.muted=on;EP.vol=ST.vol;if(E)E.applyVol();$$('[data-k=mute]').forEach(b=>{b.innerHTML=I(on?'volx':'vol');b.setAttribute('aria-label',on?'Unmute (m)':'Mute (m)');});const v=$('#vol');if(v)v.value=on?0:(ST.vol||1);}
 function setListen(on){if(E){EP.audioOnly=on;E.setAudioOnly(on);}ST.listen=on;PL.classList.toggle('is-listen',on);$$('[data-listen]').forEach(b=>b.setAttribute('aria-pressed',on));LSN.hidden=!on;if(on)lsnDraw();if(!on&&ST.quality==='audio')ST.quality='auto';say(on?'Listening: audio only, with the transcript':'Video back on');}
 function lsnDraw(){
@@ -656,7 +662,7 @@ function lsnDraw(){
 function ripple(side,n){const el=side<0?$('#ripl'):$('#ripr');const sp=el.querySelector('span');if(sp)sp.innerHTML=I(side<0?'rw':'ff')+(n||DTAP)+' seconds';el.classList.add('on');PL.classList.add('is-rip');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');PL.classList.remove('is-rip');},520);}
 function setTheater(on){document.body.classList.toggle('theater',on);$$('[data-k=theater]').forEach(b=>b.setAttribute('aria-pressed',on));requestAnimationFrame(()=>{measure();if(ST.panel)mountPanel(ST.panel);});}
 function setFS(on){
-  if(on===ST.fs){if(!on&&window.GTNative&&GTNative.fs)GTNative.fs(false);return;}const pw=$('#pw');ST.fs=on;pw.classList.toggle('fs',on);
+  if(on===ST.fs){if(!on&&window.GTNative&&GTNative.fs)GTNative.fs(false);return;}const pw=$('#pw');ST.fs=on;pw.classList.toggle('fs',on);document.documentElement.classList.toggle('gtfs',on);
   // in the phone app Android does full screen itself: always landscape, no system bars (the web way can be refused and stay upright)
   if(window.GTNative&&GTNative.fs)GTNative.fs(on);
   else if(on){if(pw.requestFullscreen&&!document.fullscreenElement)pw.requestFullscreen().then(()=>{if(!wide()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});}
@@ -673,7 +679,7 @@ function openPanel(k,o={}){
   if(wide()&&!ST.fs&&k==='desc'){ST.descOpen=true;renderDbox();return;}
   if(ST.panel===k&&!o.tab&&!o.force){closePanel();return;}
   if(ST.panel==='read'&&k!=='read'){const n=rvUnwind();if(n){skipPop++;history.go(-n);}}
-  const was=ST.panel;ST.panel=k;mountPanel(was);
+  const was=ST.panel;ST.panel=k;mountPanel(was);if(ST.fs&&ptrKind!=='mouse'&&ST.playing)hideCtl();
   if(!was&&!wide()&&!ST.fs){if(!o.reuse)history.pushState({panel:1},'');panelHist=true;}
   if(k==='notes'&&o.focus)setTimeout(()=>{const t=$('#ntx');if(t)t.focus();},80);
 }
@@ -763,12 +769,16 @@ addEventListener('pointerup',e=>{
   if(pmOpen){closePm();return;}
   onTap(e,d);
 });
+// with the controls showing, a double tap in the middle lands on the play button itself: the second tap must not undo the first
+let midT=0;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pmid .big');if(!b||!e.isTrusted||e.detail===0||e.pointerType==='mouse')return;const n=Date.now();if(n-midT<320){midT=0;e.preventDefault();e.stopImmediatePropagation();return;}midT=n;},true);
 function onTap(e,d){
   const r=PL.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,side=x<.35?-1:x>.65?1:0,now=Date.now();
   if(d.type==='mouse'){togglePlay();if(now-lastClick<300){lastClick=0;toggleFS();}else lastClick=now;return;}
   if(lastTap&&now-lastTap.t<320&&side&&side===lastTap.side){clearTimeout(tapT);seekBy(side*DTAP);ripple(side);lastTap={t:now,side};return;}
+  if(lastTap&&now-lastTap.t<320&&!side&&!lastTap.side){lastTap=null;midT=now;togglePlay();return;}   // twice in the middle: play or pause
   lastTap={t:now,side};clearTimeout(tapT);
-  tapT=setTimeout(()=>{lastTap=null;if(PL.classList.contains('show')&&!ST.ended&&ST.started){clearTimeout(hideT);PL.classList.remove('show');}else showCtl();},side?300:0);
+  tapT=setTimeout(()=>{if(side)lastTap=null;if(PL.classList.contains('show')&&!ST.ended&&ST.started){clearTimeout(hideT);PL.classList.remove('show');}else showCtl();},side?300:0);
 }
 const tAtX=x=>{const r=$('#trk').getBoundingClientRect();return clamp((x-r.left)/r.width,0,1)*D;};
 let _fineAnchor=null;
@@ -938,12 +948,15 @@ function backTo(){try{const f=sessionStorage.getItem('gt.from');if(f&&/^[\w-]+\.
 function mountVideo(){const b=$('#vbox');if(E&&b&&E.v.parentNode!==b)E.mount(b);}
 // languages YouTube can translate captions into, the most spoken first
 const TRL=[['en','English'],['hi','Hindi'],['bn','Bengali'],['mr','Marathi'],['te','Telugu'],['ta','Tamil'],['gu','Gujarati'],['ur','Urdu'],['kn','Kannada'],['ml','Malayalam'],['pa','Punjabi'],['es','Spanish'],['pt','Portuguese'],['fr','French'],['de','German'],['it','Italian'],['ar','Arabic'],['ru','Russian'],['uk','Ukrainian'],['tr','Turkish'],['id','Indonesian'],['vi','Vietnamese'],['th','Thai'],['ja','Japanese'],['ko','Korean'],['zh-Hans','Chinese (Simplified)'],['zh-Hant','Chinese (Traditional)'],['nl','Dutch'],['pl','Polish'],['sv','Swedish'],['fa','Persian'],['he','Hebrew'],['el','Greek'],['ne','Nepali'],['si','Sinhala'],['sw','Swahili']];
+if(window.GTLang&&GTLang.on)TRL.unshift(...TRL.splice(TRL.findIndex(x=>x[0]===GTLang.cur),1));   // the reader's own language first
 const trName=c=>(TRL.find(x=>x[0]===c)||[c,c])[1];
 function capList(){const c=W.caps.filter(x=>!x.tr),mine=c.filter(x=>!x.auto),auto=c.filter(x=>x.auto&&/^en/.test(x.lang)).slice(0,1);return [...mine.slice(0,12),...auto];}
 function capName(k){const c=W.caps.find(x=>x.key===k);return c?c.name+(c.auto?' (auto)':''):'Off';}
 function audName(){const a=E&&E.curA();return a?a.name+(a.original?' · original':''):'Original';}
 function tgBuild(){TG.length=0;let cur=null;for(const [a,,x] of CUES){if(!cur)cur={t:a,x:x};else cur.x+=' '+x;if(/[.!?]["”’)]?$/.test(x)||cur.x.length>120){TG.push(cur);cur=null}}if(cur)TG.push(cur);}
-function loadCap(k){fetch(`/api/cues/${W.id}/${encodeURIComponent(k)}`).then(r=>r.json()).then(c=>{if(!Array.isArray(c))throw 0;CUES.splice(0,CUES.length,...c.map(x=>[+x[0],+x[1],String(x[2])]));W.cap=k;tgBuild();LM=null;lastCue=-2;lastTg=-1;if(ST.panel==='transcript')mountPanel('transcript');}).catch(()=>ptoast('Those captions didn’t load'));}
+// a translation joins the video's list of captions, then loads
+function trCap(k,quiet){if(k.startsWith('t-')&&!W.caps.some(c=>c.key===k))W.caps.push({key:k,lang:k.slice(2),name:trName(k.slice(2))+' (auto-translated)',auto:true,tr:1});loadCap(k,quiet);}
+function loadCap(k,quiet){fetch(`/api/cues/${W.id}/${encodeURIComponent(k)}`).then(r=>r.json()).then(c=>{if(!Array.isArray(c))throw 0;CUES.splice(0,CUES.length,...c.map(x=>[+x[0],+x[1],String(x[2])]));W.cap=k;W.capWant='';tgBuild();LM=null;lastCue=-2;lastTg=-1;if(ST.panel==='transcript')mountPanel('transcript');}).catch(()=>{W.capWant='';if(!quiet)ptoast('Those captions didn’t load')});}
 function engineStart(){
   Object.assign(EP,{quality:ST.quality==='audio'||ST.quality==='auto'?'auto':String(ST.quality),audioOnly:ST.quality==='audio',vol:ST.vol,muted:ST.muted,level:ST.level,silence:ST.silence,voice:ST.voice,loud:SH.set.loud!==0});
   E=new GTEngine.Engine({id:W.id,t:W.t},GT_SRC);
@@ -984,17 +997,27 @@ function wtRecv(m,from){if(!m||m.k!=='st'||typeof m.id!=='string'||!/^[\w-]{11}$
   if(m.id!==W.id){saveProg();location.href='watch.html?v='+m.id+'&room='+encodeURIComponent(WT.code);return;}
   if(Math.abs(E.t-t)>1.2){ST.t=t;E.seek(t);}if(E.rate!==m.r&&!ST.hold){ST.rate=m.r;E.setRate(m.r);}if(m.p&&!ST.playing)setPlaying(true);else if(!m.p&&ST.playing)setPlaying(false);}
 setInterval(()=>{if(WT.host&&E&&E.want)wtSend(true);},4000);
+// chapters that arrive after the page is up go into the player that is there. Drawing the whole page again made a new
+// player without its full screen: held sideways, the upright layout then filled the wide screen (the picture far too big)
+function lateChapters(){
+  const tr=$('#trk');if(!tr)return;
+  tr.innerHTML=CH.map((c,i)=>seg(i)).join('');SEGS=$$('#trk .seg').map(el=>({el,pl:el.querySelector('.pl'),f:-1}));
+  $$('.pill[data-panel=chapters],.chp').forEach(b=>{b.hidden=false;b.style.display='';});
+  CHN.textContent=CH[chAt(ST.t)][1];lastT=-1;lastCh=-1;
+  if(GROUP.includes(ST.panel))mountPanel(ST.panel);
+}
+function latePeak(){const c=$('.pill[data-panel=chapters]');if(c&&W.heat.length&&!$('.pill[data-k=peak]'))c.insertAdjacentHTML('beforebegin',`<button class="pill" data-k="peak" title="Jump to most replayed">${I('peak')}<span>Peak</span></button>`);}
 // chapters, likes and the heatmap can arrive after the page is up
 window.gtLate=x=>{
   let ch=(x.chapters||[]).map(c=>[Math.round(c.start||0),c.title||'']).filter(c=>c[1]),re2=false;
   // the upload date often comes after the page is drawn (the page waits only 120 ms for it): draw it in place
-  if(x.upload_date&&!W.pub&&/^\d{8}$/.test(x.upload_date)){W.pub=x.upload_date.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3');if(x.upload_at)W.at=+x.upload_at;if($('#dbox'))renderDbox();const wm=$('.wmeta');if(wm&&!/ago|today|yesterday/.test(wm.textContent))wm.firstChild.textContent=wm.firstChild.textContent.replace(/views/,'views · '+agoV(W));}
+  if(x.upload_date&&!W.pub&&/^\d{8}$/.test(x.upload_date)){W.pub=x.upload_date.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3');if(x.upload_at)W.at=+x.upload_at;if($('#dbox'))renderDbox();const wm=$('.wmeta'),en=e=>window.GTLang?GTLang.src(e):e.textContent;if(wm&&!/ago|today|yesterday/.test(en(wm)))wm.firstChild.textContent=en(wm.firstChild).replace(/views/,'views · '+agoV(W));}
   if(typeof x.summary==='string'&&x.summary&&!W.aisum){W.aisum=x.summary;if($('#dbox')&&ST.descOpen)renderDbox();if(ST.panel==='desc')mountPanel('desc');}
   if(x.likes&&!W.likes){W.likes=+x.likes;const l=$('.lk');if(l)l.outerHTML=lkHTML();}
-  if(Array.isArray(x.heatmap)&&x.heatmap.length&&!W.heat.length&&x.heatmap.every(v=>typeof v==='number'&&isFinite(v))){W.heat=x.heatmap;const hp=$('.heat path');if(hp)hp.setAttribute('d',heatPath());else re2=true;}
+  if(Array.isArray(x.heatmap)&&x.heatmap.length&&!W.heat.length&&x.heatmap.every(v=>typeof v==='number'&&isFinite(v))){W.heat=x.heatmap;const hp=$('.heat path');if(hp)hp.setAttribute('d',heatPath());latePeak();}
   if(ch.length>1&&!W.hasCh){CH.splice(0,CH.length,...ch);W.hasCh=true;re2=true;}
   if(x.comments&&!W.ncomments){W.ncomments=+x.comments;CM.count=W.ncomments.toLocaleString('en');}
-  if(re2){const y=scrollY,pn=ST.panel;render();if(ST.started)PL.classList.remove('idle');setPlayIcon();mountVideo();lastT=-1;lastCh=-1;measure();if(pn)mountPanel(pn);scrollTo(0,y);}
+  if(re2){lateChapters();const cw=$('#cmw');if(cw&&!ST.cmOpen)cw.innerHTML=cmBlock();}
 };
 /* ---------- the videos watched this session, newest last: Previous and a swipe right go back one ---------- */
 const VSTACK=(()=>{let a=[];try{a=JSON.parse(sessionStorage.getItem('gt.vstack')||'[]');}catch(e){}if(!Array.isArray(a))a=[];if(a[a.length-1]!==W.id)a.push(W.id);a=a.slice(-50);try{sessionStorage.setItem('gt.vstack',JSON.stringify(a));}catch(e){}return a;})();
@@ -1030,7 +1053,7 @@ requestAnimationFrame(()=>{measure();requestAnimationFrame(tick);});
   ST.t=at;if(at){ST.started=true;PL.classList.remove('idle');}
   engineStart();setPlaying(true);
   if(at&&!T0)ptoast('Resumed from '+clock(at),()=>seek(0));
-  if(ST.cc)setCC(true);
+  if(ST.cc){if(W.capWant)trCap(W.capWant,1);setCC(true);}
   const q=new URLSearchParams(location.search);if(ROOM0)wtStart(ROOM0,q.get('host')==='1');
 })();
 (function(){let fs=null;try{fs=sessionStorage.getItem('gt.fs');sessionStorage.removeItem('gt.fs');}catch(e){}if(fs==='1')setTimeout(()=>setFS(true),0);else if(window.GTNative&&GTNative.fs)GTNative.fs(false);})();

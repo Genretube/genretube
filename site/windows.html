@@ -46,7 +46,7 @@ footer a:hover{color:#fff}
   <h1>genretube for Windows</h1>
   <p class="ld">Videos, music, podcasts, radio and audiobooks on your computer, with the same slop check as the phone app. Free, open source, no account. This is the first version, so expect a few rough edges.</p>
   <div class="go">
-    <a class="dl" id="dl" href="https://github.com/Genretube/genretube/releases?q=windows&amp;expanded=true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>Download for Windows</a>
+    <a class="dl" id="dl" href="https://github.com/Genretube/genretube/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>Download for Windows</a>
     <span class="meta" id="meta">Windows 10 and 11, 64-bit · Beta</span>
   </div>
   <ol class="steps">
@@ -65,11 +65,10 @@ footer a:hover{color:#fff}
   try {
     const r = await fetch('https://api.github.com/repos/Genretube/genretube/releases?per_page=100');
     if (!r.ok) return;
-    const rel = (await r.json()).find(x => !x.draft && !x.prerelease && /^windows-v\d/.test(x.tag_name));
-    const a = rel && rel.assets.find(x => /\.exe$/i.test(x.name));
+    const a = (await r.json()).filter(x => !x.draft && !x.prerelease).flatMap(x => x.assets).find(x => /^genretube-setup-[\d.]+\.exe$/i.test(x.name));   // newest first
     if (!a) return;
     document.getElementById('dl').href = a.browser_download_url;
-    const v = rel.tag_name.replace(/^windows-v/, '');
+    const v = a.name.replace(/^genretube-setup-|\.exe$/gi, '');
     const mb = Math.round(a.size / 1048576);
     document.getElementById('meta').textContent = 'Version ' + v + ' · ' + mb + ' MB · Windows 10 and 11, 64-bit · Beta';
   } catch (e) {}

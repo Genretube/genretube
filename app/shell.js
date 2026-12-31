@@ -36,6 +36,7 @@
   const tb = document.createElement('nav'); tb.id = 'gttb'; tb.setAttribute('aria-label', 'Main');
   tb.innerHTML = TABS.map(([k, t]) => `<a href="${HREF[k]}" data-k="${k}">${I(ICON[k])}${t}</a>`).join('');
   document.documentElement.classList.add('gt-shell');
+  if (!document.querySelector('script[src="smooth.js"]')) { const s = document.createElement('script'); s.src = 'smooth.js'; document.head.appendChild(s); }
   document.body.prepend(bar); document.body.append(tb);
 
   const input = bar.querySelector('input');
@@ -112,5 +113,7 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
 addEventListener('pageshow', () => { document.documentElement.classList.remove('gt-leave'); document.querySelectorAll('.vmp.go').forEach(a => a.classList.remove('go')); });
 // a tap whose finger wobbled a little is still a tap (tap-slop.js), on every Video page
 (function () { if (document.querySelector('script[src="tap-slop.js"]')) return; const s = document.createElement('script'); s.src = 'tap-slop.js'; s.defer = true; document.head.appendChild(s); })();
+// messages sit above Music's player bar, and it steps aside for a bottom sheet (under-mini.js), on every Video page
+(function () { if (document.querySelector('script[src="under-mini.js"]')) return; const s = document.createElement('script'); s.src = 'under-mini.js'; s.defer = true; document.head.appendChild(s); })();
 // pull a bottom sheet down to close it (sheet-pull.js), on every Video page
 (function () { if (document.querySelector('script[src="sheet-pull.js"]')) return; const s = document.createElement('script'); s.src = 'sheet-pull.js'; s.defer = true; document.head.appendChild(s); })();

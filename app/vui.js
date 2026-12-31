@@ -34,12 +34,16 @@
       }
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
     const scan = () => {
-      const H = innerHeight;
+      const H = innerHeight, below = [];
+      // all measured first, then changed: one after the other made the browser lay the page out again for every card
       for (const el of document.querySelectorAll(sel)) {
         if (el.__pv) continue; el.__pv = 1;
         if (el.closest('#gtsnap')) continue;   // Home's instant picture of itself: never hidden
         const r = el.getBoundingClientRect();
         if (r.top < H || r.height === 0) continue;   // on screen (or not laid out): it just shows
+        below.push(el);
+      }
+      for (const el of below) {
         const parts = (page === 'home' && el.matches('.sec')) ? cfg[1](el) : [el];
         el.__pvParts = parts;
         parts.forEach(p => p.classList.add('pv-rv'));
@@ -153,7 +157,11 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+// phones that drop frames while you scroll lose the live blur, nothing else (smooth.js), on every Video page
+(function () { if (document.querySelector('script[src="smooth.js"]')) return; const s = document.createElement('script'); s.src = 'smooth.js'; document.head.appendChild(s); })();
 // a tap whose finger wobbled a little is still a tap (tap-slop.js), on every Video page
 (function () { if (document.querySelector('script[src="tap-slop.js"]')) return; const s = document.createElement('script'); s.src = 'tap-slop.js'; s.defer = true; document.head.appendChild(s); })();
+// messages sit above Music's player bar, and it steps aside for a bottom sheet (under-mini.js), on every Video page
+(function () { if (document.querySelector('script[src="under-mini.js"]')) return; const s = document.createElement('script'); s.src = 'under-mini.js'; s.defer = true; document.head.appendChild(s); })();
 // pull a bottom sheet down to close it (sheet-pull.js), on every Video page
 (function () { if (document.querySelector('script[src="sheet-pull.js"]')) return; const s = document.createElement('script'); s.src = 'sheet-pull.js'; s.defer = true; document.head.appendChild(s); })();

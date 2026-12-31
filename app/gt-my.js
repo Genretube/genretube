@@ -17,7 +17,9 @@ const myGc=g=>(G[g]&&G[g].c)||'#444';
 // the editor works on either: a genre of yours, or a sub-genre of yours inside one of ours
 function myTgt(id){const m=myG(id);if(m)return{o:m,kind:'g',id,n:m.n,c:m.c,cs:m.cs,from:m.from};
   const cu=ST.custom.find(x=>x.id===id);if(cu)return{o:cu,kind:'s',id,n:cu.n,c:myGc(cu.g),cs:cu.cs,from:cu.g};return null}
-function myKeep(c){if(!c||!c.unk)return;ST.mych[c.id]={id:c.id,n:c.n,av:c.av,h:c.h,su:c.su,g:c.gg||'',s:c.gg?c.s:'',v:c.v==='u'?'':c.v,vd:c.vd||''}}
+function myKeep(c){if(!c)return;const g=c.unk?c.gg||'':c.g||'';ST.mych[c.id]={id:c.id,n:c.n,av:c.av||'',h:c.h||'',su:c.su||0,g,s:g?c.s||'':'',v:c.v==='u'?'':c.v||'',vd:c.vd||''}}
+// genres made before names were kept for everyone in them
+{let n=0;[...ST.my,...ST.custom].forEach(x=>(x.cs||[]).forEach(id=>{if(!ST.mych[id]&&CID[id]){myKeep(CID[id]);n++}}));if(n)save()}
 function myUsed(cid){return ST.my.some(m=>m.cs.includes(cid))||ST.custom.some(x=>x.cs.includes(cid))}
 function myForget(cid){if(!myUsed(cid))delete ST.mych[cid]}
 
@@ -25,7 +27,7 @@ function myForget(cid){if(!myUsed(cid))delete ST.mych[cid]}
 const MYQ=[];let myQn=0;
 function myCheck(c){if(!c||c.v!=='u'||MYQ.includes(c.id)||!/^UC[\w-]{22}$/.test(c.id))return;MYQ.push(c.id);myPump()}
 function myPump(){while(myQn<2&&MYQ.length){const id=MYQ.shift(),c=CID[id];if(!c||c.v!=='u')continue;myQn++;
-  fetch('/api/check?c='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{if(d&&d.rules){c.r=Object.entries(d.rules).filter(([k])=>k!=='points').map(([k,r])=>[k,r.status||r[0],r.text||r[1]||'']);c.v=d.verdict==='passed'?'p':'r';c.vd=d.verdict;if(c.unk&&d.g&&G[d.g]&&d.g_sure!==false){c.g=c.gg=d.g;c.s=d.s||''}if(ST.mych[id]){myKeep(c);save()}myPaint()}}).catch(()=>{}).finally(()=>{myQn--;myPump()})}}
+  fetch('/api/check?c='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{if(d&&d.rules){c.r=Object.entries(d.rules).filter(([k])=>k!=='points').map(([k,r])=>[k,r.status||r[0],r.text||r[1]||'']);c.v=d.verdict==='passed'?'p':'r';c.vd=d.verdict;if(c.unk&&d.g&&G[d.g]&&d.g_sure!==false){c.gg=d.g;if(!userG(id)){c.g=d.g;c.s=d.s||''}}if(!c.su&&d.subs)c.su=d.subs;if(!c.av&&d.av)c.av=d.av;plKeep(c);if(ST.mych[id]){myKeep(c);save()}myPaint()}}).catch(()=>{}).finally(()=>{myQn--;myPump()})}}
 
 /* ---------- videos from your creators: catalog plus their channel feeds ---------- */
 LIVE.myf=LIVE.myf||{};
@@ -37,6 +39,38 @@ function myVids(cs,w){const set=new Set(cs),rs=words(w||'').map(wre),seen=new Se
   const take=v=>{if(!v||seen.has(v.id)||!set.has(v.c.id)||!okV(v)||(rs.length&&!rs.some(r=>r.test(v.t))))return;seen.add(v.id);out.push(v)};
   V.forEach(take);myFeed(cs).l.forEach(take);DV.forEach(take);
   return out.sort((a,b)=>(b.pub||'').localeCompare(a.pub||''))}
+
+/* ---------- creators you put in one of our genres yourself (Change genre, Suggest a creator) ----------
+   ST.cx says where. The catalog's own have their videos here already. One from outside it has none, so it never showed:
+   who it is is kept in ST.cxch (it is still there after a restart), and its newest videos come from its channel feed, as in
+   a genre you made. It shows once it passed the slop check, like everything in our genres. */
+ST.cxch=ST.cxch||{};
+Object.values(ST.cxch).forEach(o=>{try{const c=mkCh(o);if(c.unk&&o.v&&c.v==='u'){c.v=o.v;c.vd=o.vd}}catch(e){}});
+const plIn=(id,gid,sid)=>inGx({id},gid,sid),PLT=new Set();let plDue=false;
+// newest first; the ones that didn't pass, or that you blocked, stay out
+function myPlaced(gid,sid){return Object.keys(ST.cx||{}).reverse().filter(id=>plIn(id,gid,sid)&&CID[id]&&CID[id].v==='p'&&!ST.mut.includes(id)).map(id=>CID[id])}
+function plKeep(c){if(!c||!c.unk||!(ST.cx||{})[c.id])return;const g=c.gg||'',o={id:c.id,n:c.n,av:c.av||'',h:c.h||'',su:c.su||0,g,s:g?c.s||'':'',v:c.v==='u'?'':c.v||'',vd:c.vd||''};
+  if(c.n&&c.n!=='Loading…'&&JSON.stringify(ST.cxch[c.id])!==JSON.stringify(o)){ST.cxch[c.id]=o;save()}}
+function plVids(gid){const ids=Object.keys(ST.cx||{}).filter(id=>/^UC[\w-]{22}$/.test(id)&&plIn(id,gid)&&!(CID[id]&&!CID[id].unk)&&!ST.mut.includes(id)).slice(-60);if(!ids.length)return[];
+  const o=myFeed(ids);
+  // one nobody checked yet is checked, and one without a picture is looked up: once each while the app is open
+  ids.forEach(id=>{const c=CID[id];if(!c||PLT.has(id))return;PLT.add(id);plKeep(c);if(c.v==='u')myCheck(c);if(!c.av)liveCh(c)});
+  return o.l}
+// put in or taken out: kept or forgotten, and the page under the sheet is drawn again when the sheet closes
+function plPut(cid){const c=CID[cid];if(!(ST.cx||{})[cid]){if(ST.cxch[cid]){delete ST.cxch[cid];save()}}else plKeep(c);plDue=true}
+function plPaint(){plDue=false;if(cur[0]!=='g'||!G[cur[1]])return;if(sheetOn){plDue=true;return}
+  if(cur[2]){const y=scrollY;route(false);scrollTo(0,y);return}
+  const gid=cur[1],s=new Set();Object.values(ST.cx||{}).forEach(l=>l.forEach(k=>{const[g,x]=k.split('/');if(g===gid&&x&&G[gid].S[x])s.add(x)}));
+  if(!s.size&&G[gid].subs[0])s.add(G[gid].subs[0].id);const l=[...s],last=l.pop();
+  // each sub-genre's row; what they share (chips, newest, creators) once, with the last
+  l.forEach(x=>{const e=$('#gfs-'+x);if(e){const t=document.createElement('div');t.innerHTML=gSubSec(gid,G[gid].S[x]);e.replaceWith(t.firstElementChild)}});if(last)gfDone(gid,last)}
+{const _=closeSheet;closeSheet=x=>{_(x);if(plDue&&!sheetOn)plPaint()}}
+{const _=closeThen;closeThen=f=>_(()=>{f();if(plDue&&!sheetOn)plPaint()})}
+{const _=crRefresh;crRefresh=c=>{_(c);if(c&&c.unk&&(ST.cx||{})[c.id]){plKeep(c);if(cur[0]==='g'&&plIn(c.id,cur[1]))plPaint()}}}
+{const _=A.cgx;A.cgx=(el,v)=>{_(el,v);plPut(v.split('|')[0])}}
+// its main genre changed by hand: from outside the catalog that is a place too, and the place it had before goes
+{const _=A.cgmain;A.cgmain=(el,v)=>{const[cid,g]=v.split('|'),c=CID[cid],was=!c||noG(c)?'':c.g;_(el,v);if(!c||c.g!==g||was===g)return;
+  if(c.unk){ST.cx[cid]=[...(ST.cx[cid]||[]).filter(k=>k!==was),g];save()}plPut(cid)}}
 
 /* ---------- our genres, filled live from YouTube when the catalog is thin, and creators this phone found ---------- */
 LIVE.gf=LIVE.gf||{};const GFQ=[];let gfN=0;const DV=[];let discSt='';
@@ -54,7 +88,7 @@ function gfPump(){while(gfN<3&&GFQ.length){const[gid,sid]=GFQ.shift(),o=LIVE.gf[
 // (the laptop's genre pages did this first; AI-made farms passed the slop check's quick pass)
 const AILG=(()=>{try{return JSON.parse(localStorage.getItem('gt.ail')||'{}')||{}}catch(e){return{}}})(),AITG=/\b(ai[- ](generated|made|voice\w*|narrat\w*|story|stories)|made with ai)\b/i;
 function ailG(o,gid,sid){const ids=o.l.map(v=>v.id).filter(id=>!(id in AILG)).slice(0,40);if(!ids.length)return;
-  fetch('/api/ailabel?ids='+ids.join(',')).then(r=>r.json()).then(m=>{ids.forEach(id=>{AILG[id]=(m&&m[id])||''});try{localStorage.setItem('gt.ail',JSON.stringify(AILG))}catch(e){}
+  fetch('/api/ailabel?ids='+ids.join(',')).then(r=>r.json()).then(m=>{ids.forEach(id=>{if(m&&m[id]!=null)AILG[id]=m[id]});try{localStorage.setItem('gt.ail',JSON.stringify(AILG))}catch(e){}
     const n=o.l.length;o.l=o.l.filter(v=>AILG[v.id]!=='Made with AI');if(o.l.length!==n)gfDone(gid,sid)}).catch(()=>{})}
 function gfDone(gid,sid){if(cur[0]!=='g'||cur[1]!==gid)return;
   if(cur[2]){if(cur[2]===sid){const y=scrollY;route(false);scrollTo(0,y)}return}
@@ -75,11 +109,12 @@ function dvAil(){const ids=DV.slice().sort((a,b)=>(b.pub||'').localeCompare(a.pu
   const drop=()=>{const n={};DV.forEach(v=>{if(AILG[v.id]==='Made with AI')n[v.c.id]=(n[v.c.id]||0)+1});const k=DV.length;
     for(let i=DV.length-1;i>=0;i--){const v=DV[i];if(AILG[v.id]==='Made with AI'||n[v.c.id]>=2)DV.splice(i,1)}return DV.length!==k};
   if(!ids.length){drop();return}
-  fetch('/api/ailabel?ids='+ids.join(',')).then(r=>r.json()).then(m=>{ids.forEach(id=>{AILG[id]=(m&&m[id])||''});try{localStorage.setItem('gt.ail',JSON.stringify(AILG))}catch(e){}
+  fetch('/api/ailabel?ids='+ids.join(',')).then(r=>r.json()).then(m=>{ids.forEach(id=>{if(m&&m[id]!=null)AILG[id]=m[id]});try{localStorage.setItem('gt.ail',JSON.stringify(AILG))}catch(e){}
     if(drop()&&(cur[0]==='g'||cur[0]==='genres')){const y=scrollY;route(false);scrollTo(0,y)}}).catch(()=>{})}
 const THIN=12;
 function gAll(gid,sid){const seen=new Set(),out=[];const take=v=>{if(seen.has(v.id))return;seen.add(v.id);out.push(v)};
   gVids(gid,sid).forEach(take);
+  plVids(gid).forEach(v=>{if(v.c.v==='p'&&plIn(v.c.id,gid,sid)&&okV(v))take(v)});
   DV.forEach(v=>{if(v.c.g===gid&&(!sid||v.s===sid)&&okV(v))take(v)});
   const subs=sid?[sid]:G[gid].subs.map(s=>s.id);
   subs.forEach(s=>{const o=LIVE.gf[gid+'/'+s];if(o)o.l.forEach(v=>{if(okV(v))take(v)})});
@@ -87,10 +122,11 @@ function gAll(gid,sid){const seen=new Set(),out=[];const take=v=>{if(seen.has(v.
 function gSubSec(gid,s){const l=gAll(gid,s.id).sort((a,b)=>b.views-a.views),o=LIVE.gf[gid+'/'+s.id],busy=o&&(o.st==='loading'||o.st==='wait');
   const body=l.length?`<div class="rail r8">${l.slice(0,8).map(v=>card(v)).join('')}</div>`:busy?`<div class="rail r8 gf-sk">${'<div class="gf-sk1"><i></i><b></b><b></b></div>'.repeat(3)}</div>`:'';
   return `<div id="gfs-${s.id}">${body?sec(esc(s.n),l.length>=s.nv?plural(l.length,'video'):`${nf(s.nv)} videos`,body,l.length?seeAll(`#g/${gid}/${s.id}`):''):''}</div>`}
-function gNewSec(gid){const all=gAll(gid).sort((a,b)=>(b.pub||'').localeCompare(a.pub||''));let fresh=all.filter(v=>days(v.pub)<=7);if(fresh.length<4)fresh=all.slice(0,8);
-  return `<div id="gfnew">${fresh.length?sec('New this week',plural(fresh.length,'video'),`<div class="rail r8">${fresh.slice(0,8).map(v=>card(v,{g:1})).join('')}</div>`):''}</div>`}
+function gNewSec(gid){const all=gAll(gid).sort((a,b)=>(b.pub||'').localeCompare(a.pub||''));let fresh=all.filter(v=>days(v.pub)<=7),t='New this week';if(fresh.length<4){fresh=all.slice(0,8);t='Newest'}   // too few this week: the newest there are, and the title says so
+  return `<div id="gfnew">${fresh.length?sec(t,plural(fresh.length,'video'),`<div class="rail r8">${fresh.slice(0,8).map(v=>card(v,{g:1})).join('')}</div>`):''}</div>`}
 function gCrSec(gid){const g=G[gid],seen=new Set(),crs=[];
-  PASS().filter(c=>c.g===gid||inGx(c,gid)).sort((a,b)=>b.su-a.su).forEach(c=>{seen.add(c.id);crs.push(c)});
+  const put=c=>{if(!seen.has(c.id)){seen.add(c.id);crs.push(c)}};myPlaced(gid).forEach(put);   // yours first: the row holds 16
+  PASS().filter(c=>c.g===gid||inGx(c,gid)).sort((a,b)=>b.su-a.su).forEach(put);
   gAll(gid).forEach(v=>{if(!seen.has(v.c.id)&&v.c.v==='p'){seen.add(v.c.id);crs.push(v.c)}});
   return `<div id="gfcr">${crs.length?sec('Creators',g.cr?nf(g.cr):String(crs.length),`<div class="stripw s0"><div class="strip">${crs.slice(0,16).map(c=>`<a class="ca${isFol(c.id)?' new':''}" href="#c/${c.id}" title="${esc(c.n)}"><span class="ring">${avi(c,54)}</span><span class="nm">${esc(c.short)}</span></a>`).join('')}</div></div>`):''}</div>`}
 // a sub-genre shows only once it has videos (catalog, found on this phone, or live from YouTube); yours always show
@@ -210,7 +246,8 @@ function myPaint(){
     const p=$('#mypk');if(p){const h=myPicked(t);if(h!==myPkSig){myPkSig=h;p.innerHTML=h}}}
   else if(cur[0]==='genres')ST.my.forEach(m=>{const el=$(`.my-tile[href="#my/${m.id}"]`);if(!el||el.querySelector('img:not(.av)'))return;const a=myArt(m);if(!a)return;
     const im=document.createElement('img');im.alt='';im.src=img(a);im.className='my-in';el.prepend(im);el.classList.add('my-art')})
-  else if(cur[0]==='my'||cur[0]==='myo'||(cur[0]==='g'&&cur[2]&&ST.custom.some(x=>x.id===cur[2]))){const y=scrollY;route(false);scrollTo(0,y)}}
+  else if(cur[0]==='my'||cur[0]==='myo'||(cur[0]==='g'&&cur[2]&&ST.custom.some(x=>x.id===cur[2]))){const y=scrollY;route(false);scrollTo(0,y)}
+  else if(cur[0]==='g'&&Object.keys(ST.cx||{}).some(id=>plIn(id,cur[1])))plPaint()}
 function myTogEl(id,on){$$(`#myrs [data-a=mytog][data-id="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Remove ':'Add ')+(CID[id]?CID[id].n:''))})}
 
 /* ---------- your genre's page ---------- */

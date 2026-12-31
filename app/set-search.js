@@ -15,7 +15,7 @@
   // American spellings and a few shapes people type, read as the words the settings use
   const SAME = { color: 'colour', colors: 'colours', colored: 'coloured', equalizer: 'equaliser', equalize: 'equalise', normalize: 'normalise', normalizer: 'normalise', gray: 'grey', favorite: 'favourite', favorites: 'favourites', center: 'centre', wifi: 'wi fi', subtitles: 'captions', subtitle: 'captions', cc: 'captions', lockscreen: 'lock screen', signin: 'sign in', login: 'sign in', logout: 'sign out', autoplaying: 'autoplay', notifs: 'notifications', vids: 'videos', vid: 'video' };
   const STOP = new Set(['the', 'a', 'an', 'to', 'of', 'my', 'me', 'how', 'do', 'i', 'can', 'change', 'enable', 'disable', 'set', 'setting', 'settings', 'option', 'options', 'mode', 'turn', 'please', 'for', 'in', 'is', 'it', 'and', 'where', 'make', 'on', 'at', 'with', 'from', 'when', 'what', 'want', 'get', 'use', 'using', 'stop', 'show', 'see', 'find', 'there', 'this', 'that', 'by', 'or']);
-  const norm = s => String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = s => String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/[’'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const words = s => { const o = []; for (const w of norm(s).split(' ')) if (w) for (const x of (SAME[w] || w).split(' ')) o.push(x); return o; };
 
   // what a word can also mean here: someone who types the left side is shown settings with the right side in them
@@ -84,7 +84,7 @@
   function wordHit(t, w) {
     if (w === t) return 1;
     if (w.startsWith(t)) return t.length >= 2 || w.length <= 3 ? .9 : .7;
-    if (t.length >= 3 && w.includes(t)) return .6;
+    if ((t.length >= 3 || (t.length === 2 && /[\uAC00-\uD7A3]/.test(t))) && w.includes(t)) return .6;
     const k = slack(t.length);
     if (k && w.length >= 3) {
       if (dist(t, w, k) <= k) return .5;
@@ -124,7 +124,7 @@
   }
   // the words of a text a search lit up, as [start, end] places in that text
   function spans(text, Q) {
-    const out = [], re = /[A-Za-z0-9\u00C0-\u024F]+/g; let m;
+    const out = [], re = /[A-Za-z0-9\u00C0-\u024F\uAC00-\uD7A3]+/g; let m;
     while ((m = re.exec(text))) {
       const w = norm(m[0]); if (!w) continue;
       for (const { t } of Q) {
@@ -166,12 +166,15 @@ input.ss-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:non
     setTimeout(() => flash(el), RM() ? 0 : 260);
   }
   const txt = el => el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  // the same words in English: on a translated page they find a setting too, and the other words for it hang on them
+  const TR = window.GTLang && GTLang.on, src = el => TR ? GTLang.src(el).replace(/\s+/g, ' ').trim() : '';
   // the name of a row: its title without the line under it
   function nameOf(row, sel) {
     const n = sel ? $(sel, row) : row; if (!n) return '';
     let s = ''; for (const c of n.childNodes) if (c.nodeType === 3) s += c.textContent; else if (c.nodeType === 1 && !/^(SMALL|SPAN|SVG)$/i.test(c.tagName) && !c.classList.contains('tg')) s += c.textContent;
     return s.replace(/\s+/g, ' ').trim() || txt(n);
   }
+  const srcName = (row, sel) => { const n = sel ? $(sel, row) : row, m = n && $('small', n); return n ? (m ? src(n).replace(src(m), '') : src(n)).trim() : ''; };
 
   /* ---------- one settings page ---------- */
   // o: input() the box, root() what holds the groups, group / gtitle / gnote / row / rname / rdesc selectors,
@@ -217,12 +220,12 @@ input.ss-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:non
       const rows = [];
       for (const g of groups) {
         const gt = txt($(o.gtitle, g)), gn = o.gnote ? txt($(o.gnote, g)) : '';
-        const gs = score(Q, fieldsOf({ name: gt, desc: gn, tags: o.gtags ? o.gtags(g) : '' }));
+        const gs = score(Q, fieldsOf({ name: gt, desc: gn, tags: (TR ? src($(o.gtitle, g)) + ' ' : '') + (o.gtags ? o.gtags(g) : '') }));
         const rs = $$(o.row, g);
         let any = false;
         for (const r of rs) {
           const nm = nameOf(r, o.rname), ds = o.rdesc ? txt($(o.rdesc, r)) : '';
-          const sc = score(Q, fieldsOf({ name: nm, desc: ds, place: gt, tags: o.tags ? o.tags(nm) : '' }));
+          const sc = score(Q, fieldsOf({ name: nm, desc: ds, place: gt, tags: TR ? srcName(r, o.rname) + ' ' + (o.tags ? o.tags(srcName(r, o.rname)) : '') : o.tags ? o.tags(nm) : '' }));
           rows.push({ r, g, sc, nm });
           if (sc.all) any = true;
         }
@@ -399,7 +402,10 @@ input.ss-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:non
     'Keep AI-made music out': 'ai generated suno udio', 'Quality on Wi-Fi': 'audio bitrate opus', 'Quality on mobile data': 'audio bitrate saver cellular',
     'Colour from the album': 'tint theme colour', 'Translate lyrics to English': 'translation language', 'Lyrics on the lock screen': 'lockscreen locked',
     'Add plays to YouTube Music history': 'recap scrobble count', ListenBrainz: 'scrobble lastfm count', 'Make it yours': 'theme skin look player seek bar colour',
-    'Your taste': 'recommendations algorithm picks', 'Never across an album': 'crossfade gapless fade', Crossfade: 'transition gapless blend', Sound: 'equaliser eq crossfade sleep speed pitch volume', 'Kept out': 'never play block ai explicit',
+    'Your taste': 'recommendations algorithm picks', 'Never across an album': 'crossfade gapless fade', Crossfade: 'transition gapless blend', Sound: 'equaliser eq crossfade sleep speed pitch volume',
+    // names only the one Settings has (settings8.js)
+    'Back up Music now': 'backup export save file', 'Back up every week': 'backup automatic weekly', 'Restore Music': 'backup import', 'Player style': 'now playing look cover canvas turntable vinyl', Equaliser: 'eq bass treble', 'Your headphones': 'autoeq earbuds airpods',
+    'Crossfade and Automix': 'dj mix transition gapless blend fade', 'Slowed + reverb, Sped up': 'nightcore daycore', 'Sleep timer': 'bedtime off after', 'Slop filter': 'junk spam strict relaxed', 'Lock screen look': 'lockscreen clock', 'Bring your music': 'spotify import playlists', 'YouTube Music': 'sync account', Storage: 'space disk used', 'Player': 'now playing', 'Kept out': 'never play block ai explicit',
   };
 
   /* ---------- Video: Settings (index.html) ---------- */
@@ -417,13 +423,13 @@ input.ss-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:non
   }
   const TAGS_V = {
     'Quality on Wi-Fi': 'resolution hd 1080p 720p', 'Quality on mobile data': 'resolution cellular saver', 'Double-tap to skip': 'seek seconds forward back rewind',
-    'Level volume': 'loudness normalise quiet loud', 'Default speed': 'playback rate faster slower', Captions: 'subtitles cc language',
+    'Level volume': 'loudness normalise quiet loud', 'Ambient glow': 'ambient mode light colour color background', 'Ambient light': 'ambient mode glow colour color background', 'Default speed': 'playback rate faster slower', Captions: 'subtitles cc language',
     'Autoplay next video': 'next continue', 'Resume where you left off': 'continue position', 'Theme': 'dark black grey battery amoled night',
     Thumbnails: 'clickbait dearrow', 'Open the app on': 'start startup launch home', 'Show view counts': 'numbers views',
-    'Fix clickbait titles': 'dearrow titles', 'Shorts a day': 'limit cap reels', 'Muted previews in Feed': 'autoplay preview data',
+    'Fix clickbait titles': 'dearrow titles', Language: 'language translate translation english korean spanish french 한국어 español français idioma langue', 'Original video titles': 'translation translated language english title auto translate', 'Shorts a day': 'limit cap reels', 'Muted previews in Feed': 'autoplay preview data',
     'Download quality': 'offline resolution', 'Download on Wi-Fi only': 'data offline', 'Tell me about updates': 'notifications version',
     'Pause watch history': 'privacy tracking', 'Clear watch history': 'privacy delete erase', Size: 'text font zoom bigger smaller scale',
-    'Open YouTube links here': 'default links youtube app',
+    'Switch account': 'channel google login sign in another change user', 'Open YouTube links here': 'default links youtube app',
   };
   const GTAGS_V = { skip: 'sponsorblock ads segments', slop: 'filter strict relaxed balanced junk spam', home: 'shelves rows edit', feed: 'shorts account youtube', look: 'appearance theme', devices: 'laptop pc phone pair sync', downloads: 'offline', data: 'privacy history reset export', about: 'version privacy policy legal' };
 
@@ -451,7 +457,9 @@ input.ss-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:non
   const TAGS_D = { 'Skip back and forward': 'seek seconds double tap rewind j l', 'Caption size': 'subtitles text font', 'Caption background': 'subtitles outline box', 'Open the window on': 'start startup launch', Country: 'region charts location', 'Export everything': 'backup', 'Reset Feed': 'clear forget' };
   const GTAGS_D = { shorts: 'shorts reels limit', account: 'youtube google sign in', music: 'country charts radio podcasts', sync: 'phone laptop pair devices' };
 
-  window.GTSetSearch = { attach, flash, jump, reach, score: (q, e) => score(prep(q), fieldsOf(e)), _w: words };
+  window.GTSetSearch = { attach, flash, jump, reach, score: (q, e) => score(prep(q), fieldsOf(e)), _w: words,
+    // other words for a setting, by its name (settings8.js)
+    tags: n => [TAGS_M[n], TAGS_V[n], TAGS_D[n]].filter(Boolean).join(' ') };
   const boot = () => {
     if (window.GTMusic && $('#sheet')) window.GTSetSearch.music = music();
     else if (document.body && document.body.dataset.page === 'settings') window.GTSetSearch.desk = desk();

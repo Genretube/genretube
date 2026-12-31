@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wg_np">Reproduciendo</string>
+    <string name="wg_tt">Tocadiscos</string>
+    <string name="wg_ly">Letra en vivo</string>
+    <string name="wg_glass">Reproductor</string>
+    <string name="wg_obs">Portada</string>
+    <string name="wg_np_d">La canción en una tarjeta con el color de su portada.</string>
+    <string name="wg_tt_d">Un disco que gira mientras suena la música. Tócalo para pausar.</string>
+    <string name="wg_ly_d">La línea que se canta, palabra por palabra, sobre un cristal del color de la portada.</string>
+    <string name="wg_glass_d">Todo en uno: controles, me gusta, compartir, aleatorio, repetir y lo que sigue.</string>
+    <string name="wg_obs_d">La portada de borde a borde, con la canción y los controles encima.</string>
+</resources>

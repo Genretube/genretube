@@ -1,7 +1,7 @@
 {
   "name": "genretube",
   "productName": "genretube",
-  "version": "1.0.0",
+  "version": "1.65.0",
   "description": "genretube for Windows",
   "main": "main.js",
   "author": "Genretube",
@@ -20,6 +20,7 @@
       "main.js",
       "preload.js",
       "server.js",
+      "ytsign.js",
       "www/**/*",
       "package.json"
     ],
@@ -27,6 +28,7 @@
       "output": "dist"
     },
     "electronLanguages": ["en-US"],
+    "electronFuses": { "enableCookieEncryption": true },
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico",

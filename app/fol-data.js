@@ -6,13 +6,17 @@ const SH=(()=>{let s=null;try{s=JSON.parse(localStorage.getItem(GTKEY)||'null')}
 function fatSync(o){if(!o.fat){o.fat={};(o.fol||[]).forEach(c=>o.fat[c]=0)}(o.fol||[]).forEach(c=>{if(!(c in o.fat))o.fat[c]=Date.now()});Object.keys(o.fat).forEach(c=>{if(!o.fol.includes(c))delete o.fat[c]})}
 function shSave(){fatSync(SH);try{const cur=JSON.parse(localStorage.getItem(GTKEY)||'null');const o=cur&&cur.v===2?cur:SH;
   ['fol','lvl','gfol','mut','seen','soff','cg','later','cx','fat'].forEach(k=>{if(SH[k]!==undefined)o[k]=SH[k]});(window.gtStore?gtStore.set:(k,v)=>localStorage.setItem(k,v))(GTKEY,JSON.stringify(o))}catch(e){}}
+// another page saved the library: what this page would write back is taken from it first (Watch later lost what was
+// saved from the player, on the next tap here)
+addEventListener('storage',e=>{if(e.key!==GTKEY||!e.newValue)return;let s=null;try{s=JSON.parse(e.newValue)}catch(x){return}if(!s||s.v!==2)return;['later','cx','cg','pls','q','vx'].forEach(k=>{if(s[k]!==undefined)SH[k]=s[k]})});
 const D=(()=>{
   const p2=n=>String(n).padStart(2,'0'),now=new Date(),today=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
   const dur=s=>{s=+s||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${p2(m)}:${p2(x)}`:`${m}:${p2(x)}`};
-  const ago=p=>Math.round((new Date(today+'T12:00:00')-new Date(p+'T12:00:00'))/864e5);
+  const noon=+new Date(today+'T12:00:00'),AGO=new Map(),ago=p=>{let d=AGO.get(p);if(d===undefined){d=Math.round((noon-new Date(p+'T12:00:00'))/864e5);AGO.set(p,d)}return d};   // each date is read once
   const G={};PD.genres.forEach(g=>G[g.id]=g);
   const gOf=c=>SH.cg[c.id]&&G[SH.cg[c.id]]?SH.cg[c.id]:c.g;
-  const byCh={};PD.v.forEach(r=>{const c=PD.ch[r[2]];if(!c)return;(byCh[c.id]=byCh[c.id]||[]).push({id:r[0],t:r[1],dur:dur(r[3]),views:r[4],pub:r[5],s:r[6]})});
+  // only what this page shows: the channels you follow, and everyone's last month
+  const mine=new Set(SH.fol),byCh={};PD.v.forEach(r=>{const c=PD.ch[r[2]];if(!c||(!mine.has(c.id)&&ago(r[5])>31))return;(byCh[c.id]=byCh[c.id]||[]).push({id:r[0],t:r[1],dur:dur(r[3]),views:r[4],pub:r[5],s:r[6]})});
   const recent=PD.v.filter(r=>ago(r[5])<=7);
   const gen=g=>({id:g.id,name:g.n,color:g.c,count:g.nv,creators:g.cr,new:recent.filter(r=>PD.ch[r[2]]&&gOf(PD.ch[r[2]])===g.id).length,art:g.art,subs:(g.subs||[]).map(s=>[s.id,s.n,s.nv])});
   const fol=new Set(SH.fol);

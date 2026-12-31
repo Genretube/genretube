@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="lang.js"></script>
 <script>/* a tab opened on its own goes into Video's tab frames (tabs.html, vtabs.js), where the tabs stay loaded */if(window.parent===window&&!window.GTApp)location.replace('tabs.html#'+(location.pathname.split('/').pop()||'home.html')+location.search+location.hash)</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="gt-store.js"></script><script src="gt-sync.js"></script><script>if('serviceWorker' in navigator&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <meta name="referrer" content="no-referrer">
@@ -17,6 +18,8 @@
 <script src="warm.js" defer></script>
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="genres8.css">
+<link rel="stylesheet" href="settings8.css">
+<link rel="stylesheet" href="gt-share.css">
 </head>
 <body>
 <script src="shell.js"></script>
@@ -37,10 +40,12 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Options"></div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span></span><button data-undo>Undo</button></div>
 <script src="gt-data.js"></script>
+<script src="settings8.js"></script>
 <script src="gt.js"></script>
 <script src="set-search.js"></script>
 <script src="gt-my.js"></script>
 <script src="genres8.js"></script>
+<script src="gt-share.js"></script>
 <script src="liquid.js" defer></script>
 </body>
 </html>

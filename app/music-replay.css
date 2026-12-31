@@ -1,19 +1,185 @@
-/* genretube Music: Replay (music-replay.js). The period switch, earlier/later arrows, top albums, and the story's frame,
-   slides and share buttons. Music's own .replay, .story and .slide styles (music.css, music8.css) do the rest. */
+/* genretube Music: Replay (music-replay.js), from the board in design-lab/replay: your days as covers, the 24 hours as a clock,
+   the days again as circles, and the story. Every surface is the text colour made see-through, so it works on black, on a
+   page coloured by the song and on the light skin. Shared rows, rails and buttons are Music's own (music.css, music8.css). */
 
-/* the page: Week, Month, Year, All time under the title; the period with arrows above it */
-.rp2 .rpseg{display:inline-flex;margin-top:14px}
-.rpn{display:flex;align-items:center;gap:2px;margin-left:-7px}
-.rpn .eyb{min-width:0;margin:0}
-.rpa{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--l2);flex:none}
-.rpa svg{width:17px;height:17px}
-.rpa.off{opacity:.22;pointer-events:none}
-.heat.rpw{grid-template-columns:repeat(7,1fr);gap:6px;max-width:440px}
-.rp2 .sh h2{white-space:nowrap}
-.rhl.rpwd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;max-width:440px}
-.rpal .rprk{gap:12px}
-.rprk .rkn{width:22px;flex:none;text-align:center;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--l2);font-variant-numeric:tabular-nums}
-.rprk img{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none}
+/* ---------- the page ---------- */
+.rp3{--r1:color-mix(in srgb,var(--l1) 10%,transparent);--r0:color-mix(in srgb,var(--l1) 6%,transparent);--r4:color-mix(in srgb,var(--l1) 45%,transparent);--r6:color-mix(in srgb,var(--l1) 64%,transparent);--r8:color-mix(in srgb,var(--l1) 82%,transparent)}
+.rp3 img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+.rp-bar{display:flex;align-items:center;justify-content:space-between;padding-top:10px}
+.rp-bar>*{min-width:40px}
+.rp-bar b{text-align:center;font-size:16px;line-height:20px;font-weight:650;letter-spacing:-.01em}
+.rp3 .rp-bar .bkc{width:40px;height:40px;background:var(--r1);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.rp3 .stseg.rpseg{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;padding:3px;border-radius:99px;background:var(--r1)}
+.rp3 .stseg.rpseg button{height:32px;padding:0 4px;border-radius:99px;font-size:13.5px;font-weight:600;transition:background .25s,color .25s}
+.rp-t{display:flex;align-items:center;gap:10px;margin-top:20px}
+.rp-t h1{flex:1;min-width:0;font-size:36px;line-height:40px;font-weight:800;letter-spacing:-.04em;overflow-wrap:break-word}
+.rp-t em{font-style:normal;font-size:.62em;font-weight:700;letter-spacing:-.025em;color:var(--r4);white-space:nowrap}
+.rp-t small{display:block;font-size:16px;line-height:20px;font-weight:600;letter-spacing:-.01em;color:var(--r4)}
+.rp-t>span{display:flex;gap:2px;margin-right:-9px;flex:none}
+.rpa{width:38px;height:40px;display:grid;place-items:center;flex:none;color:var(--l1)}
+.rpa svg{width:20px;height:20px}
+.rpa.off{opacity:.25;pointer-events:none}
+
+/* a month: a calendar of covers. A week: a line for each day. A year or all time: its months */
+.rp-cal{margin:14px 0 0}
+.rp-cal .hd,.rp-cal .gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.rp-cal .hd{margin-bottom:6px;font-size:11.5px;line-height:15px;font-weight:600;text-align:center;color:var(--r4)}
+.rp-cal .hd span{overflow:hidden}
+.rp-cal .gr{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.rp-cal button{position:relative;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--r4);transition:transform .32s var(--spring),opacity .2s;animation:rp-in .5s var(--settle) calc(var(--i) * 13ms) backwards}
+.rp-cal .no{background:var(--r0)}
+.rp-cal button:disabled{background:none;opacity:.5}
+.rp-cal img{position:absolute;inset:0;width:100%;height:100%;border-radius:7px;object-fit:cover}
+.rp-cal .on{z-index:2;outline:2.5px solid var(--l1);outline-offset:-1px}
+.rp-cal .sc button:not(.on){opacity:.4}
+.rp-cal .sc .on{transform:scale(1.34);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+@keyframes rp-in{from{opacity:0;transform:scale(.82)}}
+.rp-wk{margin-top:12px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.rp-wk button{display:flex;align-items:center;gap:10px;width:100%;height:46px;text-align:left;opacity:.72;transition:opacity .2s}
+.rp-wk .on{opacity:1}
+.rp-wk button:disabled{opacity:.3}
+.rp-wk span{width:34px;flex:none;font-size:14px;font-weight:600;white-space:nowrap}
+.rp-wk img,.rp-wk u{width:38px;height:38px;border-radius:6px;object-fit:cover;flex:none;background:var(--r0)}
+.rp-wk i{width:calc((100% - 188px) * var(--h));flex:none;height:10px;border-radius:5px;background:var(--l1)}
+.rp-wk em{font-style:normal;font-size:13.5px;color:var(--r6);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:16px}
+.rp-mg>*,.rp-mo>*{text-align:left}
+.rp-mg img,.rp-mg i{display:block;width:100%;aspect-ratio:1;border-radius:9px;object-fit:cover;background:var(--r0)}
+.rp-mg span{opacity:.6}
+.rp-mg b,.rp-mo b{display:inline-block;margin-top:6px;font-size:13.5px;line-height:18px;font-weight:650}
+.rp-mg small,.rp-mo small{margin-left:5px;font-size:12.5px;color:var(--r6);font-variant-numeric:tabular-nums}
+.rp-mg .on img,.rp-mo .on img{outline:2px solid var(--l1);outline-offset:-2px}
+
+/* the day you point at */
+.rp-day{display:flex;align-items:center;gap:12px;margin-top:16px;min-height:48px}
+.rp-day img,.rp-day>i{width:48px;height:48px;border-radius:7px;object-fit:cover;flex:none;background:var(--r0)}
+.rp-day div{flex:1;min-width:0}
+.rp-day b{display:block;font-size:15.5px;line-height:20px;font-weight:650;letter-spacing:-.01em}
+.rp-day small{display:block;font-size:14px;line-height:19px;color:var(--r6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-day button,.rp-day a{width:40px;height:40px;border-radius:50%;background:var(--r1);display:grid;place-items:center;flex:none;color:var(--l1)}
+.rp-day svg{width:19px;height:19px}
+
+/* the minutes */
+.rp-txt{margin-top:26px}
+.rp-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
+.rp-num b{font-size:78px;line-height:.92;font-weight:800;letter-spacing:-.06em;margin-left:-3px;font-variant-numeric:tabular-nums}
+.rp-num.s b{font-size:62px}
+.rp-num span{font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.02em}
+.rp-f{margin-top:10px;font-size:16px;line-height:21px;font-weight:600;letter-spacing:-.005em}
+.rp-f2{margin-top:2px;font-size:14.5px;line-height:20px;color:var(--r6)}
+.pill.rp-story{display:flex;justify-content:center;gap:8px;width:100%;height:50px;margin-top:18px;padding:0 20px;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.rp-story svg{width:20px;height:20px}
+
+/* songs and artists */
+.rp3 .sh{margin-top:44px}
+.rp-one{position:relative;display:flex;align-items:center;gap:16px;margin-bottom:12px;cursor:pointer}
+.rp-one>img{width:148px;height:148px;border-radius:12px;object-fit:cover;flex:none;background:var(--r0)}
+.rp-one div{flex:1;min-width:0}
+.rp-one b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:25px;line-height:28px;font-weight:800;letter-spacing:-.035em;overflow-wrap:anywhere}
+.rp-one div span{display:block;margin-top:3px;font-size:15px;line-height:19px;color:var(--r6)}
+.rp-one small{display:block;margin-top:9px;font-size:15px;line-height:19px;font-weight:650}
+.rp-one .mo{position:absolute;right:-6px;bottom:0;width:34px;height:34px;display:grid;place-items:center;color:var(--r6)}
+.rp-songs{counter-reset:rp 1}
+.rp-songs .row{counter-increment:rp}
+.rp-songs .row::before{content:counter(rp);width:22px;flex:none;font-size:16px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--r4)}
+.rp-songs .row.swp::before{transform:translate3d(var(--sx,0),0,0)}
+.rp3 .rp-ar .ci span{margin-top:2px;font-size:13px;font-weight:400;color:var(--r6)}
+.rp-al a{width:150px;color:inherit}
+.rp-al img{display:block;width:150px;height:150px;border-radius:10px;object-fit:cover;background:var(--r0)}
+.rp-al b{display:block;margin-top:9px;font-size:14.5px;line-height:19px;font-weight:650}
+.rp-al span{display:block;font-size:13px;line-height:18px;color:var(--r6)}
+.rp3 .rp-new .ci{width:84px}
+.rp3 .rp-new .ci img{width:84px;height:84px}
+.rp3 .rp-new .ci b{font-size:13px;line-height:16px}
+
+/* what kind of listener you are */
+.rp-ty{margin-top:46px}
+.rp-ty p{font-size:14.5px;line-height:19px;color:var(--r6)}
+.rp-ty h3{margin:6px 0 10px;font-size:42px;line-height:1.02;font-weight:800;letter-spacing:-.05em;overflow-wrap:break-word}
+.rp-ty span{display:block;max-width:420px;font-size:16px;line-height:1.45;color:var(--r8)}
+
+/* the clock: a bar for each hour. Touch it to read an hour */
+.rp-dial{position:relative;width:350px;max-width:100%;aspect-ratio:1;margin:0 auto;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.rp-dial svg{display:block;width:100%;height:100%}
+.rp-dial line{stroke-width:14;stroke-linecap:round;transition:opacity .2s}
+.rp-dial.hv line:not(.on){opacity:.28}
+.rp-dial>span{position:absolute;font-size:11.5px;line-height:14px;font-weight:600;color:var(--r6);white-space:nowrap;pointer-events:none}
+.rp-dial .a{left:50%;top:24%;transform:translateX(-50%)}
+.rp-dial .b{right:22%;top:50%;transform:translateY(-50%)}
+.rp-dial .c{left:50%;bottom:24%;transform:translateX(-50%)}
+.rp-dial .d{left:22%;top:50%;transform:translateY(-50%)}
+.rp-dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.rp-dial .mid b{font-size:35px;line-height:38px;font-weight:800;letter-spacing:-.055em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-dial .mid span{font-size:14px;line-height:18px;font-weight:600;color:var(--r6)}
+:root:is([lang=es],[lang=fr]) .rp3 .rp-dial .mid b{font-size:29px;line-height:34px}
+:root[lang=ko] .rp3 .rp-dial .mid b{font-size:26px;line-height:32px}
+
+/* the days (or weeks) as circles: the bigger, the more you played */
+.rp-dot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.rp-dot.y{grid-template-columns:repeat(11,minmax(0,1fr))}
+.rp-dot.all{grid-template-columns:repeat(15,minmax(0,1fr))}
+.rp-dot em{margin-bottom:4px;font-style:normal;text-align:center;font-size:11.5px;line-height:15px;font-weight:600;color:var(--r4);overflow:hidden}
+.rp-dot i{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.rp-dot i::before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--l1) 18%,transparent)}
+.rp-dot s{position:relative;width:calc(var(--z) * 86%);aspect-ratio:1;border-radius:50%;background:var(--r6);transition:background .15s}
+.rp-dot .on s{background:var(--l1)}
+.rp-dot .on::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--l1)}
+
+/* the rest */
+.rp-rec{margin:0}
+.rp-rec div{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--r1)}
+.rp-rec div:first-child{padding-top:0}
+.rp-rec div:last-child{border-bottom:0}
+.rp-rec dt{flex:1;min-width:0;font-size:15.5px;line-height:20px;font-weight:600}
+.rp-rec small{display:block;font-size:13.5px;line-height:18px;font-weight:400;color:var(--r6)}
+.rp-rec dd{margin:0;font-size:24px;line-height:28px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-say{margin-bottom:14px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.012em}
+.rp-sp{display:flex;gap:3px;height:22px}
+.rp-sp i{min-width:4px;border-radius:4px;background:var(--l1)}
+.rp-sp i:nth-child(2){background:var(--r4)}
+.rp-sp i:nth-child(3){background:color-mix(in srgb,var(--l1) 20%,transparent)}
+.rp-spl{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.rp-spl span span{font-size:13.5px;line-height:18px;color:var(--r6)}
+.rp-spl b{display:block;font-size:20px;line-height:24px;font-weight:750;letter-spacing:-.03em}
+.rp-gen div{display:flex;align-items:center;gap:10px;min-height:34px}
+.rp-gen b{width:106px;flex:none;font-size:15px;line-height:18px;font-weight:600;overflow-wrap:anywhere}
+.rp-gen i{width:calc((100% - 160px) * var(--h));flex:none;min-width:4px;height:8px;border-radius:4px;background:var(--r8)}
+.rp-gen em{font-style:normal;font-size:14px;color:var(--r6);font-variant-numeric:tabular-nums}
+.rail.rp-mo{gap:10px}
+.rp-mo>*{width:78px}
+.rp-mo img,.rp-mo i{display:block;width:78px;height:78px;border-radius:9px;object-fit:cover;background:var(--r0)}
+.rp-yr{display:flex;flex-wrap:wrap;gap:4px 18px}
+.rp-yr button{font-size:28px;line-height:36px;font-weight:800;letter-spacing:-.04em;color:var(--r4)}
+.rp-yr .on{color:var(--l1)}
+.rp-ln{margin-top:34px}
+
+@media (min-width:900px){
+  .rp-bar{padding-top:14px}
+  .rp-bar b{flex:1;text-align:left;padding-left:14px}
+  .rp-hd{position:relative;grid-column:1/-1}
+  .rp-hero{display:grid;grid-template-columns:400px minmax(0,1fr);gap:0 56px;align-items:start}
+  .rp3 .stseg.rpseg{position:absolute;left:50%;top:15px;width:340px;margin:0 0 0 -170px}
+  .rp-t{margin-top:28px;justify-content:flex-start}
+  .rp-t h1{flex:none;max-width:80%;font-size:46px;line-height:52px}
+  .rp-t>span{margin:0 0 0 8px}
+  .rp-cal,.rp-wk{margin-left:0;margin-right:0}
+  .rp-txt{margin-top:0;align-self:center}
+  .rp-num b{font-size:132px;letter-spacing:-.07em}
+  .rp-num.s b{font-size:100px}
+  .rp-num span{font-size:26px;line-height:34px}
+  .rp-f{margin-top:16px;font-size:20px;line-height:26px}
+  .rp-f2{font-size:16px;line-height:22px}
+  .pill.rp-story{display:inline-flex;width:auto;margin-top:26px;padding:0 24px 0 18px}
+  .rp-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+  .rail.rp-ar,.rail.rp-al{gap:22px}
+  .rp-dot.m,.rp-dot.w{max-width:440px}
+  .rp-dial{margin:0}
+}
+@media (min-width:900px) and (max-width:1080px){.rp-hero{grid-template-columns:320px minmax(0,1fr);gap:0 36px}.rp-num b{font-size:96px}.rp-num.s b{font-size:76px}.rp-2{gap:0 36px}}
+/* the window's title bar has Back */
+html.desk .rp-bar .bkc[href]{display:none}
+html.desk .rp-bar b{padding-left:0}
+@media (prefers-reduced-motion:reduce){.rp-cal button{animation:none}}
 
 /* the story */
 .rpst{touch-action:none;background:#000;transition:opacity .4s,background .2s;-webkit-user-select:none;user-select:none}
@@ -24,21 +190,47 @@
 .rsb{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);height:44px;padding:0 18px 0 14px;border-radius:99px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:650;white-space:nowrap}
 .rsb svg{width:18px;height:18px}
 .rsph{background:#1c1c1e center 30%/cover no-repeat}
-.rs5{align-self:stretch;text-align:left;list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
-.rs5 li{display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 90ms + 150ms)}
-.slide.on .rs5 li{opacity:1;transform:none}
-.rs5 b{width:28px;flex:none;font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.rs5 img{width:58px;height:58px;border-radius:8px;object-fit:cover;flex:none;background:rgba(255,255,255,.1)}
-.rs5 img.rsc{border-radius:50%}
-.rs5 div{flex:1;min-width:0}
-.rs5 span{display:block;font-size:19px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rs5 small{display:block;margin-top:2px;font-size:14px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slide .num.rshr{font-size:104px}
-.rsbars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:34px}
-.rsbars i{flex:1;height:calc(var(--h) * 100% + 4px);border-radius:3px;background:rgba(255,255,255,.38);transform:scaleY(0);transform-origin:bottom;transition:transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 18ms)}
-.rsbars i.pk{background:#fff}
-.slide.on .rsbars i{transform:none}
-.rpst .rhl{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;opacity:.6}
+.rpst .rsf{container-type:size}
+
+/* a slide. Sizes go with the frame: --u is a hundredth of its width, less on a short screen */
+.rpst .rq{--u:min(1cqw,.5cqh);padding:calc(env(safe-area-inset-top) + 82px) calc(var(--u) * 6.6) calc(env(safe-area-inset-bottom) + 104px)}
+.rpst .rq h5{position:relative;padding-right:40px;font-size:calc(var(--u) * 5.1);line-height:1.3;font-weight:700;letter-spacing:-.02em;opacity:1}
+.rq-b{position:relative;margin-top:auto}
+.rq-b.m{margin:auto 0}
+.rpst .rq-b p{margin-top:8px;font-size:calc(var(--u) * 4.6);line-height:1.4;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.84)}
+.rpst .rq-b .rq-s{margin:0;font-size:calc(var(--u) * 6.1);line-height:1.2;font-weight:750;letter-spacing:-.03em;color:#fff}
+.rq-n{margin-left:-.05em;font-size:calc(var(--u) * 31);line-height:.86;font-weight:800;letter-spacing:-.075em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rq-n.s{font-size:calc(var(--u) * 24)}
+.rq-t{display:block;font-size:calc(var(--u) * 14.2);line-height:.98;font-weight:800;letter-spacing:-.055em;overflow-wrap:anywhere}
+.rq-t.xl{font-size:calc(var(--u) * 17.3)}
+/* the covers of the days, behind the minutes */
+.rq-wall{position:absolute;left:calc(var(--u) * -7.6);right:calc(var(--u) * -7.6);top:calc(var(--u) * -5);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u) * 1.8);-webkit-mask:linear-gradient(rgba(0,0,0,.5),#000 24%,rgba(0,0,0,.75) 50%,transparent 76%);mask:linear-gradient(rgba(0,0,0,.5),#000 24%,rgba(0,0,0,.75) 50%,transparent 76%)}
+.rq-wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--u) * 2.3)}
+.rpst .rq-wall+h5{text-shadow:0 1px 14px rgba(0,0,0,.8)}
+/* a photo needs shade under the words; a cover, blurred, fills the slide with its colours */
+.rq-sh{background:linear-gradient(rgba(0,0,0,.45),transparent 30%,transparent 48%,rgba(0,0,0,.9))}
+.rq-bl{background:#1c1c1e center/cover no-repeat;opacity:.62;filter:blur(48px) saturate(1.5);transform:scale(1.5)}
+.rq-cv{position:relative;flex:0 1 auto;min-height:0;width:100%;aspect-ratio:1;margin-top:28px;border-radius:16px;object-fit:cover;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.rq[data-k=song] .rq-b{flex:none;padding-top:18px}
+.rq[data-k=song] .rq-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em;font-size:calc(var(--u) * 10.4);line-height:1.02}
+/* the top five: faces get smaller down the list, songs are as big as you played them */
+.rq-l{margin:auto 0;display:flex;flex-direction:column;gap:calc(var(--u) * 4.2)}
+.rq-l>div{display:flex;align-items:center;gap:calc(var(--u) * 4.4);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 90ms + 120ms)}
+.slide.on .rq-l>div{opacity:1;transform:none}
+.rq-l img{--d:calc(var(--u) * (14.8 + 13.9 * var(--q)));width:var(--d);height:var(--d);flex:none;border-radius:calc(var(--u) * 2.8);object-fit:cover;background:rgba(255,255,255,.1)}
+.rq-l.c img{--d:calc(var(--u) * (29 - 3 * var(--i)));border-radius:50%}
+.rq-l span{min-width:0}
+.rq-l b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em;font-size:calc(var(--u) * (5.4 + 3 * var(--q)));line-height:1.06;font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere}
+.rq-l.c b{font-size:calc(var(--u) * (7.8 - .6 * var(--i)))}
+.rq-l small{display:block;margin-top:4px;font-size:calc(var(--u) * 3.9);line-height:1.3;color:rgba(255,255,255,.66)}
+/* the clock in the story */
+.rq .rp-dial{width:calc(var(--u) * 86);margin:auto auto 0;pointer-events:none}
+.rq .rp-dial .mid b{font-size:calc(var(--u) * 13);line-height:1}
+:root[lang=ko] .rq .rp-dial .mid b{font-size:calc(var(--u) * 10)}
+.rq .rp-dial+.rq-b{margin-top:calc(var(--u) * 6);margin-bottom:auto}
+.rq .rp-dial line{opacity:0;transition:opacity .45s;transition-delay:calc(var(--i) * 24ms)}
+.slide.on .rp-dial line{opacity:1}
+
 .rspv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:18px 0 14px}
 .rspv img{height:100%;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:16px;background:#111;box-shadow:0 30px 60px -20px #000;opacity:.35;transition:opacity .4s}
 .rspv.ok img{opacity:1}
@@ -54,10 +246,3 @@ body:has(#rstory.on) .toast{z-index:200}
 }
 html.desk .rpst{background:rgba(0,0,0,.92)}
 html.desk .rpst .rsf{inset:auto;left:50%;top:50%;height:min(calc(100vh - 48px),920px);aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 40px 120px -20px rgba(0,0,0,.9)}
-
-@media (max-width:720px){
-  :root:not(.desk) .rp2 .rpseg{margin-top:16px}
-  :root:not(.desk) .rp2 .ttlrow{margin-top:10px}
-  :root:not(.desk) .replay .heat.rpw{grid-template-columns:repeat(7,1fr);gap:6px}
-.rp2 .sh h2{white-space:nowrap}
-}

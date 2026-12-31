@@ -17,7 +17,7 @@
 .sb8 .k-lab b,.sbx .k-lab b{color:var(--l1);font-weight:700}
 
 /* seeds */
-.sb8 .k-seeds{display:flex;gap:14px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.sb8 .k-seeds{display:flex;gap:14px;padding:0 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .sb8 .k-seed{flex:none;width:76px;text-align:center}
 .sb8 .k-seed img,.sb8 .k-seed .k-add{width:76px;height:76px;border-radius:50%;object-fit:cover}
 .sb8 .k-seed .k-add{border:1.5px dashed rgba(255,255,255,.28);display:grid;place-items:center;color:var(--l2)}
@@ -55,9 +55,9 @@
 .sb8 .k-rows.k-fade .k-r,.sbx .k-rows.k-fade .k-r{opacity:0;transform:translateY(6px)}
 
 /* big play bar at the bottom of a screen */
-.sb8 .k-dock{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 30px;background:linear-gradient(180deg,transparent,#000 34%);display:flex;gap:10px;z-index:30}
-.sb8 .k-dock button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0;border-radius:99px;font-weight:700;font-size:15px;background:var(--s2)}
-.sb8 .k-dock button.k-w{background:#fff;color:#000}
+.sb8 .k-dock{position:absolute;left:0;right:0;bottom:0;padding:0 14px;display:flex;gap:10px;z-index:30;pointer-events:none;transition:bottom .5s var(--settle),transform .5s var(--settle)}
+.sb8 .k-dock button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0;border-radius:99px;font-weight:700;font-size:15px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 12px 30px -8px rgba(0,0,0,.65);pointer-events:auto}
+.sb8 .k-dock button.k-w{background:#fff;color:#000;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 30px -8px rgba(0,0,0,.65)}
 .sb8 .k-dock .i{width:18px;height:18px}
 
 /* sentence builder (smart playlists) */
@@ -95,7 +95,7 @@
 .sb8 .k-pct{text-align:center;padding-top:10px}
 .sb8 .k-pct b{font-size:56px;font-weight:800;letter-spacing:-.06em;line-height:1}
 .sb8 .k-pct span{display:block;color:var(--l2);font-size:14px;margin-top:4px}
-.sb8 .k-chips,.sbx .k-chips{display:flex;gap:6px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.sb8 .k-chips,.sbx .k-chips{display:flex;gap:6px;padding:0 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .sb8 .k-chips button,.sbx .k-chips button{flex:none;padding:8px 14px;border-radius:99px;background:var(--s2);font-weight:650;font-size:13px;color:var(--l2)}
 .sb8 .k-chips button.k-on,.sbx .k-chips button.k-on{background:#fff;color:#000}
 
@@ -233,7 +233,7 @@
 .sbs .k-tool .k-t b{display:block;font-size:15px;font-weight:650}
 .sbs .k-tool .k-t span{display:block;font-size:12.5px;color:var(--l3);margin-top:1px}
 .sbs .k-tool .k-cv{color:var(--l3)}
-.sbs .k-play3{display:flex;gap:10px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.sbs .k-play3{display:flex;gap:10px;padding:0 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .sbs .k-pc{flex:none;width:220px;height:150px;border-radius:18px;overflow:hidden;position:relative;padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
 .sbs .k-pc .k-bgc{position:absolute;inset:0;background-size:cover;background-position:center}
 .sbs .k-pc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85))}
@@ -256,11 +256,18 @@
 .sbs{margin:0 -20px}
 .sb8 a{color:inherit;text-decoration:none}
 .sb8 .k-mtb{padding-top:14px}
-.sb8 .k-dock{position:sticky;left:auto;right:auto;bottom:calc(10px + var(--tab) + 8px + var(--mini) + 4px + env(safe-area-inset-bottom));margin-top:12px;padding:22px 20px 12px}
-body.mini-off .sb8 .k-dock,body:has(#mini[hidden]) .sb8 .k-dock{bottom:calc(10px + var(--tab) + 4px + env(safe-area-inset-bottom))}
+.sb8 .k-dock{position:sticky;left:auto;right:auto;bottom:calc(10px + var(--tab) + 8px + var(--mini) + 10px + env(safe-area-inset-bottom,0px));margin-top:18px}
+body.mini-off .sb8 .k-dock,body:has(#mini[hidden]) .sb8 .k-dock{bottom:calc(10px + var(--tab) + 10px + env(safe-area-inset-bottom,0px))}
+@media (max-width:720px){
+  /* the last thing on its page: it slides down with the player. With more of the page under it: it only sticks lower */
+  :root:not(.desk) body.tbdn .sb8 .k-dock:last-child{transform:translateY(calc(var(--tab) + 8px))}
+  :root:not(.desk) body.tbdn .sb8 .k-dock:not(:last-child){bottom:calc(10px + var(--mini) + 10px + env(safe-area-inset-bottom,0px))}
+  :root:not(.desk) body.tbdn.mini-off .sb8 .k-dock:last-child,:root:not(.desk) body.tbdn:has(#mini[hidden]) .sb8 .k-dock:last-child{transform:translateY(calc(var(--tab) + 6px))}
+  :root:not(.desk) body.tbdn.mini-off .sb8 .k-dock:not(:last-child),:root:not(.desk) body.tbdn:has(#mini[hidden]) .sb8 .k-dock:not(:last-child){bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
 @media (min-width:900px){
   .sb8{max-width:620px;margin:0 auto}
-  .sb8 .k-dock,body.mini-off .sb8 .k-dock,body:has(#mini[hidden]) .sb8 .k-dock{bottom:var(--bar)}
+  .sb8 .k-dock,body.mini-off .sb8 .k-dock,body:has(#mini[hidden]) .sb8 .k-dock{bottom:calc(var(--bar) + 12px)}
   .sbs{margin:0}
   .sbs .k-tools,.sbs .k-play3{padding-left:0;padding-right:0}
 }

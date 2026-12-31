@@ -71,6 +71,7 @@
       else if (k === 'mute') { setVol(VOL.v ? 0 : VOL.last || 80); }
       else if (k === 'out') pickOut(el);
     },
+    vol: v => { if (v != null) setVol(v); return VOL.v; },   // from the phone, too (gt-sync.js)
   };
 
   /* ---------- volume (gt.desk.mvol) and the speaker it plays on (gt.desk.mout) ---------- */

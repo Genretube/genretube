@@ -1,9 +1,10 @@
 /* genretube Genres, a genre, a sub-genre, You and Settings, phone: the approved board (design-lab/genres, 24 Dec).
+   History, playlists, Downloads, Your stats, Notebook, channels, Search and your own genres follow the same look (30 Dec).
    Loaded last on index.html. Looks only: every class name and id stays, so the laptop app reads the same markup.
    Phone rules sit under @media (max-width:720px) and body[data-pg=...] (set by the router in gt.js). */
 
 /* pieces added to the markup for the phone: quiet on the laptop's wide layout */
-.gt-tile .sb,.gn-fl,.hd .st-cr{display:none}
+.gt-tile .sb,.gn-fl,.hd .st-cr,.pl-hd .st-cr{display:none}
 .end.gt-end,.end.gn-end{display:block;justify-items:start;text-align:left;color:var(--ink);margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
 .end.gt-end h3,.end.gn-end h3{font:700 18px/1.25 var(--font);letter-spacing:-.02em}
 .end.gt-end p,.end.gn-end p{color:var(--mute);font-size:12.5px;margin-top:3px}
@@ -12,75 +13,75 @@
 .gt-tile b .gd{margin-right:6px;vertical-align:2px;background:var(--gc)}
 
 @media (max-width:720px){
-  body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]{
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]){
     --g8-l2:rgba(245,245,247,.64);--g8-l3:rgba(245,245,247,.44);--g8-hair:rgba(255,255,255,.08);--g8-s1:#0b0b0d;--g8-s2:#141416;--g8-s3:#1d1d20;
     --g8-spring:cubic-bezier(.34,1.56,.64,1);--g8-settle:cubic-bezier(.16,1,.3,1)}
-  body[data-pg=genres] #app,body[data-pg=g] #app,body[data-pg=you] #app,body[data-pg=settings] #app{--m:18px;padding-bottom:120px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app{--m:18px;padding-bottom:120px}
 
   /* ---------- top bar: the logo, then Video and Music as two words (as on Home) ---------- */
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .wm span{display:none}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .wm svg{width:28px;height:28px}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar{transition:background-color .35s ease}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob{flex:1;align-items:center;margin-left:8px}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .vmp{display:flex;align-items:baseline;gap:16px;margin-right:auto;padding:0;background:none!important;box-shadow:none!important;border:0!important;height:auto}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .vmp::before{display:none}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .vmp span{display:block;height:auto;padding:8px 0;background:none!important;box-shadow:none!important;color:rgba(245,245,247,.4)!important;font:760 21px/1 var(--font)!important;letter-spacing:-.03em;transition:color .25s}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .vmp span.on{color:#fff!important}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .vmp.go span.on{color:rgba(245,245,247,.4)!important}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .vmp.go span:last-child{color:#fff!important}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .ib{width:40px;height:40px}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .mav span{width:30px;height:30px;background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #gtbar .mob .mav[aria-current="page"] span{background:#fff;color:#000;box-shadow:none}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .wm span{display:none}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .wm svg{width:28px;height:28px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar{transition:background-color .35s ease}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob{flex:1;align-items:center;margin-left:8px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .vmp{display:flex;align-items:baseline;gap:16px;margin-right:auto;padding:0;background:none!important;box-shadow:none!important;border:0!important;height:auto}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .vmp::before{display:none}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .vmp span{display:block;height:auto;padding:8px 0;background:none!important;box-shadow:none!important;color:rgba(245,245,247,.4)!important;font:760 21px/1 var(--font)!important;letter-spacing:-.03em;transition:color .25s}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .vmp span.on{color:#fff!important}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .vmp.go span.on{color:rgba(245,245,247,.4)!important}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .vmp.go span:last-child{color:#fff!important}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .ib{width:40px;height:40px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .mav span{width:30px;height:30px;background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #gtbar .mob .mav[aria-current="page"] span{background:#fff;color:#000;box-shadow:none}
 
   /* ---------- shared: Home's type, chips, buttons ---------- */
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .chip{height:36px;padding:0 15px;border-radius:99px;background:var(--g8-s2);color:#f5f5f7;font:600 13.5px/1 var(--font);gap:7px;transition:background .2s,color .2s,transform .45s var(--g8-spring)}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .chip svg{width:16px;height:16px}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .chip:active{transform:scale(.94)}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .chip[aria-pressed=true]{background:#fff;color:#000}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .chip .n{color:inherit;font-weight:500;opacity:.55;font-size:13.5px}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .crumb{display:inline-flex;align-items:center;gap:6px;color:var(--g8-l2);font:600 14px/1 var(--font);padding:6px 0 10px;margin:0}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .crumb svg{width:16px;height:16px}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) #app .crumb .gd{width:7px;height:7px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .chip{height:36px;padding:0 15px;border-radius:99px;background:var(--g8-s2);color:#f5f5f7;font:600 13.5px/1 var(--font);gap:7px;transition:background .2s,color .2s,transform .45s var(--g8-spring)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .chip svg{width:16px;height:16px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .chip:active{transform:scale(.94)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .chip[aria-pressed=true]{background:#fff;color:#000}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .chip .n{color:inherit;font-weight:500;opacity:.55;font-size:13.5px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .crumb{display:inline-flex;align-items:center;gap:6px;color:var(--g8-l2);font:600 14px/1 var(--font);padding:6px 0 10px;margin:0}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .crumb svg{width:16px;height:16px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) #app .crumb .gd{width:7px;height:7px}
 
   /* section heads: heavy white title, the count after it in grey */
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sec{margin-top:42px}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh{align-items:center;margin-bottom:14px;min-height:28px}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh .t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh h2{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh .t p{margin:0;color:var(--g8-l3);font:750 21px/1.2 var(--font);letter-spacing:-.025em}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh a.tl{font-size:0;color:var(--g8-l2);height:auto;padding:10px 0 10px 10px;margin:0;gap:2px}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh a.tl::before{content:"All";font:600 14px/1 var(--font)}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .sh a.tl svg{width:16px;height:16px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sec{margin-top:42px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh{align-items:center;margin-bottom:14px;min-height:28px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh .t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh h2{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh .t p{margin:0;color:var(--g8-l3);font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh a.tl{font-size:0;color:var(--g8-l2);height:auto;padding:10px 0 10px 10px;margin:0;gap:2px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh a.tl::before{content:var(--l-all,"All");font:600 14px/1 var(--font)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .sh a.tl svg{width:16px;height:16px}
 
   /* the page's end, as on Home */
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end{margin:52px 0 0;padding-top:30px;border-top:1px solid var(--g8-hair)}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end h3{color:#f5f5f7;font:750 22px/1.2 var(--font);letter-spacing:-.025em}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end p{color:var(--g8-l2);font-size:14px;margin-top:4px}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end div{display:flex;gap:10px;margin-top:18px}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end .btn{height:44px;padding:0 20px;border-radius:99px;background:var(--g8-s2);gap:8px;font:650 14px/1 var(--font)}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end .btn.w{background:#fff;color:#000}
-  :is(body[data-pg=genres],body[data-pg=g]) #app .end .btn svg{width:18px;height:18px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end{margin:52px 0 0;padding-top:30px;border-top:1px solid var(--g8-hair)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end h3{color:#f5f5f7;font:750 22px/1.2 var(--font);letter-spacing:-.025em}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end p{color:var(--g8-l2);font-size:14px;margin-top:4px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end div{display:flex;gap:10px;margin-top:18px}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end .btn{height:44px;padding:0 20px;border-radius:99px;background:var(--g8-s2);gap:8px;font:650 14px/1 var(--font)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end .btn.w{background:#fff;color:#000}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my]) #app .end .btn svg{width:18px;height:18px}
 
   /* video cards in rows: Home's size */
-  body[data-pg=g] #app .rail{grid-auto-columns:272px;gap:12px}
-  body[data-pg=g] #app .th{border-radius:14px}
-  body[data-pg=g] #app .th .d{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:650 11.5px/1.2 var(--font)}
-  body[data-pg=g] #app .vm,body[data-pg=g] #app .rail .vm{grid-template-columns:34px minmax(0,1fr) 36px;gap:10px;padding-top:10px}
-  body[data-pg=g] #app .rail .vm .avb{display:block}
-  body[data-pg=g] #app .vm .av{width:34px;height:34px}
-  body[data-pg=g] #app .vm h3,body[data-pg=g] #app .rail .vm h3{font:600 15px/1.3 var(--font);letter-spacing:-.01em;text-wrap:wrap}
-  body[data-pg=g] #app .mt,body[data-pg=g] #app .rail .mt{margin-top:3px;color:var(--g8-l2);font-size:13px;line-height:1.35}
-  body[data-pg=g] #app .mt .cn{color:inherit}
-  body[data-pg=g] #app .vm .mo{width:36px;height:36px;margin:-7px -10px 0 0;color:var(--g8-l2)}
-  body[data-pg=g] #app .vm .mo svg{width:19px;height:19px}
+  body:is([data-pg=g],[data-pg=my]) #app .rail{grid-auto-columns:272px;gap:12px}
+  body:is([data-pg=g],[data-pg=my]) #app .th{border-radius:14px}
+  body:is([data-pg=g],[data-pg=my]) #app .th .d{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.74);font:650 11.5px/1.2 var(--font)}
+  body:is([data-pg=g],[data-pg=my]) #app .vm,body:is([data-pg=g],[data-pg=my]) #app .rail .vm{grid-template-columns:34px minmax(0,1fr) 36px;gap:10px;padding-top:10px}
+  body:is([data-pg=g],[data-pg=my]) #app .rail .vm .avb{display:block}
+  body:is([data-pg=g],[data-pg=my]) #app .vm .av{width:34px!important;height:34px!important}
+  body:is([data-pg=g],[data-pg=my]) #app .vm h3,body:is([data-pg=g],[data-pg=my]) #app .rail .vm h3{font:600 15px/1.3 var(--font);letter-spacing:-.01em;text-wrap:wrap}
+  body:is([data-pg=g],[data-pg=my]) #app .mt,body:is([data-pg=g],[data-pg=my]) #app .rail .mt{margin-top:3px;color:var(--g8-l2);font-size:13px;line-height:1.35}
+  body:is([data-pg=g],[data-pg=my]) #app .mt .cn{color:inherit}
+  body:is([data-pg=g],[data-pg=my]) #app .vm .mo{width:36px;height:36px;margin:-7px -10px 0 0;color:var(--g8-l2)}
+  body:is([data-pg=g],[data-pg=my]) #app .vm .mo svg{width:19px;height:19px}
   /* creators: bigger faces */
-  body[data-pg=g] #app .stripw{margin-top:0}
-  body[data-pg=g] #app .strip{gap:14px;padding:0 var(--m)}
-  body[data-pg=g] #app .ca{width:76px;gap:0;padding:0}
-  body[data-pg=g] #app .ca .ring{width:72px;height:72px;padding:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-  body[data-pg=g] #app .ca.new .ring{box-shadow:inset 0 0 0 1.5px #fff}
-  body[data-pg=g] #app .ca .av{width:68px;height:68px}
-  body[data-pg=g] #app .ca .nm{margin-top:8px;color:#f5f5f7;font:600 12.5px/1.25 var(--font);letter-spacing:0;padding:0}
+  body:is([data-pg=g],[data-pg=my]) #app .stripw{margin-top:0}
+  body:is([data-pg=g],[data-pg=my]) #app .strip{gap:14px;padding:0 var(--m)}
+  body:is([data-pg=g],[data-pg=my]) #app .ca{width:84px;gap:0;padding:0}
+  body:is([data-pg=g],[data-pg=my]) #app .ca .ring{width:72px;height:72px;padding:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  body:is([data-pg=g],[data-pg=my]) #app .ca.new .ring{box-shadow:inset 0 0 0 1.5px #fff}
+  body:is([data-pg=g],[data-pg=my]) #app .ca .av{width:68px!important;height:68px!important}
+  body:is([data-pg=g],[data-pg=my]) #app .ca .nm{margin-top:8px;color:#f5f5f7;font:600 12px/1.25 var(--font);letter-spacing:-.012em;padding:0}
 
   /* ---------- Genres ---------- */
   body[data-pg=genres] #app>.hd{align-items:flex-start;gap:12px;padding-top:14px}
@@ -89,12 +90,12 @@
   body[data-pg=genres] #app>.hd .btn{flex:none;margin-top:4px;height:38px;padding:0 18px;border-radius:99px;background:var(--g8-s2);font:650 14px/1 var(--font)}
   body[data-pg=genres] #app>.hd+.sec{margin-top:30px}
   body[data-pg=genres] #app .gt-tip{padding-top:10px;margin:0;color:var(--g8-l3);font-size:13px}
-  body[data-pg=genres] #app .emptyb{display:block;margin:0;padding:26px 0;border-radius:0;background:none;text-align:left;color:var(--g8-l2);font-size:14px;line-height:1.5;border-top:1px solid var(--g8-hair);border-bottom:1px solid var(--g8-hair)}
+  body[data-pg=genres] #app .emptyb{display:block;justify-items:normal;margin:0;padding:26px 0;border-radius:0;background:none;text-align:left;color:var(--g8-l2);font-size:14px;line-height:1.5;border-top:1px solid var(--g8-hair);border-bottom:1px solid var(--g8-hair)}
   body[data-pg=genres] #app .emptyb b{display:block;color:#f5f5f7;font-size:15px;margin-bottom:2px}
   body[data-pg=genres] #app .gt-tile .gd{width:7px;height:7px;margin:0;background:var(--gc)}
   body[data-pg=genres] #app .gt-tile b .gd{display:inline-block}
   /* your genres: piles in a row, a check to take one off */
-  body[data-pg=genres] #app .gt-mine{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--m));padding:0 var(--m);scroll-padding:0 var(--m)}
+  body[data-pg=genres] #app .gt-mine{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--m));padding:0 var(--m);scroll-padding:0 var(--m)}
   body[data-pg=genres] #app .gt-mine::-webkit-scrollbar{display:none}
   body[data-pg=genres] #app .gt-mine .gt-tile{flex:none;width:200px;aspect-ratio:auto;border-radius:0;overflow:visible;background:none;isolation:auto;scroll-snap-align:start;padding-top:9px}
   body[data-pg=genres] #app .gt-mine .gt-tile img{position:relative;inset:auto;z-index:1;display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
@@ -119,7 +120,7 @@
   body[data-pg=genres] #app .my-grid .my-tile:not(.my-art)>.my-avs{background:color-mix(in srgb,var(--gc) 40%,#0b0b0d)}
   body[data-pg=genres] #app .my-grid .my-art>.my-avs{display:none}
   body[data-pg=genres] #app .my-grid .my-avs{display:flex;align-items:center;justify-content:center;gap:0}
-  body[data-pg=genres] #app .my-grid .my-avs .av{width:26px;height:26px;margin:0 -4px;box-shadow:0 0 0 2px #000}
+  body[data-pg=genres] #app .my-grid .my-avs .av{width:26px!important;height:26px!important;margin:0 -4px;box-shadow:0 0 0 2px #000}
   body[data-pg=genres] #app .my-grid .my-plus{display:grid;place-items:center;margin:0;background:var(--g8-s1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#fff}
   body[data-pg=genres] #app .my-grid .my-plus svg{width:22px;height:22px}
   body[data-pg=genres] #app .my-grid .my-yours{display:none}
@@ -144,98 +145,50 @@
   body[data-pg=genres] #app .gt-add:active{transform:scale(.88)}
 
   /* ---------- one genre: a show page, the picture edge to edge with its colour behind ---------- */
-  html.g8-top body[data-pg=g] #gtbar{background:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 70%,rgba(0,0,0,0));border-color:transparent}
-  body[data-pg=g] #app>.gn-hero{display:block;min-height:0;margin:calc(-1*var(--g8bar,41px)) calc(-1*var(--m)) 0;overflow:hidden;isolation:isolate;
+  html.g8-top body:is([data-pg=g],[data-pg=my],[data-pg=you]) #gtbar{background:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 70%,rgba(0,0,0,0)) no-repeat;border-color:transparent}
+  body:is([data-pg=g],[data-pg=my]) #app>.gn-hero{display:block;min-height:0;margin:calc(-1*var(--g8bar,41px)) calc(-1*var(--m)) 0;overflow:hidden;isolation:isolate;
     background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.25) 38%,rgba(0,0,0,.82) 72%,#000 100%) 0 0/100% 100% no-repeat,linear-gradient(180deg,#000 0,var(--gc) 42%) 0 0/100% 100% no-repeat,#000;padding-bottom:6px}
-  body[data-pg=g] #app>.gn-hero::after{display:none}
-  body[data-pg=g] #app>.gn-hero>img{position:relative;inset:auto;z-index:0;display:block;width:100%;height:300px;object-fit:cover;opacity:.62;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.5) 26%,#000 52%,rgba(0,0,0,.75) 78%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.5) 26%,#000 52%,rgba(0,0,0,.75) 78%,transparent 100%)}
-  body[data-pg=g] #app>.gn-hero .gn-in{position:relative;z-index:1;margin-top:-120px;padding:0 var(--m)}
-  body[data-pg=g] #app>.gn-hero:not(:has(>img)) .gn-in{margin-top:0;padding-top:calc(var(--g8bar,41px) + 40px)}
-  body[data-pg=g] #app .gn-in .crumb{color:rgba(255,255,255,.8)}
-  body[data-pg=g] #app .gn-in h1{font:820 50px/.98 var(--font);letter-spacing:-.05em;text-shadow:0 4px 30px rgba(0,0,0,.35)}
-  body[data-pg=g] #app .gn-in>p{margin-top:10px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.4}
-  body[data-pg=g] #app .gn-in .acts{display:flex;gap:10px;margin-top:20px}
-  body[data-pg=g] #app .gn-in .gn-tv{flex:1;min-width:0;height:50px;border-radius:99px;background:#fff;color:#000;gap:8px;font:700 16px/1 var(--font);letter-spacing:-.01em;transition:transform .45s var(--g8-spring)}
-  body[data-pg=g] #app .gn-in .gn-tv svg{width:19px;height:19px}
-  body[data-pg=g] #app .gn-in .gn-fol{flex:none;width:50px;height:50px;padding:0;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;transition:transform .45s var(--g8-spring),background .2s}
-  body[data-pg=g] #app .gn-in .gn-fol span{display:none}
-  body[data-pg=g] #app .gn-in .gn-fol svg{width:22px;height:22px}
-  body[data-pg=g] #app .gn-in .gn-fol[aria-pressed=true]{background:#fff;color:#000}
-  body[data-pg=g] #app .gn-in .gn-tv:active,body[data-pg=g] #app .gn-in .gn-fol:active{transform:scale(.93)}
-  body[data-pg=g] #app .gn-in .gn-fl{display:block;margin-top:10px;color:rgba(255,255,255,.55);font-size:12.5px;line-height:1.4}
-  body[data-pg=g] #app .gn-in .gn-q{display:flex;align-items:center;gap:10px;height:46px;margin-top:16px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:rgba(255,255,255,.6);font:500 15px/1 var(--font)}
-  body[data-pg=g] #app .gn-in .gn-q svg{width:19px;height:19px}
+  body:is([data-pg=g],[data-pg=my]) #app>.gn-hero::after{display:none}
+  body:is([data-pg=g],[data-pg=my]) #app>.gn-hero>img{position:relative;inset:auto;z-index:0;display:block;width:100%;height:300px;object-fit:cover;object-view-box:inset(12.5% 0);opacity:.62;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.5) 26%,#000 52%,rgba(0,0,0,.75) 78%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.5) 26%,#000 52%,rgba(0,0,0,.75) 78%,transparent 100%)}
+  body:is([data-pg=g],[data-pg=my]) #app>.gn-hero .gn-in{position:relative;z-index:1;margin-top:-120px;padding:0 var(--m)}
+  body:is([data-pg=g],[data-pg=my]) #app>.gn-hero:not(:has(>img)) .gn-in{margin-top:0;padding-top:calc(var(--g8bar,41px) + 40px)}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .crumb{color:rgba(255,255,255,.8)}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in h1{font:820 50px/.98 var(--font);letter-spacing:-.05em;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in>p{margin-top:10px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.4}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .acts{display:flex;gap:10px;margin-top:20px}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-tv{flex:1;min-width:0;height:50px;border-radius:99px;background:#fff;color:#000;gap:8px;font:700 16px/1 var(--font);letter-spacing:-.01em;transition:transform .45s var(--g8-spring)}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-tv svg{width:19px;height:19px}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-fol{flex:none;width:50px;height:50px;padding:0;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;transition:transform .45s var(--g8-spring),background .2s}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-fol span{display:none}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-fol svg{width:22px;height:22px}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-fol[aria-pressed=true]{background:#fff;color:#000}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-tv:active,body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-fol:active{transform:scale(.93)}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-fl{display:block;margin-top:10px;color:rgba(255,255,255,.55);font-size:12.5px;line-height:1.4}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-q{display:flex;align-items:center;gap:10px;height:46px;margin-top:16px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:rgba(255,255,255,.6);font:500 15px/1 var(--font)}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-in .gn-q svg{width:19px;height:19px}
   /* sub-genre chips: scroll with the page */
-  body[data-pg=g] #app .gn-chips{position:relative;top:auto;z-index:1;margin:26px calc(-1*var(--m)) 0;padding:0 var(--m) 2px;gap:6px;background:none;box-shadow:none}
-  body[data-pg=g] #app .gn-chips .chip.add{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#f5f5f7}
-  body[data-pg=g] #app .gn-chips+div .sec,body[data-pg=g] #app .gn-chips+div:empty+div .sec{margin-top:26px}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-chips{position:relative;top:auto;z-index:1;margin:26px calc(-1*var(--m)) 0;padding:0 var(--m) 2px;gap:6px;background:none;box-shadow:none}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-chips .chip.add{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#f5f5f7}
+  body:is([data-pg=g],[data-pg=my]) #app .gn-chips+div .sec,body:is([data-pg=g],[data-pg=my]) #app .gn-chips+div:empty+div .sec{margin-top:26px}
 
   /* ---------- a sub-genre ---------- */
-  body[data-pg=g] #app .sg-hd{padding-top:0}
-  body[data-pg=g] #app .sg-hd .hd{padding-top:14px!important}
-  body[data-pg=g] #app .sg-hd .bk{display:none}
-  body[data-pg=g] #app .sg-hd h1{font:800 34px/1.02 var(--font);letter-spacing:-.045em}
-  body[data-pg=g] #app .sg-hd h1 .pill{vertical-align:middle;font-size:12px;letter-spacing:0}
-  body[data-pg=g] #app .sg-hd p{margin-top:8px;color:var(--g8-l2);font-size:13.5px;line-height:1.4}
-  body[data-pg=g] #app .sg-hd .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:0;padding-top:18px}
-  body[data-pg=g] #app .sg-hd .acts .btn{height:42px;padding:0 16px;border-radius:99px;background:var(--g8-s2);gap:7px;font:650 14px/1 var(--font);transition:transform .45s var(--g8-spring)}
-  body[data-pg=g] #app .sg-hd .acts .btn.w{background:#fff;color:#000}
-  body[data-pg=g] #app .sg-hd .acts .btn svg{width:18px;height:18px}
-  body[data-pg=g] #app .sg-hd .acts .btn:active{transform:scale(.95)}
-  body[data-pg=g] #app .sg-hd~.stripw{margin-top:22px!important}
-  body[data-pg=g] #app .sg-hd~.cr-ctl{margin:22px calc(-1*var(--m)) 18px!important;padding:0 var(--m) 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  body[data-pg=g] #app .sg-hd~.cr-ctl::-webkit-scrollbar{display:none}
-  body[data-pg=g] #app .sg-hd~.cards{gap:22px;margin-top:0}
-  body[data-pg=g] #app .sg-hd~.more{justify-content:flex-end;margin-top:16px}
-  body[data-pg=g] #app .sg-hd~.more .btn{height:40px;padding:0 18px;border-radius:99px;background:var(--g8-s2);font:650 13.5px/1 var(--font)}
-
-  /* ---------- You ---------- */
-  body[data-pg=you] #app .yu-top{gap:16px;padding-top:14px}
-  body[data-pg=you] #app .yu-av{width:68px;height:68px;background:var(--g8-s2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-  body[data-pg=you] #app .yu-av svg{width:32px;height:32px;color:var(--g8-l2)}
-  body[data-pg=you] #app .yu-top h1{font:800 38px/1 var(--font);letter-spacing:-.045em}
-  body[data-pg=you] #app .yu-sub{gap:3px;margin-top:6px;color:var(--g8-l2);font-size:14px;line-height:1.3}
-  body[data-pg=you] #app .yu-sub svg{width:15px;height:15px}
-  body[data-pg=you] #app .yu-chips{gap:8px;margin-top:20px}
-  body[data-pg=you] #app .yc-sh{margin-top:42px}
-  body[data-pg=you] #app .yu-chips+.yc-sh{margin-top:34px}
-  body[data-pg=you] #app .yc-shh{margin-bottom:14px;min-height:28px}
-  body[data-pg=you] #app .yc-shh h2{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
-  body[data-pg=you] #app .yc-shh a.btn{height:auto;padding:10px 0 10px 10px;background:none;box-shadow:none;font-size:0;color:var(--g8-l2);gap:2px}
-  body[data-pg=you] #app .yc-shh a.btn::before{content:"All";font:600 14px/1 var(--font)}
-  body[data-pg=you] #app .yc-shh a.btn svg{width:16px;height:16px}
-  body[data-pg=you] #app .yc-shh button.btn.ic{width:36px;height:36px;border-radius:50%;background:var(--g8-s2);box-shadow:none}
-  body[data-pg=you] #app .yc-shh button.btn.ic svg{width:19px;height:19px}
-  body[data-pg=you] #app .yrl{grid-auto-columns:236px;gap:12px}
-  body[data-pg=you] #app .yrl:has(.ypl){grid-auto-columns:200px}
-  body[data-pg=you] #app .ymini .th{border-radius:14px}
-  body[data-pg=you] #app .ymini .th .d{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:650 11.5px/1.2 var(--font)}
-  body[data-pg=you] #app .ymini .th .pb{height:4px;background:rgba(255,255,255,.22)}
-  body[data-pg=you] #app .ymt{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:4px;padding-top:10px;align-items:start}
-  body[data-pg=you] #app .ymt h3{text-wrap:wrap;font:600 15px/1.3 var(--font);letter-spacing:-.01em}
-  body[data-pg=you] #app .ymt .mo{width:36px;height:36px;margin:-7px -10px -12px 0;color:var(--g8-l2)}
-  body[data-pg=you] #app .ymt .mo svg{width:19px;height:19px}
-  body[data-pg=you] #app .ymini>p{margin-top:3px;color:var(--g8-l2);font-size:13px;line-height:1.35}
-  body[data-pg=you] #app .ymini>p a{color:inherit}
-  /* playlists with videos are piles */
-  body[data-pg=you] #app .ypl .stk{position:relative;display:block;padding-top:9px}
-  body[data-pg=you] #app .ypl .stk::before{content:"";position:absolute;left:9px;right:9px;top:4px;height:12px;border-radius:9px 9px 0 0;background:#3a3a3f}
-  body[data-pg=you] #app .ypl .stk::after{content:"";position:absolute;left:19px;right:19px;top:0;height:12px;border-radius:8px 8px 0 0;background:#232327}
-  body[data-pg=you] #app .ypl .th{z-index:1;border-radius:12px}
-  body[data-pg=you] #app .ypl .th .d{left:auto;right:8px;top:8px;bottom:auto;padding:4px 8px;border-radius:99px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  body[data-pg=you] #app .ypl .ymt h3{font-size:14.5px}
-  body[data-pg=you] #app .ypl>p{font-size:12.5px}
-  /* the list: plain rows on black in three groups, a chevron on each */
-  body[data-pg=you] #app .yu-list{margin:34px 0 0;padding-top:0;border-top:1px solid var(--g8-hair)}
-  body[data-pg=you] #app .yu-pl0{margin-top:0}
-  body[data-pg=you] #app .yu-list hr{height:24px;margin:0;border:0;border-bottom:1px solid var(--g8-hair);background:none}
-  body[data-pg=you] #app .yl{grid-template-columns:24px minmax(0,1fr) 18px;gap:16px;min-height:58px;padding:9px 0;border-bottom:1px solid var(--g8-hair);font:600 16px/1.25 var(--font);letter-spacing:-.01em}
-  body[data-pg=you] #app .yu-list hr+.yl,body[data-pg=you] #app .yu-list .yl:has(+hr){border-bottom-color:transparent}
-  body[data-pg=you] #app .yu-list .yl:has(+hr){border-bottom:0}
-  body[data-pg=you] #app .yl>svg{width:23px;height:23px;color:var(--g8-l2)}
-  body[data-pg=you] #app .yl small{margin-top:2px;color:var(--g8-l2);font:400 13px/1.35 var(--font);letter-spacing:0}
-  body[data-pg=you] #app .yl::after{content:"";width:17px;height:17px;background:var(--g8-l3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.5 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.5 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-  body[data-pg=you] #app .yl:active{background:rgba(255,255,255,.04)}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd{padding-top:0}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .hd{padding-top:14px!important}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .bk{display:none}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd h1{font:800 34px/1.02 var(--font);letter-spacing:-.045em}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd h1 .pill{vertical-align:middle;font-size:12px;letter-spacing:0}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd p{margin-top:8px;color:var(--g8-l2);font-size:13.5px;line-height:1.4}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:0;padding-top:18px}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .acts .btn{height:42px;padding:0 16px;border-radius:99px;background:var(--g8-s2);gap:7px;font:650 14px/1 var(--font);transition:transform .45s var(--g8-spring)}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .acts .btn.w{background:#fff;color:#000}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .acts .btn svg{width:18px;height:18px}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd .acts .btn:active{transform:scale(.95)}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd~.stripw{margin-top:22px!important}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd~.cr-ctl{margin:22px calc(-1*var(--m)) 18px!important;padding:0 var(--m) 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd~.cr-ctl::-webkit-scrollbar{display:none}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd~.cards{gap:22px;margin-top:0}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd~.more{justify-content:flex-end;margin-top:16px}
+  body:is([data-pg=g],[data-pg=my]) #app .sg-hd~.more .btn{height:40px;padding:0 18px;border-radius:99px;background:var(--g8-s2);font:650 13.5px/1 var(--font)}
 
   /* ---------- Settings: rows on black, no boxes, white switches ---------- */
   body[data-pg=settings] #app>.hd{padding-top:14px}
@@ -244,7 +197,7 @@
   body[data-pg=settings] #app>.hd h1{font:800 38px/1.02 var(--font);letter-spacing:-.045em}
   body[data-pg=settings] #app>.hd p{margin-top:8px;color:var(--g8-l2);font-size:13.5px;line-height:1.4}
   body[data-pg=settings] #app .stw{display:block}
-  body[data-pg=settings] #app .st-nav{position:sticky;top:var(--bar);z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1*var(--m)) 0;padding:12px var(--m);background:#000}
+  body[data-pg=settings] #app .st-nav{position:sticky;top:var(--bar);z-index:20;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:14px calc(-1*var(--m)) 0;padding:12px var(--m);background:#000}
   body[data-pg=settings] #app .st-nav::-webkit-scrollbar{display:none}
   body[data-pg=settings] #app .st-nav a{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 15px;border-radius:99px;background:var(--g8-s2);color:#f5f5f7;font:600 13px/1 var(--font);white-space:nowrap;transition:background .2s,color .2s}
   body[data-pg=settings] #app .st-nav a[aria-current]{background:#fff;color:#000}
@@ -270,6 +223,18 @@
   body[data-pg=settings] #app .tg::after{left:3px;top:3px;width:24px;height:24px;background:#8e8e93;transition:transform .35s var(--g8-spring),background .25s}
   body[data-pg=settings] #app [aria-checked=true] .tg{background:#fff}
   body[data-pg=settings] #app [aria-checked=true] .tg::after{transform:translateX(20px);background:#000}
+  /* your subscriptions: bringing them, the check, the report */
+  body[data-pg=settings] #app .sjx .btn{height:46px;padding:0 20px;margin:0 6px 0 0;border-radius:99px;background:var(--g8-s2);font:650 14.5px/1 var(--font)}
+  body[data-pg=settings] #app .sjx .btn.w{background:#fff;color:#000}
+  body[data-pg=settings] #app .st-g.sjx .note{margin:0 0 18px}
+  body[data-pg=settings] #app .st-g.sjx .btn~.note{margin:20px 0 0}
+  body[data-pg=settings] #app .st-g .sjr{gap:6px 14px;grid-template-columns:44px minmax(0,1fr) auto!important;padding:14px 0}
+  body[data-pg=settings] #app .st-g .sjr>img,body[data-pg=settings] #app .st-g .sjr>.sjl{width:44px;height:44px;grid-row:1/3;align-self:start}
+  body[data-pg=settings] #app .st-g .sjr .sub{grid-column:2;grid-row:2;justify-self:start}
+  body[data-pg=settings] #app .st-g .sjr>.tgb{grid-column:3;grid-row:1/3}
+  body[data-pg=settings] #app .st-g .sjr .sub{background:var(--g8-s2);border-radius:99px}
+  body[data-pg=settings] #app .st-g .btn.sm{height:32px;padding:0 13px;margin-left:6px;border-radius:99px;background:var(--g8-s2);font:650 13px/1 var(--font)}
+  body[data-pg=settings] #app .sjfoot .btn{height:46px;padding:0 24px;border-radius:99px;font:650 15px/1 var(--font)}
   body[data-pg=settings] #app .st-g>a.btn.w{height:42px;padding:0 18px;margin-top:6px;border-radius:99px;font:650 14px/1 var(--font)}
   /* slop filter: the big number, the slider drawn as a three-way switch */
   body[data-pg=settings] #app .lst.sl{padding:6px 0 10px!important}
@@ -285,13 +250,296 @@
   body[data-pg=settings] #app .sl-ex li{padding:9px 0;border-radius:0;background:none;border-top:1px solid var(--g8-hair);font-size:14px;line-height:1.4}
   body[data-pg=settings] #app .sl-ex small{margin-top:2px;color:var(--g8-l3);font-size:12.5px}
 
+  /* ---------- History, Notebook, Your stats, playlists, Downloads, channels, Search: the same look ---------- */
+  /* title, the way back to You, one line under it */
+  body:is([data-pg=history],[data-pg=notes],[data-pg=stats]) #app .hd{align-items:flex-end;gap:12px;padding-top:14px}
+  body:is([data-pg=history],[data-pg=notes],[data-pg=stats]) #app .hd .bk,body[data-pg=pl] #app .pl-hd .bk{display:none}
+  body:is([data-pg=history],[data-pg=notes],[data-pg=stats]) #app .hd .st-cr,body[data-pg=pl] #app .pl-hd .st-cr{display:inline-flex}
+  body:is([data-pg=history],[data-pg=notes],[data-pg=stats]) #app .hd h1{font:800 38px/1.02 var(--font);letter-spacing:-.045em}
+  body:is([data-pg=history],[data-pg=notes],[data-pg=stats]) #app .hd p{margin-top:8px;color:var(--g8-l2);font-size:13.5px;line-height:1.4}
+  body[data-pg=notes] #app .hd{flex-wrap:wrap}
+  body[data-pg=notes] #app .hd .t{flex:1 0 100%}
+  body[data-pg=notes] #app .hd .btn{height:38px;padding:0 16px;border-radius:99px;background:var(--g8-s2);gap:7px;font:650 14px/1 var(--font)}
+  body[data-pg=notes] #app .hd .btn svg{width:17px;height:17px}
+  /* the search box inside a page: as in Settings */
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=c]) #app .find{height:44px;padding:0 14px;gap:10px;border-radius:12px;background:var(--g8-s2);color:rgba(245,245,247,.5)}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=c]) #app .find:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=c]) #app .find svg{width:18px;height:18px;flex:none}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=c]) #app .find input{font-size:15.5px}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=c]) #app .find input::placeholder{color:rgba(245,245,247,.42)}
+  body:is([data-pg=pl],[data-pg=ypl]) #app .plf{margin:20px 0 8px}
+  body:is([data-pg=pl],[data-pg=ypl]) #app .plfn{color:var(--g8-l2);font-size:13px}
+  body:is([data-pg=pl],[data-pg=ypl]) #app .plfn:empty{display:none}
+  /* nothing here yet: plain words between two hairlines, no box */
+  body:is([data-pg=history],[data-pg=pl],[data-pg=notes],[data-pg=my],[data-pg=myo],[data-pg=c]) #app .emptyb{display:block;justify-items:normal;margin:26px 0 0;padding:26px 0;border-radius:0;background:none;text-align:left;color:var(--g8-l2);font-size:14px;line-height:1.5;border-top:1px solid var(--g8-hair);border-bottom:1px solid var(--g8-hair)}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=notes],[data-pg=my],[data-pg=myo],[data-pg=c]) #app .emptyb b{display:block;margin-bottom:2px;color:#f5f5f7;font-size:16px}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=notes],[data-pg=my],[data-pg=myo],[data-pg=c]) #app .emptyb .btn{height:42px;margin-top:16px!important;padding:0 18px;border-radius:99px;gap:8px;font:650 14px/1 var(--font)}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=notes],[data-pg=my],[data-pg=myo],[data-pg=c]) #app .emptyb .btn:not(.w){background:var(--g8-s2);color:#f5f5f7}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=notes],[data-pg=my],[data-pg=myo],[data-pg=c]) #app .emptyb .btn svg{width:18px;height:18px}
+  /* pictures: rounder, the length in the same badge as Home */
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search]) #app .th{border-radius:14px}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search]) #app .th .d{right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.74);font:650 11.5px/1.2 var(--font)}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search]) #app .th .pb{height:4px;background:rgba(255,255,255,.22)}
+  /* a video in a list: picture left, title and one or two grey lines, its button right */
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) .th{border-radius:12px}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) .th .d{right:6px;bottom:6px;padding:3px 6px;font-size:11px}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) h3{font:600 15px/1.3 var(--font);letter-spacing:-.01em}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) .mt{margin-top:4px;color:var(--g8-l2);font-size:13px;line-height:1.4}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) .mt .cn{color:inherit}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) .mo{display:grid;place-items:center;width:36px;height:36px;margin:-7px -8px 0 0;color:var(--g8-l2)}
+  body:is([data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c]) #app :is(.hrow,.pl-r,.yc-r) .mo svg{width:19px;height:19px}
+
+  /* ---------- History ---------- */
+  body[data-pg=history] #app .htools{gap:8px;margin-top:20px}
+  body[data-pg=history] #app .htools .find{flex:1 1 100%;margin-bottom:4px}
+  body[data-pg=history] #app .shint{margin-top:14px;color:var(--g8-l2);font-size:13.5px;line-height:1.45}
+  body:is([data-pg=history],[data-pg=notes]) #app .hgrp{margin-top:38px}
+  body[data-pg=history] #app .hgrp h2{margin-bottom:16px;color:#f5f5f7;font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body:is([data-pg=history],[data-pg=stats]) #app .rows{gap:18px}
+  body:is([data-pg=history],[data-pg=stats],[data-pg=notes]) #app .hrow{grid-template-columns:min(40%,150px) minmax(0,1fr) 30px;gap:12px}
+  body[data-pg=notes] #app .hrow{grid-template-columns:min(40%,150px) minmax(0,1fr)}
+  body[data-pg=notes] #app .hrow>span:last-child{display:none}
+
+  /* ---------- Notebook ---------- */
+  body[data-pg=notes] #app .hgrp .hrow{margin-bottom:6px!important}
+  body[data-pg=notes] #app .nt{gap:10px;padding:18px 0;border-bottom:1px solid var(--g8-hair)}
+  body[data-pg=notes] #app .nt:last-child{border-bottom:0}
+  body[data-pg=notes] #app .nt q{padding-left:14px;border-left:2px solid rgba(255,255,255,.34);color:#f5f5f7;font-size:16px;line-height:1.5}
+  body[data-pg=notes] #app .nt .nn{color:var(--g8-l2);font-size:14px;line-height:1.45}
+  body[data-pg=notes] #app .nt .row3{gap:10px}
+  body[data-pg=notes] #app .nt .row3 .src{color:var(--g8-l3);font-size:13px}
+  body[data-pg=notes] #app .nt .tc{height:30px;padding:0 12px;border-radius:99px;background:var(--g8-s2);font:650 12.5px/1 var(--font)}
+  body[data-pg=notes] #app .nt .mo{width:36px;height:36px;margin-right:-8px;color:var(--g8-l2)}
+
+  /* ---------- Your stats: rows on black (the picture of your days: .wt-*, below) ---------- */
+  body[data-pg=stats] #app .st-l{border-radius:0;background:none;overflow:visible}
+  body[data-pg=stats] #app .st-l .lr{grid-template-columns:44px minmax(0,1fr) auto;gap:14px;min-height:66px;padding:10px 0;border-bottom:1px solid var(--g8-hair);font:600 16px/1.25 var(--font);letter-spacing:-.01em}
+  body[data-pg=stats] #app .st-l .lr::before{display:none}
+  body[data-pg=stats] #app .st-l .lr:last-child{border-bottom:0}
+  body[data-pg=stats] #app .st-l .lr small{margin-top:3px;color:var(--g8-l2);font:400 13px/1.35 var(--font);letter-spacing:0}
+  body[data-pg=stats] #app .st-l .lr::after{display:none}
+  body[data-pg=stats] #app .st-l .lr-i,body[data-pg=stats] #app .st-l .lr-i .av{width:44px!important;height:44px!important}
+  body[data-pg=stats] #app .st-l+.more .btn,body[data-pg=stats] #app .rows+.more .btn{height:44px;padding:0 20px;border-radius:99px;background:var(--g8-s2);font:650 14px/1 var(--font)}
+  body[data-pg=stats] #app .rows{margin-top:8px}
+  body[data-pg=stats] #app .note{color:var(--g8-l3);font-size:13px;line-height:1.45}
+
+  /* ---------- a playlist, Downloads: the cover with its colour behind ---------- */
+  body[data-pg=pl] #app .pl-hd{padding:14px var(--m) 6px}
+  body[data-pg=pl] #app .pl-hd::after{background:linear-gradient(180deg,#000 0,rgba(0,0,0,.42) 110px,rgba(0,0,0,.5) 45%,#000 100%)}
+  body[data-pg=pl] #app .pl-hd.nocv .pl-bg,body[data-pg=pl] #app .pl-hd.nocv::after{display:none}
+  body[data-pg=pl] #app .pl-cv{margin-top:4px;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
+  body[data-pg=pl] #app .pl-hd h1{margin-top:20px;font:800 34px/1.04 var(--font);letter-spacing:-.045em}
+  body[data-pg=pl] #app .pl-hd.nocv h1{margin-top:0;font-size:38px;line-height:1.02}
+  body[data-pg=pl] #app .pl-hd p{margin-top:8px;color:var(--g8-l2);font-size:13.5px;line-height:1.4}
+  body[data-pg=pl] #app .pl-acts{gap:8px;margin-top:20px}
+  body[data-pg=pl] #app .pl-acts .btn{height:46px;border-radius:99px;background:rgba(255,255,255,.12);gap:7px;font:650 14px/1 var(--font);transition:transform .45s var(--g8-spring)}
+  body[data-pg=pl] #app .pl-acts .btn:not(.ic){height:46px;padding:0}
+  body[data-pg=pl] #app .pl-acts .btn.w{background:#fff;color:#000}
+  body[data-pg=pl] #app .pl-acts .btn.ic{flex:none;width:46px;height:46px}
+  body[data-pg=pl] #app .pl-acts .btn svg{width:18px;height:18px}
+  body[data-pg=pl] #app .pl-acts .btn:active{transform:scale(.95)}
+  @media (max-width:385px){body[data-pg=pl] #app .pl-acts{gap:6px}body[data-pg=pl] #app .pl-acts .btn{gap:5px;font-size:13.5px}body[data-pg=pl] #app .pl-acts .btn.ic{width:44px}body[data-pg=pl] #app .pl-acts .btn:not(.ic) svg{width:16px;height:16px}}
+  body[data-pg=pl] #app .pl-hd .stor{margin-top:22px!important;padding:16px 0 0;border-radius:0;background:none!important;border-top:1px solid var(--g8-hair);font-size:15px}
+  body[data-pg=pl] #app .pl-hd .stor span{color:var(--g8-l2)!important;font-size:14px!important}
+  body[data-pg=pl] #app .pl-hd .stor p{margin-top:4px;color:var(--g8-l3);font-size:13px;line-height:1.45}
+  body[data-pg=pl] #app .pl-tools{gap:8px;margin:12px 0 8px;color:var(--g8-l2);font-size:13px;line-height:1.4}
+  body[data-pg=pl] #app .pl-tools .btn{flex:none;height:36px;padding:0 14px;border-radius:99px;background:var(--g8-s2);gap:7px;color:#f5f5f7;font:600 13.5px/1 var(--font)}
+  body[data-pg=pl] #app .pl-tools .btn.w{background:#fff;color:#000}
+  body[data-pg=pl] #app .pl-tools .btn svg{width:16px;height:16px}
+  body[data-pg=pl] #app .pl-r{grid-template-columns:auto min(33%,132px) minmax(0,1fr) 26px;gap:10px;padding:9px 0}
+  body[data-pg=pl] #app .pl-r .n{min-width:14px;color:var(--g8-l3);font-size:12.5px;text-align:left}
+  body[data-pg=pl] #app .pl-r .mo{justify-self:end;margin:0 -6px 0 0}
+  body[data-pg=pl] #app .pl-r.ed{grid-template-columns:auto 84px minmax(0,1fr) auto}
+  body[data-pg=pl] #app .pl-r.ed .th .d{display:none}
+  body[data-pg=pl] #app .pl-mv .ib{width:36px;height:40px}
+  body[data-pg=pl] #app .pl-mv .ib svg{width:19px;height:19px}
+
+  /* ---------- a creator's playlist ---------- */
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-bar{gap:4px;padding:0 calc(var(--m) - 8px)}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-bar .t{font:650 16px/1.2 var(--font);letter-spacing:-.015em}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-bar .ib{width:40px;height:40px}
+  body[data-pg=ypl] #app .yc-bar .t{visibility:hidden}
+  body[data-pg=ypl] #app .ypl-h{padding:6px 0 0}
+  body[data-pg=ypl] #app .ypl-h h1{font:800 34px/1.04 var(--font);letter-spacing:-.045em}
+  body[data-pg=ypl] #app .ypl-h p{margin-top:8px;color:var(--g8-l2);font-size:13.5px;line-height:1.4}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-acts{gap:8px;margin-top:20px}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-acts .btn{flex:1;height:46px;padding:0 16px;border-radius:99px;gap:8px;font:650 14.5px/1 var(--font)}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-acts .btn:not(.w){background:var(--g8-s2)}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-acts .btn svg{width:18px;height:18px}
+  body[data-pg=ypl] #app .yc-rows{gap:18px;margin-top:20px}
+  body[data-pg=ypl] #app .ypl-n{grid-template-columns:18px minmax(0,1fr);gap:10px}
+  body[data-pg=ypl] #app .ypl-n .num{padding-top:4px;color:var(--g8-l3);font-size:12.5px;text-align:left}
+  body:is([data-pg=ypl],[data-pg=c]) #app .yc-r{grid-template-columns:min(40%,150px) minmax(0,1fr) 30px;gap:12px}
+  body:is([data-pg=ypl],[data-pg=c],[data-pg=search]) #app .yc-empty{color:var(--g8-l2);font-size:14.5px;line-height:1.5}
+
+  /* ---------- a channel ---------- */
+  body[data-pg=c] #app .yc-bn{margin-top:4px;border-radius:14px}
+  body[data-pg=c] #app .yc-hd{grid-template-columns:72px minmax(0,1fr);gap:0 14px;margin-top:18px}
+  body[data-pg=c] #app .yc-hd>.av{width:72px!important;height:72px!important}
+  body[data-pg=c] #app .yc-hd h1{font:800 27px/1.06 var(--font);letter-spacing:-.04em;overflow-wrap:anywhere}
+  body[data-pg=c] #app .yc-hd h1 .ver{width:16px;height:16px;margin-left:5px}
+  body[data-pg=c] #app .yc-hd .t p{margin-top:6px;color:var(--g8-l2);font-size:12.5px;line-height:1.4}
+  body[data-pg=c] #app .yc-hh{color:inherit}
+  body[data-pg=c] #app .yc-ds{gap:5px;margin-top:16px;color:var(--g8-l2);font-size:14px;line-height:1.4}
+  body[data-pg=c] #app .yc-lk{font-size:14px;line-height:1.4}
+  body[data-pg=c] #app .yc-ln{gap:2px 5px;margin-top:8px;color:var(--g8-l3);font-size:12px;line-height:1.55}
+  body[data-pg=c] #app .yc-ln a{color:#f5f5f7;font-weight:550}
+  body[data-pg=c] #app .yc-ln button{color:var(--g8-l2);font-weight:500}
+  body[data-pg=c] #app .yc-tabs{margin-top:18px;padding:0 calc(var(--m) - 9px);min-height:48px;box-shadow:0 1px 0 var(--g8-hair)}
+  body[data-pg=c] #app .yc-tabs .tb{height:48px;padding:0 9px;color:var(--g8-l2);font:650 14px/1 var(--font);letter-spacing:-.01em}
+  body[data-pg=c] #app .yc-tabs .tb[aria-selected=true]{color:#fff}
+  body[data-pg=c] #app .yc-tabs .tb[aria-selected=true]::after{left:9px;right:9px;height:2px;border-radius:2px}
+  body[data-pg=c] #app .yc-tabs .ib{flex:none;width:40px;height:40px}
+  body[data-pg=c] #app .yc-tabs .find{height:38px;margin:5px 8px 5px 2px}
+  body[data-pg=c] #app .yc-feat{margin-top:18px}
+  body:is([data-pg=c],[data-pg=search]) #app .vm{grid-template-columns:34px minmax(0,1fr) 36px;gap:10px;padding-top:11px}
+  body:is([data-pg=c],[data-pg=search]) #app .vm.na{grid-template-columns:minmax(0,1fr) 36px}
+  body[data-pg=search] #app .vm .av{width:34px!important;height:34px!important}
+  body:is([data-pg=c],[data-pg=search]) #app .vm h3{font:600 15.5px/1.3 var(--font);letter-spacing:-.01em}
+  body[data-pg=c] #app .yrl .vm h3{font-size:15px}
+  body:is([data-pg=c],[data-pg=search]) #app .vm .mt{margin-top:4px;color:var(--g8-l2);font-size:13px;line-height:1.4}
+  body:is([data-pg=c],[data-pg=search]) #app .vm .mt .cn{color:inherit}
+  body:is([data-pg=c],[data-pg=search]) #app .vm .mo{width:36px;height:36px;margin:-7px -10px 0 0;color:var(--g8-l2)}
+  body:is([data-pg=c],[data-pg=search]) #app .vm .mo svg{width:19px;height:19px}
+  body[data-pg=c] #app .yc-sh{margin-top:42px}
+  body[data-pg=c] #app .yc-shh{margin-bottom:14px;min-height:28px}
+  body[data-pg=c] #app .yc-shh h2{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body[data-pg=c] #app .yc-shh .btn{flex:none;height:auto;padding:10px 0 10px 10px;background:none;box-shadow:none;color:var(--g8-l2);font:600 14px/1 var(--font)}
+  body[data-pg=c] #app .yc-shs{color:var(--g8-l2);font-size:13.5px;line-height:1.4}
+  body[data-pg=c] #app .yrl{grid-auto-columns:272px;gap:12px}
+  body[data-pg=c] #app .yc-plr{grid-auto-columns:200px}
+  body[data-pg=c] #app .yc-chips{gap:6px;margin:18px 0 20px}
+  body[data-pg=c] #app .yc-rows{gap:18px;margin-top:20px}
+  body[data-pg=c] #app .yc-chs{grid-auto-columns:104px;gap:14px}
+  body[data-pg=c] #app .yc-ch .av{width:76px!important;height:76px!important;margin-bottom:8px}
+  body[data-pg=c] #app .yc-ch b{font:600 13px/1.3 var(--font);letter-spacing:-.01em}
+  body[data-pg=c] #app .yc-ch small{margin-top:2px;color:var(--g8-l2);font-size:12px;line-height:1.35}
+  body[data-pg=c] #app .yc-ch .btn{height:34px;margin-top:10px;padding:0 14px;border-radius:99px;font:650 13px/1 var(--font)}
+  body[data-pg=c] #app .yc-pls{gap:18px;margin-top:20px}
+  body[data-pg=c] #app .yc-pls .yc-pl{grid-template-columns:min(40%,150px) minmax(0,1fr);gap:14px}
+  body[data-pg=c] #app .yc-pl .th{border-radius:12px}
+  body[data-pg=c] #app .yc-pl .th .d{right:6px;bottom:6px;padding:3px 7px}
+  body[data-pg=c] #app .yc-pl b{font:600 15px/1.3 var(--font);letter-spacing:-.01em}
+  body[data-pg=c] #app .yc-pl small{margin-top:4px;color:var(--g8-l2);font-size:13px;line-height:1.4}
+  /* posts: on black with a line between, no boxes */
+  body[data-pg=c] #app .yc-posts{gap:0;margin-top:4px}
+  body[data-pg=c] #app .yc-post{padding:20px 0;border:0;border-bottom:1px solid var(--g8-hair);border-radius:0;background:none}
+  body[data-pg=c] #app .yc-post header{gap:11px;margin-bottom:12px}
+  body[data-pg=c] #app .yc-post header b{font:600 14.5px/1.3 var(--font)}
+  body[data-pg=c] #app .yc-post header small,body[data-pg=c] #app .yc-post .poll small{color:var(--g8-l2);font-size:12.5px}
+  body[data-pg=c] #app .yc-post .tx{font-size:15px;line-height:1.5}
+  body[data-pg=c] #app .yc-post .im{margin-top:14px;border-radius:14px}
+  body[data-pg=c] #app .yc-post .poll span{padding:12px 14px;border-color:rgba(255,255,255,.14);border-radius:12px;font-size:14px}
+  body[data-pg=c] #app .yc-post footer{gap:22px;margin-top:14px;color:var(--g8-l2);font-size:13px}
+  body[data-pg=c] #app .yc-post footer svg{width:18px;height:18px}
+
+  /* ---------- Search ---------- */
+  body[data-pg=search] #app .sr-top{height:60px;gap:4px;padding:0 var(--m) 0 calc(var(--m) - 10px)}
+  body[data-pg=search] #app .sr-top .bk{width:38px;height:38px}
+  body[data-pg=search] #app .sr-f{height:44px;padding:0 4px 0 18px;background:var(--g8-s2)}
+  body[data-pg=search] #app .sr-f:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  body[data-pg=search] #app .sr-f input{font-size:16px}
+  body[data-pg=search] #app .sr-f input::placeholder{color:rgba(245,245,247,.42)}
+  body[data-pg=search] #app .sr-f .ib{width:38px;height:38px;color:var(--g8-l2)}
+  body[data-pg=search] #app .sr-f .ib svg{width:18px;height:18px}
+  body[data-pg=search] #app .sr-scope{gap:8px;padding:6px 0 4px;color:var(--g8-l2);font-size:13.5px}
+  body[data-pg=search] #app .sr-e{padding-top:6px}
+  body[data-pg=search] #app .sr-e .sg{grid-template-columns:22px minmax(0,1fr) 40px;gap:14px;min-height:54px;padding:0;border-radius:0;border-bottom:1px solid var(--g8-hair);font:550 16px/1.3 var(--font);letter-spacing:-.01em}
+  body[data-pg=search] #app .sr-e .sg:last-child{border-bottom:0}
+  body[data-pg=search] #app .sr-e .sg>svg,body[data-pg=search] #app .sr-e .sg>span>svg{width:20px;height:20px;color:var(--g8-l3)}
+  body[data-pg=search] #app .sr-e .sg .av{width:26px!important;height:26px!important;margin-left:-2px}
+  body[data-pg=search] #app .sr-e .sg .k{color:var(--g8-l2);font-size:13px}
+  body[data-pg=search] #app .sr-e .sg .fill{width:40px;height:40px;margin-right:-8px;color:var(--g8-l3)}
+  body[data-pg=search] #app .sr-e .sg .fill svg{width:18px;height:18px;transform:none}
+  body[data-pg=search] #app .sr-e .sg a{padding:15px 0}
+  body[data-pg=search] #app .sr-try{margin:22px 0 6px;color:var(--g8-l2);font-size:14px;line-height:1.4}
+  body[data-pg=search] #app .sr-bar{top:60px;gap:6px;padding:4px var(--m) 12px}
+  body[data-pg=search] #app .sr-bar .tune{height:36px;min-width:46px;border-radius:99px;background:var(--g8-s2)}
+  body[data-pg=search] #app .sr-bar .tune svg{width:18px;height:18px}
+  body[data-pg=search] #app .sr-bar .tune.on::after{top:7px;right:9px;background:#fff}
+  body[data-pg=search] #app .ys-load{margin:10px 0 16px;color:var(--g8-l2);font-size:13.5px;line-height:1.45}
+  body[data-pg=search] #app .ys-body{padding-top:6px}
+  body[data-pg=search] #app .cards{gap:26px}
+  body[data-pg=search] #app .cards+.cards,body[data-pg=search] #app .sr-shs+.cards,body[data-pg=search] #app .sr-rel+.cards{margin-top:26px}
+  body[data-pg=search] #app .sr-shs{margin-top:34px;margin-bottom:34px}
+  body[data-pg=search] #app .sr-h{display:flex;align-items:center;gap:8px;margin:0 0 14px;color:#f5f5f7;font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body[data-pg=search] #app .sr-h svg{width:20px;height:20px}
+  body:is([data-pg=search],[data-pg=c]) #app .sr-shr{gap:10px}
+  body:is([data-pg=search],[data-pg=c]) #app .sr-shg{gap:10px}
+  body:is([data-pg=search],[data-pg=c]) #app .sr-sh{border-radius:14px}
+  body:is([data-pg=search],[data-pg=c]) #app .sr-sh .tx{padding:34px 11px 11px}
+  body:is([data-pg=search],[data-pg=c]) #app .sr-sh b{font:600 13.5px/1.3 var(--font);letter-spacing:-.01em}
+  body:is([data-pg=search],[data-pg=c]) #app .sr-sh small{font-size:12px}
+  body[data-pg=search] #app .ys-ch{grid-template-columns:76px minmax(0,1fr);gap:16px;padding:10px 0 20px}
+  body[data-pg=search] #app .ys-ch .av{width:76px!important;height:76px!important}
+  body[data-pg=search] #app .ys-ch b{font:700 17px/1.25 var(--font);letter-spacing:-.02em}
+  body[data-pg=search] #app .ys-ch small{margin-top:3px;color:var(--g8-l2);font-size:13px;line-height:1.35}
+  body[data-pg=search] #app .ys-ch .btn{height:36px;margin-top:11px;padding:0 16px;border-radius:99px;font:650 13.5px/1 var(--font)}
+  body[data-pg=search] #app .sr-rel{margin-top:26px}
+  body[data-pg=search] #app .sr-rel .ys-ch{grid-template-columns:56px minmax(0,1fr);padding:8px 0 14px}
+  body[data-pg=search] #app .sr-rel .ys-ch .av{width:56px!important;height:56px!important}
+  body[data-pg=search] #app .ys-sub{padding:12px var(--m);font:600 15.5px/1.3 var(--font)}
+  body[data-pg=search] #app .ys-sub small{margin-top:2px;color:var(--g8-l2);font:400 13px/1.35 var(--font)}
+  body[data-pg=search] #app .ys-hid{margin-top:26px;padding-top:18px;border-color:var(--g8-hair);color:var(--g8-l2);font-size:13.5px;line-height:1.45}
+  body[data-pg=search] #app .ys-hid+.ys-hid{margin-top:16px}
+  body[data-pg=search] #app :is(.ys-hid,.ys-load) :is(a,button),body[data-pg=search] #app .ys-lnk{color:#fff}
+  body[data-pg=search] #app .more .btn{height:44px;padding:0 22px;border-radius:99px;background:var(--g8-s2);font:650 14px/1 var(--font)}
+
+  /* ---------- a genre of your own, adding creators, organising ---------- */
+  body[data-pg=my] #app .gn-in .my-yt{height:auto;margin-right:9px;padding:3px 9px;border-radius:99px;font:650 11.5px/1.3 var(--font)}
+  body[data-pg=my] #app .gn-in .acts{flex-wrap:wrap;gap:8px}
+  body[data-pg=my] #app .gn-in .acts .btn{flex:1;height:46px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.14);gap:8px;font:650 14.5px/1 var(--font)}
+  body[data-pg=my] #app .gn-in .acts .btn.w{flex:1 1 100%;height:50px;background:#fff;color:#000;font:700 16px/1 var(--font)}
+  body[data-pg=my] #app .gn-in .acts .btn.ic{flex:none;width:46px;padding:0}
+  body[data-pg=my] #app .gn-in .acts .btn svg{width:18px;height:18px}
+  body[data-pg=my] #app .stripw{margin-top:24px!important}
+  body[data-pg=my] #app .my-cards{gap:26px;margin-top:26px}
+  body[data-pg=my] #app .more .btn{height:44px;padding:0 22px;border-radius:99px;background:var(--g8-s2);font:650 14px/1 var(--font)}
+  body:is([data-pg=mye],[data-pg=myo]) #app .my-bar{min-height:62px}
+  body:is([data-pg=mye],[data-pg=myo]) #app .my-bar .t small{color:var(--g8-l2);font-size:12.5px;line-height:1.3}
+  body:is([data-pg=mye],[data-pg=myo]) #app .my-bar .t b{font:800 23px/1.15 var(--font);letter-spacing:-.035em}
+  body:is([data-pg=mye],[data-pg=myo]) #app .my-bar .btn.sm{height:36px;padding:0 18px;border-radius:99px;font:650 14px/1 var(--font)}
+  body[data-pg=mye] #app .my-pk0{color:var(--g8-l2);font-size:14px;line-height:1.45}
+  body[data-pg=mye] #app .my-q{height:46px;background:var(--g8-s2)}
+  body[data-pg=mye] #app .my-q input{font-size:15.5px}
+  /* people to add, and the groups they sit in: rows on black, no boxes, white where it was blue */
+  body[data-pg=mye] #app .my-p{width:80px}
+  body[data-pg=mye] #app .my-pn{width:80px;color:var(--g8-l2);font-size:12px;line-height:1.3}
+  body[data-pg=mye] #app .my-pa .av{width:56px!important;height:56px!important}
+  body[data-pg=mye] #app .my-sug{margin-top:26px;padding:0;border-radius:0;background:none;box-shadow:none}
+  body[data-pg=mye] #app .my-sh{padding:0 0 8px}
+  body[data-pg=mye] #app .my-sh svg{color:#f5f5f7}
+  body[data-pg=mye] #app .my-sh b,body[data-pg=myo] #app .my-gh b{font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body[data-pg=mye] #app .my-sh button,body[data-pg=myo] #app .my-mv{color:var(--g8-l2);font:600 14px/1 var(--font)}
+  body[data-pg=mye] #app .my-sh button{padding:10px 0 10px 10px}
+  body[data-pg=mye] #app .my-r{gap:14px;padding:11px 0;border-bottom:1px solid var(--g8-hair)}
+  body[data-pg=mye] #app .my-r:last-child{border-bottom:0}
+  body[data-pg=mye] #app .my-ra .av{width:44px!important;height:44px!important}
+  body[data-pg=mye] #app .my-r .t b{font:600 16px/1.25 var(--font);letter-spacing:-.01em}
+  body[data-pg=mye] #app .my-r .t small{margin-top:3px;color:var(--g8-l2);font-size:13px;line-height:1.35}
+  body[data-pg=mye] #app .my-add{width:36px;height:36px;background:var(--g8-s2);box-shadow:none}
+  body[data-pg=mye] #app .my-add[aria-pressed=true]{background:#fff;color:#000}
+  body[data-pg=myo] #app .my-och{margin-bottom:0}
+  body[data-pg=myo] #app .my-grp{margin:30px 0 0;padding:0;border-radius:14px;background:none;box-shadow:none}
+  body[data-pg=myo] #app .my-grp.over{background:color-mix(in srgb,var(--gc) 22%,#0e0e0e);box-shadow:0 0 0 9px color-mix(in srgb,var(--gc) 22%,#0e0e0e)}
+  body[data-pg=myo] #app .my-gh{padding:0 0 6px}
+  body[data-pg=myo] #app .my-gh small{color:var(--g8-l3);font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+  body[data-pg=myo] #app .my-gh .ib{width:36px;height:36px;margin-right:-8px;color:var(--g8-l2)}
+  body[data-pg=myo] #app .my-w{padding:3px 9px;border-radius:99px;background:var(--g8-s2);color:var(--g8-l2);font-size:12px}
+  body[data-pg=myo] #app .my-or{gap:12px;padding:10px 0;border-radius:0;border-bottom:1px solid var(--g8-hair)}
+  body[data-pg=myo] #app .my-or:last-child{border-bottom:0}
+  body[data-pg=myo] #app .my-or .av{width:38px!important;height:38px!important}
+  body[data-pg=myo] #app .my-or .t b{font:600 15.5px/1.3 var(--font);letter-spacing:-.01em}
+  body[data-pg=myo] #app .my-mv{padding:11px 0 11px 10px}
+  body[data-pg=myo] #app .my-drop{margin:4px 0 0;padding:16px;color:var(--g8-l3);font-size:13px;border-radius:12px}
+
   /* sheets on these pages: white round checks */
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) .sheet .chkb{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) .sheet .chkb svg{width:16px;height:16px;stroke-width:2.4}
-  :is(body[data-pg=genres],body[data-pg=g],body[data-pg=you],body[data-pg=settings]) .sheet [aria-checked=true]>.chkb{background:#fff;box-shadow:none;color:#000}
-  body[data-pg=settings] .sheet .rd{position:relative;width:26px;height:26px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
-  body[data-pg=settings] .sheet .it[aria-checked=true] .rd{background:#fff;box-shadow:none}
-  body[data-pg=settings] .sheet .it[aria-checked=true] .rd::after{content:"";position:absolute;inset:5px;background:#000;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) .sheet .chkb{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) .sheet .chkb svg{width:16px;height:16px;stroke-width:2.4}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) .sheet [aria-checked=true]>.chkb{background:#fff;box-shadow:none;color:#000}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) .sheet .rd{position:relative;width:26px;height:26px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) .sheet .it[aria-checked=true] .rd{background:#fff;box-shadow:none}
+  body:is([data-pg=genres],[data-pg=g],[data-pg=my],[data-pg=you],[data-pg=settings],[data-pg=history],[data-pg=pl],[data-pg=ypl],[data-pg=notes],[data-pg=stats],[data-pg=c],[data-pg=search],[data-pg=mye],[data-pg=myo]) .sheet .it[aria-checked=true] .rd::after{content:"";position:absolute;inset:5px;background:#000;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
 }
 
 /* ---------- Settings search (set-search.js): one box under the title; what it finds stays in its section ---------- */
@@ -303,3 +551,163 @@
 body.stq-on .st-nav{display:none!important}
 body.stq-on #stb .st-g{margin-top:22px}
 @media (min-width:721px){.st-q{max-width:884px;margin:18px auto 0}}
+/* longer words than English on a narrow phone (or with large text): a playlist's buttons take the width their words need */
+@media (max-width:719px){
+  :root:is([lang=ko],[lang=es],[lang=fr]) body[data-pg=pl] #app .pl-tools{flex-wrap:wrap}
+  :root:is([lang=ko],[lang=es],[lang=fr]) body[data-pg=pl] #app .pl-tools span{flex:1 1 170px}
+  :root:is([lang=es],[lang=fr]) body[data-pg=pl] #app .pl-tools span{flex:1 1 100%}
+}
+@media (max-width:379px){:root:is([lang=ko],[lang=es],[lang=fr]) body[data-pg=pl] #app .pl-acts .btn:not(.ic){flex:1 1 auto}}
+@media (max-width:345px){:root:is([lang=ko],[lang=es],[lang=fr]) body[data-pg=pl] #app .pl-acts .btn:not(.ic) svg{display:none}}
+
+/* ---------- Your stats, "Day by day" (design-lab/your-stats, picked 31 Dec) ----------
+   Every slice is a video, as tall as the minutes you gave it. Still pictures only: nothing here moves or blurs. */
+.wt-top{margin-top:14px}
+.wt-big{font:800 56px/1.05 var(--font);letter-spacing:-.055em;white-space:nowrap}
+.wt-big.l{font-size:42px}
+.wt-sg{display:flex;gap:8px;margin:14px 0 22px}
+.wt-sg button{height:34px;padding:0 14px;border-radius:99px;background:#1d1d20;color:#f5f5f7;font:600 13.5px/1 var(--font)}
+.wt-sg button[aria-pressed=true]{background:#fff;color:#000}
+.wt-p,.wt-d{animation:wt-in .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes wt-in{from{opacity:0}}
+.wt-w,.wt-c{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;align-items:end}
+.wt-w{height:286px}
+.wt-c{height:262px;gap:10px}
+.wt-w button{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.wt-s{display:flex;flex-direction:column-reverse;gap:3px}
+.wt-w .wt-s{opacity:.5}
+.wt-w .on .wt-s{opacity:1}
+.wt-s i{position:relative;display:block;border-radius:6px;overflow:hidden;background:#26262a}
+/* a little more than its place: the large picture has black bars above and below */
+.wt-s img{position:absolute;left:0;top:-16.7%;width:100%;height:133.4%;object-fit:cover}
+.wt-s .t img:first-child{filter:blur(7px) brightness(.6)}
+.wt-s .t .c{top:0;-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent)}
+.wt-s:empty{height:4px;border-radius:2px;background:#1d1d20}
+.wt-w small,.wt-c small{display:block;height:24px;padding-top:9px;color:rgba(245,245,247,.44);font:600 12.5px/1.2 var(--font);text-align:center;white-space:nowrap}
+.wt-w .on small{color:#fff}
+.wt-c b{display:block;margin-bottom:8px;font:650 13px/1 var(--font);text-align:center;white-space:nowrap}
+.wt-m{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wt-m em{padding-bottom:5px;color:rgba(245,245,247,.44);font:600 12px/1 var(--font);text-align:center}
+.wt-m button{position:relative;aspect-ratio:1/1.12;border-radius:8px;overflow:hidden;background:#161618}
+.wt-m img{width:100%;height:100%;object-fit:cover}
+.wt-m s{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.6),transparent 58%)}
+.wt-m b{position:absolute;left:6px;top:6px;color:#fff;font:700 12px/1 var(--font);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.wt-m .no{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.wt-m .no b{color:rgba(245,245,247,.44);text-shadow:none}
+.wt-m .on{box-shadow:0 0 0 2.5px #fff}
+.wt-d{margin-top:26px}
+.wt-d h2{margin-bottom:12px;font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+.wt-d h2 b{font-weight:inherit}
+.wt-d h2 span{margin-left:6px;color:rgba(245,245,247,.44);white-space:nowrap}
+.wt-n{color:rgba(245,245,247,.64);font:400 14px/1.4 var(--font)}
+.wt-sw{display:flex;gap:20px;margin:34px 0 6px}
+.wt-sw button{color:rgba(245,245,247,.44);font:750 21px/1.3 var(--font);letter-spacing:-.025em}
+.wt-sw button[aria-pressed=true]{color:#fff}
+.wt-t{color:#f5f5f7;font:600 14.5px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-l .lr:has(.wt-t){grid-template-columns:44px minmax(0,1fr) auto}
+.wt-f{margin-top:22px}
+body[data-pg=stats] #app .wt-f .note{padding:0}
+@media (min-width:721px){.wt-p{max-width:620px}}
+
+/* ---------- You, "The wall" (design-lab/you-settings, approved 31 Dec) ----------
+   Built like Music's Library after it was made fast: five short rows of small pictures that the graphics chip slides by
+   itself, one flat shade over them, no blur, no mask, nothing that changes while you scroll. */
+.yw-h{position:relative;height:423px;margin:calc(-1*var(--g8bar,41px)) calc(-1*var(--m)) 0;overflow:hidden;contain:layout paint}
+.yw-h.sm{height:300px}   /* nothing watched yet, only saved: no line at the bottom */
+.yw-wall{position:absolute;left:-90px;right:-90px;top:-87px;display:flex;flex-direction:column;gap:9px;transform:rotate(-9deg);transform-origin:50% 260px}
+.yw-r{display:flex;gap:9px;width:max-content;animation:yw-drift 40s linear infinite paused}
+.yw-r:nth-child(even){animation-direction:reverse}
+.yw-h.live .yw-r{animation-play-state:running}
+@keyframes yw-drift{to{transform:translateX(calc(-50% - 4.5px))}}
+.yw-r i{display:block;flex:none;width:176px;height:99px;border-radius:10px;background:#141416 center/cover no-repeat}
+.yw-r i:not([data-w]){background:#0c0c0e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.yw-h::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.86) 0,rgba(0,0,0,.6) 25%,rgba(0,0,0,.1) 46%,rgba(0,0,0,.34) 62%,rgba(0,0,0,.88) 84%,var(--bg,#000) 97%)}
+.gt-lite .yw-r{animation:none}
+.yw-t{position:absolute;left:var(--m);right:var(--m);top:calc(var(--g8bar,41px) + 6px);z-index:2;display:flex;align-items:flex-start;justify-content:space-between}
+.yw-t h1,.yw-t0 h1{font:800 38px/42px var(--font);letter-spacing:-.045em}
+.yw-g{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:#f5f5f7}
+.yw-t .yw-g{background:rgba(0,0,0,.5)}
+.yw-g svg{width:22px;height:22px}
+.yw-g.s{width:36px;height:36px}
+.yw-g.s svg{width:19px;height:19px}
+.yw-k{position:absolute;left:var(--m);right:var(--m);bottom:22px;z-index:2;display:flex;align-items:center;gap:12px}
+.yw-k .tx{flex:1;min-width:0}
+.yw-k .h{display:block;font:800 28px/33px var(--font);letter-spacing:-.032em}
+.yw-k small{display:block;margin-top:2px;color:rgba(245,245,247,.78);font:400 14px/19px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-k .go{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:#fff;color:#000}
+.yw-k .go svg{width:27px;height:27px}
+.yw-g,.yw-k .go,.yw-a button,.yw-a a{transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.yw-g:active,.yw-k .go:active,.yw-a button:active,.yw-a a:active{transform:scale(.93)}
+/* the chips jump down the page and stay under the top bar */
+.yw-j{position:sticky;top:calc(var(--g8bar,41px) - 1px);z-index:9;display:flex;gap:8px;margin:0 calc(-1*var(--m));padding:10px var(--m);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--bg,#000)}
+.yw-j::-webkit-scrollbar{display:none}
+.yw-j button{flex:none;height:34px;padding:0 14px;border-radius:99px;background:#1d1d20;color:#f5f5f7;font:600 13.5px/1 var(--font)}
+.yw-j button:active{background:#2c2c30}
+.yw-b{color:#f5f5f7;font:400 15px/1.35 var(--font)}
+.yw-s{margin-top:38px}
+.yw-j+.yw-b>.yw-s:first-child{margin-top:6px}
+.yw-hd{display:flex;align-items:center;gap:8px;min-height:36px;margin-bottom:10px}
+.yw-hd h2{flex:1;min-width:0;font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+.yw-all{display:flex;align-items:center;gap:1px;padding:11px 0 11px 10px;color:rgba(245,245,247,.64);font:600 14px/1 var(--font)}
+.yw-all svg{width:16px;height:16px}
+.yw-n{padding-bottom:12px;color:rgba(245,245,247,.64);font-size:14px}
+/* one of your lists: its own pictures in a pile, the name, what is in it */
+.yw-w{display:flex;align-items:center;gap:16px;min-height:78px;border-bottom:1px solid rgba(255,255,255,.08)}
+.yw-w:last-child,.yw-l:last-child{border-bottom:0}
+.yw-w .x,.yw-a .x{flex:1;min-width:0}
+.yw-w .a{display:block;font:600 16.5px/1.25 var(--font);letter-spacing:-.012em;overflow-wrap:anywhere}
+.yw-w small{display:block;margin-top:2px;color:rgba(245,245,247,.64);font:400 13.5px/1.35 var(--font)}
+.yw-w>svg,.yw-l>svg{flex:none;width:17px;height:17px;color:rgba(245,245,247,.44)}
+.yw-w:active,.yw-l:active{background:rgba(255,255,255,.04)}
+.yw-p{position:relative;display:block;flex:none;width:88px;height:58px}
+.yw-p s{position:absolute;left:0;right:0;bottom:0;height:49.5px;border-radius:8px;overflow:hidden;background:#161618;box-shadow:0 0 0 2px var(--bg,#000);transform-origin:50% 0;text-decoration:none}
+.yw-p s img{display:block;width:100%;height:100%;object-fit:cover}
+.yw-p s:nth-last-child(2){transform:translateY(-4px) scale(.92)}
+.yw-p s:nth-last-child(3){transform:translateY(-8px) scale(.84)}
+.yw-p s:nth-last-child(n+2)::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.yw-p s:nth-last-child(3)::after{background:rgba(0,0,0,.62)}
+.yw-p.no s{display:grid;place-items:center;background:#0c0c0e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:rgba(245,245,247,.44)}
+.yw-p.no svg{width:22px;height:22px}
+.yw-p.w{display:flex;align-items:flex-end;justify-content:space-between;height:50px;padding:0 4px}
+.yw-p.w i{display:block;width:7px;border-radius:3px;background:rgba(255,255,255,.34)}
+.yw-p.w i:last-child{background:#fff}
+/* the last line you saved */
+.yw-q{display:block;width:100%;text-align:left}
+.yw-q q{quotes:none;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font:650 22px/1.28 var(--font);letter-spacing:-.024em;text-wrap:pretty}
+.yw-q q::before{content:"\201c"}
+.yw-q q::after{content:"\201d"}
+.yw-q .f{display:flex;align-items:center;gap:12px;margin-top:14px}
+.yw-q img{flex:none;width:78px;height:44px;border-radius:8px;object-fit:cover;background:#161618}
+.yw-q small{flex:1;min-width:0;color:rgba(245,245,247,.64);font:400 13px/1.35 var(--font)}
+.yw-q small .a{display:block;color:#f5f5f7;font-weight:600}
+.yw-q em{display:flex;align-items:center;gap:5px;flex:none;height:32px;padding:0 12px 0 9px;border-radius:99px;background:#1d1d20;font:650 13px/1 var(--font);font-variant-numeric:tabular-nums}
+.yw-q em svg{width:13px;height:13px}
+.yw-gs{display:flex;flex-wrap:wrap;gap:8px}
+.yw-gs a{display:flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:99px;background:#141416;font:600 14.5px/1 var(--font)}
+.yw-gs .gd{width:9px;height:9px;box-shadow:inset 0 0 0 9px rgba(255,255,255,.2)}
+.yw-gs svg{width:17px;height:17px;margin-left:-3px}
+/* one line each: the name, how it is now */
+.yw-l{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.yw-l .a{font:600 16px/1.25 var(--font);letter-spacing:-.01em}
+.yw-l .v{flex:1;min-width:0;color:rgba(245,245,247,.64);font:400 14.5px/1.3 var(--font);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-l .sw{position:relative;flex:none;width:46px;height:28px;border-radius:99px;background:rgba(255,255,255,.2);transition:background-color .25s}
+.yw-l .sw::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.yw-l[aria-checked=true] .sw{background:#30d158}
+.yw-l[aria-checked=true] .sw::after{transform:translateX(18px)}
+/* the first day */
+.yw-t0{display:flex;align-items:flex-start;justify-content:space-between;padding-top:8px}
+.yw-t0 div a{display:flex;align-items:center;gap:2px;min-height:28px;margin-top:2px;color:rgba(245,245,247,.64);font:400 14px/1.3 var(--font)}
+.yw-t0 div svg{width:15px;height:15px}
+.yw-b>.yw-ac{margin-top:16px}
+.yw-a{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.yw-a .a{display:block;font:650 17px/1.25 var(--font);letter-spacing:-.015em}
+.yw-a small{display:block;margin-top:3px;color:rgba(245,245,247,.64);font:400 14px/1.35 var(--font)}
+.yw-a button,.yw-a a{display:grid;place-items:center;flex:none;height:38px;padding:0 17px;border-radius:99px;background:#fff;color:#000;font:650 14.5px/1 var(--font)}
+.yw-a+.yw-a button,.yw-a+.yw-a a{background:#1d1d20;color:#fff}
+@media (min-width:721px){
+  .yw-h{height:380px;margin-top:0}
+  .yw-wall{left:-120px;right:-120px;top:-96px;transform:rotate(-6deg);transform-origin:50% 280px}
+  .yw-t{top:20px}
+  .yw-b{max-width:760px;padding-bottom:60px}
+}
+@media (prefers-reduced-motion:reduce){.yw-r{animation:none}}

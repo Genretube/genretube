@@ -1,4 +1,4 @@
-/* genretube Music: the approved design (scratchpad music2), with the app's own fonts. Art is the only colour. */
+/* genretube Music: the approved design, with the app's own fonts. Art is the only colour. */
 :root{
   --bg:#000;--s1:#0e0e10;--s2:#1a1a1d;--s3:#242428;--hair:rgba(255,255,255,.08);--hair2:rgba(255,255,255,.14);
   --l1:#fff;--l2:rgba(235,235,245,.62);--l3:rgba(235,235,245,.32);--l4:rgba(255,255,255,.22);
@@ -47,6 +47,8 @@ html.tstrong body::before{background:var(--tintbg)}
 @media (min-width:900px){.stg{grid-template-columns:repeat(4,1fr)}.stc.big,.stc.art{grid-column:span 2}}
 .mini{transition:transform .45s var(--ease),opacity .3s}
 .mini-off .mini{transform:translateY(160%);opacity:0;pointer-events:none}
+/* a bottom sheet of a Video page is open: the bar slips below the screen until it closes (the song plays on) */
+@media (max-width:899px){.vsheet .mini{transform:translateY(calc(100% + 80px));opacity:0;pointer-events:none}}
 /* the album's colour, washed over Music from the top (Music settings: Look) */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(140% 75% at 50% -12%,var(--tint,transparent),transparent 72%),radial-gradient(90% 50% at 100% 110%,var(--tint,transparent),transparent 70%);transition:background 1.2s var(--ease)}
 /* your playlists: a 2x2 of their songs' art */
@@ -128,7 +130,7 @@ main{padding:0 20px calc(var(--tab) + var(--mini) + 48px);max-width:1360px;margi
 .sh .arw button{width:30px;height:30px;border-radius:50%;background:var(--s2);display:grid;place-items:center;color:var(--l2)}
 .sh .arw svg{width:16px;height:16px;stroke-width:2.2}
 .shs{font-size:13px;color:var(--l2);margin:-8px 0 12px}
-.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
+.rail{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
 .rail::-webkit-scrollbar{display:none}
 .rail>*{scroll-snap-align:start;flex:none}
 .sq{width:156px;cursor:pointer}
@@ -139,7 +141,7 @@ main{padding:0 20px calc(var(--tab) + var(--mini) + 48px);max-width:1360px;margi
 
 /* hero shelf */
 .hero{position:relative;margin:10px -20px 0;padding:0 20px}
-.hero .track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
+.hero .track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
 .hero .track::-webkit-scrollbar{display:none}
 .hc{flex:none;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;position:relative;scroll-snap-align:start;background:var(--s1);cursor:pointer}
 .hc img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s linear}
@@ -158,7 +160,7 @@ main{padding:0 20px calc(var(--tab) + var(--mini) + 48px);max-width:1360px;margi
 .dots i.on{width:18px;background:#fff}
 
 /* up next paging grid */
-.grid4{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:88%;gap:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
+.grid4{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:88%;gap:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}
 .grid4::-webkit-scrollbar{display:none}
 .grid4>*{scroll-snap-align:start}
 .row{display:flex;align-items:center;gap:12px;padding:6px 0;cursor:pointer;position:relative}
@@ -204,7 +206,7 @@ main{padding:0 20px calc(var(--tab) + var(--mini) + 48px);max-width:1360px;margi
 .cat{aspect-ratio:16/10;border-radius:12px;overflow:hidden;position:relative;background:var(--c);cursor:pointer}
 .cat b{position:absolute;left:12px;bottom:10px;right:40%;font-size:17px;line-height:21px;font-weight:700;letter-spacing:-.015em}
 .cat img{position:absolute;right:-12%;top:12%;width:52%;aspect-ratio:1;object-fit:cover;border-radius:6px;transform:rotate(22deg);box-shadow:-6px 8px 18px rgba(0,0,0,.35)}
-.scope{display:flex;gap:8px;margin:10px 0 4px;overflow-x:auto;scrollbar-width:none}
+.scope{display:flex;gap:8px;margin:10px 0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .scope button{flex:none;height:32px;padding:0 14px;border-radius:99px;background:var(--s2);font-size:13.5px;font-weight:600;color:var(--l1)}
 .scope button.on{background:#fff;color:#000}
 .top{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair);margin-top:8px}
@@ -543,7 +545,7 @@ body:not(.sh-on) .sheet{pointer-events:none}
 .wv .art{width:256px;aspect-ratio:16/9;border-radius:10px;object-fit:cover;background:var(--s2)}
 .wv .hl{margin-top:8px;font-size:14.5px;line-height:19px}
 .wv .sub{font-size:13.5px;line-height:18px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 0;padding:0 20px}
+.chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:14px -20px 0;padding:0 20px}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:34px;padding:0 14px;border-radius:99px;background:var(--s2);font-size:13.5px;font-weight:600}
 .chips button.on{background:#fff;color:#000}
@@ -553,7 +555,7 @@ body:not(.sh-on) .sheet{pointer-events:none}
 .empty{color:var(--l2);font-size:15px;line-height:22px;padding:28px 0}
 .empty b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
 .err{display:flex;align-items:center;gap:12px;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--s1);color:var(--l2);font-size:14px}
-.err button{margin-left:auto;color:var(--acc);font-weight:600}
+.err button{margin-left:auto;color:var(--acc);font-weight:600;white-space:nowrap}
 .ib2{width:36px;height:36px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}
 .ib2 svg{width:20px;height:20px}
 .row .du{color:var(--l3);font-size:13px;margin-right:4px}
@@ -571,7 +573,7 @@ body:not(.sh-on) .sheet{pointer-events:none}
 #vframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:45;background:#000;display:none}
 .vmode #vframe{display:block}
 .vmode .tabs,.vmode .navbar,.vmode main,.vmode .side{visibility:hidden}
-.vmode .mini{bottom:calc(51px + 8px + env(safe-area-inset-bottom));z-index:58}
+.vmode .mini{bottom:calc(66px + 8px + env(safe-area-inset-bottom));z-index:58}   /* clear of the Video tabs (58px high, 8px up): it overlapped them */
 @media (min-width:900px){.vmode #vframe{height:calc(100% - var(--bar))}.vmode .mini{bottom:0}}
 
 /* ================= 2.0: the design board (mocks/music2), in the app ================= */
@@ -1104,7 +1106,20 @@ html.skin-glass body::before{inset:-90px;background:linear-gradient(rgba(0,0,0,.
 .trans .jmp{position:relative}
 .trans .jmp svg{width:36px;height:36px;stroke-width:1.6}
 .trans .jmp b{position:absolute;left:0;right:0;top:50%;transform:translateY(-36%);font-size:10.5px;font-weight:700;text-align:center;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.onair i{animation:none}}
+@media (prefers-reduced-motion:reduce){.onair i,.airb i{animation:none!important}}
+/* the song a live station is playing, under the station's name: small moving bars, the song, a heart */
+.np .airln{display:flex;align-items:center;gap:11px;min-height:44px;margin-top:6px;flex:none;color:#fff}
+.np .airln[hidden],.np.lyr .airln,.np.que .airln{display:none}
+.np .airln b{flex:1;min-width:0;font-size:15.5px;line-height:20px;font-weight:650;letter-spacing:-.01em}
+.np .airln .ib{width:44px;height:44px;margin-right:-10px;flex:none;display:grid;place-items:center}
+.np .airln .ib svg{width:23px;height:23px;color:#fff}
+.np .airln .ib.lv svg{color:var(--love)}
+.airb{display:flex;align-items:flex-end;gap:3px;width:17px;height:16px;flex:none}
+.airb i{flex:1;height:100%;border-radius:2px;background:#fff;transform-origin:50% 100%;animation:airb 1.1s ease-in-out infinite alternate}
+.airb i:nth-child(2){animation-duration:.8s;animation-delay:-.4s}
+.airb i:nth-child(3){animation-duration:1.35s;animation-delay:-.7s}
+.paused .airb i{animation-play-state:paused}
+@keyframes airb{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
 /* Listen Now (#48): bigger covers for new albums and Albums for you, and Listen together as one card */
 .rail.bigc .sq,.rail.bigc .sq .art{width:172px}.rail.bigc .sq .art{height:172px}
 @media (min-width:900px){.rail.bigc .sq,.rail.bigc .sq .art{width:210px}.rail.bigc .sq .art{height:210px}}

@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Following</title>
 <link rel="icon" href="img/icon-192.png">
 <link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="desk-share.css">
 <!-- the page shows only once the window is built, and the window stays still between pages -->
 <style>@view-transition{navigation:auto}</style>
 <link rel="expect" href="#ready" blocking="render">
@@ -141,6 +143,7 @@ body.fstuck .tb::before{opacity:1;box-shadow:none}
 .end b{display:block;font-size:15px;font-weight:700}
 .end span{font-size:13px;color:var(--fg3)}
 .allseen{display:flex;align-items:center;gap:12px;padding:20px 0 6px;font-size:14px;color:var(--fg2)}
+.fno{padding:18px 0 2px;font-size:14px;color:var(--fg2)}.fno button{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
 .allseen svg{width:18px;height:18px;color:var(--ok);stroke-width:2.4}
 
 /* one creator: their banner, then only their uploads */
@@ -301,6 +304,8 @@ body.t-light{--warn:#94600f}
 <script src="data.js"></script>
 <script src="gt-sync.js"></script><script src="store.js"></script>
 <script src="desk.js"></script>
+<script src="desk-share.js"></script>
+<script src="p/net-say.js"></script>
 <script>
 /* ---------- model: the creators you follow and their real uploads ----------
    Opened through live.py (as the Windows app runs it), everything is live: who you follow, your genres, blocks and
@@ -416,14 +421,16 @@ function later() {
     const a = document.activeElement, sel = a && a.id === 'mq' ? [a.selectionStart, a.selectionEnd] : null;
     render(); if (sel) { const i = $('#mq'); if (i) { i.focus(); i.setSelectionRange(...sel); } } }, 160);
 }
-async function feedLoad(ids) {
+async function feedLoad(ids, again) {
   ids = ids.filter(id => !FDL.has(id)); ids.forEach(id => FDL.add(id));
   for (let i = 0; i < ids.length; i += 50) {
     const part = ids.slice(i, i + 50);
-    try { const r = await fetch('/api/feed?ids=' + part.join(',')); if (!r.ok) throw 0; const l = await r.json();
+    try { const r = await fetch('/api/feed?ids=' + part.join(',') + (again ? '&again=1' : '')); if (!r.ok) throw 0; const l = await r.json();
       (Array.isArray(l) ? l : []).forEach(x => { if (x.pub) putV(x, new Date(x.pub).toISOString(), 1); }); }
     catch (e) { part.forEach(id => FDL.delete(id)); FD.err = 1; }
   }
+  // could YouTube be asked at all? When a fifth or more of your creators got no answer, the page says so instead of "all seen"
+  if (LIVE && FOL.size) try { const s = await (await fetch('/api/feedstate?ids=' + [...FOL].join(','))).json(); FD.no = s.failed && s.failed * 5 >= s.asked ? (window.GTWhy ? GTWhy(s.why) : { k: '' }) : null; } catch (e) { /* the engine is not up yet */ }
   stats(); later();
 }
 // a channel: its page (videos with their lengths, banner, numbers, the slop check), Shorts, playlists and About
@@ -559,7 +566,7 @@ function aboutSec(id) {
   const links = (a.links || []).filter(l => l && l.u).slice(0, 8).map(l => `<a class="tl" href="${esc(url(l.u))}" target="_blank" rel="noopener">${I(P.link)}${esc(l.t || l.u)}</a>`).join('')
     + `<a class="tl" href="https://www.youtube.com/channel/${id}" target="_blank" rel="noopener">${I(P.link)}YouTube</a>`;
   return `<section class="fs" id="cab"><header><div><h2>About</h2>${c.h ? `<span class="sub">${esc(c.h)}</span>` : ''}</div></header>${a.desc ? `<p class="abd${CH[id].abOpen ? ' open' : ''}">${linkify(a.desc)}</p>` : ''}
-    ${facts ? `<p class="abf">${facts}</p>` : ''}${k && k.verdict === 'passed' ? `<p class="abf ok">${I(P.check)}Passed the slop check</p>` : ''}<div class="abl">${links}</div></section>`;
+    ${facts ? `<p class="abf">${facts}</p>` : ''}${GShare.inOurs(id).filter(x => x.ok && !x.no).map(x => `<p class="abf">Added to ${esc(x.n)} by ${GShare.ppl(x.k)}</p>`).join('')}${k && k.verdict === 'passed' ? `<p class="abf ok">${I(P.check)}Passed the slop check</p>` : ''}<div class="abl">${links}</div></section>`;
 }
 function creatorLive(id) {
   const o = CH[id] || {}, h = hidV(), vs = V.filter(v => v.cid === id && !h[v.id] && !muted(v.t) && (!ST.hideW || v.prog < 1)), a = srt(vs.filter(isNew));
@@ -622,7 +629,7 @@ const endNote = c => `<div class="end"><span class="ok">${I(P.check)}</span><div
 /* ---------- Following: head, creators, the bar, the list ---------- */
 function head() {
   const vis = VIS(), a = vis.filter(v => FOL.has(v.cid) && isNew(v)).length, b = vis.filter(v => !FOL.has(v.cid) && isNew(v)).length;
-  const p = LIVE && FD.st === 'loading' && !a ? '<span class="spin"></span>' : `${a ? `<b>${a} new</b> from creators` : 'Nothing new from creators'}${b ? ` · ${b} in genres` : ''}`;
+  const p = LIVE && FD.st === 'loading' && !a ? '<span class="spin"></span>' : `${a ? `<b>${a} new</b> from creators` : FD.no ? 'Couldn’t check for new videos' : 'Nothing new from creators'}${b ? ` · ${b} in genres` : ''}`;
   return `<div class="fhd"><div><h1>Following</h1><p>${p}</p></div><button class="b2" data-manage>${I(P.sliders)}<span>Manage</span></button></div>`;
 }
 function strip() {
@@ -665,13 +672,13 @@ function feed() {
     const fol = vis.filter(v => FOL.has(v.cid)), oth = vis.filter(v => !FOL.has(v.cid) && isNew(v));
     const a = srt(fol.filter(isNew)), b = ST.chip === 'all' ? spread(srt(oth), 8) : [];
     const none = LIVE && !FOL.size, wait = LIVE && FD.st === 'loading';
-    return (a.length ? sec('From your creators', `${a.length} new this week`, bigList(a, { genre: 1 }), markAll(a.length))
+    return (LIVE && FD.no && !wait ? `<p class="fno">${FD.no.k === 'off' ? 'You’re offline' : 'YouTube didn’t answer'}, so new videos may be missing. <button data-refeed>Try again</button></p>` : '') + (a.length ? sec('From your creators', `${a.length} new this week`, bigList(a, { genre: 1 }), markAll(a.length))
       : none ? `<p class="empty">You don’t follow any creators yet.<small>Find them in <a href="search.html">Search</a> or <a href="genres.html">Genres</a> and press Follow. Their new uploads show up here.</small></p>`
       : wait ? `<div class="allseen"><span class="spin"></span>Loading videos…</div>`
-      : LIVE && FD.err && !fol.length ? `<div class="allseen">YouTube didn’t answer. Try again in a moment.</div>`
+      : LIVE && FD.no ? ''
       : `<div class="allseen">${I(P.check)}You’ve seen everything new from your creators.</div>`)
       + (b.length ? `<section class="fs rl"><header><div><h2>New in your genres</h2><span class="sub">From creators you don’t follow yet${oth.length > b.length ? ` · ${oth.length} this week` : ''}</span></div><div class="tools"><button class="ar" data-d="-1" aria-label="Back">${I(P.left)}</button><button class="ar" data-d="1" aria-label="More">${I(P.right)}</button></div></header><div class="row">${b.map(rail).join('')}</div></section>` : '')
-      + earlier(fol.filter(v => !isNew(v)), { genre: 1 }) + (none || wait ? '' : endNote());
+      + earlier(fol.filter(v => !isNew(v)), { genre: 1 }) + (none || wait || (LIVE && FD.no) ? '' : endNote());
   }
   const g = ST.chip, all = vis.filter(v => v.g === g), a = srt(all.filter(isNew)), mine = a.filter(v => FOL.has(v.cid)).length;
   return sec(`New in ${esc(gName(g))}`, a.length ? `${a.length} this week · ${mine} from your creators` : 'Nothing new this week', a.length ? bigList(a) : '', `<a class="tl" href="genres.html#${g}">Open ${esc(gName(g))}${I(IC.chevR)}</a>`)
@@ -785,21 +792,30 @@ function sortPop(a) {
 function creatorPop(id, a) {
   const c = CR[id], m = MUT.has(id); pop._kind = 'cr'; pop._id = id;
   openPop(`<div class="ph">${avi(id)}<div><h4>${esc(c.n)}${c.vf ? VER : ''}</h4><p>${[fN(c.su) ? fN(c.su) + ' subscribers' : '', pace(c)].filter(Boolean).join(' · ')}</p></div></div>
-    <button class="it" data-chan="${id}">${I(P.ch)}<span>View channel</span></button>${who !== id ? `<button class="it" data-who="${id}">${I(IC.list)}<span>Only ${esc(short(c))} in Following</span></button>` : ''}${LIVE && FOL.has(id) ? `<button class="it" data-regroup="${id}">${I(P.genres)}<span>Genre<small>${G[c.g] ? esc(gName(c.g)) : 'None yet'}</small></span></button>` : ''}<hr>
+    <button class="it" data-chan="${id}">${I(P.ch)}<span>View channel</span></button>${who !== id ? `<button class="it" data-who="${id}">${I(IC.list)}<span>Only ${esc(short(c))} in Following</span></button>` : ''}${LIVE ? `<button class="it" data-regroup="${id}">${I(P.genres)}<span>Genre<small>${esc([G[c.g] && FOL.has(id) ? gName(c.g) : '', ...ownOf(id).filter(x => x.on).map(x => x.n)].filter(Boolean).join(', ')) || 'None yet'}</small></span></button>` : ''}<hr>
+    ${GShare.inOurs(id).filter(x => !x.no).map(x => `<button class="it" data-shno="${id}:${x.g}">${I(IC.block)}<span>Doesn’t belong in ${esc(x.n)}${GShare.on() ? '<small>If several people say so, it goes for everyone</small>' : ''}</span></button>`).join('')}
     <div class="pl2">When it uploads</div>${Object.entries(LV).map(([k, [ic, n, s]]) => `<button class="it" role="radio" aria-checked="${!m && LVL[id] === k}" data-lvl="${id}:${k}">${I(ic)}<span>${n}<small>${s}</small></span><span class="rd"></span></button>`).join('')}<hr>
     <button class="it" data-mute="${id}">${I(IC.block)}<span>${m ? 'Unblock' : 'Block'}<small>${m ? 'Its uploads come back' : 'Hidden everywhere, also in search and comments. You keep following'}</small></span></button>
     <button class="it danger" data-unf="${id}">${I(IC.unf)}<span>Unfollow</span></button>`, a);
 }
 function addPop(a) {
   pop._kind = 'add';
-  openPop(`<div class="ph"><div><h4>Add a creator</h4><p>Paste a channel link or @handle</p></div></div>
-    <label class="fld">${I(P.link)}<input id="addin" placeholder="youtube.com/@handle" autocomplete="off"></label>
+  openPop(`<div class="ph"><div><h4>Add a creator</h4><p>Search by name, or paste a link</p></div></div>
+    <label class="fld">${I(P.link)}<input id="addin" placeholder="Name, @handle or link" autocomplete="off"></label>
     <p class="note">It gets a slop check first, in a few seconds. If it passes, it joins the genre it fits.</p><div id="addst"></div>
     <div class="pft"><button data-close>Cancel</button><button class="go" data-addgo>Check and add</button></div>`, a, 360);
   setTimeout(() => $('#addin').focus(), 60);
 }
+// a name: creators YouTube finds for it; the one you press gets the slop check
+function addFind(v) {
+  const tok = pop._add = {}; $('#addst').innerHTML = '<div class="chk"><i></i>Searching YouTube…</div>';
+  fetch('/api/csearch?q=' + encodeURIComponent(v)).then(r => r.json()).then(l => { if (pop._add !== tok || pop._kind !== 'add') return;
+    l = (Array.isArray(l) ? l : []).filter(x => /^UC[\w-]{22}$/.test(x.id || '')).slice(0, 5);
+    $('#addst').innerHTML = l.length ? l.map(x => `<button class="adr" data-addpick="${x.id}">${x.av ? `<img src="${esc(x.av)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((x.name || '?')[0])}</i>`}<span><b>${esc(x.name || 'Channel')}</b><small>${fN(x.subs) ? fN(x.subs) + ' subscribers' : esc(x.handle || '')}</small></span></button>`).join('') : `<p class="note">No creators found for “${esc(v)}”.</p>`;
+  }).catch(() => { if (pop._add === tok && pop._kind === 'add') $('#addst').innerHTML = `<p class="note">No creators found for “${esc(v)}”.</p>`; });
+}
 function addGo() {
-  const v = $('#addin').value.trim(); if (!v) return;
+  const v = $('#addin').value.trim(); if (!v) return; if (LIVE && !/^@|^UC[\w-]{22}$|\/|youtu\.?be/i.test(v)) return addFind(v);
   $('#addst').innerHTML = `<div class="chk"><i></i>Checking ${esc(v)} for slop…</div>`;
   if (LIVE) {   // the app's slop check on the real channel (a new one takes up to a minute)
     const tok = pop._add = {};
@@ -820,18 +836,26 @@ function addGo() {
     else if (id) snack(`You already follow ${CR[id].n}`);
     else snack('Couldn’t find that channel. Paste its link or @handle.'); }, 1400);
 }
+// genres you made, and your own sub-genres inside ours (store.js; made and edited on the Genres page)
+const ownOf = id => { const o = GS.own(); return [...o.my.map(m => ({ id: m.id, n: m.n, s: `${m.cs.length} creator${m.cs.length === 1 ? '' : 's'}`, on: m.cs.includes(id) })), ...o.custom.filter(x => G[x.g]).map(x => ({ id: x.id, n: gName(x.g) + ' › ' + x.n, s: 'Your sub-genre', on: x.cs.includes(id) }))]; };
 // live: put a creator you follow in another genre (its chip, its row in Manage); the app keeps it with the follow
 function genrePop(id, a) {
   const c = CR[id]; pop._kind = 'cg'; pop._id = id;
   const gl = [...D.gx.genres].sort((x, y) => GF.has(y.id) - GF.has(x.id));
-  openPop(`<div class="pl2">Genre for ${esc(short(c))}</div>${gl.map(g => `<button class="it ni" role="radio" aria-checked="${c.g === g.id}" data-setg="${id}:${g.id}"><span>${esc(g.n)}</span><span class="rd"></span></button>`).join('')}
+  const mine = ownOf(id);
+  openPop(`${mine.length ? `<div class="pl2">Yours</div>${mine.map(x => `<button class="it ni" role="checkbox" aria-checked="${x.on}" data-owng="${id}:${x.id}"><span>${esc(x.n)}<small>${x.s}</small></span><span class="rd"></span></button>`).join('')}` : ''}
+    <button class="it" data-ownnew="${id}">${I(P.plus)}<span>New genre with ${esc(short(c))}</span></button>
+    ${FOL.has(id) ? `<div class="pl2">Genre for ${esc(short(c))}</div>` : ''}${(FOL.has(id) ? gl : []).map(g => `<button class="it ni" role="radio" aria-checked="${c.g === g.id}" data-setg="${id}:${g.id}"><span>${esc(g.n)}</span><span class="rd"></span></button>`).join('')}
     <div class="pft"><button data-close>Cancel</button></div>`, a, 300);
 }
 function setG(id, g) {
   const c = CR[id]; c.g = g; V.forEach(v => { if (v.cid === id) v.g = g; });
-  selfW++; GS.set('follows', GS.follows().map(x => x.id === id ? Object.assign({}, x, { g }) : x)); selfW--;
+  selfW++; GS.pickGenre(id, g); selfW--;
 }
 const refreshPop = () => { if (pop._kind === 'sort') sortPop(pop._a); else if (pop._kind === 'cr' && document.contains(pop._a)) creatorPop(pop._id, pop._a); else closePop(); };
+
+// channels people add (desk-share.js): the creators on this page, and what the slop check said about them
+GShare.use({ who: id => CR[id] ? { id, n: CR[id].n, av: CR[id].av || '', g: CR[id].g || '', v: CK[id] && CK[id].verdict === 'rejected' ? 'r' : 'u' } : null, paint: () => later() });
 
 /* ---------- clicks ---------- */
 function setWho(id) { if (id === who) id = ''; location.hash = id ? 'c/' + id : ''; }
@@ -859,11 +883,16 @@ document.addEventListener('click', e => {
   if (d.chan) { closePop(); toast(VSAY.ch); return; }
   if (d.chmore) { chMore(d.chmore); return; }
   if (d.regroup) { genrePop(d.regroup, pop._a); return; }
+  if (d.owng) { const [id, g] = d.owng.split(':'), c = CR[id], on = !ownOf(id).find(x => x.id === g).on; GS.ownPut(g, { id, n: c.n, av: c.av, h: c.h, su: c.su, g: G[c.g] ? c.g : '' }, on); t.setAttribute('aria-checked', on); return; }
+  if (d.shno) { const [id, g] = d.shno.split(':'); closePop(); GShare.not(id, g); render(); return; }
+  if (d.addpick) { $('#addin').value = d.addpick; addGo(); return; }
+  if (d.ownnew) { const id = d.ownnew, c = CR[id]; try { sessionStorage.setItem('gt.newc', JSON.stringify({ id, n: c.n, av: c.av || '', h: c.h || '', su: c.su || 0, g: G[c.g] ? c.g : '' })); } catch (e) { } closePop(); location.href = 'genres.html#new/' + id; return; }
   if (d.setg) { const [id, g] = d.setg.split(':'), was = CR[id].g; closePop(); if (g === was) return; setG(id, g); render(); snack(`${short(CR[id])} moved to ${gName(g)}`, () => setG(id, was)); return; }
   if ('add' in d) { pop._kind === 'add' && pop.classList.contains('open') ? closePop() : addPop(t); return; }
   if ('addgo' in d) { addGo(); return; }
   if (d.later) { e.preventDefault(); const id = d.later, had = LATER.has(id); had ? LATER.delete(id) : LATER.add(id); render(); snack(had ? 'Removed from Watch later' : 'Saved to Watch later'); return; }
   if (d.seen) { e.preventDefault(); const id = d.seen, had = SEEN.has(id); seenFx(id, () => { had ? SEEN.delete(id) : SEEN.add(id); render(); }); snack(had ? 'Marked as new' : 'Marked as seen', () => { had ? SEEN.add(id) : SEEN.delete(id); }); return; }
+  if ('refeed' in d) { FD.st = 'loading'; FD.no = null; render(); [...FOL].forEach(id => FDL.delete(id)); feedLoad([...FOL], 1).then(() => { FD.st = 'ok'; later(); }); return; }
   if ('allseen' in d) { const ids = $$('#feed .fr').map(x => x.dataset.id).filter(i => isNew(V.find(v => v.id === i))); ids.forEach(i => SEEN.add(i)); render({ swap: 1 }); snack(`${ids.length} marked as seen`, () => ids.forEach(i => SEEN.delete(i))); return; }
   if (d.more) { ST.more[d.more] = 1; render(); return; }
   if (d.sa) { const s = $('#cst'); s.scrollBy({ left: +d.sa * (s.clientWidth - 140), behavior: 'smooth' }); return; }

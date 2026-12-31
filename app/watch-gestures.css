@@ -1,13 +1,14 @@
 /* Watch on a phone: gestures (watch-gestures.js). Sizes already at the app's 85% density. */
 @media (max-width:1023.98px){
   /* the player takes the finger: pulls and pinches, not page scroll */
-  .pw:not(.fs) .player, .pw.fs .player{touch-action:none}
+  .pw:not(.fs) .player{touch-action:none}
   #app{will-change:auto}
   .player.g-fill video{object-fit:cover!important}
 
   /* the floating mini player: a rounded picture over the page, not a bar on the tab bar */
   .mini.g-mini{left:0;top:0;right:auto;bottom:auto;display:block;padding:0;border-radius:10px;overflow:hidden;background:#000;
     box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);animation:none;touch-action:none;cursor:grab}
+  .mini.g-mini.g-aside{opacity:0;pointer-events:none}   /* a bottom sheet of the page behind is open */
   .mini.g-mini .mv{position:absolute;inset:0;height:100%;width:100%}
   .mini.g-mini .mtx{display:none}
   .mini.g-mini::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 38%,rgba(0,0,0,0) 70%,rgba(0,0,0,.35))}
@@ -103,3 +104,22 @@
 .fsuc>span{white-space:normal;overflow:visible;text-overflow:clip}
 .fsuh{margin-bottom:6px;height:30px}.fsuh .pb{width:30px;height:30px}.fsuh .pb svg{width:18px;height:18px}
 .fsucw{margin-bottom:10px}
+/* full screen, on any screen size (a tablet on its side is wider than a phone): the player takes every finger, so the
+   browser never turns a brightness or volume slide into a scroll, and the page behind stays still */
+.pw.fs .player{touch-action:none}
+/* full screen on a touch screen: with a panel beside the video there is no room for its name (it broke into a tall column
+   of words), and an open menu has the picture to itself, without the seek bar and its chapter marks behind it */
+@media (any-pointer:coarse){
+  .pw.fs.fsopen .ptt,.pw.fs.fsopen .pill span,.pw.fs.fsopen .ptop [data-k=peak]{display:none}
+  .pw.fs.fsopen .pill{padding:0 9px}
+  .pw.fs .player.pm-on .ptop,.pw.fs .player.pm-on .pmid,.pw.fs .player.pm-on .crow,.pw.fs .player.pm-on .bar{opacity:0;pointer-events:none}
+}
+@media (any-pointer:coarse){html.gtfs{overflow:hidden}}
+/* a big touch screen gets the play button in the middle too, not only the small one in the corner */
+@media (min-width:1024px) and (pointer:coarse){
+  .pmid,.player.idle .pmid{display:flex;gap:48px}
+  .pmid .sm{display:grid;width:52px;height:52px}
+  .pmid .sm svg{width:27px;height:27px}
+  .pmid .big{width:76px;height:76px}
+  .pmid .big svg{width:38px;height:38px}
+}

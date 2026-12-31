@@ -301,14 +301,14 @@ public class DlService extends Service {
     Notification build() {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-            nm.createNotificationChannel(new NotificationChannel(CH, "Downloads", NotificationManager.IMPORTANCE_LOW));
+            nm.createNotificationChannel(new NotificationChannel(CH, Words.t(this, "Downloads"), NotificationManager.IMPORTANCE_LOW));
         long d = 0, t = 0; int n = 0;
         for (Job j : JOBS.values()) if ("downloading".equals(j.state) || "queued".equals(j.state)) { d += j.done; t += j.total; n++; }
         int pct = t > 0 ? (int) Math.round(100.0 * d / t) : 0;
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         PendingIntent pi = PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-        return b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(n == 1 ? "Downloading" : "Downloading " + n)
+        return b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(n == 1 ? Words.t(this, "Downloading") : Words.f(this, "Downloading {}", String.valueOf(n)))
             .setContentText(pct + "%").setProgress(100, pct, t == 0).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).build();
     }
 }

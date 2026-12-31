@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Feed</title>
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="p/feed-filter.css">
 <!-- the page shows only once the window is built, and the window stays still between pages -->
 <style>@view-transition{navigation:auto}</style>
 <link rel="expect" href="#ready" blocking="render">
@@ -18,6 +19,22 @@
 body.fstuck .fbar::before{opacity:1}
 body.fstuck .tb::before{opacity:1;box-shadow:none}
 .fcw{position:relative;flex:1;min-width:0}
+/* filters: the phone's (p/feed-filter.js), in a panel under their button */
+.ffb,.ffp,.fnone{--font:Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.ffb{flex:none;display:flex;gap:6px;margin-right:-8px}
+.ffb .fbtn{height:32px;min-width:40px;padding:0 11px;font-size:13px;--ff-btn:var(--f1);--ff-knob:var(--main)}
+.ffb .fbtn:hover{background:var(--f2)}
+.ffb .chip.len .x{height:32px}
+.ffb .chip.len[aria-pressed=true],.chips.multi .chip[aria-pressed=true]{background:var(--inv);color:var(--invfg)}
+.chips .pl{transition:transform .45s var(--spring),width .45s var(--spring),opacity .2s}
+.chips.multi .pl{opacity:0}
+.ffp.fs,.fnone{--ff-on:var(--inv);--ff-onfg:var(--invfg);--ff-chip:var(--f1);--b-l2:var(--fg2);--b-l3:var(--fg3);--b-hair:var(--hair)}
+.ffp{position:absolute;z-index:20;top:54px;left:var(--pad);width:440px;max-width:calc(100% - 2*var(--pad));max-height:calc(100vh - var(--tb) - 90px);overflow-y:auto;border-radius:20px;background:var(--fs-bg);color:var(--fg);--fs-bg:#1b1b1e;padding-top:6px;
+  box-shadow:0 0 0 1px var(--popedge),0 22px 50px rgba(0,0,0,.42);opacity:0;visibility:hidden;transform:scale(.97) translateY(-6px);transform-origin:24px 0;pointer-events:none;transition:opacity .16s var(--ease),transform .28s var(--settle),visibility 0s .2s}
+.ffp.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s var(--ease),transform .28s var(--settle)}
+body.t-light .ffp{--fs-bg:#fbfbfd}
+.ffp .pk .chip{height:32px;padding:0 13px;font-size:13px}.ffp .pk .chip:hover{background:var(--f2)}.ffp .pk .chip[aria-pressed=true]{background:var(--ff-on)}
+.ffp .ft0{padding-bottom:18px}.ffp .ft0 button{height:42px;font-size:14px}
 .fcw .chips{overflow-x:auto;scrollbar-width:none}
 .fcw .chips::-webkit-scrollbar{display:none}
 .fcw .chips{--fe:0px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fe)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - var(--fe)),transparent);transition:--fe .25s}
@@ -29,6 +46,16 @@ body.fstuck .tb::before{opacity:1;box-shadow:none}
 .npk svg{width:16px;height:16px;stroke-width:2}
 .npk.go svg{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* your own YouTube feed, for someone not signed in: the phone's offer, on a line above the list */
+.fsign{display:none;align-items:center;gap:32px;margin:4px var(--pad) 14px;padding:10px 0 22px;border-bottom:1px solid var(--hair)}
+.fsign.on{display:flex}
+.fsign div{flex:1;min-width:0}
+.fsign b{display:block;font-size:18px;line-height:1.25;font-weight:740;letter-spacing:-.02em}
+.fsign p{margin-top:5px;font-size:13.5px;line-height:1.5;color:var(--fg2);max-width:78ch}
+.fsign span{display:flex;gap:8px;flex:none}
+.fsign .b1,.fsign .b2{height:38px;padding:0 18px;font-size:13.5px}
+.npk.ysi{padding:0 14px}
+@container (max-width:900px){.fsign{flex-direction:column;align-items:flex-start;gap:14px}.npk.ysi{display:none!important}}
 .fstat{height:0;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 var(--pad);font-size:13px;font-weight:600;color:var(--fg2);transition:height .4s var(--settle)}
 .fstat.on{height:34px}
 .fstat i{width:120px;height:3px;border-radius:3px;background:var(--f2);overflow:hidden;position:relative}
@@ -163,10 +190,14 @@ body.fstuck .tb::before{opacity:1;box-shadow:none}
   <div class="main" id="main">
     <header class="fhd"><h1>Feed</h1></header>
     <div class="fbar" id="fbar">
+      <div class="ffb" id="ffb"></div>
       <div class="fcw" id="fcw"><div class="chips" id="chips" data-set="feed"></div></div>
+      <button class="npk ysi" id="ysi" data-signin style="display:none">Sign in to YouTube</button>
       <button class="npk" id="npk" data-tip="Get new picks" data-key="F5" data-tip-down><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg>New picks</button>
+      <div class="ffp" id="ffp" role="dialog" aria-label="Filters"></div>
     </div>
     <div class="fstat" id="fstat"><span id="fstt">Checking new videos for slop…</span><i></i></div>
+    <section class="fsign" id="fsign"></section>
     <div class="fl" id="fl"></div>
   </div>
 </div>
@@ -176,6 +207,7 @@ body.fstuck .tb::before{opacity:1;box-shadow:none}
 <script src="gt-sync.js"></script><script src="store.js"></script>
 <script src="desk.js"></script>
 <script src="phone-run.js"></script>
+<script src="p/feed-filter.js"></script>
 <script>
 /* ---------- the Feed: what the app's feed.js does, on a wide window ----------
    Pools (where a video comes from) and the reason each one shows are the app's own: related to what you watched,
@@ -225,6 +257,7 @@ const AVS = LIVE ? lsj('gt.avs') || {} : {};   // channel pictures the engine ha
 // settings (store.js keys): view counts, muted words, the slop filter's level, Shorts a day
 const SHOWV = !LIVE || GS.pref('views') !== false;
 const MUTW = LIVE ? [].concat(GS.pref('mutedWords') || []).map(w => String(w).toLowerCase().trim()).filter(Boolean) : [];
+const MINL = LIVE ? (+GS.pref('minlen') || 0) * 60 : 0;   // Settings › Home › Hide short videos
 const CHK = (LIVE && GS.pref('check')) || 'balanced';   // relaxed: channels with a warning show too; strict: they don't, unless you follow them
 const CAP = (() => { const c = +(GS.pref('shortsCap') ?? 15); return LIVE ? (isFinite(c) ? c : 15) : 15; })();   // 0 hides Shorts, below 0 is no limit
 const shToday = () => Math.max(window.GS && GS.shortsToday ? GS.shortsToday() : 0, HIST.filter(h => h.at && dayOf(h.at) === DAYK && h.dur > 0 && h.dur <= 180).length);   // the Shorts player counts them; history is the fallback
@@ -287,7 +320,7 @@ function okV(v, isShort) {
   if (CHK === 'strict' && !FOLS.has(v.cid) && doubtOf(v.cid)) return false;
   const t = (v.t + ' ' + v.ch).toLowerCase();
   if (LIVE_T.test(v.t) || isBait(v) || MUTW.some(w => t.includes(w))) return false;
-  return isShort ? !SHORT_SLOP.test(v.t) : !(v.sec && v.sec < 61);
+  return isShort ? !SHORT_SLOP.test(v.t) : !(v.sec && v.sec < Math.max(61, MINL));
 }
 // what was shown in the last three days stays away; it comes back only when the pools run dry
 const SEEN = {}; if (LIVE) { const s = GS.get('feedSeen', {}) || {}; for (const k in s) if (Date.now() - s[k] < 3 * 864e5) SEEN[k] = s[k]; }
@@ -302,7 +335,7 @@ const AILF = (LIVE && lsj('gt.ail')) || {}, AILQ = new Set(); let ailT = 0;
 function ailAsk() {
   const ids = [...AILQ].slice(0, 40); ids.forEach(id => AILQ.delete(id)); if (!ids.length) return;
   j('/api/ailabel?ids=' + ids.join(','), 15000).then(m => {
-    ids.forEach(id => { AILF[id] = (m && m[id]) || ''; if (AILF[id] !== 'Made with AI') return;
+    ids.forEach(id => { if (!m || m[id] == null) return; AILF[id] = m[id]; if (AILF[id] !== 'Made with AI') return;
       const out = l => { const i = l.findIndex(x => x.id === id); if (i >= 0) l.splice(i, 1); };
       out(ALL); out(LATE); if (POOL) Object.values(POOL).forEach(out); $$(`.fw[data-id="${id}"]`, fl).forEach(x => x.remove()); });
     try { localStorage.setItem('gt.ail', JSON.stringify(AILF)); } catch (e) { }
@@ -504,7 +537,9 @@ function fresh() {
   KS.forEach(k => POOL[k].sort((a, b) => b.sc - a.sc));
   M = { ids: new Set(), lastCh: [], lastS: '', slot: 0, n: 0, sinceSh: 0, shRows: 0, shUsed: new Set(), shLast: '', fam: [], lastT: [], shown: [] };
 }
-const chipOk = v => S.chip === 'all' || (S.chip === 'new' ? days(v) <= 2 : S.chip === 'u20' ? (LIVE ? v.sec > 0 && v.sec < 1200 : secs(v.dur) < 1200) : v.g === S.chip);
+// the filters, the same as the phone's: S.chip is 'all', 'shorts', or 'f' while any filter is on
+const FL = gtFF.state();
+const chipOk = v => S.chip === 'all' || (S.chip === 'f' && gtFF.ok(FL, v.g, days(v), LIVE ? v.sec : secs(v.dur)));
 const blocked = v => S.ni.has(v.id) || S.less.has(v.cid);
 function fits(v, loose) {
   if (M.ids.has(v.id) || blocked(v) || !chipOk(v)) return false;
@@ -600,7 +635,7 @@ function build(n, anim) {
 }
 function tail() {
   if (LIVE) return pTail();
-  $$('.fmore,.fend', fl).forEach(x => x.remove());
+  $$('.fmore,.fend,.fnone', fl).forEach(x => x.remove());
   if (S.chip === 'shorts') return;
   if (LIVE && SETTLED && LATE.length && !avail()) LATE.splice(0).forEach(put);   // the pools ran dry: what was seen lately comes back
   if (avail() || (LIVE && !SETTLED)) { fl.insertAdjacentHTML('beforeend', '<div class="fmore" id="fmore"><span class="sp"></span>Finding more…</div>'); return; }
@@ -611,7 +646,7 @@ function tail() {
 function draw(n = 8, anim = true) {
   if (drawing) return 0; drawing = true;
   const [h, got] = build(n, anim);
-  $$('.fmore,.fend', fl).forEach(x => x.remove());
+  $$('.fmore,.fend,.fnone', fl).forEach(x => x.remove());
   fl.insertAdjacentHTML('beforeend', h); tail(); railArrows();
   drawing = false; if (LIVE) fillRows(); return got;
 }
@@ -625,8 +660,15 @@ main.addEventListener('scroll', () => {
 /* ---------- filters ---------- */
 let CHIPS = LIVE ? [['all', 'All']] : [['all', 'All'], ['shorts', 'Shorts'], ...['science', 'engineering', 'history', 'docs', 'food'].map(g => [g, G[g].name, g]), ['new', 'New today'], ['u20', 'Under 20 min']];
 function chips() {
-  $('#chips').innerHTML = '<span class="pl"></span>' + CHIPS.filter(c => !(c[0] === 'shorts' && S.shortsOff)).map(([k, t, g]) => `<button class="chip" data-v="${k}" aria-pressed="${k === S.chip}">${g ? `<i style="--c:${col(g)}"></i>` : ''}${esc(t)}</button>`).join('');
-  placePill($('#chips'), true); fade();
+  $('#chips').innerHTML = '<span class="pl"></span>' + CHIPS.filter(c => !(c[0] === 'shorts' && S.shortsOff)).map(([k, t, g]) => `<button class="chip" data-v="${k}" aria-pressed="${chipOn(k)}">${g ? `<i style="--c:${col(g)}"></i>` : ''}${esc(t)}</button>`).join('');
+  paintChips(true); fade();
+}
+const u20 = k => k === 'u20' || k === 'short20';
+const chipOn = k => k === 'all' || k === 'shorts' ? S.chip === k : S.chip === 'f' && (k === 'new' ? FL.age === 2 : u20(k) ? gtFF.only20(FL) : FL.g.has(k));
+// one chip on: the pill slides to it. Several: each is lit where it stands
+function paintChips(jump) {
+  const cb = $('#chips'); let n = 0; $$('.chip', cb).forEach(x => { const on = chipOn(x.dataset.v); if (on) n++; x.setAttribute('aria-pressed', on); if (u20(x.dataset.v)) x.hidden = gtFF.lenOn(FL) && !gtFF.only20(FL); });
+  cb.classList.toggle('multi', n !== 1); placePill(cb, jump); $('#ffb').innerHTML = gtFF.buttons(FL);
 }
 // live: your five biggest genres (what you watch, follow and picked), and Shorts once there are some
 function setChips() {
@@ -636,11 +678,38 @@ function setChips() {
 const fade = () => { const c = $('#chips'); $('#fcw').classList.toggle('more', c.scrollLeft + c.clientWidth < c.scrollWidth - 4); };
 $('#chips').addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade);
 $('#chips').addEventListener('wheel', e => { const c = $('#chips'); if (c.scrollWidth <= c.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); c.scrollLeft += e.deltaY; }, { passive: false });
+// a chip switches its filter on or off next to the others; All clears them, Shorts is on its own
 function setChip(k) {
-  if (k === S.chip) return; if (LIVE) return pChip(k); S.chip = k;
-  $$('#chips .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); placePill($('#chips'));
-  restart(false);
+  if (k === 'all' || k === 'shorts') { if (k === S.chip) return; S.chip = k; gtFF.fill(FL); return setF(); }
+  if (k === 'new') FL.age = FL.age === 2 ? 0 : 2;
+  else if (u20(k)) gtFF.fill(FL, { g: [...FL.g], age: FL.age, b: gtFF.only20(FL) ? 0 : 20 });
+  else if (k === 'anylen') gtFF.fill(FL, { g: [...FL.g], age: FL.age });
+  else FL.g.has(k) ? FL.g.delete(k) : FL.g.add(k);
+  S.chip = 'f'; setF();
 }
+// the filters changed: the list again
+function setF(row) {
+  if (S.chip === 'f' && !gtFF.count(FL)) S.chip = 'all';
+  paintChips(); if (LIVE) pApply(row); else restart(false);
+}
+// the panel: what you set counts when it closes
+let FUI = null, fWas = '';
+const fGen = () => { const w = PH.f && PH.f.win; if (LIVE && w && w.gtFeedFL) return w.gtFeedFL.genres(); return Object.values(G).map(g => ({ id: g.id, n: g.name, c: col(g.id) })); };
+function openF(just) {
+  const p = $('#ffp'); if (p.classList.contains('open') && p.classList.contains('just') === !!just) return closeF();
+  if (!FUI) FUI = gtFF.mount(p, FL, { close: closeF, genres: fGen });
+  if (!p.classList.contains('open')) fWas = gtFF.key(FL);
+  p.style.maxHeight = Math.max(260, main.getBoundingClientRect().bottom - $('#fbar').getBoundingClientRect().top - 54 - 16) + 'px';   // never past the window's edge
+  p.classList.add('open'); FUI.open(just);
+}
+function closeF() {
+  const p = $('#ffp'); if (!p.classList.contains('open')) return; FUI.done(); p.classList.remove('open');
+  if (gtFF.key(FL) === fWas) { $('#ffb').innerHTML = gtFF.buttons(FL); return; }
+  S.chip = 'f'; $('#chips').scrollLeft = 0; setF([...FL.g]);
+}
+$('#ffb').addEventListener('click', e => { if (e.target.closest('[data-lx]')) { closeF(); return setChip('anylen'); } const o = e.target.closest('[data-open]'); if (o) openF(o.dataset.open === 'len'); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#ffp, #ffb')) closeF(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeF(); });
 // start the list again: what was drawn goes back into its pool so another filter can use it
 function restart(reseed) {
   if (LIVE && !STARTED) return;
@@ -765,7 +834,7 @@ function hideShorts(b) {
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Hide everywhere?'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Hide Shorts'; b.classList.remove('sure'); } }, 4000); return; }
   S.shortsOff = true; if (LIVE) GS.pref('shortsCap', '0');
   $$('.srw', fl).forEach(x => x.classList.add('gone')); chips();
-  toast('Shorts are hidden everywhere. Settings › Feed and Shorts brings them back.');
+  toast('Shorts are hidden everywhere. Settings › Home, Feed and Shorts brings them back.');
 }
 function railArrows() { $$('.srs', fl).forEach(s => { const r = $('.srail', s), [l, n] = $$('.ar', s); const f = () => { l.disabled = r.scrollLeft < 4; n.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4; r.classList.toggle('st', !l.disabled); r.classList.toggle('en', n.disabled); }; if (!r._a) { r._a = 1; r.addEventListener('scroll', f, { passive: true }); } f(); }); }
 
@@ -826,7 +895,7 @@ main.addEventListener('scroll', () => document.body.classList.toggle('fstuck', m
    The phone app's own Feed (feed.js: what you watch, YouTube's related videos, new uploads, your genres, deep cuts,
    the slop checks and the mixing) runs out of sight on the same library; this page draws its list in the desktop's
    design, in the phone's order, with the phone's reason for each pick and its rows of Shorts. */
-const PH = { f: null, q: [], got: new Set(), more: '', mo: null, rd: 0, chip: 'all' };
+const PH = { f: null, q: [], sh: [], got: new Set(), more: '', mo: null, rd: 0, chip: 'all' };
 const pTxt = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
 const pSec = d => String(d || '').split(':').reduce((a, x) => a * 60 + (+x || 0), 0);
 // the phone's reason line: its text, with its bold parts kept bold
@@ -875,8 +944,9 @@ function pBuild(n, anim) {
   while (got < n && PH.q.length) {
     const it = PH.q.shift();
     if (it.grid) { h += `<div class="sgrid">${it.grid.map(scard).join('')}</div>`; got += it.grid.length; continue; }
-    // the phone's Shorts, placed as the desktop board places them: after the 4th video, then after 8 more, two rows at most
-    if (it.sh) { if (M.sinceSh >= (M.shRows ? 8 : 4) && M.shRows < 2) { const r = pRail(it); if (r) { h += r; M.shRows++; M.sinceSh = 0; } } continue; }
+    // the phone's Shorts: a row after every 4 videos, as on the phone. One that comes early waits for its place
+    if (it.sh) { PH.sh.push(it); continue; }
+    if (PH.sh.length && M.sinceSh >= 4) { const r = pRail(PH.sh.shift()); if (r) { h += r; M.shRows++; M.sinceSh = 0; } }
     const v = it.v; if (M.ids.has(v.id) || blocked(v)) continue;
     M.ids.add(v.id); M.shown.push(v);
     h += row(v, anim ? 'in' : '').replace('class="fw in"', `class="fw in" style="--i:${got}"`); got++; M.n++; M.sinceSh++;
@@ -885,10 +955,11 @@ function pBuild(n, anim) {
   return [h, got];
 }
 function pTail() {
-  $$('.fmore,.fend', fl).forEach(x => x.remove());
+  $$('.fmore,.fend,.fnone', fl).forEach(x => x.remove());
   if (PH.q.length || PH.more === 'wait' || !PH.f) { fl.insertAdjacentHTML('beforeend', '<div class="fmore" id="fmore"><span class="sp"></span>Finding more…</div>'); return; }
   if (!M.n && !fl.querySelector('.sgrid')) { fl.insertAdjacentHTML('beforeend', S.chip === 'all'
     ? `<div class="fend">Your Feed starts with what you watch. Watch a few videos or follow a genre, and it fills itself.<a href="genres.html">Pick genres</a></div>`
+    : S.chip === 'f' ? '<div class="fnone"><b>Nothing matches yet</b><button data-chipto="all">Clear filters</button></div>'
     : `<div class="fend">Nothing here yet. Try <a href="#" data-chipto="all">All</a>.</div>`); return; }
   fl.insertAdjacentHTML('beforeend', S.chip === 'all'
     ? `<div class="fend">You’ve seen everything that fits for now.<button class="b2" data-new>${I('M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4')}New picks</button></div>`
@@ -900,28 +971,47 @@ function pChips() {
   const l = [...d.querySelectorAll('#chips .chip[data-chip]')].map(b => { const k = b.dataset.chip; return [k, pTxt(b), G[k] ? k : '']; });
   if (l.length && JSON.stringify(l) !== JSON.stringify(CHIPS)) { CHIPS = l; chips(); }
 }
-// a filter here is the phone's filter: pressed there, and its list read again
-function pChip(k) {
-  const d = PH.f && PH.f.doc, b = d && d.querySelector(`#chips .chip[data-chip="${k}"]`); if (!b) return;
-  S.chip = k; $$('#chips .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); placePill($('#chips'));
-  PH.q = []; PH.got.clear();
+// the filters here are the phone's filters: set there, and its list read again
+function pApply(row) {
+  const w = PH.f && PH.f.win; if (!w || !w.gtFeedFL) return;
+  PH.q = []; PH.sh = []; PH.got.clear();
   fresh(); fl.innerHTML = ''; stopPv(); kf = -1; main.scrollTo({ top: 0 });
-  b.click();   // the phone draws the filtered list at once
-  pRead(); draw(10);
+  w.gtFeedFL.set({ chip: S.chip === 'shorts' ? 'shorts' : 'all', fl: gtFF.pack(FL), row });   // the phone draws the filtered list at once
+  pRead(); pChips(); draw(10);
 }
+// the phone's Feed came back with the filters it had: shown here too
+function pFilters() {
+  const w = PH.f && PH.f.win; if (!w || !w.gtFeedFL) return; const x = w.gtFeedFL.get();
+  gtFF.fill(FL, x.fl); S.chip = x.chip === 'shorts' ? 'shorts' : gtFF.count(FL) ? 'f' : 'all'; paintChips(true);
+}
+// the phone's offer to sign in to YouTube (feed.js, signCard): shown here while the phone would show it, "Not now" is kept
+// there too (two weeks), and until then the way back is a button in the bar
+function pSign() {
+  const d = PH.f && PH.f.doc; if (!d) return;
+  const c = d.querySelector('#signin'), b = $('#fsign'), h = c ? pTxt(c.querySelector('b')) : '';
+  $('#ysi').style.display = !c && d.querySelector('#chips [data-signin]') ? '' : 'none';
+  if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h ? `<div><b>${esc(h)}</b><p>Sign in with Google and the Feed starts from your own YouTube recommendations, checks every one for slop, and mixes in deep cuts. Google's own page takes your password; the session stays on this PC.</p></div><span><button class="b2" data-signno>Not now</button><button class="b1" data-signin>Sign in</button></span>` : ''; }
+  b.classList.toggle('on', !!h);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-signin]')) { fetch('/api/signin').catch(() => { }); return; }
+  if (e.target.closest('[data-signno]')) { try { PH.f.doc.querySelector('#signin [data-signno]').click(); } catch (x) { /* the phone's page starts over */ } pSign(); }
+});
+// back from Google's page: signed in, the Feed starts over from your recommendations
+window.GT_SIGNIN = ok => { if (ok && LIVE) { $('#fsign').classList.remove('on'); newPicks(); } };
 // rows come in as the phone draws them
 function pGrow() {
-  const n = pRead(); pChips(); if (PH.hold) return;
+  const n = pRead(); pChips(); pSign(); if (PH.hold) return;
   if (!STARTED) { if (PH.q.length >= 6 || (PH.more !== 'wait' && PH.f)) { STARTED = true; fresh(); fl.innerHTML = ''; $('#fstat').classList.remove('on'); draw(10); pRestore(); } return; }
   if (JUST.length) { react(); JUST = []; }
   const m = $('#fmore'), cnt = $$('.fw', fl).length;
   if (n || !m) { if (cnt < 10 || (m && m.getBoundingClientRect().top < innerHeight + 260)) draw(Math.max(8, 10 - cnt)); else tail(); }
 }
 function pOpen() {
-  PH.q = []; PH.got.clear(); PCG = null; if (PH.mo) PH.mo.disconnect();
+  PH.q = []; PH.sh = []; PH.got.clear(); PCG = null; if (PH.mo) PH.mo.disconnect();
   if (PH.f) PH.f.frame.remove();
-  return PhoneRun.open('feed.html', { min: 0, quiet: 300, ready: d => d.querySelectorAll('#fd > .vc').length >= 6 || !!d.querySelector('#fd .empty') || /seen everything|all for this filter/.test((d.querySelector('#more') || {}).textContent || '') }).then(r => {
-    PH.f = r; const fd = r.doc && r.doc.querySelector('#fd');
+  return PhoneRun.open('feed.html', { min: 0, quiet: 300, ready: d => d.querySelectorAll('#fd > .vc').length >= 6 || !!d.querySelector('#fd .empty, #fd .fnone') || /seen everything|all for this filter/.test((d.querySelector('#more') || {}).textContent || '') }).then(r => {
+    PH.f = r; if (PH.keep) { const k = PH.keep; PH.keep = null; try { r.win.gtFeedFL.set(k); } catch (e) { /* the filters are cleared instead */ } } pFilters(); const fd = r.doc && r.doc.querySelector('#fd');
     let t = 0; PH.mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(pGrow, 200); });
     if (fd) PH.mo.observe(fd, { childList: true }); const m = r.doc && r.doc.querySelector('#more'); if (m) PH.mo.observe(m, { childList: true, attributes: true, characterData: true, subtree: true });
     pGrow(); return r;
@@ -945,6 +1035,7 @@ function phoneStart() {
 }
 // New picks (F5): the phone's Feed again, without its saved session, so it picks anew
 async function pFresh() {
+  if (S.chip !== 'all') PH.keep = { chip: S.chip === 'shorts' ? 'shorts' : 'all', fl: gtFF.pack(FL), row: [...FL.g] };   // your filters stay
   PH.hold = true; if (PH.mo) PH.mo.disconnect(); if (PH.f) { PH.f.frame.remove(); PH.f = null; }   // closing it saves its session: cleared after
   try { sessionStorage.removeItem('gt.feed.s'); } catch (e) { } await pOpen(); PH.hold = false;
 }

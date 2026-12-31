@@ -1,0 +1,112 @@
+/* genretube for Windows: genres you make yourself (my-genres.js), in the look of the Genres page */
+.gr[data-my] .ga.mgn{background:color-mix(in srgb,var(--c) 45%,#0b0b0d)}
+.gr[data-my] .mgdot{background:transparent}
+.gr[data-my] .mgdot:hover{background:var(--f2);color:var(--fg)}
+.gr[data-my] .mgdot svg,.mgb svg,.mgg header button svg{stroke-width:3}
+.yrs{display:inline-block;margin-left:9px;padding:3px 8px;border-radius:99px;background:var(--f1);color:var(--fg2);font-size:11.5px;font-weight:650;letter-spacing:0;line-height:1.2;vertical-align:3px}
+
+/* the name popover: a colour, and a genre to start from */
+.npop .mgl0{font-size:12px;font-weight:600;color:var(--fg3);margin:14px 0 8px}
+.mgcs{display:flex;gap:10px;padding:2px 0}
+.mgcs button{flex:none;width:26px;height:26px;border-radius:50%;background:var(--dc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .3s var(--spring),box-shadow .2s}
+.mgcs button:hover{transform:scale(1.1)}
+.mgcs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg),inset 0 0 0 2px rgba(0,0,0,.45)}
+.menu .mgcs{gap:8px;padding:9px 12px}
+.menu .mgcs button,.menu .mgcs button:hover{width:20px;height:20px;padding:0;border-radius:50%;background:var(--dc)}
+.mgfr{display:flex;flex-wrap:wrap;gap:6px;max-height:102px;overflow-y:auto;scrollbar-width:thin;margin-right:-8px;padding-right:8px}
+.mgfr button{height:28px;padding:0 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--f1);transition:background .2s var(--ease),color .2s}
+.mgfr button:hover{background:var(--f2)}
+.mgfr button[aria-pressed=true]{background:var(--inv);color:var(--invfg)}
+
+.npop .mgfr+p{margin-top:8px}
+
+/* a genre of yours: its page */
+.gd.mg .ghc h1{overflow-wrap:anywhere}
+.mgc{display:inline-block;font-size:14px;font-weight:600;color:var(--fg2);margin-bottom:10px}
+.mgc:hover{color:var(--fg)}
+.b1.mgi svg{fill:none;stroke:currentColor;stroke-width:2.1}
+.mgb{width:44px;padding:0;justify-content:center}
+.ca .mgf{width:76px;height:76px;margin:0 auto 10px;font-size:26px}
+.ca.slop .mgf{box-shadow:0 0 0 2px #ff6b62}
+.mgf{display:grid;place-items:center;border-radius:50%;object-fit:cover;background:color-mix(in srgb,var(--c,#5b3a8c) 34%,var(--thumb));color:var(--fg);font-weight:650;box-shadow:0 0 0 1px var(--hair);flex:none}
+img.mgf{display:block}
+.mgv{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:26px 18px;padding:4px var(--pad) 0}
+@container pane (min-width:1300px){.mgv{--n:5}}
+@container pane (max-width:900px){.mgv{--n:3}}
+@container pane (max-width:640px){.mgv{--n:2}}
+.mgmore{display:flex;justify-content:center;padding:32px 0 0}
+.mgmore .b2{padding:0 22px}
+.mgsl{display:block;font-size:12px;font-weight:650;color:#ff6b62;margin-bottom:1px}
+.mge0{padding:64px var(--pad);text-align:center}
+.mge0 b{display:block;font-size:17px;font-weight:700;letter-spacing:-.015em}
+.mge0 p{margin-top:6px;color:var(--fg3);font-size:13.5px}
+.mge0 .b1{margin-top:18px}
+.mge0 .b1 svg{fill:none;stroke:currentColor;stroke-width:2.1}
+
+/* picking creators */
+.mge>header{display:flex;align-items:flex-end;gap:10px}
+.mge>header>div{flex:1;min-width:0}
+.gix.mge>header p{margin:0 0 4px}
+.mge>header h1{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.mge>header h1 button{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--fg3);transition:background .2s,color .2s}
+.mge>header h1 button:hover{background:var(--f1);color:var(--fg)}
+.mge>header h1 button svg{width:16px;height:16px}
+.mge>header .b1,.mge>header .b2{height:40px;font-size:14px;padding:0 20px}
+#mgpk{min-height:128px;display:flex;align-items:center;margin:14px 0 6px}
+.mgp0{font-size:13.5px;color:var(--fg3)}
+.mgps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:6px 0}
+.mgps::-webkit-scrollbar{display:none}
+.mgp{flex:none;width:92px;padding:6px 4px;border-radius:12px;text-align:center;transition:background .2s var(--ease)}
+.mgp:hover{background:var(--fhov)}
+.mgp:first-child{animation:pop .5s var(--spring)}
+.mgp>span{position:relative;display:block;width:64px;margin:0 auto 8px}
+.mgp .mgf{width:64px;height:64px;font-size:22px}
+.mgp i{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.58);color:#fff;opacity:0;transition:opacity .18s}
+.mgp:hover i,.mgp:focus-visible i{opacity:1}
+.mgp b{display:block;font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgq{display:flex;align-items:center;gap:11px;height:46px;padding:0 16px;border-radius:12px;background:var(--f1);box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s}
+.mgq:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg2)}
+.mgq svg{width:18px;height:18px;color:var(--fg3)}
+.mgq input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:15px}
+.mgq input::placeholder{color:var(--fg3)}
+.mgw2{height:42px;margin-top:10px}
+.mgw2 span{font-size:13.5px;font-weight:600;color:var(--fg2);white-space:nowrap}
+.mgw2 input{font-size:14px}
+.mgnote{margin:7px 2px 0;font-size:12.5px;color:var(--fg3)}
+.mgsh{display:flex;align-items:center;gap:10px;padding:28px 0 10px}
+.mgsh h3{flex:1;font-size:18px;font-weight:720;letter-spacing:-.02em}
+#mgrs>.mgl:first-child{margin-top:20px}
+.mgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:2px 24px;margin:0 -10px}
+.mgr{display:grid;grid-template-columns:46px minmax(0,1fr) 34px;align-items:center;gap:14px;height:66px;padding:0 10px;border-radius:12px;transition:background .2s var(--ease)}
+.mgr:hover{background:var(--fhov)}
+.mgr .mgf{width:46px;height:46px;font-size:17px}
+.mgr em,.mgo em{font-style:normal;font-weight:600;color:#ff6b62}
+.mgt{position:relative;width:34px;height:34px;border-radius:50%;background:var(--f1);transition:background .2s var(--ease),color .2s,transform .35s var(--spring)}
+.mgt:hover{background:var(--f2)}
+.mgt:active{transform:scale(.86)}
+.mgt svg{position:absolute;inset:0;margin:auto;width:16px;height:16px;stroke-width:2.2;transition:opacity .2s,transform .35s var(--spring)}
+.mgt svg:last-child,.mgt[aria-pressed=true] svg:first-child{opacity:0;transform:scale(.4)}
+.mgt[aria-pressed=true]{background:var(--inv);color:var(--invfg)}
+.mgt[aria-pressed=true] svg:last-child{opacity:1;transform:none}
+.mgw{display:flex;align-items:center;gap:10px;padding:14px 0;font-size:13.5px;color:var(--fg3)}
+.mgno{padding:12px 0;font-size:13.5px;color:var(--fg3)}
+
+/* organise */
+.mggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 28px;padding-top:26px;align-items:start}
+.mgg{padding:10px;margin:0 -10px;border-radius:16px;transition:background .2s var(--ease)}
+.mgg.over{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.mgg>header{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 4px 8px 10px;border-bottom:1px solid var(--hair);margin-bottom:6px}
+.mgg h3{font-size:16px;font-weight:700;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgg>header span{color:var(--fg3);font-size:14px;font-weight:600}
+.mgg>header i{padding:3px 8px;border-radius:99px;background:var(--f1);font-style:normal;font-size:11.5px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgg>header button{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--fg2)}
+.mgg>header button:hover{background:var(--f1)}
+.mgo{display:grid;grid-template-columns:14px 36px minmax(0,1fr) auto;align-items:center;gap:12px;height:54px;padding:0 6px 0 8px;border-radius:10px;cursor:grab;transition:background .2s,opacity .2s}
+.mgo:hover{background:var(--fhov)}
+.mgo.gone{opacity:.35}
+.mgo .mgf{width:36px;height:36px;font-size:14px;pointer-events:none}
+.mgo .mgh{width:16px;height:16px;color:var(--fg3);stroke-width:3}
+.mgo .gt b{font-size:14px}
+.mgo>button{height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--fg2)}
+.mgo>button:hover{background:var(--f2);color:var(--fg)}
+.mgdp{padding:14px 10px;font-size:13px;color:var(--fg3)}

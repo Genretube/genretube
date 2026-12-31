@@ -17,7 +17,9 @@
     <!-- only genretube itself may send the broadcasts its picture-in-picture buttons and updater listen for -->
     <permission android:name="app.genretube.permission.INTERNAL" android:protectionLevel="signature" />
     <uses-permission android:name="app.genretube.permission.INTERNAL" />
+    <!-- no copy of the app's data goes to a Google account: everything stays on the phone, as the privacy page says -->
     <application
+        android:allowBackup="false"
         android:label="genretube"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"

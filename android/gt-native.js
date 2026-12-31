@@ -15,16 +15,73 @@
   // every outside request: prepared through the bridge, then read from the app at /__http/<id> (streamed, no big string copy)
   const RAW = window.fetch.bind(window);
   // Google stops answering one kind of request (search, most often) from an address that asked too often, with its
-  // "Sorry" page. Asking again only keeps it shut: that kind waits 10 minutes, on every page, and the rest goes on.
-  const gateOf = u => { const m = /^https:\/\/([\w.-]+)(\/youtubei\/v1\/[\w/]+)/.exec(u); return m ? m[1] + m[2] : ''; };
+  // "Sorry" page. Asking again only keeps it shut: that kind waits 10 minutes, on every page, and the rest goes on (playing
+  // only 1 minute: you tap Play yourself, and ten minutes of nothing playing looked like a block that never ended).
+  const YTU = /^https:\/\/(?:[\w-]+\.)?(?:youtube\.com|youtubei\.googleapis\.com)\//;
+  const gateOf = u => { const m = YTU.test(u) && /^https:\/\/([\w.-]+)(\/[\w/.-]*)/.exec(u); return m && !/timedtext/.test(m[2]) ? m[1] + m[2] : ''; };
+  // ---------- one allowance for everything nobody asked for ----------
+  // YouTube shuts out a connection that asks too much (people measured about 1,000 requests an hour without an account).
+  // What you tap always goes at once. What the app looks up by itself (slop checks, AI labels, new uploads, pictures,
+  // transcripts) shares one allowance: 80 to begin with, then one more every 8 seconds, about half of that. It is kept in localStorage, so
+  // every page, tab and restart counts together; before, each page had its own queues and began again on every start,
+  // over 500 requests in the first minute. Your own taps use it up too, so the app asks less while you are busy.
+  // Level 1 (uploads of channels you follow) may use it to the last one, level 5 (transcripts) only when it is nearly full.
+  const NK = 'gtn:net', CAP = 80, PER = 8e3, SPARE = [0, 0, 14, 30, 44, 68], GAPS = [0, 160, 450, 600, 600, 1500], NQ = [];
+  let nT = 0;
+  const netGet = () => {
+    let n = null; const now = Date.now(); try { n = JSON.parse(localStorage.getItem(NK) || 'null'); } catch (e) { }
+    if (!n || !(n.at <= now) || !isFinite(n.t)) n = { t: CAP, at: now, next: 0, q: 0 };
+    n.t = Math.min(CAP, n.t + (now - n.at) / PER); n.at = now; if (n.next > now + 60e3) n.next = now; return n;
+  };
+  const netPut = n => { try { localStorage.setItem(NK, JSON.stringify(n)); } catch (e) { } };
+  // is this page on the screen? A tab behind another one, or Video behind Music, waits (the laptop runs the phone's pages out of sight: ?run=1)
+  const onScreen = () => {
+    if (document.hidden) return false;
+    try { let w = window; if (/[?&]run=1(&|$)/.test(location.search)) w = w.parent;
+      for (; w !== w.parent; w = w.parent) { const f = w.frameElement; if (!f) break; const c = w.parent.getComputedStyle(f); if (c.display === 'none' || c.visibility === 'hidden') return false; } } catch (e) { }
+    return true;
+  };
+  function netPump() {
+    clearTimeout(nT); nT = 0; if (!NQ.length) return;
+    const now = Date.now(), n = netGet();
+    if (n.q > now) { NQ.splice(0).forEach(x => x.no(new Error('YouTube asked for a rest'))); return; }
+    let wait = 3000;
+    if (!document.hidden) {
+      const vis = onScreen(), x = NQ.find(y => y.lv === 1 || vis);
+      if (x) {
+        const lack = SPARE[x.lv] + x.cost - n.t;
+        if (n.next > now) wait = n.next - now + 5;
+        else if (lack > 0) wait = Math.min(5000, Math.max(300, lack * PER));
+        else { NQ.splice(NQ.indexOf(x), 1); n.next = now + (x.gap || GAPS[x.lv]) * Math.min(4, x.cost); netPut(n); x.ok(); wait = n.next - now + 5; }
+      }
+    }
+    nT = setTimeout(netPump, wait);
+  }
+  // wait for a turn before asking YouTube for something by itself. lv 0: the person asked, no waiting. It fails when YouTube
+  // has just refused (then nothing is asked by itself for half an hour), or when too much is waiting already
+  const take = (lv, cost, gap) => !lv ? Promise.resolve() : new Promise((ok, no) => {
+    if (netGet().q > Date.now()) return no(new Error('YouTube asked for a rest'));
+    if (lv > 2 && NQ.length > 80) return no(new Error('too much is waiting'));
+    let i = NQ.length; while (i > 0 && NQ[i - 1].lv > lv) i--;
+    NQ.splice(i, 0, { lv, cost: cost || 1, gap: gap || 0, ok, no });
+    if (!nT || i === 0) netPump();
+  });
+  const netRest = () => { const n = netGet(); n.q = Date.now() + 1800e3; netPut(n); };
+  // another network is another address: what the last one was refused doesn't count there
+  const netFresh = () => {
+    const n = netGet(); if (n.q) { n.q = 0; netPut(n); }
+    try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.startsWith('gtn-shut:')) sessionStorage.removeItem(k); } } catch (e) { }
+  };
+  window.GTNet = { take, get: netGet };
   const shut = k => { try { return +(sessionStorage.getItem('gtn-shut:' + k) || 0) > Date.now(); } catch (e) { return false; } };
   const http = async (method, url, headers, body) => {
     const gk = gateOf(url); if (gk && shut(gk)) return { status: 429, text: 'paused: asked too often' };
+    if (gk) { const n = netGet(); n.t = Math.max(-CAP, n.t - 1); netPut(n); }
     const id = 'r' + (++seq) + '_' + Math.random().toString(36).slice(2, 8);
     N.prep(id, method, url, JSON.stringify(headers || {}), body == null ? '' : (typeof body === 'string' ? body : JSON.stringify(body)));
     try {
       const r = await RAW('/__http/' + id, { cache: 'no-store' }), status = r.status === 599 ? 0 : r.status, text = await r.text();
-      if (gk && (status === 429 || (status === 403 && /^\s*<(!doctype|html)/i.test(text)))) try { sessionStorage.setItem('gtn-shut:' + gk, String(Date.now() + 600e3)); } catch (e) { }
+      if (gk && (status === 429 || (status === 403 && /^\s*<(!doctype|html)/i.test(text)))) { netRest(); try { sessionStorage.setItem('gtn-shut:' + gk, String(Date.now() + (/\/player$/.test(gk) ? 60e3 : 600e3))); } catch (e) { } }
       return { status, text };
     } catch (e) { return { status: 0, text: String(e && e.message) }; }
   };
@@ -38,7 +95,7 @@
   // a small cache shared by the whole page session (sessionStorage carries it to the next page)
   const MEM = new Map();
   function cached(key, ttl, fn) {
-    const k = JSON.stringify(key), now = Date.now();
+    const k = JSON.stringify(key[0] !== 'play' && otOn() ? ['ot'].concat(key) : key), now = Date.now();   // with original titles on, lists are kept apart
     const m = MEM.get(k);
     if (m && now - m.at < ttl * 1000) return m.p;
     try {
@@ -50,6 +107,20 @@
     if (MEM.size > 400) MEM.delete(MEM.keys().next().value);   // the oldest go: a page open all day stays small
     p.then(v => idle(() => { try { const s = JSON.stringify({ at: now, v }); if (s.length < 400000) gput('gtn:' + k, s); } catch (e) { } }), () => MEM.delete(k));
     return p;
+  }
+  // Answers worth keeping between app starts (IndexedDB, through gt-judge.js): new uploads, genre finds, AI labels, similar
+  // channels. ttl in seconds, or a function of the answer. When YouTube says no, an old answer is better than none.
+  const KM = new Map(), KF = new Map(), kkey = key => 'k:' + JSON.stringify(otOn() ? ['ot'].concat(key) : key);
+  const stale = key => { const o = KM.get(kkey(key)); return o ? o.v : null; };
+  function kept(key, ttl, fn) {
+    const k = kkey(key); if (KF.has(k)) return KF.get(k);
+    const p = (async () => {
+      const o = KM.get(k) || await within(J.kv.get(k).catch(() => null), 3000);
+      if (o && !KM.has(k)) { KM.set(k, o); if (KM.size > 500) KM.delete(KM.keys().next().value); }
+      if (o && Date.now() - o.at < (typeof ttl === 'function' ? ttl(o.v) : ttl) * 1000) return o.v;
+      try { const v = await fn(), n = { at: Date.now(), v }; KM.set(k, n); J.kv.put(k, n).catch(() => { }); return v; } catch (e) { if (o) return o.v; throw e; }
+    })().finally(() => KF.delete(k));
+    KF.set(k, p); return p;
   }
   // The answers above outlive a page (Feed's lookups make a video start at once on Watch), but a video's answer is
   // 100-380 KB: unbounded, they filled the page storage (5 MB) after ~20 videos, and then nothing else could be saved
@@ -73,12 +144,44 @@
 
   // ---------- InnerTube helpers (yt.py) ----------
   const WEB_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-  async function it(ep, body) {
-    const b = Object.assign({ context: { client: { clientName: 'WEB', clientVersion: '2.20251201.01.00', hl: 'en', gl: 'US' } } }, body);
+  async function it1(ep, body, hl) {
+    const b = Object.assign({ context: { client: { clientName: 'WEB', clientVersion: '2.20251201.01.00', hl: hl || 'en', gl: 'US' } } }, body);
     const r = await http('POST', `https://www.youtube.com/youtubei/v1/${ep}?prettyPrint=false`, { 'Content-Type': 'application/json', 'User-Agent': WEB_UA }, b);
-    if ((r.status === 403 || r.status === 429) && ep === 'search' && body.query && !body.continuation) { const p = await resultsPage(body).catch(() => null); if (p) return p; }
+    if ((r.status === 403 || r.status === 429) && !hl && ep === 'search' && body.query && !body.continuation) { const p = await resultsPage(body).catch(() => null); if (p) return p; }
     if (!r.status || r.status >= 400) throw new Error('YouTube said ' + r.status);
     return JSON.parse(r.text);
+  }
+  // "Original video titles" (Settings, off until you turn it on). Asked in English, YouTube swaps some titles for an
+  // English translation. The same question asked in a language creators almost never translate to brings every title as
+  // it was written, so it is asked twice, side by side, and only the titles are taken from the second answer (the rest
+  // must stay English: views, dates and lengths are read from it). A slow second answer doesn't hold the page up.
+  const OTL = 'zu';
+  const otOn = () => { try { return localStorage.getItem('gt.origt') === '1'; } catch (e) { return false; } };
+  let OTM = null;   // video id -> title as written, only the ones YouTube had translated: the Watch page starts with it
+  const otm = () => { if (!OTM) { try { OTM = new Map(JSON.parse(localStorage.getItem('gt.ott') || '[]')); } catch (e) { OTM = new Map(); } } return OTM; };
+  const otSave = () => { const m = otm(); while (m.size > 500) m.delete(m.keys().next().value); try { localStorage.setItem('gt.ott', JSON.stringify([...m])); } catch (e) { } };
+  function eachTitle(o, vid, f) {
+    if (Array.isArray(o)) { for (const v of o) eachTitle(v, vid, f); return; }
+    if (!o || typeof o !== 'object') return;
+    for (const k in o) {
+      const v = o[k]; if (!v || typeof v !== 'object') continue;
+      if (k === 'lockupViewModel') { const md = g(v, 'metadata', 'lockupMetadataViewModel'); if (v.contentId && md) f(v.contentId, md, 'title'); }
+      else if (k === 'shortsLockupViewModel') { const id = g(v, 'onTap', 'innertubeCommand', 'reelWatchEndpoint', 'videoId') || String(v.entityId || '').replace(/^shorts-shelf-item-/, ''); if (g(v, 'overlayMetadata', 'primaryText')) f(id, v.overlayMetadata, 'primaryText'); }
+      else if (k === 'videoPrimaryInfoRenderer') { if (vid && v.title) f(vid, v, 'title'); }
+      else if (/Renderer$/.test(k) && v.title && (v.videoId || v.playlistId)) f(v.videoId || v.playlistId, v, 'title');
+      eachTitle(v, vid, f);
+    }
+  }
+  const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  async function it(ep, body) {
+    if (!otOn() || !(ep === 'search' || ep === 'browse' || (ep === 'next' && body.videoId))) return it1(ep, body);
+    const second = it1(ep, body, OTL).catch(() => null), d = await it1(ep, body), o = await within(second, 2500);
+    if (!o) return d;
+    const T = new Map(); eachTitle(o, body.videoId, (id, h, k) => { const t = txt(h[k]); if (t && !T.has(id)) T.set(id, t); });
+    let n = 0;
+    eachTitle(d, body.videoId, (id, h, k) => { const t = T.get(id); if (!t || t === txt(h[k])) return; h[k] = { content: t }; if (/^[\w-]{11}$/.test(id)) { otm().delete(id); otm().set(id, t); n++; } });
+    if (n) otSave();
+    return d;
   }
   // Google's "Sorry" page (403), or the 10-minute pause after one (http above): no search API answers for this
   // connection for a while. YouTube's own results page still opens, with the same data inside it, so the first page of
@@ -374,6 +477,7 @@
       if (!out) {
         const msg = why ? 'YouTube says: ' + why : 'YouTube gave no playable streams for this video';
         // kept only when every answer was YouTube's own "no" (no network trouble) and one of them won't change soon
+        if (said.some(m => /not a bot/i.test(m))) netRest();   // YouTube's first sign that this connection asks too much
         if (!net && said.some(m => REFUSED.test(m)) && !said.some(m => /not a bot/i.test(m))) refuse(vid, msg);
         throw new Error(msg);
       }
@@ -392,7 +496,7 @@
   }
   try {
     const nc = navigator.connection; let nt = nc && nc.type;
-    if (nc && nc.addEventListener) nc.addEventListener('change', () => { if (nc.type !== nt) { nt = nc.type; dropStreams(); } });
+    if (nc && nc.addEventListener) nc.addEventListener('change', () => { if (nc.type !== nt) { nt = nc.type; dropStreams(); netFresh(); } });
   } catch (e) { }
   addEventListener('online', dropStreams);
 
@@ -415,11 +519,72 @@
         opacity: '0', transition: 'opacity .25s, transform .4s cubic-bezier(.2,.8,.2,1)', pointerEvents: 'none', whiteSpace: 'nowrap' });
       d.body.appendChild(n);
     }
-    n.textContent = ok ? 'Signed in to YouTube' : 'Not signed in';
+    n.textContent = GTSignIn.word(ok);
     requestAnimationFrame(() => { n.style.opacity = '1'; n.style.transform = 'translateX(-50%)'; });
     clearTimeout(signNote.t); signNote.t = setTimeout(() => { n.style.opacity = '0'; n.style.transform = 'translateX(-50%) translateY(10px)'; try { sessionStorage.removeItem(SNK); } catch (e) { } }, 3200);
   }
+  // Which channel or Google account the sign-in is used as. The list is YouTube's own account menu; the choice is kept
+  // by the app (setAccount), which adds it to every signed-in request.
+  const acctGet = () => { try { return JSON.parse(localStorage.getItem('gt.ytacct') || 'null'); } catch (e) { return null; } };
+  function acctParse(d) {
+    const out = [], seen = new Set();
+    for (const s of walk(d, 'accountSectionListRenderer')) {
+      const g0 = txt(g(walk(s, 'googleAccountHeaderRenderer'), 0, 'email'));
+      for (const a of walk(s, 'accountItem').concat(walk(s, 'accountItemRenderer'))) {
+        const n = txt(a.accountName); if (!n || a.isDisabled) continue;
+        const url = String(g(walk(a, 'accountSigninToken'), 0, 'signinUrl') || ''), u = (/[?&]authuser=(\d{1,2})/.exec(url) || [])[1] || '0';
+        const p = String(g(walk(a, 'pageIdToken'), 0, 'pageId') || (/[?&]pageid=(\d{5,30})/.exec(url) || [])[1] || '');
+        if (seen.has(u + '|' + p)) continue; seen.add(u + '|' + p);
+        const th = g(a, 'accountPhoto', 'thumbnails') || [];
+        out.push({ n, h: txt(a.channelHandle) || txt(a.accountByline), av: th.length ? https(th[th.length - 1].url) : '', u, p, on: !!a.isSelected, g: g0 });
+      }
+    }
+    return out;
+  }
+  async function ytAccounts() {
+    let l = [];
+    try {
+      const r = await http('GET', 'https://www.youtube.com/getAccountSwitcherEndpoint', { 'User-Agent': WEB_UA, 'Accept-Language': 'en', 'X-GT-Auth': '1' });
+      if (r.status === 200) l = acctParse(JSON.parse(r.text.replace(/^[^{]*/, '')));
+    } catch (e) { /* the other way below */ }
+    if (!l.length) l = acctParse(await itAuth('account/accounts_list', { requestType: 'ACCOUNTS_LIST_REQUEST_TYPE_CHANNEL_SWITCHER', callCircumstance: 'SWITCHING_USERS_FULL' }));
+    return l;
+  }
+  const acctSet = a => { try { N.setAccount(a.u, a.p); localStorage.setItem('gt.ytacct', JSON.stringify({ n: a.n, h: a.h, av: a.av, u: a.u, p: a.p })); } catch (e) { } };
+  const acctUI = () => window.GTAccount ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'yt-account.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  // fresh: straight after Google's page. One account: nothing is asked. Closed without choosing: the one YouTube has selected
+  async function acctAsk(fresh) {
+    if (fresh) try { localStorage.removeItem('gt.ytacct'); } catch (e) { }
+    const l = await within(ytAccounts().catch(() => null), fresh ? 4000 : 9000);
+    if (!l || !l.length) return fresh ? null : 'none';
+    const was = acctGet(), now = l.find(a => was && a.u === was.u && a.p === was.p) || l.find(a => a.on) || l[0];
+    if (fresh && l.length === 1) { acctSet(now); return null; }
+    await acctUI();
+    const a = await GTAccount.pick(l, now);
+    if (a === 'add') { if (fresh) acctSet(now); N.addAccount(); return 'add'; }
+    if (!a && !fresh) return null;
+    acctSet(a || now);
+    return a && !(was && a.u === was.u && a.p === was.p) ? 'new' : null;
+  }
+  let WORD = '';
   window.GTSignIn = {
+    // the account in use, once the app knows it: { n: name, h: handle, av: picture }
+    account() { return this.signed() ? acctGet() : null; },
+    // Settings: another channel, or another Google account. Resolves 'none' when YouTube didn't send the list
+    async choose() {
+      const T = window.top; if (T !== window && T.GTSignIn) return T.GTSignIn.choose();
+      const r = await acctAsk(false);
+      if (r === 'new') { WORD = 'Now using ' + acctGet().n; this.tell(true); }
+      return r;
+    },
+    word(ok) { let w = WORD; try { w = w || (window.top !== window && window.top.GTSignIn && window.top.GTSignIn.word(null)) || ''; } catch (e) { } return ok === null ? w : ok ? w || 'Signed in to YouTube' : 'Not signed in'; },
+    all(ok, more) {
+      ok = ok === undefined ? this.signed() : !!ok; WORD = '';
+      if (!ok || !N.setAccount) return this.tell(ok);
+      const t = () => { const a = acctGet(); if (more && a) WORD = 'Now using ' + a.n; this.tell(ok); };
+      acctAsk(!more).then(r => { if (!more || r === 'new') t(); }, () => { if (!more) t(); });
+      return ok;
+    },
     // fn(ok): this page's sign-in rows, redrawn in place. Return true if it showed its own note about it
     on(fn) { if (typeof fn === 'function') SFN.push(fn); },
     signed() { try { return !!(N.signedIn && N.signedIn()); } catch (e) { return false; } },
@@ -431,13 +596,14 @@
       if (typeof window.GT_SIGNIN === 'function') { try { if (window.GT_SIGNIN(ok) === true) own = true; } catch (e) { console.warn(e); } }
       return own;
     },
-    // the top page: every page and frame hears it, then the note (kept a few seconds, for a page that starts over)
-    all(ok) {
-      ok = ok === undefined ? this.signed() : !!ok;
+    // the top page: every page and frame hears it, then the note (kept a few seconds, for a page that starts over).
+    // quiet: a page that isn't showing (the laptop keeps Video and Music both open): what it fetched before goes, no note
+    tell(ok, quiet) {
+      if (quiet) { for (const w of [window, ...frames(window)]) { try { if (w.GTSignIn) w.GTSignIn.fire(ok); } catch (e) { console.warn(e); } } return ok; }
       if (!ok) try { sessionStorage.removeItem(SNK); } catch (e) { }
-      else try { sessionStorage.setItem(SNK, String(Date.now())); } catch (e) { }
+      else { try { sessionStorage.setItem(SNK, String(Date.now())); } catch (e) { } try { localStorage.setItem('gt.ytoffer', String(Date.now())); } catch (e) { } }   // Music offers your YouTube Music playlists next (music-together.js)
       let own = false;
-      for (const w of [window, ...frames(window)]) { try { if (w.GTSignIn && w.GTSignIn.fire(ok)) own = true; } catch (e) { console.warn(e); } }
+      for (const w of [window, ...frames(window)]) { try { if (w.GTSignIn && w.GTSignIn.fire(ok) && !w.GT_RUN) own = true; } catch (e) { console.warn(e); } }
       if (own) { try { sessionStorage.removeItem(SNK); } catch (e) { } } else signNote(ok);
       return ok;
     },
@@ -602,6 +768,7 @@
   const vmeta = vid => cached(['vmeta', vid], 6 * 3600, async () => {
     const d = await nextOf(vid);
     const out = {};
+    if (otOn()) { const t = txt(g(walk(d, 'videoPrimaryInfoRenderer'), 0, 'title')); if (t) out.title = t; }
     const dt = walk(d, 'dateText').map(txt).find(Boolean) || '';
     const m = /([A-Z][a-z]{2})\w* (\d{1,2}), (\d{4})/.exec(dt);
     if (m && MON[m[1]]) out.upload_date = m[3] + String(MON[m[1]]).padStart(2, '0') + m[2].padStart(2, '0');
@@ -938,6 +1105,9 @@
     }
     let next = null;
     for (const c of walk(d, 'continuationItemRenderer')) next = next || g(c, 'continuationEndpoint', 'continuationCommand', 'token');
+    // your home feed is new at every asking, so its titles as written are asked by video, all in one request
+    if (otOn()) { const ids = vids.map(v => v.id).filter(i => i && !otm().has(i)).slice(0, 50), l = ids.length ? await within(videosMeta(ids).catch(() => null), 2500) : null, T = new Map(((l && l.videos) || []).map(v => [v.id, v.t]));
+      let n = 0; vids.forEach(v => { const t = T.get(v.id) || otm().get(v.id); if (t && t !== v.t) { v.t = t; otm().set(v.id, t); n++; } }); if (n) otSave(); }
     // long videos only: YouTube's Shorts shelf names no channel, so its Shorts can't be checked (the Feed's Shorts come from checked channels)
     return { signedIn: logged, videos: vids.filter(v => v.id && v.cid && !v.live && !(v.dur && v.dur < 61)), next };
   }
@@ -963,28 +1133,60 @@
   }
 
   // ---------- following feed (RSS) and playlist import ----------
-  const rss = (cid, withShorts) => cached(['rss', cid, withShorts ? 1 : 0], 900, async () => {
-    const x = await getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + cid, { 'User-Agent': WEB_UA });
-    const doc = new DOMParser().parseFromString(x, 'application/xml');
-    const ch = (doc.querySelector('feed > title') || {}).textContent || '';
+  // One answer per channel for everything that reads it (Feed, Following, Shorts, the slop check), kept between app starts.
+  // How long depends on the channel: one that posted in the last two days is asked again after half an hour, one that
+  // posts now and then after three hours, a quiet one after twelve
+  const rssLife = l => { const t = Math.max(0, ...l.map(x => Date.parse(x.pub) || 0)), d = (Date.now() - t) / 864e5; return !t ? 86400 : d < 2 ? 1800 : d < 14 ? 10800 : 43200; };
+  const FDNO = new Map();   // channels whose uploads could not be asked for just now, and why: Following says so instead of "you've seen everything"
+  const rssAll = (cid, lv) => kept(['rss', cid], rssLife, () => rssAsk(cid, lv));
+  const rssAsk = (cid, lv) => rssGet(cid, lv).then(l => { FDNO.delete(cid); return l; }, e => { FDNO.set(cid, String(e && e.message || '')); throw e; });
+  const rssGet = async (cid, lv, sh) => {
+    await take(lv);
+    const r = await http('GET', 'https://www.youtube.com/feeds/videos.xml?' + (sh ? 'playlist_id=UUSH' + cid.slice(2) : 'channel_id=' + cid), { 'User-Agent': WEB_UA });
+    if (r.status === 404) return [];   // the channel is gone: not asked again today
+    if (!r.status || r.status >= 400) throw new Error('HTTP ' + r.status);
+    const doc = new DOMParser().parseFromString(r.text, 'application/xml');
+    const ch = (doc.querySelector(sh ? 'feed > author > name' : 'feed > title') || {}).textContent || '';   // the Shorts list is titled "Short videos"
     const out = [];
     for (const e of doc.getElementsByTagName('entry')) {
       const link = (e.getElementsByTagName('link')[0] || { getAttribute: () => '' }).getAttribute('href') || '';
-      const short = link.includes('/shorts/');
-      if (short && !withShorts) continue;
+      const short = !!sh || link.includes('/shorts/');
+      const sr = e.getElementsByTagName('media:starRating')[0];
       const vidEl = e.getElementsByTagName('yt:videoId')[0] || e.getElementsByTagNameNS('http://www.youtube.com/xml/schemas/2015', 'videoId')[0];
       const st = e.getElementsByTagName('media:statistics')[0] || e.getElementsByTagNameNS('http://search.yahoo.com/mrss/', 'statistics')[0];
       out.push({ id: vidEl ? vidEl.textContent : '', t: (e.getElementsByTagName('title')[0] || {}).textContent || '', ch, cid,
-        pub: (e.getElementsByTagName('published')[0] || {}).textContent || '', views: st && st.getAttribute('views') ? parseInt(st.getAttribute('views'), 10) : null, short });
+        pub: (e.getElementsByTagName('published')[0] || {}).textContent || '', views: st && st.getAttribute('views') ? parseInt(st.getAttribute('views'), 10) : null, likes: sr && sr.getAttribute('count') != null ? parseInt(sr.getAttribute('count'), 10) : null, short });
     }
     return out;
-  });
+  };
+  // One creator's Shorts and nothing else: YouTube keeps such a list for every channel, the newest 15 in one small request
+  // (the uploads above are mostly long videos, so as many Shorts took about three). It stays on the phone, so the Feed has
+  // Shorts at once the next time. known: only what is here already, nothing is asked. have: whose list needs no asking now
+  const shLife = l => l.length ? 43200 : 86400;
+  async function shortsFeed(cids, lv, known) {
+    const videos = [], have = [];
+    await Promise.all(cids.slice(0, 200).map(async c => {
+      const key = ['rsh', c];
+      if (known) {
+        const o = KM.get(kkey(key)) || await within(J.kv.get(kkey(key)).catch(() => null), 3000); if (!o || !Array.isArray(o.v)) return;
+        videos.push(...o.v); if (Date.now() - o.at < shLife(o.v) * 1000) have.push(c); return;
+      }
+      try { videos.push(...await kept(key, shLife, () => rssGet(c, lv, true))); have.push(c); } catch (e) { }
+    }));
+    return { videos, have };
+  }
+  // "Try again" on Following: one channel is asked first. Only when YouTube answers it are the others asked too
+  async function feedAgain(cids) {
+    const no = cids.find(c => FDNO.has(c)); if (!no) return;
+    try { sessionStorage.removeItem('gtn-shut:www.youtube.com/feeds/videos.xml'); } catch (e) { }
+    try { await rssAsk(no, 0); } catch (e) { return; }
+    netFresh();
+  }
+  // what is known at once, the rest as it comes, nine seconds at most: what comes later is there the next time
   async function feedSafe(cids, withShorts) {
-    const lists = [];
-    const q = cids.slice(0, 150);
-    let i = 0;
-    await Promise.all(Array.from({ length: 8 }, async () => { while (i < q.length) { const c = q[i++]; try { lists.push(await rss(c, withShorts)); } catch (e) { } } }));
-    return [].concat(...lists).sort((a, b) => (a.pub < b.pub ? 1 : a.pub > b.pub ? -1 : 0));
+    const got = new Map(), q = cids.slice(0, 150);
+    await within(Promise.all(q.map(c => rssAll(c, 1).then(l => { got.set(c, l); }).catch(() => { }))), 9000);
+    return [].concat(...q.map(c => got.get(c) || stale(['rss', c]) || [])).filter(x => withShorts || !x.short).sort((a, b) => (a.pub < b.pub ? 1 : a.pub > b.pub ? -1 : 0));
   }
   async function playlist(url) {
     const m = /[?&]list=([\w-]+)/.exec(url) || /^(PL[\w-]+|UU[\w-]+|OL[\w-]+|FL[\w-]+)$/.exec(url.trim());
@@ -1007,14 +1209,33 @@
       return { title, id: pid, videos: vids.filter(v => v.id) };
     });
   }
+  // titles, lengths and channels for a list of video ids, 50 in one request (a playlist from a file has only the ids):
+  // YouTube's own "watch these videos" page lists them all
+  async function videosMeta(ids) {
+    const out = [];
+    for (let i = 0; i < ids.length; i += 50) {
+      const l = ids.slice(i, i + 50);
+      if (i) await new Promise(r => setTimeout(r, 1200));
+      const vs = await cached(['vmeta', l.join(',')], 86400, async () => {
+        const r = await http('GET', 'https://www.youtube.com/watch_videos?hl=' + (otOn() ? OTL : 'en') + '&video_ids=' + l.join(','), { 'User-Agent': WEB_UA, 'Accept-Language': otOn() ? OTL : 'en' });
+        const m = r.status === 200 && /(?:var ytInitialData|window\["ytInitialData"\])\s*=\s*(\{[\s\S]*?\});\s*<\/script>/.exec(r.text);
+        if (!m) throw new Error('YouTube said ' + r.status);
+        return walk(JSON.parse(m[1]), 'playlistPanelVideoRenderer').filter(v => v.videoId && v.lengthText).map(v => { const own = g(v, 'shortBylineText', 'runs', 0) || {};
+          return { id: v.videoId, t: txt(v.title), ch: own.text, cid: g(own, 'navigationEndpoint', 'browseEndpoint', 'browseId'), dur: hms(txt(v.lengthText)) }; });
+      }).catch(() => []);
+      const seen = new Set(l); vs.forEach(v => { if (seen.delete(v.id)) out.push(v); });
+    }
+    return { videos: out };
+  }
   async function channelsMeta(cids, full) {
     const out = {}, need = [];
     // a picture already seen answers at once; only the rest load their channel page, six at a time (40 at once was slow)
     for (const c of cids.slice(0, 40)) { if (!full && AVS[c]) out[c] = { av: AVS[c] }; else need.push(c); }
-    let i = 0;
-    await Promise.all(Array.from({ length: 6 }, async () => { while (i < need.length) { const c = need[i++];
-      try { const h = await channel(c); out[c] = { av: noteAv(c, h.av), subs: h.subs, handle: h.handle, name: h.name, verified: h.verified }; } catch (e) { } } }));
-    return out;
+    // each one is a whole channel page, so they take turns, and an answer after seven seconds waits for the next visit
+    let i = 0; const lv = need.length < 3 ? 2 : 4;
+    await within(Promise.all(Array.from({ length: 3 }, async () => { while (i < need.length) { const c = need[i++];
+      try { await take(lv); const h = await channel(c); out[c] = { av: noteAv(c, h.av), subs: h.subs, handle: h.handle, name: h.name, verified: h.verified }; } catch (e) { } } })), 7000);
+    return Object.assign({}, out);
   }
 
   // ---------- Wikipedia (wiki.py) ----------
@@ -1149,8 +1370,10 @@
 
   // ---------- the computer's judging, on the phone (gt-judge.js) ----------
   const load = p => _fetch(p).then(r => r.json());
-  const J = window.GT_JUDGE({ idle: () => FG === 0, it, walk, g, txt, http, getJSON, getText, cached, channel, channelMore, channelResults, comments, nextOf, play, cuesC: (v, k) => cuesC(v, k),
-    transcript: v => transcript(v), translate: (l, tl) => translateLines(l, tl), wikiSearch, wikiPage, wikiSummary, wikiTitles, wikiSummaries, searchPage, channelsMeta, lockup, load });
+  const J = window.GT_JUDGE({ idle: () => FG === 0, it: it1, walk, g, txt, http, getJSON, getText, cached, channel, channelMore, channelResults, comments, nextOf, play, cuesC: (v, k) => cuesC(v, k),
+    transcript: v => transcript(v), translate: (l, tl) => translateLines(l, tl), wikiSearch, wikiPage, wikiSummary, wikiTitles, wikiSummaries, searchPage, channelsMeta, lockup, load, take, kept, rssAll });
+  // kept answers nobody read for a month go, once a day
+  setTimeout(() => idle(() => { try { const d = new Date().toDateString(); if (localStorage.getItem('gtn:tidy') === d) return; localStorage.setItem('gtn:tidy', d); J.kv.tidy(30 * 864e5).catch(() => { }); } catch (e) { } }), 25000);
   const verdicts = () => J.ready().then(() => ({}));
 
   // ---------- bringing your YouTube subscriptions: a job in the background ----------
@@ -1170,6 +1393,16 @@
     sjPump();
     return j;
   }
+  // the same check for channels read from a file (subs-file.js), no account needed; ones already in a report stay in it
+  window.GT_SUBJOB = list => {
+    const cur = sjGet(), old = cur && cur.state !== 'done' ? cur : null, have = new Set(((old && old.ch) || []).map(c => c.id));
+    const add = list.filter(c => UC.test(c.id) && !have.has(c.id)).map(c => ({ id: c.id, name: c.name || c.id, av: c.av || '', handle: c.handle || '' }));
+    const j = old || { ch: [], res: {}, cat: {} };
+    j.ch = j.ch.concat(add); j.file = true; j.seen = false;
+    if (add.length || j.state !== 'ready') { j.state = 'checking'; j.at = Date.now(); }
+    sjPut(j); if (j.state === 'checking') sjPump();
+    return j;
+  };
   async function sjPump() {
     if (sjBusy) return; sjBusy = true;
     try {
@@ -1179,12 +1412,12 @@
         const pend = j.ch.map(c => c.id).filter(id => !j.res[id]);
         if (pend.length) {
           let r = {};
-          for (let i = 0; i < pend.length; i += 60) { try { Object.assign(r, await J.autocheck(pend.slice(i, i + 60), false)); } catch (e) { } }
+          for (let i = 0; i < pend.length; i += 60) { try { Object.assign(r, await J.autocheck(pend.slice(i, i + 60), false, true)); } catch (e) { } }
           const j2 = sjGet(); if (!j2 || j2.state !== 'checking') break;
           for (const [id, v] of Object.entries(r)) if (v && typeof v === 'object') j2.res[id] = { v: v.verdict, why: v.why || '', g: v.g || '', s: v.s || '', sure: v.g_sure !== false, cat: !!v.cat };
-          // still unchecked after 20 minutes: listed as not checked, your call
+          // still unchecked after 45 minutes: listed as not checked, your call
           const left = j2.ch.filter(c => !j2.res[c.id]);
-          if (!left.length || Date.now() - j2.at > 20 * 60e3) { left.forEach(c => { j2.res[c.id] = { v: 'unchecked', why: 'Couldn’t be checked yet' }; }); j2.state = 'ready'; j2.doneAt = Date.now(); }
+          if (!left.length || Date.now() - j2.at > 45 * 60e3) { left.forEach(c => { j2.res[c.id] = { v: 'unchecked', why: 'Couldn’t be checked yet' }; }); j2.state = 'ready'; j2.doneAt = Date.now(); }
           sjPut(j2);
           if (j2.state === 'ready') { sjNote(); break; }
         }
@@ -1216,7 +1449,7 @@
     let m;
     // the video itself never waits for the slop judge's rules and model to load (they are only for checks)
     if (path === '/api/health') return { ok: true, phone: true };
-    if ((m = /^\/api\/play\/([\w-]{11})$/.exec(path))) { const dl = dlDone(m[1]); return dl ? dlLocal(dl) : play(m[1], !!qs.get('fresh')); }
+    if ((m = /^\/api\/play\/([\w-]{11})$/.exec(path))) { const dl = dlDone(m[1]); return dl ? dlLocal(dl) : play(m[1], !!qs.get('fresh')).then(r => { const t = r && otOn() && otm().get(m[1]); return t ? Object.assign({}, r, { title: t }) : r; }); }
     if ((m = /^\/api\/download\/([\w-]{11})$/.exec(path))) return download(m[1], qs.get('h'), qs);
     if (path === '/api/downloads') return dlList();
     if ((m = /^\/api\/dldel\/([\w-]{11})$/.exec(path))) { if (N && N.dlDelete) N.dlDelete(m[1]); return { ok: true }; }
@@ -1252,10 +1485,13 @@
       return out;
     }
     if ((m = /^\/api\/chabout\/(UC[\w-]{22})$/.exec(path))) return chAbout(m[1]);
+    if (path === '/api/vmeta') return videosMeta((qs.get('ids') || '').split(',').filter(i => ID.test(i)).slice(0, 1000));
     if (path === '/api/chmeta') return channelsMeta((qs.get('ids') || '').split(',').filter(i => UC.test(i)));
     if (path === '/api/csearch') return (await channelResults(qs.get('q') || '')).map(c => Object.assign({}, c, { check: J.verdictOf(c.id), flag: J.flagOf('', c.name, c.handle) }));
     if (path === '/api/suggest') return (qs.get('q') || '').trim() ? suggest(qs.get('q')) : [];
-    if (path === '/api/feed') return feedSafe((qs.get('ids') || '').split(',').filter(i => UC.test(i)), qs.get('shorts') === '1');
+    if (path === '/api/feed') { const l = (qs.get('ids') || '').split(',').filter(i => UC.test(i)); if (qs.get('again') === '1') await feedAgain(l); return feedSafe(l, qs.get('shorts') === '1'); }
+    if (path === '/api/shorts') return shortsFeed((qs.get('ids') || '').split(',').filter(i => UC.test(i)), Math.min(5, Math.max(0, +(qs.get('lv') || 2) || 0)), qs.get('known') === '1');
+    if (path === '/api/feedstate') { const l = (qs.get('ids') || '').split(',').filter(i => UC.test(i)), no = l.filter(i => FDNO.has(i)); return { asked: l.length, failed: no.length, why: no.length ? plain(FDNO.get(no[0])) : '' }; }
     if (path === '/api/playlist') return playlist(qs.get('u') || '');
     if (path === '/api/vsearch' || path === '/api/search') {
       const q = (qs.get('q') || '').trim();
@@ -1270,7 +1506,7 @@
       const cs = (out.channels || []).map(c => Object.assign({}, c, { check: J.verdictOf(c.id), flag: J.flagOf('', c.name, c.handle) }));
       return { videos: vs, shorts: sh, channels: cs, next: out.next };
     }
-    if ((m = /^\/api\/similar\/(UC[\w-]{22})$/.exec(path))) return J.similar(m[1]);
+    if ((m = /^\/api\/similar\/(UC[\w-]{22})$/.exec(path))) return J.similar(m[1], qs.get('bg') === '1');
     if ((m = /^\/api\/related\/([\w-]{11})$/.exec(path))) {
       const items = (await related(m[1])).filter(r => (r.dur || 0) >= LONG);
       const checks = await J.autocheck([...new Set(items.map(r => r.cid).filter(Boolean))]);
@@ -1304,16 +1540,28 @@
     if (path === '/api/wiki/summary') return wikiSummary(qs.get('t') || '', qs.get('lang') || 'en');
     if (path === '/api/genrefeed') return J.genreFeed(qs.get('g') || '', qs.get('s') || '');
     if (path === '/api/discovered') return J.discovered();
+    if (path === '/api/shared') return J.shared();   // channels people added, and what you share (app/gt-share.js)
+    if (path === '/api/sharedch') return J.sharedCh((qs.get('ids') || '').split(',').filter(x => UC.test(x)).slice(0, 40), qs.get('g') || '');
+    if (path === '/api/share') return J.share(qs.get('do') || '', qs.get('c') || '', qs.get('g') || '', qs.get('n') || '');
     if (path === '/api/autocheck') return J.autocheck((qs.get('ids') || '').split(',').filter(x => UC.test(x)).slice(0, 60), qs.get('first') === '1');
     if (path === '/api/ailabel') {
       const ids = (qs.get('ids') || '').split(',').filter(x => ID.test(x)).slice(0, 40);
-      const vals = await Promise.all(ids.map(J.ailabel));
-      return Object.fromEntries(ids.map((id, i) => [id, vals[i]]));
+      // only the ones known within seven seconds; the others are still being asked and are there the next time
+      const out = {}, lv = ids.length > 1 ? 3 : 0;
+      await within(Promise.all(ids.map(id => J.ailabel(id, lv).then(l => { if (l != null) out[id] = l; }).catch(() => { }))), 7000);
+      return Object.assign({}, out);
     }
     if (path === '/api/check') return J.check(qs.get('c') || '', qs.get('fresh') === '1', qs.get('quick') === '1');
     throw Object.assign(new Error('unknown endpoint'), { code: 404 });
   }
 
+  // what went wrong as a sentence, never a status number and an address. The pages tell "refused" from "no answer" by it (app/net-say.js)
+  const plain = m => {
+    m = String(m || 'failed'); if (/asked too often|asked for a rest/.test(m)) return 'YouTube isn’t answering right now';
+    const sp = /^Spotify said (\d+)/.exec(m); if (sp) return sp[1] === '0' ? 'No answer from Spotify' : 'Spotify isn’t answering right now';
+    const h = /^(?:YouTube says: )?(?:HTTP|YouTube(?: Music)? said) (\d+)(?: (https?:\S*))?/.exec(m); if (!h || (h[2] && !/youtube|google/.test(h[2]))) return m;
+    return h[1] === '403' || h[1] === '429' ? 'YouTube isn’t answering right now' : h[1] === '0' || h[1] >= 500 ? 'No answer from YouTube' : 'YouTube doesn’t have this one';
+  };
   const _fetch = window.fetch.bind(window);
   let FG = 0;
   window.fetch = function (input, init) {
@@ -1321,12 +1569,12 @@
     try { url = new URL(typeof input === 'string' ? input : input.url, location.href); } catch (e) { return _fetch(input, init); }
     if (url.origin !== location.origin || !url.pathname.startsWith('/api/') || url.pathname === '/api/media') return _fetch(input, init);
     // what the person is waiting for goes first: the background queues (slop checks, transcripts) pause while FG > 0
-    const fg = !/^\/api\/(autocheck|tprefetch)$/.test(url.pathname);
+    const fg = !/^\/api\/(autocheck|tprefetch|ailabel|chmeta)$/.test(url.pathname);
     if (fg) FG++;
     const done = () => { if (fg) FG--; };
     return route(url.pathname, url.searchParams).finally(done).then(
       d => new Response(JSON.stringify(d === undefined ? null : d), { status: 200, headers: { 'Content-Type': 'application/json' } }),
-      e => { console.warn('gtn', url.pathname, e && e.message); return new Response(JSON.stringify({ error: (e && e.message) || 'failed' }), { status: (e && e.code) || 502, headers: { 'Content-Type': 'application/json' } }); });
+      e => { console.warn('gtn', url.pathname, e && e.message); return new Response(JSON.stringify({ error: plain(e && e.message) }), { status: (e && e.code) || 502, headers: { 'Content-Type': 'application/json' } }); });
   };
 
   // no service worker inside the app; the Web Share sheet goes through Android's own
@@ -1335,11 +1583,12 @@
   if (!navigator.canShare && N.share) navigator.canShare = () => true;
   // YouTube-sized pages: the narrower layout width set when the page loaded follows the phone when it turns
   // (landscape would otherwise blow the portrait width up to the whole wide screen)
-  if (N.vpWidth && N.uiScale && +N.uiScale() > 1.01) {
+  if (N.vpWidth && N.uiScale) {
     // the scale is pinned too (minimum = maximum): a width change alone left the old scale in place, 2.4x in landscape
-    const k = (Math.round(Math.max(1, +N.uiScale()) * 100) / 100).toFixed(2);
-    const fitVp = () => { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const want = 'width=' + N.vpWidth() + ', initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', viewport-fit=cover'; if (m.content !== want) m.content = want; };
-    fitVp();
+    // read each time: Settings' Size changes it while the page is open (GT_FITVP, settings8.js). At 1 the page's own line is left alone, unless this page had another size before
+    let fitted = false;
+    const fitVp = () => { const k0 = Math.round(Math.max(1, +N.uiScale()) * 100) / 100, m = document.querySelector('meta[name=viewport]'); if (!m || (k0 <= 1.01 && !fitted)) return; fitted = true; const k = k0.toFixed(2), want = 'width=' + N.vpWidth() + ', initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', viewport-fit=cover'; if (m.content !== want) m.content = want; };
+    fitVp(); window.GT_FITVP = fitVp;
     let vpT = 0; const soon = () => { clearTimeout(vpT); vpT = setTimeout(fitVp, 80); setTimeout(fitVp, 450); };
     addEventListener('orientationchange', soon); addEventListener('resize', soon);
     try { matchMedia('(orientation: portrait)').addEventListener('change', soon); } catch (e) { }
@@ -1360,22 +1609,24 @@
   (document.head || document.documentElement).appendChild(pipCss);
   // the buttons in the picture-in-picture window
   window.GT_PIPACT = a => {
+    if (a === 'pause') uncut();   // paused on purpose: nothing plays on by itself after another app's ad
+    const GM = speaker();   // Music here, or the song in the page behind the mini player
     // the lock screen's, the always-on display's or a watch's progress bar: go to that place (milliseconds)
     if (/^seek:\d+$/.test(a)) {
       const at = +a.slice(5) / 1000;
-      if (window.GT_MUSIC) { try { window.GT_MUSIC.act('seek', at); } catch (e) { } }
+      if (GM) { try { GM.act('seek', at); } catch (e) { } }
       else if (typeof seek === 'function' && typeof E !== 'undefined' && E) { try { seek(at); } catch (e) { } }
       else { const v = mainVideo(); if (v) try { v.currentTime = at; } catch (e) { } }
       setTimeout(() => sendPos(true), 150);
       return;
     }
     if (a === 'play' || a === 'pause') {   // from earbuds and headsets: only act when it changes something
-      const on = [...document.querySelectorAll('video,audio')].some(m => !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused);
+      const on = [...document.querySelectorAll('video,audio')].some(m => !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused) || !!(GM && !window.GT_MUSIC && kidMusic()) || musLoading();   // musLoading: also a song that plays on the laptop and is worked from here
       if ((a === 'play') === on) return;
       a = 'toggle';
     }
     // Music speaks for itself: its own play, pause, next and previous
-    if (window.GT_MUSIC) { try { return window.GT_MUSIC.act(a); } catch (e) { return; } }
+    if (GM) { try { return GM.act(a); } catch (e) { return; } }
     if (a === 'prev') return;   // the notification's Previous is for Music; a video has no song before it
     if (a === 'next') { try { if (typeof openVideo === 'function' && typeof nextId === 'function') { const n = nextId(); if (n) openVideo(n); } } catch (e) { } return; }
     try {
@@ -1410,8 +1661,18 @@
   // a song on its way after Next counts as playing: the lock screen and the notification don't flick to paused between songs
   const musLoading = () => { try { return !!(window.GT_MUSIC && GT_MUSIC.loading && GT_MUSIC.loading()); } catch (e) { return false; } };
   const ownPlaying = () => [...document.querySelectorAll('video,audio')].some(m => !m.dataset.nopip && !m.paused && !m.ended) || !!(typeof E !== 'undefined' && E && E.a && !E.a.paused) || musLoading();
+  // whose song the lock screen, the island and their buttons are about; null: the video's. A song behind the mini player
+  // keeps them while it is paused, until the video plays again
+  let spoke = null;
+  const speaker = () => {
+    if (window.GT_MUSIC) return window.GT_MUSIC;
+    if (ownPlaying()) return null;
+    const k = kidMusic(); if (k) return k;
+    if (spoke) for (const f of document.querySelectorAll('iframe')) { try { if (f.contentWindow && f.contentWindow.GT_MUSIC === spoke) return spoke; } catch (e) { /* not ours */ } }
+    return (spoke = null);
+  };
   function where() {
-    const GM = window.GT_MUSIC || (!ownPlaying() && kidMusic());
+    const GM = speaker();
     try { const p = GM && GM.pos && GM.pos(); if (p) return p; } catch (e) { }
     try { if (typeof E !== 'undefined' && E && typeof E.t === 'number') return { t: E.t, d: typeof D === 'number' ? D : 0, r: E.rate || 1 }; } catch (e) { }
     const v = mainVideo(); return v ? { t: v.currentTime || 0, d: v.duration || 0, r: v.playbackRate || 1 } : null;
@@ -1420,8 +1681,8 @@
   function sendPos(force, isPlaying) {
     if (framed || !N.progress) return;
     const p = where(); if (!p) return;
-    const kid = !window.GT_MUSIC && !ownPlaying() && kidMusic(), music = !!(window.GT_MUSIC || kid);
-    if (isPlaying == null) isPlaying = ownPlaying() || !!kid;
+    const GM = speaker(), music = !!GM;
+    if (isPlaying == null) isPlaying = ownPlaying() || !!(GM && !window.GT_MUSIC && kidMusic());
     const key = [isPlaying, Math.round(p.d || 0), p.r || 1, music].join();
     if (!force && key === lastPos && Date.now() - posAt < 15000) return;
     lastPos = key; posAt = Date.now();
@@ -1430,14 +1691,19 @@
   // only the top page speaks for what plays: the page behind the mini player (an iframe, which gets this script too)
   // reported "nothing playing, no video" when it loaded, and Android, believing the last report, gave no picture-in-picture
   const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+  let ownWas = false;
   function report() {
     if (framed) return;
     const v = mainVideo();
-    const own = ownPlaying(), kid = !window.GT_MUSIC && !own ? kidMusic() : null, GM = window.GT_MUSIC || kid;
-    const isPlaying = own || !!kid;
+    // the video was started again over a song behind it: the song stops (GT_HUSH below is the other way round)
+    if (!window.GT_MUSIC && !window.GT_DESKTOP) { const on = ownPlaying(); if (on && !ownWas) { const k = kidMusic(); if (k) try { k.act('pause'); } catch (e) { } } ownWas = on; }
+    const own = ownPlaying(), GM = speaker(), kid = window.GT_MUSIC ? null : GM;
+    const isPlaying = own || !!(kid && kidMusic());
+    if (kid) spoke = kid; else if (own) spoke = null;
+    let who = ''; try { const M = GM && GM.now(); who = M ? M.id : ''; } catch (e) { }
     // music playing behind a paused mini player: no video, so going home doesn't pop the paused video up
     const hasVideo = !kid && !!(v && v.videoWidth && !v.closest('[hidden]'));
-    const rep = [isPlaying, hasVideo, v ? v.videoWidth : 0, v ? v.videoHeight : 0, autoPipOn()].join();
+    const rep = [isPlaying, hasVideo, v ? v.videoWidth : 0, v ? v.videoHeight : 0, autoPipOn(), who].join();
     if (rep === lastRep) return;
     lastRep = rep;
     // the lock screen and the playing-now notification: which video this is (sent once per video, before its state)
@@ -1448,12 +1714,18 @@
   }
   ['play', 'playing', 'pause', 'ended', 'loadedmetadata', 'emptied'].forEach(t => document.addEventListener(t, report, true));
   if (!framed) window.GT_REPORT = () => { report(); sendPos(true); };
-  else ['play', 'pause', 'ended', 'seeked'].forEach(t => document.addEventListener(t, () => { try { window.top.GT_REPORT && window.top.GT_REPORT(); } catch (e) { } }, true));
+  else ['play', 'pause', 'ended', 'seeked'].forEach(t => document.addEventListener(t, () => { try { if (t === 'play' && window.GT_MUSIC && window.top.GT_HUSH) window.top.GT_HUSH(); window.top.GT_REPORT && window.top.GT_REPORT(); } catch (e) { } }, true));
+  // a song started behind the mini player: its video stops, and the other way round. Both went on together, and Android was
+  // told only of the video: no song on the lock screen or the island, and Next there opened another video over the song
+  if (!framed && !window.GT_DESKTOP) {
+    window.GT_HUSH = () => { if (!window.GT_MUSIC && typeof setPlaying === 'function' && (ownPlaying() || (typeof ST !== 'undefined' && ST && ST.playing))) setPlaying(false); };   // ST.playing: a video still loading
+  }
   // 'playing': the sound really started (a new song's address and first bytes came), so the lock screen's clock and words start from here
   ['seeked', 'durationchange', 'ratechange', 'playing'].forEach(t => document.addEventListener(t, () => sendPos(true), true));
   // the Music page names a new song the moment it's chosen (Next on the lock screen included), not when its sound starts
   if (!framed) window.GT_SONG = M => {
-    try { if (!M || !N.nowPlaying || M.id === lastNP || (!window.GT_MUSIC && ownPlaying())) return; lastNP = M.id; N.nowPlaying(M.t, M.a, M.th); } catch (e) { }
+    try { if (M && window.GT_HUSH && kidMusic()) window.GT_HUSH();
+      if (!M || !N.nowPlaying || M.id === lastNP || (!window.GT_MUSIC && ownPlaying())) return; lastNP = M.id; N.nowPlaying(M.t, M.a, M.th); } catch (e) { }
   };
   setInterval(() => { report(); sendPos(false); }, 2000);
   window.GT_PIPMODE = on => {
@@ -1461,6 +1733,52 @@
     document.querySelectorAll('.gt-pipa').forEach(e => e.classList.remove('gt-pipa'));
     if (on) { const v = mainVideo(); if (v) { v.classList.add('gt-pipv'); for (let e = v.parentElement; e && e !== document.documentElement; e = e.parentElement) e.classList.add('gt-pipa'); } }
     document.documentElement.classList.toggle('gt-pip', !!on);
+  };
+  // ---------- another app took the sound (an ad in a game, a clip in a feed) ----------
+  // Android stops the song then, which is right, but never gives the sound back after it: the song stayed stopped when the ad
+  // was over. Every pause the pages ask for goes through pause() here, so one that nobody asked for came from outside. The app
+  // then listens until the phone is quiet (QuietWait.java) and calls GT_QUIET. Music, and a video in its floating window.
+  let cut = null;
+  function uncut() { if (!cut) return; cut = null; try { N.waitQuiet(false); } catch (e) { } }
+  if (N.waitQuiet) try {
+    const MP = HTMLMediaElement.prototype, play0 = MP.play, pause0 = MP.pause, asked = new WeakMap();   // element: was the last pause asked for?
+    const up = f => { try { const t = window.top; if (t[f]) return t[f]; } catch (e) { } return () => { }; };
+    MP.play = function () {
+      if (!asked.has(this)) {
+        this.addEventListener('play', () => { if (!this.muted) up('GT_UNCUT')(); });
+        this.addEventListener('pause', () => {
+          if (asked.get(this) || this.ended || this.error || this.muted || this.dataset.nopip || !(this.currentSrc || this.src) || (this.tagName === 'VIDEO' && !this.isConnected)) return;
+          up('GT_CUT')(window, () => this.paused && !asked.get(this));
+        });
+      }
+      asked.set(this, false);
+      return play0.apply(this, arguments);
+    };
+    MP.pause = function () { if (asked.has(this)) asked.set(this, true); return pause0.apply(this, arguments); };
+    if (!framed) {
+      window.GT_UNCUT = uncut;
+      window.GT_CUT = (w, still) => {
+        if (!w.GT_MUSIC && !document.documentElement.classList.contains('gt-pip')) return;
+        cut = { w, still };
+        try { N.waitQuiet(true); } catch (e) { cut = null; }
+      };
+      window.GT_QUIET = () => {
+        const c = cut; cut = null;
+        try {
+          if (!c || !c.still() || ownPlaying() || (!window.GT_MUSIC && kidMusic())) return;   // something was played, or paused on purpose, since
+          if (c.w.GT_MUSIC) c.w.GT_MUSIC.act('play'); else if (typeof setPlaying === 'function') setPlaying(true); else window.GT_PIPACT('play');
+        } catch (e) { /* that page is gone */ }
+      };
+    }
+  } catch (e) { }
+  // the picture-in-picture window was closed: everything that plays stops, the sound a video plays on its own included,
+  // so the notification goes with it (MainActivity.pipClosed)
+  window.GT_PIPCLOSED = () => {
+    uncut();
+    try { if (typeof E !== 'undefined' && E && E.a && !E.a.paused && typeof togglePlay === 'function') togglePlay(); } catch (e) { }
+    document.querySelectorAll('video,audio').forEach(m => { try { m.pause(); } catch (e) { } });
+    try { if (typeof E !== 'undefined' && E && E.a && !E.a.paused) E.a.pause(); } catch (e) { }
+    report();
   };
   if (N.pip) try {
     Object.defineProperty(document, 'pictureInPictureEnabled', { get: () => true, configurable: true });
@@ -1514,7 +1832,7 @@
     if (!document.body) return;
     // the pages redraw their body, which can leave the bar detached: make a new one then
     if (!bar || !bar.isConnected) {
-      bar = document.createElement('div');
+      bar = document.createElement('div'); bar.id = 'gt-updbar';
       bar.setAttribute('role', 'status');
       bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:96;background:#f1f1f1;color:#000;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:17px;max-width:min(476px,calc(100vw - 27px));width:max-content;font-weight:500;box-shadow:0 7px 24px rgba(0,0,0,.5)';
       document.body.appendChild(bar);
@@ -1523,8 +1841,10 @@
     if (!bar.isConnected) document.body.appendChild(bar);
     if (!keepBar) { keepBar = new MutationObserver(() => { if (bar && !bar.isConnected && document.body) document.body.appendChild(bar); }); keepBar.observe(document.documentElement, { childList: true, subtree: true }); }
     // sit 14px above whichever tab bar the page has (.tb on Home, #gttb on the others), else near the bottom
-    const tb = document.querySelector('#gttb,.tb'), tr = tb && tb.getBoundingClientRect();
-    bar.style.bottom = tr && tr.height ? Math.round(innerHeight - tr.top + 14) + 'px' : 'calc(20px + env(safe-area-inset-bottom))';
+    // (in Music: above its player bar, or its tabs when nothing plays)
+    const mp = document.body.classList.contains('has-mini') && document.getElementById('mini');
+    const tb = mp && mp.offsetHeight ? mp : document.querySelector('#gttb,.tb,#tabs,.tabs'), tr = tb && tb.getBoundingClientRect();
+    bar.style.bottom = tr && tr.height && tr.top > innerHeight / 2 ? Math.round(innerHeight - tr.top + 14) + 'px' : 'calc(20px + env(safe-area-inset-bottom))';
     bar.textContent = '';
     const t = document.createElement('span'); t.textContent = text; t.style.flex = '1'; bar.appendChild(t);
     (acts || []).forEach(([label, fn]) => {

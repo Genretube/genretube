@@ -40,7 +40,8 @@ likeChShelf = function () {   // eslint-disable-line no-global-assign
   const hash = s => { let h = day; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
   const followed = last.concat(rest.sort((a, b) => hash(a[1]) - hash(b[1])).slice(0, 4));
   const seen6 = new Set(), out = [];
-  const isFollowed = id => { const k = CREATORS.find(c => c.id === id); return k && S.creators.has(k.name); };
+  const byId = new Map(); for (const c of CREATORS) if (!byId.has(c.id)) byId.set(c.id, c.name);
+  const isFollowed = id => byId.has(id) && S.creators.has(byId.get(id));
   // each followed channel's own list of lookalikes, cleaned
   const lists = followed.map(([n, cid]) => { const c = simLoad(cid); return (c.list || []).filter(x =>
     // only channels that passed the check, are not on the deny list and are not muted: YouTube's own similar-channels

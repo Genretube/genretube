@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wg_np">En lecture</string>
+    <string name="wg_tt">Platine</string>
+    <string name="wg_ly">Paroles en direct</string>
+    <string name="wg_glass">Lecteur</string>
+    <string name="wg_obs">Pochette</string>
+    <string name="wg_np_d">Le titre sur une carte aux couleurs de sa pochette.</string>
+    <string name="wg_tt_d">Un vinyle qui tourne avec la musique. Touchez-le pour mettre en pause.</string>
+    <string name="wg_ly_d">La ligne chantée, mot par mot, sur un verre aux couleurs de la pochette.</string>
+    <string name="wg_glass_d">Tout en un : commandes, J’aime, partage, lecture aléatoire, répétition et titre suivant.</string>
+    <string name="wg_obs_d">La pochette bord à bord, avec le titre et les commandes par-dessus.</string>
+</resources>

@@ -93,7 +93,7 @@
       L.forEach(x => known.set(x.id, x));
       box.innerHTML = L.length ? `<div class="ms-faces">${L.map(face).join('')}</div>` : `<p class="ms-sub ms-none">No artist called that. Try another spelling.</p>`;
       if (sw) sw.hidden = true;   // the search is what you're looking at; the suggestions come back when it's cleared
-    } catch (e) { if (M.live(tok)) box.innerHTML = `<p class="ms-sub ms-none">Search did not work. Check your connection.</p>`; }
+    } catch (e) { if (M.live(tok)) box.innerHTML = `<p class="ms-sub ms-none">Search did not work. ${M.because(e)}</p>`; }
   }
   async function suggest(tok, main) {
     const key = [...S.g.keys()].join('|');
@@ -152,7 +152,7 @@
       const L = (R.songs || []).filter(M.playable).slice(0, 12); L.forEach(x => songs.set(x.id, x));
       box.innerHTML = L.length ? `<div class="ms-songs">${L.map(srow).join('')}</div>` : `<p class="ms-sub ms-none">No song called that. Try another spelling.</p>`;
       if (sw) sw.hidden = true;
-    } catch (e) { if (M.live(tok)) box.innerHTML = `<p class="ms-sub ms-none">Search did not work. Check your connection.</p>`; }
+    } catch (e) { if (M.live(tok)) box.innerHTML = `<p class="ms-sub ms-none">Search did not work. ${M.because(e)}</p>`; }
   }
   async function ssuggest(tok, main) {
     const key = [...S.a.keys(), ...S.g.keys()].join('|');
@@ -213,6 +213,68 @@
     else if (k === 'done') finish('done');
   });
 
+  /* ---------- your genres, any time: every genre as a tile, the ones you follow ticked; a tap adds or removes one ---------- */
+  const has = n => ST.genres.some(g => g.n === n);
+  const gtile = x => { const ck = (x.bid || '') + '|' + (x.p || ''), im = CART[ck] || x.th;
+    return `<button class="cat press ms-cat" data-mge="${esc(x.n)}" data-cat="${esc(ck)}" aria-pressed="${has(x.n)}" style="--c:${argb(x.c)}">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : ''}<b>${esc(x.n)}</b>${tick}</button>`; };
+  const gline = () => ST.genres.length ? `You follow ${ST.genres.length}. Tap to add or remove; Listen Now follows along.` : 'Tap the ones you like and Listen Now fills with them.';
+  const gknown = new Map();
+  async function genresPage(tok, main) {
+    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>
+      <div class="ms-top"><h1>Your genres</h1><p class="ms-sub" id="msgl">${gline()}</p></div>
+      <div id="msg1"><div class="cats ms-cats">${Array.from({ length: 8 }, () => '<div class="skl" style="aspect-ratio:16/10"></div>').join('')}</div></div>`;
+    let C = []; try { C = await j('/api/m/categories'); } catch (e) { C = []; }
+    if (!M.live(tok)) return;
+    const sec = C.find(s => /genre/i.test(s.title)) || C[1] || C[0], all = ((sec && sec.items) || []).filter(x => x.n), moods = C.filter(s => s !== sec).flatMap(s => s.items || []).filter(x => x.n && !all.some(y => y.n === x.n));
+    const lists = [all.filter(x => wi(x.n) >= 0).sort((a, b) => wi(a.n) - wi(b.n)), moods, all.filter(x => wi(x.n) < 0)], names = new Set(lists.flat().map(x => x.n));
+    // one you followed that isn't on YouTube Music's list for your country keeps its tile, so it can be taken off too
+    const more = ST.genres.filter(g => !names.has(g.n)).map(g => Object.assign({}, g));
+    lists.flat().concat(more).forEach(x => gknown.set(x.n, x));
+    const grp = (h, l) => l.length ? `${h ? `<h3 class="ms-h">${h}</h3>` : ''}<div class="cats ms-cats">${l.map(gtile).join('')}</div>` : '';
+    main.querySelector('#msg1').innerHTML = grp('', more.concat(lists[0])) + grp('Moods', lists[1]) + grp('Languages and local', lists[2])
+      || '<p class="ms-sub">Genres could not load. Check your connection and open this again.</p>';
+    tileArt(main, tok);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-mge]'); if (!b) return;
+    const n = b.dataset.mge, x = gknown.get(n), i = ST.genres.findIndex(g => g.n === n);
+    if (i >= 0) ST.genres.splice(i, 1); else if (x) ST.genres.unshift({ n: x.n, bid: x.bid || '', p: x.p || '', th: CART[b.dataset.cat] || x.th || '' });
+    save(); if (M.resetHour) M.resetHour();
+    b.setAttribute('aria-pressed', has(n)); const l = document.getElementById('msgl'); if (l) l.textContent = gline();
+  });
+  M.page('mygenres', 'Your genres', genresPage);
+
+  /* ---------- follow artists from Liked songs: everyone in them you don't follow yet, most liked first, all at once ---------- */
+  const F = { L: [], on: new Set() };
+  function likedArtists() {
+    const fol = new Set(ST.artists.map(a => a.id)), by = new Map();
+    ST.liked.forEach(t => (t.a || []).forEach(a => { if (!a || !a.n || !/^UC[\w-]{22}$/.test(a.id || '') || fol.has(a.id) || /^various artists$/i.test(a.n)) return;
+      const e = by.get(a.id) || { id: a.id, n: a.n, c: 0, al: '' }; e.c++; if (!e.al) e.al = M.art(t); by.set(a.id, e); }));
+    return [...by.values()].sort((x, y) => y.c - x.c || x.n.localeCompare(y.n));
+  }
+  const fgo = () => `<button class="pill w press ms-go" data-msf="go"${F.on.size ? '' : ' disabled'}>${F.on.size ? `Follow ${F.on.size} artist${F.on.size === 1 ? '' : 's'}` : 'Pick someone to follow'}</button>`;
+  function likedPage(tok, main) {
+    F.L = likedArtists();
+    // the ones with two songs or more start ticked (everyone, when that leaves only a few)
+    const twice = F.L.filter(x => x.c > 1); F.on = new Set((twice.length > 2 ? twice : F.L).map(x => x.id));
+    const row = x => `<button class="ms-song press" data-msfa="${esc(x.id)}" aria-pressed="${F.on.has(x.id)}"><span class="ms-cv ms-rd">${x.al ? `<img src="${esc(x.al)}" alt="" loading="lazy">` : ''}</span><span class="ms-st2"><b class="one">${esc(x.n)}</b><em class="one">${x.c} liked song${x.c === 1 ? '' : 's'}</em></span>${tick}</button>`;
+    main.innerHTML = `<div class="ph" style="padding-bottom:0"><a class="bkc" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a></div>
+      <div class="ms-top"><h1>Artists you like</h1><p class="ms-sub">${F.L.length ? 'From your Liked songs. Follow them and Listen Now brings their music.' : ST.liked.length ? 'You already follow everyone in your Liked songs.' : 'Like a few songs first, and their artists show up here.'}</p></div>
+      ${F.L.length ? `<div class="chips ms-all"><button data-msf="all">All</button><button data-msf="none">None</button></div><div class="ms-songs">${F.L.map(row).join('')}</div><div class="ms-foot ms-ab">${fgo()}</div>` : ''}`;
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-msfa]'), b = e.target.closest('[data-msf]'); if (!a && !b) return;
+    if (a) { const id = a.dataset.msfa; if (F.on.has(id)) F.on.delete(id); else F.on.add(id); a.setAttribute('aria-pressed', F.on.has(id)); }
+    else if (b.dataset.msf === 'go') {
+      const add = F.L.filter(x => F.on.has(x.id)); if (!add.length) return;
+      ST.artists = add.map(x => ({ id: x.id, n: x.n, th: '' })).concat(ST.artists); save(); if (M.resetHour) M.resetHour();
+      toast(`Following ${add.length} more artist${add.length === 1 ? '' : 's'}`); location.replace('#artists'); return;
+    } else { F.on = new Set(b.dataset.msf === 'all' ? F.L.map(x => x.id) : []); document.querySelectorAll('[data-msfa]').forEach(x => x.setAttribute('aria-pressed', F.on.has(x.dataset.msfa))); }
+    const f = document.querySelector('.ms-ab'); if (f) f.innerHTML = fgo();
+  });
+  M.page('fromliked', 'Artists you like', likedPage);
+  if (/^#(mygenres|fromliked)/.test(location.hash)) M.render();
+
   M.page('start', 'Get started', page);
   if (/^#start/.test(location.hash)) M.render();   // opened straight at #start: Music drew before this page was added
 
@@ -222,6 +284,6 @@
   new MutationObserver(() => {
     if (!empty() || document.querySelector('.ms-again')) return;
     const fs = document.getElementById('mfirst'), card = document.getElementById('mesh');
-    if (fs && card && /^Play a few songs/.test(fs.textContent)) card.insertAdjacentHTML('afterend', `<a class="ms-again press" href="#start">Pick genres and artists to start from</a>`);
+    if (fs && card && /^Play a few songs/.test((window.GTLang ? GTLang.src(fs) : fs.textContent))) card.insertAdjacentHTML('afterend', `<a class="ms-again press" href="#start">Pick genres and artists to start from</a>`);
   }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
 })();

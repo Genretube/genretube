@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Genres</title>
 <link rel="icon" href="img/icon-192.png">
 <link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="my-genres.css">
+<link rel="stylesheet" href="desk-share.css">
 <!-- the page shows only once the window is built, and the window stays still between pages -->
 <style>@view-transition{navigation:auto}</style>
 <link rel="expect" href="#ready" blocking="render">
@@ -138,6 +141,8 @@ body.gstuck .tb::before{opacity:1;box-shadow:none}
 <script src="gt-sync.js"></script><script src="store.js"></script>
 <script src="desk.js"></script>
 <script src="phone-run.js"></script>
+<script src="desk-share.js"></script>
+<script src="my-genres.js"></script>
 <script>
 /* Opened through live.py (as the Windows app runs it), a genre fills live: each sub-genre asks the app's engine for what
    YouTube has now (/api/genrefeed, as the phone's genre pages do), keeps the videos whose channels passed the slop check,
@@ -149,7 +154,7 @@ const nf = n => n.toLocaleString('en');
 const plural = (n, w) => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
 const LIVE = /^https?:$/.test(location.protocol) && !!window.GTNative;
 let FOL = LIVE ? GS.genres().filter(id => X[id]) : ['science', 'history', 'engineering', 'docs', 'food'];   // file: the five the sidebar already shows
-let cur = null, mine = {}, idxTop = 0;                                // cur: '' = the list, 'science' = a genre
+let cur = null, idxTop = 0;                                // cur: '' = the list, 'science' = a genre, 'my/…' = one you made (my-genres.js)
 const main = $('#main'), view = $('#view');
 
 /* ---------- live: a sub-genre's videos from all of YouTube, three asked at a time (the phone's gfLive) ---------- */
@@ -193,7 +198,7 @@ const AITG = /\b(ai[- ](generated|made|voice\w*|narrat\w*|story|stories)|made wi
 function ailG(o, gid) {
   const ids = o.l.map(v => v.id).filter(id => !(id in AILG)).slice(0, 40); if (!ids.length) return;
   fetch('/api/ailabel?ids=' + ids.join(',')).then(r => r.json()).then(m => {
-    ids.forEach(id => { AILG[id] = (m && m[id]) || ''; });
+    ids.forEach(id => { if (m && m[id] != null) AILG[id] = m[id]; });
     try { localStorage.setItem('gt.ail', JSON.stringify(AILG)); } catch (e) { }
     const n = o.l.length; o.l = o.l.filter(v => AILG[v.id] !== 'Made with AI'); if (o.l.length !== n) gfDone(gid);
   }).catch(() => {});
@@ -232,7 +237,7 @@ function index() {
     <div class="glg"><h3>Your genres</h3><p>${yours.length ? `${yours.length} of ${all.length} · they fill your Home` : 'Pick a few, they fill your Home'}</p></div>
     <div class="glist">${yours.map(row).join('')}</div>
     <div class="glg"><h3>Made by you</h3><p>Only you see these</p></div>
-    <div class="glist"><a class="gr new" href="#" data-new="g"><span class="ga">${I(P.plus)}</span><span class="gt"><b>New genre</b><small>Pick creators, like a playlist</small></span></a></div>
+    <div class="glist">${MG.rows()}<a class="gr new" href="#" data-new="g"><span class="ga">${I(P.plus)}</span><span class="gt"><b>New genre</b><small>Pick creators, like a playlist</small></span></a></div>
     <div class="glg"><h3>More to explore</h3></div>
     <div class="glist">${rest.map(row).join('')}</div></div>`;
 }
@@ -282,7 +287,7 @@ const tvId = gid => (LIVE && (freshList(gid)[0] || {}).id) || X[gid].hero;
 function page(gid) {
   const g = X[gid], f = FOL.includes(gid), subs = g.subs;
   const chips = `<div class="chips" id="chips"><span class="pl"></span><button class="chip" data-to="" aria-pressed="true">All</button>
-    ${(mine[gid] || []).map(n => `<button class="chip" data-mine="1">${esc(n)}<span class="n">Yours</span></button>`).join('')}
+    ${MG.chips(gid)}
     ${subs.map(s => `<button class="chip" data-to="s-${s.id}" aria-pressed="false">${esc(s.n)}<span class="n">${nf(s.nv)}</span></button>`).join('')}
     <button class="chip add" data-new="s">${I(P.plus)}Sub-genre</button></div>`;
   const fresh = LIVE ? '' : freshSec(gid), crs = LIVE ? '' : crSec(gid), rails = LIVE ? '' : subs.map(s => subSec(gid, s)).join('');
@@ -292,7 +297,7 @@ function page(gid) {
       <div class="acts"><button class="b1" data-tv>${I(P.play)}Genre TV</button>
         <button class="b2${f ? ' done' : ''}" data-fol="${gid}">${I(f ? P.check : P.plus)}<span>${f ? 'In your genres' : 'Add to your genres'}</span></button>
         <button class="b2" data-q data-tip="Search in ${esc(g.n)}">${I(P.search)}<span>Search in ${esc(g.n)}</span></button></div></div></div>
-    <div class="gbar" id="gbar">${LIVE ? `<div class="chips" id="chips">${pgChips(PGN[gid] ? PGN[gid].chips : [])}</div>` : chips}</div>${LIVE ? `<div id="phg">${PGN[gid] ? PGN[gid].rows.map(r => pgSec(gid, r)).join('') : '<p class="phw"><span class="spin"></span></p>'}</div>` : fresh + crs + rails}</div>`;
+    <div class="gbar" id="gbar">${LIVE ? `<div class="chips" id="chips">${pgChips(gid, PGN[gid] ? PGN[gid].chips : [])}</div>` : chips}</div>${LIVE ? `<div id="phg">${PGN[gid] ? PGN[gid].rows.map(r => pgSec(gid, r)).join('') : '<p class="phw"><span class="spin"></span></p>'}</div>` : fresh + crs + rails}</div>`;
 }
 
 /* ---------- live: a genre's page is the phone's (index.html#g/<id>, its own code on the same library), drawn here ---------- */
@@ -306,7 +311,7 @@ function pgCard(c) {
   const mt = c.mt || [x.views && pf('views') !== false ? views(x.views) + ' views' : '', x.pub ? ago(x.pub) : ''].filter(Boolean).join(' · ');
   return h.replace(/<span class="mt">[\s\S]*?<\/span><\/div><\/a>$/, `<span class="mt">${esc(mt)}</span></div></a>`);
 }
-const pgCrs = l => `<div class="cs">${l.map(c => `<a class="ca" href="following.html#c/${c.id}" data-cr="${c.id}" title="${esc(c.n)}"><img src="${esc((c.img || '').replace(/=s\d+-/, '=s176-'))}" alt="" loading="lazy" onerror="this.onerror=null;this.style.visibility='hidden'"><b>${esc(c.n)}</b></a>`).join('')}</div>`;
+const pgCrs = l => `<div class="cs">${l.map(c => `<a class="ca" href="following.html#c/${c.id}" data-cr="${c.id}" title="${esc(c.n)}"><img src="${esc((c.img || '').replace(/=s\d+-/, '=s176-'))}" alt="" loading="lazy" onerror="this.onerror=null;this.style.visibility='hidden'"><b>${esc(c.n)}</b>${c.k ? `<small>${esc(c.k)}</small>` : ''}</a>`).join('')}</div>`;
 const sidOf = h => (/#g\/[\w-]+\/([\w-]+)/.exec(h || '') || [])[1] || '';
 function pgSec(gid, r) {
   const sid = sidOf(r.href);
@@ -315,12 +320,12 @@ function pgSec(gid, r) {
   return sid ? sec('s-' + sid, esc(r.title), esc(r.sub), body, { all: 'search.html#q=' + encodeURIComponent(r.title) }) : sec('', esc(r.title), esc(r.sub), body, { all: false });
 }
 const pgStats = t => t ? t.split(' · ').map((x, i) => i ? `<span>·</span><span>${esc(x)}</span>` : `<b>${esc(x)}</b>`).join('') : '';
-const pgChips = l => `<span class="pl"></span><button class="chip" data-to="" aria-pressed="true">All</button>${l.map(c => `<button class="chip" data-to="s-${c.sid}" aria-pressed="false">${esc(c.n)}${c.c ? `<span class="n">${esc(c.c)}</span>` : ''}</button>`).join('')}`;
+const pgChips = (gid, l) => `<span class="pl"></span><button class="chip" data-to="" aria-pressed="true">All</button>${MG.chips(gid)}${l.map(c => `<button class="chip" data-to="s-${c.sid}" aria-pressed="false">${esc(c.n)}${c.c ? `<span class="n">${esc(c.c)}</span>` : ''}</button>`).join('')}<button class="chip add" data-new="s">${I(P.plus)}Sub-genre</button>`;
 function pgRead() {
-  const d = PGR.doc, hero = d && d.querySelector('.gn-hero');
-  const chips = d ? [...d.querySelectorAll('.gn-chips a.chip')].map(a => ({ sid: sidOf(a.getAttribute('href')), n: [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), c: ptx(a.querySelector('.n')) })).filter(c => c.sid) : [];
+  const d = PGR.doc, hero = d && d.querySelector('.gn-hero'), mineC = MG.byYou();   // yours are drawn from here, with their own page
+  const chips = d ? [...d.querySelectorAll('.gn-chips a.chip')].map(a => ({ sid: sidOf(a.getAttribute('href')), n: [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), c: ptx(a.querySelector('.n')) })).filter(c => c.sid && !mineC.includes(c.sid)) : [];
   const rows = PhoneRun.rows(PGR);
-  return { stats: hero ? ptx(hero.querySelector('p')) : '', chips, rows, sig: JSON.stringify(rows.map(r => [r.title, r.cards.map(c => c.v.id), r.crs.length])) };
+  return { stats: hero ? ptx(hero.querySelector('p')) : '', chips, rows, sig: JSON.stringify(rows.map(r => [r.title, r.cards.map(c => c.v.id), r.crs.length, r.crs.map(c => c.k).join()])) };
 }
 // first time: the whole page; after that only the rows that changed, in place (same scroll)
 function pgDraw(gid, first) {
@@ -330,7 +335,7 @@ function pgDraw(gid, first) {
   if (!first && was && was.sig === now.sig) return;
   PGN[gid] = now;
   if (now.stats) $('#gst').innerHTML = pgStats(now.stats);
-  if (now.chips.length && (first || !was || JSON.stringify(was.chips) !== JSON.stringify(now.chips))) { $('#chips').innerHTML = pgChips(now.chips); placePill($('#chips'), true); chipFade(); }
+  if (now.chips.length && (first || !was || JSON.stringify(was.chips) !== JSON.stringify(now.chips))) { $('#chips').innerHTML = pgChips(gid, now.chips); placePill($('#chips'), true); chipFade(); }
   const box = $('#phg'), old = was && !first ? was.rows.map(r => r.title).join('|') : '';
   if (first || old !== now.rows.map(r => r.title).join('|')) {
     const y = main.scrollTop; box.innerHTML = now.rows.map(r => pgSec(gid, r)).join(''); if (!first) main.scrollTop = y;
@@ -339,7 +344,7 @@ function pgDraw(gid, first) {
     return;
   }
   now.rows.forEach((r, i) => {
-    const o = was.rows[i]; if (o && JSON.stringify(o.cards.map(c => c.v.id)) === JSON.stringify(r.cards.map(c => c.v.id)) && o.crs.length === r.crs.length) return;
+    const o = was.rows[i]; if (o && JSON.stringify(o.cards.map(c => c.v.id)) === JSON.stringify(r.cards.map(c => c.v.id)) && o.crs.length === r.crs.length && o.crs.map(c => c.k).join() === r.crs.map(c => c.k).join()) return;
     const el = $$('#phg > section')[i]; if (!el) return;
     const t = document.createElement('div'); t.innerHTML = pgSec(gid, r); const nw = t.firstElementChild; nw.classList.add('seen');
     const or = el.querySelector('.row, .cs'), x = or ? or.scrollLeft : 0; el.replaceWith(nw);
@@ -359,17 +364,18 @@ function pgLoad(gid) {
 
 /* ---------- switching between the list and a genre (the hash keeps history, so Back goes one step) ---------- */
 function route(first) {
-  const h = location.hash.slice(1), to = X[h] ? h : '';
+  const h = location.hash.slice(1), own = MG.at(h), to = own || X[h] ? h : '';
+  const nw = /^new\/(UC[\w-]{22})$/.exec(h); if (nw) { history.replaceState(null, '', location.pathname); setTimeout(() => newWith(nw[1]), first ? 350 : 450); }   // from a creator's menu: New genre with…
   if (to === cur) return;
   const was = cur;
   if (was === '') idxTop = main.scrollTop;
-  cur = to; navMark();
-  if (to && LIVE) pgLoad(to); else if (LIVE && PGR) { if (PGmo) PGmo.disconnect(); PGR.frame.remove(); PGR = null; }
+  cur = to; navMark(); MG.moved(to);
+  if (to && LIVE && !own) pgLoad(to); else if (LIVE && PGR) { if (PGmo) PGmo.disconnect(); PGR.frame.remove(); PGR = null; }
   const render = () => {
-    view.innerHTML = to ? page(to) : index();
+    view.innerHTML = own ? MG.html(own) : to ? page(to) : index();
     document.body.classList.remove('gstuck');
     main.scrollTop = to ? 0 : idxTop; $('#tb').classList.toggle('solid', main.scrollTop > 40);
-    if (to) { const im = $('#ghv img'); const on = () => requestAnimationFrame(() => im.classList.add('on')); im.complete ? on() : im.addEventListener('load', on, { once: true }); wire(); }
+    if (own) MG.wire(); else if (to) { const im = $('#ghv img'); const on = () => requestAnimationFrame(() => im.classList.add('on')); im.complete ? on() : im.addEventListener('load', on, { once: true }); wire(); }
   };
   if (first) { render(); return; }
   view.classList.add('out');
@@ -377,7 +383,7 @@ function route(first) {
 }
 // the sidebar marks the genre when it is one of yours, otherwise Genres
 function navMark() {
-  const k = cur && FOL.includes(cur) ? 'g-' + cur : 'genres', a = $(`#nav a[data-k="${k}"]`);
+  const m = /^my\w?\/(\w+)/.exec(cur || ''), k = m && $(`#nav a[data-k="o-${m[1]}"]`) ? 'o-' + m[1] : cur && FOL.includes(cur.split('/')[0]) ? 'g-' + cur.split('/')[0] : 'genres', a = $(`#nav a[data-k="${k}"]`);
   $$('#nav a').forEach(x => x.classList.toggle('on', x === a)); placeInd(a);
 }
 // Back: a genre opened straight from a link still goes back to the list
@@ -458,27 +464,36 @@ document.addEventListener('gtstore', e => {
   if ((k === 'hidden' || k === 'prefs') && cur) refresh(cur);   // Not for me or a setting, here or elsewhere: the rails follow
 });
 
-/* ---------- new genre / new sub-genre: name first ---------- */
-function namePop(kind, anchor) {
-  const p = $('#npop'), g = X[cur];
-  p.innerHTML = `<h4>${kind === 's' ? `New sub-genre in ${esc(g.n)}` : 'New genre'}</h4><p>${kind === 's' ? 'Then pick its creators. It sits next to the others.' : 'Name it, then add creators.'}</p>
-    <label>${I('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}<input id="nin" maxlength="40" autocomplete="off" placeholder="${kind === 's' ? 'Name, like “Roman roads”' : 'Name, like “Psych rock”'}"></label>
-    <div class="wb"><button data-x>Cancel</button><button class="go" data-go disabled>Next: add creators</button></div>`;
+/* ---------- new genre / new sub-genre: name first, then its creators (my-genres.js). kind 'n': any other name, asked by it ---------- */
+let NP = null;
+function namePop(kind, anchor, o) {
+  const p = $('#npop'), g = X[cur]; o = o || {};
+  NP = { kind, g: cur, c: o.c || null, col: MG.COLS[GS.own().my.length % MG.COLS.length], from: '', fn: o.fn, empty: o.empty };
+  const T = kind === 's' ? { h: `New sub-genre in ${esc(g.n)}`, s: 'Then pick its creators. It sits next to the others.', ph: 'Name, like “Roman roads”', go: 'Next: add creators' }
+    : kind === 'g' ? { h: 'New genre', s: 'Name it, then add creators.', ph: 'Name, like “Psych rock”', go: 'Next: add creators' } : { h: esc(o.h), s: o.s || '', ph: o.ph || 'Name', go: o.go };
+  p.innerHTML = `<h4>${T.h}</h4>${T.s ? `<p>${T.s}</p>` : ''}
+    <label>${I('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}<input id="nin" maxlength="${o.empty ? 120 : 40}" autocomplete="off" placeholder="${T.ph}" value="${esc(o.v || '')}"></label>
+    ${kind === 'g' ? `<div class="mgl0">Colour</div><div class="mgcs">${MG.COLS.map(c => `<button data-col="${c}" style="--dc:${c}" aria-pressed="${c === NP.col}" aria-label="Colour"></button>`).join('')}</div>
+    <div class="mgl0">Start from (optional)</div><div class="mgfr">${D.gx.genres.map(x => `<button data-from="${x.id}" aria-pressed="false">${esc(x.n)}</button>`).join('')}</div><p>Only helps the suggestions. Your genre stays separate.</p>` : ''}
+    <div class="wb"><button data-x>Cancel</button><button class="go" data-go${o.v || o.empty ? '' : ' disabled'}>${T.go}</button></div>`;
   const r = anchor.getBoundingClientRect(), W = 360, wr = $('#win').getBoundingClientRect();
-  let x = Math.min(wr.right - W - 12, Math.max(wr.left + 12, r.left)), y = r.bottom + 8;
+  let x = Math.min(wr.right - W - 12, Math.max(wr.left + 12, r.left)), y = Math.max(wr.top + 12, Math.min(r.bottom + 8, wr.bottom - p.offsetHeight - 12));
   p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.setProperty('--o', `${r.left + 20 - x}px 0`);
-  p.dataset.kind = kind; p.classList.add('open'); setTimeout(() => $('#nin').focus(), 60);
+  p.dataset.kind = kind; p.classList.add('open'); setTimeout(() => { const i = $('#nin'); i.focus(); if (o.v) i.select(); }, 60);
 }
+// a creator's menu on another page: New genre with them in it
+function newWith(id) { let c = null; try { c = JSON.parse(sessionStorage.getItem('gt.newc') || 'null'); } catch (e) { c = null; } if (!c || c.id !== id) c = GS.follows().find(x => x.id === id); const a = $('.gr.new'); if (c && a) { a.scrollIntoView({ block: 'center' }); namePop('g', a, { c }); } }
 const closePop = () => $('#npop').classList.remove('open');
-$('#npop').addEventListener('input', () => { $('#npop [data-go]').disabled = !$('#nin').value.trim(); });
-$('#npop').addEventListener('keydown', e => { if (e.key === 'Enter' && $('#nin').value.trim()) $('#npop [data-go]').click(); if (e.key === 'Escape') closePop(); });
+$('#npop').addEventListener('input', () => { $('#npop [data-go]').disabled = !$('#nin').value.trim() && !(NP && NP.empty); });
+$('#npop').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nin' && !$('#npop [data-go]').disabled) { e.preventDefault(); $('#npop [data-go]').click(); } if (e.key === 'Escape') closePop(); });
 $('#npop').addEventListener('click', e => {
   if (e.target.closest('[data-x]')) return closePop();
+  const cl = e.target.closest('[data-col]'), fr = e.target.closest('[data-from]');
+  if (cl) { NP.col = cl.dataset.col; $$('#npop [data-col]').forEach(b => b.setAttribute('aria-pressed', b === cl)); return; }
+  if (fr) { NP.from = NP.from === fr.dataset.from ? '' : fr.dataset.from; $$('#npop [data-from]').forEach(b => b.setAttribute('aria-pressed', b.dataset.from === NP.from)); return; }
   if (!e.target.closest('[data-go]')) return;
-  const n = $('#nin').value.trim(), kind = $('#npop').dataset.kind; closePop();
-  if (kind === 's') { (mine[cur] = mine[cur] || []).push(n);
-    $('#chips .chip[data-to=""]').insertAdjacentHTML('afterend', `<button class="chip mine" data-mine="1">${esc(n)}<span class="n">Yours</span></button>`); placePill($('#chips')); chipFade(); }
-  toast('Picking creators gets its own board');
+  const n = $('#nin').value.trim(), o = NP; closePop(); if (!n && !o.empty) return;
+  if (o.kind === 'n') o.fn(n); else MG.create(Object.assign({}, o, { n }));   // saved now, then the creator picker opens
 });
 document.addEventListener('mousedown', e => { if (!e.target.closest('#npop, [data-new]')) closePop(); });
 
@@ -490,7 +505,6 @@ document.addEventListener('click', e => {
   const nw = t.closest('[data-new]'); if (nw) { e.preventDefault(); e.stopPropagation(); namePop(nw.dataset.new, nw); return; }
   const gr = t.closest('.gr[data-g]'); if (gr) { e.preventDefault(); location.hash = gr.dataset.g; return; }
   const ch = t.closest('#chips .chip'); if (ch) {
-    if (ch.dataset.mine) { toast('Picking creators gets its own board'); return; }
     const to = ch.dataset.to; jumping = 1; press(to);
     if (!to) main.scrollTo({ top: 0, behavior: 'smooth' });
     else { const s = $('#' + to), bar = $('#gbar'); main.scrollTo({ top: s.offsetTop - bar.offsetHeight - parseFloat(getComputedStyle(bar).top) + 6, behavior: 'smooth' }); }

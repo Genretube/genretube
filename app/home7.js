@@ -34,7 +34,7 @@
   const recB = (v, w, d) => v.pub ? w * Math.exp(-Math.max(0, daysAgo(v.pub)) / d) : 0;
   // only reasons about you are worth a line under a video; catalog trivia ("635 points on Hacker News",
   // "Liked 2.9x more than most of Science") is left out, as YouTube leaves it out
-  const PERSONAL = /^(Because you watched|(New from|From) .+ who you follow|You often watch|You watch a lot of|Fits what you|Often watched alongside|Matches topics you watch|In .+, which you follow|Like .+)$/;
+  const PERSONAL = /^(Because you watched|(New from|From) a creator you follow|You often watch|You watch a lot of|Fits what you|Often watched alongside|Matches topics you watch|In .+, which you follow|Like .+)$/;
   window.gtPersonalWhy = w => (w && PERSONAL.test(w) ? w : '');
 
   // ---------- what Home showed and you passed over (video + creator + sub-genre CTR fatigue) ----------
@@ -99,23 +99,56 @@
   const reorder = (list, win) => list.map((v, i) => [v, i + win * (hj(v.id) + impPen(v.id))]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 
   // ---------- picks: high-confidence top slots + UCB exploration (never blind top-900 scramble) ----------
+  // your taste, worked out once until something you do changes it: what every video is scored against
+  const tasteKey7 = () => [S.p.hist.length, S.liked.size, S.p.disliked.length, S.creators.size, S.follow.size, S.subs.size, S.p.hidden.length, S.p.mutedCh.length, typeof progSum === 'function' ? progSum() : 0].join('|');
+  const tasteNow = k => { if (k !== PSK) { index(); PST = [taste(), recentWatched()]; PSC = new Map(); PSD = new Set(); PSI = 0; PSK = k; } };
+  // Before the first Home of a visit is drawn: every title is read and every video scored here, a few milliseconds at a
+  // time, with a pause for your finger between the pieces. All in one go it froze a slow phone for seconds, right when
+  // you start tapping.
+  window.gtHomePrep = async () => {
+    // the pause goes to the back of the line (scheduler.yield goes to the front of it, so a tab you had just tapped waited
+    // for all of this). While that tab opens, nothing here runs; while Home is out of sight, it leaves half the time free
+    const rest = ms => new Promise(r => setTimeout(r, ms)), turn = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+    const busy = () => { try { return parent !== window && parent.gtTabWait ? parent.gtTabWait('home') : 0; } catch (e) { return 0; } };
+    const nap = async () => { let b = busy(); for (let i = 0; b === 2 && i < 120; i++) { await rest(50); b = busy(); } if (b) await rest(12); else await turn(); };
+    while (!index(performance.now() + 10)) await nap();
+    await nap(); tasteNow(tasteKey7()); await nap();
+    while (PSI < V.length || PSD.size === 0) { const end = performance.now() + 10, was = PSD.size; while (PSI < V.length && performance.now() < end) psScore(40); if (PSD.size === was) break; await nap(); }
+    // what every shelf asks of every video: is it allowed, how long is it, how old
+    for (let i = 0; i < V.length;) { const end = performance.now() + 10; do { const v = V[i++]; if (ok(v) && v.dur) secs(v.dur); if (v.pub) daysAgo(v.pub); } while (i < V.length && ((i & 31) || performance.now() < end)); await nap(); }
+    // the Made for you mixes, when it is time for new ones (every 6 hours)
+    if (typeof mfyBuild === 'function' && !(S.p.off || []).includes('mfy') && !(S.p.mfy && S.p.mfy.day === mfySlot())) {
+      for (let i = 0; i < V.length;) { const end = performance.now() + 10; do mfyTitle(V[i++].t); while (i < V.length && ((i & 31) || performance.now() < end)); await nap(); }
+      const b = H6BUILD; H6BUILD = true; try { mfyBuild(); } finally { H6BUILD = b; }
+      await nap();
+    }
+    // "Because you watched ...": how close each one is to the last video you finished
+    const w = typeof lastFinished === 'function' && lastFinished();
+    if (w) while (!relFill(w, performance.now() + 10)) await nap();
+    while (!momentFill(performance.now() + 10)) await nap();   // the row for the time of day
+  };
+  // genres picked and little watched yet: only those genres, as long as they have enough to show. With nothing to go
+  // on, the best of the whole catalog came first, so someone who picked History was met with cooking and repairs
+  function mine7(l, n) {
+    if (!S.follow.size || S.p.hist.length >= 5) return l;
+    const m = l.filter(v => S.follow.has(v.g));
+    return m.length >= n ? m : l;
+  }
   function pickPool7() {
     const L = LENS.find(l => l[0] === S.len) || LENS[0];
-    const psum = typeof progSum === 'function' ? progSum() : 0;
-    const key = [HS.s, S.len, S.p.hist.length, S.liked.size, S.p.disliked.length, S.creators.size, S.follow.size, S.subs.size, S.p.hidden.length, S.p.mutedCh.length, psum, PICKS.map(p => p[0]).join(',')].join('|');
+    const tkey = tasteKey7(), key = [HS.s, S.len, tkey, PICKS.map(p => p[0]).join(',')].join('|');
     if (PP && key === ppKey) return PP;
-    const tkey = key.split('|').slice(2, 11).join('|');
-    if (tkey !== PSK) { index(); PST = [taste(), recentWatched()]; PSC = new Map(); PSD = new Set(); PSK = tkey; }
+    tasteNow(tkey);
     psScore(Infinity);
     const skip = new Set([...PICKS.map(p => p[0]), ...CONT.map(c => c[0])]);
-    const cand = V.filter(v => PSC.has(v) && ok(v) && !skip.has(v.id) && !S.p.disliked.includes(v.id) && (S.p.prog[v.id] || 0) < .9 && secs(v.dur) >= L[2] && secs(v.dur) < L[3]);
+    let cand = V.filter(v => PSC.has(v) && ok(v) && !skip.has(v.id) && !S.p.disliked.includes(v.id) && (S.p.prog[v.id] || 0) < .9 && secs(v.dur) >= L[2] && secs(v.dur) < L[3]);
+    cand = mine7(cand, 24);
     const heroCh = new Set(PICKS.map(p => (vid(p[0]) || {}).ch));
     // creators of the last visit's carousel and picks step aside, so a refresh brings new faces, not the same ones moved down
     const lastCh = new Set([...(HS.prevHeroCh || []), ...(HS.prevPickCh || [])]);
     const rs = v => PSC.get(v) + recB(v, 3.5, 90) - (heroCh.has(v.ch) || lastCh.has(v.ch) ? 4 : 0);
-    let scored = cand.sort((a, b) => rs(b) - rs(a));
-    const young = scored.filter(v => v.pub && daysAgo(v.pub) <= 730);
-    if (young.length >= 40) scored = young;
+    const young = cand.filter(v => v.pub && daysAgo(v.pub) <= 730);
+    const scored = rank(young.length >= 40 ? young : cand, rs, 600);
     // Exploit + wide draw: avoid alternating X <-> Y by drawing across top 180 and deprioritizing previous visit's picks
     const prevP = new Set([...(HS.prevPick || []), ...(HS.prevHero || [])]);
     const freshCand = scored.slice(0, 180).filter(v => !prevP.has(v.id));
@@ -155,7 +188,7 @@
   let heroSeed = null;
   function heroPicks() {
     // following or unfollowing a genre or creator draws the carousel again (it kept the last visit's picks)
-    const tk = [...S.follow].sort().join(',') + '|' + S.creators.size + '|h2';   // h2: the mixed carousel
+    const tk = [...S.follow].sort().join(',') + '|' + S.creators.size + '|' + (S.p.minLen || 0) + '|h3';   // h3: a new person's own genres first
     if (HS.tk !== tk) { HS.hero = []; HS.tk = tk; heroSeed = null; }
     if (heroSeed === HS.s && PICKS.length && !PICKS.some(p => CONT.some(c => c[0] === p[0]))) return;
     heroSeed = HS.s;
@@ -169,14 +202,14 @@
       const hs = v => PSC.get(v) + recB(v, 4, 90) * (S.follow.size && !S.follow.has(v.g) ? .35 : 1);
       const skipH = new Set(CONT.map(c => c[0]));
       const LIVE_T = /\b(live ?stream|livestream|en vivo|transmisi[oó]n|stream vod|premiere|live now)\b/i;
-      const all = V.filter(v => PSC.has(v) && ok(v) && !LIVE_T.test(v.t || '') && !skipH.has(v.id) && !prevH.has(v.id) && !prevC.has(v.ch) && !S.p.disliked.includes(v.id) && (S.p.prog[v.id] || 0) < .9 && secs(v.dur) >= 240)
-        .sort((a, b) => hs(b) - hs(a));
+      const all = mine7(V.filter(v => PSC.has(v) && ok(v) && !LIVE_T.test(v.t || '') && !skipH.has(v.id) && !prevH.has(v.id) && !prevC.has(v.ch) && !S.p.disliked.includes(v.id) && (S.p.prog[v.id] || 0) < .9 && secs(v.dur) >= 240), 14);
       // mostly great videos from creators you don't follow yet (the follow bonus made it all followed creators,
       // which hid the gems), plus a couple from the ones you do: about 2 of 7
       const yng = l => { const y = l.filter(v => v.pub && daysAgo(v.pub) <= 365); return y.length >= 20 ? y : l; };
-      const hCand = yng(all.filter(v => !S.creators.has(v.ch)).slice(0, 160)), fCand = yng(all.filter(v => S.creators.has(v.ch)).slice(0, 40));
+      const hCand = yng(rank(all.filter(v => !S.creators.has(v.ch)), hs, 160)), fCand = yng(rank(all.filter(v => S.creators.has(v.ch)), hs, 40));
       const pool = reorder(hCand.length >= 10 ? hCand : pickPool7().filter(v => secs(v.dur) >= 240 && !S.creators.has(v.ch)), 75);
-      const oth = _div(pool, 7, { perCh: 1, perSub: 1, strict: true, nojit: 1 });
+      let oth = _div(pool, 7, { perCh: 1, perSub: 1, strict: true, nojit: 1 });
+      if (oth.length < 6) oth = _div(pool, 7, { perCh: 1, perSub: 3, strict: true, nojit: 1 });   // one genre has only a few sub-genres
       const fol = fCand.length ? _div(reorder(fCand, 20), 2, { perCh: 1, perSub: 1, strict: true, nojit: 1 }) : [];
       const mix = oth.slice(0, 7 - fol.length);
       fol.forEach((v, k) => mix.splice(Math.min(mix.length, 1 + k * 3), 0, v));   // 2nd and 5th
@@ -249,7 +282,7 @@
     psScore(Infinity);
     const cand = V.filter(v => ok(v) && !S.p.disliked.includes(v.id) && (S.p.prog[v.id] || 0) < .9 && secs(v.dur) >= 61);
     const sc = v => PSC.has(v) ? PSC.get(v) : -1e9 + (v.sig || 0);
-    cand.sort((a, b) => sc(b) - sc(a));
+    rank(cand, sc);
     F = { s: HS.s, list: reorder(cand, 70), i: 0, defer: [], last: [], shown: [] };
     return F;
   }
@@ -460,10 +493,12 @@
     if (h >= 0 && h < 2) return { k: 'night', name: 'Still up? Fall down a rabbit hole', sub: 'Strange stories, deep dives, things you won’t stop thinking about', lo: 18, hi: 120 };
     return null;
   }
-  momentShelf = function (SEEN2) {   // eslint-disable-line no-global-assign
-    const m = momentNow(); if (!m) return '';
-    index(); const T = taste();
-    const inMfy = new Set(typeof mfyBuild === 'function' ? mfyBuild().flatMap(L => L.ids) : []);
+  // how well each video of the right length fits the moment, kept until your taste or the row changes (until: as relFill)
+  let MSC = { key: '', m: null, i: 0 };
+  function momentFill(until) {
+    const m = momentNow(); if (!m) return true;
+    index(); const T = taste(), key = m.k + '|' + HS.s + '|' + tasteKey7();
+    if (MSC.key !== key || MSC.i > V.length) MSC = { key, m: new Map(), i: 0 };
     const like = v => Math.max(-3, Math.min(3, T.sub.get(v.g + '/' + v.s) || 0)) + (S.follow.has(v.g) ? 1.5 : 0) + (S.creators.has(v.ch) ? 1.5 : 0);
     const sc = v => {
       let x = v.sig / 3 + hj(v.id) * 1.2 + recB(v, .6, 120);
@@ -472,9 +507,18 @@
       else x += 1.2 * like(v);
       return x;
     };
-    const pool = V.filter(v => ok(v) && !v.ext && !seen(v.id) && !(S.p.prog[v.id] > .05) && !isSlopVideo(v) && !(SEEN2 && SEEN2.has(v.id)) && !inMfy.has(v.id) && secs(v.dur) >= m.lo * 60 && secs(v.dur) <= m.hi * 60);
-    const SC = new Map(pool.map(v => [v, sc(v)]));
-    const vs = _div(pool.sort((a, b) => SC.get(b) - SC.get(a)).slice(0, 300), 4, { perCh: 1, perSub: 1, strict: true, nojit: 1 });
+    for (; MSC.i < V.length; MSC.i++) {
+      if (until && !(MSC.i & 31) && performance.now() > until) return false;
+      const v = V[MSC.i]; if (!v.ext && secs(v.dur) >= m.lo * 60 && secs(v.dur) <= m.hi * 60) MSC.m.set(v, sc(v));
+    }
+    return true;
+  }
+  momentShelf = function (SEEN2) {   // eslint-disable-line no-global-assign
+    const m = momentNow(); if (!m) return '';
+    momentFill();
+    const inMfy = new Set(typeof mfyBuild === 'function' ? mfyBuild().flatMap(L => L.ids) : []);
+    const pool = V.filter(v => MSC.m.has(v) && ok(v) && !seen(v.id) && !(S.p.prog[v.id] > .05) && !(SEEN2 && SEEN2.has(v.id)) && !inMfy.has(v.id) && !isSlopVideo(v));
+    const vs = _div(rank(pool, v => MSC.m.get(v), 300), 4, { perCh: 1, perSub: 1, strict: true, nojit: 1 });
     if (SEEN2) vs.forEach(v => SEEN2.add(v.id));
     return vs.length ? `<div class="momw">${row(m.name, vs.map(v => card(v, { full: true })).join(''), { sub: m.sub })}</div>` : '';
   };
@@ -484,14 +528,15 @@
   // the rest is drawn from the newest upload of up to 48 creators, then put back in date order.
   newItems = function () {   // eslint-disable-line no-global-assign
     const gs = S.ng === 'all' ? (S.follow.size ? GENRES.filter(g => S.follow.has(g.id)).map(g => g.id) : GENRES.map(g => g.id)) : [S.ng];
-    const byDate = (a, b) => b.pub.localeCompare(a.pub);
+    const byDate = (a, b) => b.pub < a.pub ? -1 : b.pub > a.pub ? 1 : 0;
     // catalog creators, and channels found on YouTube only once you follow or have watched them: the live search's
     // quick check let AI-voice farms through ("Peasant Tales", "BookSpokify"); AI-made and bait titles never
     const watchedCh = new Set(), gAff = new Map();
     for (const [id] of (S.p.hist || []).slice(0, 300)) { const w = vid(id); if (!w) continue; watchedCh.add(w.ch); gAff.set(w.g, (gAff.get(w.g) || 0) + 1); gAff.set(w.g + '/' + w.s, (gAff.get(w.g + '/' + w.s) || 0) + 1); }
     const AIT = /\b(ai[- ](generated|made|voice\w*|narrat\w*|story|stories)|made with ai|chat ?gpt|study once|full course 20\d\d|give me \d+ minutes)\b/i;
     const known = v => !v.disc || S.creators.has(v.ch) || watchedCh.has(v.ch);
-    const all = [].concat(...gs.map(gid => gV(gid))).filter(v => ok(v) && !v.ext && known(v) && !AIT.test(v.t || '') && v.pub && !SEEN.has(v.id) && daysAgo(v.pub) <= 60).sort(byDate);
+    const late = V.filter(v => v.pub && !v.ext && daysAgo(v.pub) <= 60 && !SEEN.has(v.id) && ok(v) && known(v) && !AIT.test(v.t || ''));
+    const all = [].concat(...gs.map(gid => late.filter(v => inG(v, gid)))).sort(byDate);
     const pool = [], chs = new Set();
     for (const v of all) { if (chs.has(v.ch)) continue; chs.add(v.ch); pool.push(v); if (pool.length >= 48) break; }
     // what you watch comes first (its genre, more so its sub-genre, most of all its creator), then a fresh draw

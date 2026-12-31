@@ -14,8 +14,8 @@
   st.textContent = `@media (max-width:720px){
   header.bar,html #gtbar.bar{transition:transform .38s cubic-bezier(.16,1,.3,1)}
   html.liq-scr header.bar,html.liq-scr #gtbar.bar{transform:translate3d(0,calc(-1 * var(--liq-hide,110%)),0);pointer-events:none}
-  html :is(#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar){transition:top .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),box-shadow .2s}
-  html.liq-scr :is(#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar):not(.liq-with){top:0}
+  html :is(#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar,.yw-j){transition:top .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),box-shadow .2s}
+  html.liq-scr :is(#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar,.yw-j):not(.liq-with){top:0}
   html.liq-scr .liq-with{transform:translate3d(0,calc(-1 * var(--liq-hide)),0)!important;pointer-events:none}
   .liq a::before{display:none!important}
   .liq .liq-p{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:22px;pointer-events:none;z-index:0;
@@ -27,7 +27,7 @@
   /* ---------- top bar: away while you scroll down, back when you stop or scroll up ---------- */
   // the top bar and the chip bar stuck right under it (the Feed's filters, a channel's tabs...) move as one piece:
   // the same distance, the same timing (#47.8). A chip bar further down the page isn't touched.
-  const BARS = '#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar';
+  const BARS = '#chips,.cbar,.cr-tabs,.yc-tabs,.sr-bar,.gn-chips,.hm-bar,.my-bar,.yw-j';
   const vis = e => !e.hidden && e.getClientRects().length > 0;
   let idle = 0, lastY = scrollY, withEl = null;
   function pair() {
@@ -58,6 +58,7 @@
   // while it is the one you see.
   // hidden means hidden any way: the hidden attribute, display or visibility, or Music's Video frame while Music shows
   const hiddenFrame = () => { try { for (let w = window; w.frameElement; w = w.parent) { const f = w.frameElement, d = f.ownerDocument; if (f.closest('[hidden]')) return true; if (f.id === 'vframe') { if (!d.body.classList.contains('vmode')) return true; continue; } const cs = d.defaultView.getComputedStyle(f); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } } catch (e) { /* not ours */ } return false; };
+  window.gtHidden = hiddenFrame;   // You's wall stands still while its page is out of sight (gt.js)
   const blackTop = () => { if (hiddenFrame()) return; try { if (window.GTNative && GTNative.topTint) GTNative.topTint('#000000'); } catch (e) { /* older app */ } };
   if (PV !== 'home') {
     window.gtTopTint = () => {

@@ -86,10 +86,22 @@ crItem = function (n, o = {}) {   // eslint-disable-line no-global-assign
 const REASON = new Map();
 function progSum() { let s = 0; for (const k in S.p.prog) s += S.p.prog[k]; return Math.round(s * 100); }
 const LATE_G = new Set(['art', 'health', 'money', 'learn', 'home', 'cars', 'animals']);
+// the words of what you watched lately -> which of those videos have them: a video is then compared with all eight at once
+let RWM = { r: null, m: null };
+function recentWords(recent) {
+  if (RWM.r === recent) return RWM.m;
+  const m = new Map();
+  recent.forEach((h, i) => { for (const x of TOK.get(h.id) || tokens(h.t, h.tags)) { const l = m.get(x); if (l) l.push(i); else m.set(x, [i]); } });
+  RWM = { r: recent, m }; return m;
+}
 function tasteScore(v, T, recent) {
   const c = Math.max(-3, Math.min(4, T.ch.get(v.ch) || 0)), s = Math.max(-2, Math.min(3, T.sub.get(v.g + '/' + v.s) || 0));
   let rel = 0, from = null;
-  for (const h of recent) { const x = sim(h, v); if (x > rel) { rel = x; from = h; } }
+  if (recent.length) {
+    const rw = recentWords(recent); let sums = null;
+    for (const x of TOK.get(v.id) || tokens(v.t, v.tags)) { const l = rw.get(x); if (!l) continue; if (!sums) sums = new Array(recent.length).fill(0); const w = idf(x); for (const i of l) sums[i] += w; }
+    if (sums) for (let i = 0; i < sums.length; i++) if (sums[i] > rel) { rel = sums[i]; from = recent[i]; }
+  }
   rel = Math.min(6, rel);
   const tTopic = typeof tokSim === 'function' ? Math.max(-1.5, Math.min(3.5, tokSim(v, T.tok))) : 0;
   const sTopic = typeof tokSim === 'function' ? Math.max(0, Math.min(2.5, tokSim(v, T.sessTok))) : 0;
@@ -106,9 +118,9 @@ function tasteScore(v, T, recent) {
   if (sTopic >= 1.1 && from) why = `Fits what you’re watching tonight`;
   else if (cw >= 1.2) why = `Often watched alongside your recent picks`;
   else if (from && rel >= 2.5) why = `Because you watched “${from.t.length > 48 ? from.t.slice(0, 46) + '…' : from.t}”`;
-  else if (S.creators.has(v.ch)) why = v.pub && daysAgo(v.pub) <= 14 ? `New from ${v.ch}, who you follow` : `From ${v.ch}, who you follow`;   // "new" only when it is
+  else if (S.creators.has(v.ch)) why = v.pub && daysAgo(v.pub) <= 14 ? 'New from a creator you follow' : 'From a creator you follow';   // "new" only when it is
   else if (tTopic >= 1.4) why = `Matches topics you watch in ${subName(v.g, v.s)}`;
-  else if (c >= 1.5) why = `You often watch ${v.ch}`;
+  else if (c >= 1.5) why = 'You often watch this creator';
   else if (s >= 1.5) why = `You watch a lot of ${subName(v.g, v.s)}`;
   else if (qual >= 0.75) why = `Highly liked in ${subName(v.g, v.s)}`;
   else if (S.subs.has(v.s)) why = `In ${subName(v.g, v.s)}, which you follow`;
@@ -157,7 +169,7 @@ pickPool = function () {   // eslint-disable-line no-global-assign
   psScore(Infinity);
   const skip = new Set([...PICKS.map(p => p[0]), ...CONT.map(c => c[0])]);
   const cand = V.filter(v => PSC.has(v) && ok(v) && !skip.has(v.id) && !S.p.disliked.includes(v.id) && (S.p.prog[v.id] || 0) < .9 && secs(v.dur) >= L[2] && secs(v.dur) < L[3]);
-  const scored = cand.sort((a, b) => PSC.get(b) - PSC.get(a));
+  const scored = rank(cand, v => PSC.get(v));
   PP = diversify(scored.slice(0, 600), 48, { perCh: 1, perSub: 2 }); ppKey = key;
   return PP;
 };
@@ -219,7 +231,7 @@ home = function () {   // eslint-disable-line no-global-assign
       pickPool().slice(0, S.pickN || S.p.pickCount || 4).forEach(v => SEEN.add(v.id)); return html; },
     because: () => { const w = lastFinished(); if (!w) return ''; index();
       const liveRel = V.filter(v => v.relatedToId === w.id && v.id !== w.id && ok(v) && (S.p.prog[v.id] || 0) < .9 && !S.p.disliked.includes(v.id));
-      const catRel = relatedTo(w, V.filter(v => v.id !== w.id && v.relatedToId !== w.id && ok(v) && !v.ext && (S.p.prog[v.id] || 0) < .9 && !S.p.disliked.includes(v.id))).slice(0, 200);
+      const catRel = relatedTo(w, V.filter(v => v.id !== w.id && v.relatedToId !== w.id && ok(v) && !v.ext && (S.p.prog[v.id] || 0) < .9 && !S.p.disliked.includes(v.id)), 200);
       const vs = take([...liveRel, ...catRel], 8);
       return vs.length ? row(`Because you watched ${esc(w.t)}`, vs.map(v => card(v)).join(''), { sub: `Close to it in subject, from ${new Set(vs.map(v => v.ch)).size} different creators` }) : ''; },
     fcr: () => { if (!S.creators.size) return ''; const vs = take(V.filter(v => S.creators.has(v.ch) && ok(v) && v.pub && (S.p.prog[v.id] || 0) < .9).sort((a, b) => b.pub.localeCompare(a.pub)), 10);
@@ -235,8 +247,8 @@ home = function () {   // eslint-disable-line no-global-assign
     outside: () => { const n = S.p.balance >= 3 ? 8 : S.p.balance <= 1 ? 4 : 6;
       // a fresh draw from the strongest 400 each visit (it showed the same videos after every refresh), newer ones first
       const hj = window.gtHj || (() => Math.random()), osc = v => v.sig / 3 + (v.pub ? 1.2 * Math.exp(-Math.max(0, daysAgo(v.pub)) / 180) : 0) + 4 * hj(v.id) - 2 * (window.gtImpPen ? gtImpPen(v.id) : 0);
-      const strong = [...new Set([...OUTSIDE.map(vid).filter(Boolean), ...V.filter(v => !v.ext).sort((a, b) => b.sig - a.sig).slice(0, 400)])].filter(v => ok(v) && !S.follow.has(v.g));
-      const out = take(strong.sort((a, b) => osc(b) - osc(a)), n);
+      const strong = [...new Set([...OUTSIDE.map(vid).filter(Boolean), ...rank(V.filter(v => !v.ext), v => v.sig, 400)])].filter(v => ok(v) && !S.follow.has(v.g));
+      const out = take(rank(strong, osc), n);
       return out.length ? row(S.follow.size ? 'Outside your genres' : 'Something different', out.map(v => card(v, { full: true })).join(''), { sub: S.follow.size ? 'Same bar, different subjects, one per creator' : 'Strong videos from every genre, one per creator' }) : ''; },
     lists: () => { const ks = Object.keys(PLAYLISTS).filter(k => PLAYLISTS[k].ids().length);
       return ks.length ? `<section class="sec col">${sh('Your playlists', { href: '#library', sub: `${ks.length} with videos in them` })}<div class="plg">${ks.slice(0, 4).map(k => plTile(k)).join('')}</div></section>` : ''; },
@@ -610,7 +622,7 @@ document.addEventListener('click', e => {
 }, true);
 // more results as you reach the bottom
 addEventListener('scroll', () => {
-  const b = document.querySelector('#smore button'); if (!b || b.textContent === 'Loading…') return;
+  const b = document.querySelector('#smore button'); if (!b || (window.GTLang ? GTLang.src(b) : b.textContent) === 'Loading…') return;
   if (b.getBoundingClientRect().top < innerHeight + 400) b.click();
 }, { passive: true });
 // suggestions as you type, and your recent searches when the box is empty

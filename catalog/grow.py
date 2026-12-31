@@ -14,7 +14,7 @@ How each one is decided
   - two genre judges: the keyword placer (build.place_channel) and the title-similarity model (genre_model)
   - when the judges disagree, or a slop sign is borderline, it looks further:
       the web (a DuckDuckGo search for the creator) for "AI-generated", "for kids", or genre words,
-      and it saves three thumbnails next to the log so a person (or Claude) can look at them
+      and it saves three thumbnails next to the log so a person can look at them
   - outcomes: added (passed, genre clear), marked (added but flagged as slop), held (not added: unclear; listed for a look),
     skipped (too few long videos yet)
   - it also re-checks some catalog creators each day; a creator that now fails is marked, one that now passes is unmarked

@@ -8,6 +8,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { fetchSigned } = require('./ytsign');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -40,7 +41,8 @@ function roots(base, packed) {
   };
 }
 
-function start({ base, packed, version, country, downloads, dlDir, onReady }) {
+// sign: the optional YouTube sign-in (ytsign.js); win: the word the app's own windows send with every request (main.js)
+function start({ base, packed, version, country, downloads, dlDir, sign, win, onReady }) {
   const R = roots(base, packed);
   // the app's own downloads (songs and videos to play with no connection), kept in the app's data folder
   const DL = downloader(dlDir || path.join(require('os').tmpdir(), 'genretube-dl'));
@@ -51,10 +53,13 @@ function start({ base, packed, version, country, downloads, dlDir, onReady }) {
   // what MainActivity gives every page: the GTNative bridge and the engine's scripts. Only what this app really does is
   // on it (the relay, a few answers, saving a file to Downloads), so a page offers the rest its own way or not at all
   const shim = `<script>(function(){function dl(op,b){try{var x=new XMLHttpRequest();x.open('POST','/__dl?op='+op,false);x.setRequestHeader('X-GT','${SECRET}');x.send(b);return x.status===200?x.responseText:''}catch(e){return ''}}` +
+    `function lg(){try{return GTLang.cur}catch(e){return 'en'}}function ac(op,b){try{var x=new XMLHttpRequest();x.open('POST','/__acct?op='+op,false);x.setRequestHeader('X-GT','${SECRET}');x.send(b||'');return x.status===200?x.responseText:''}catch(e){return ''}}` +
     `var base={prep:function(id,m,u,h,b){var x=new XMLHttpRequest();` +
     `x.open('POST','/__prep',false);x.setRequestHeader('X-GT','${SECRET}');x.send(JSON.stringify([id,m,u,h,b]));},` +
     `version:function(){return '${version}'},uiScale:function(){return 1},vpWidth:function(){return innerWidth},` +
-    `signedIn:function(){return false},signIn:null,unmetered:function(){return true},` +
+    // the optional YouTube sign-in, as on the phone. A page can ask whether you're signed in; it never gets the session
+    (sign ? `signedIn:function(){return ac('is')==='1'},signIn:function(){ac('in',lg())},addAccount:function(){ac('add',lg())},signOut:function(){ac('out')},setAccount:function(u,p){ac('set',JSON.stringify([u,p]))},` : `signedIn:function(){return false},signIn:null,`) +
+    `unmetered:function(){return true},` +
     // downloads, as on the phone: started, listed and removed here, played from /dl/<id>/<file>
     `dlStart:function(j){return dl('start',j)||'{"error":"The download didn\\u2019t start"}'},dlList:function(){return dl('list','')||'[]'},` +
     `dlPut:function(i,n,t){return dl('put',JSON.stringify([i,n,t]))==='true'},dlDelete:function(i){dl('del',String(i))},` +
@@ -75,15 +80,17 @@ function start({ base, packed, version, country, downloads, dlDir, onReady }) {
   };
 
   async function relay(res, r) {
-    const [m, u, h, b] = r;
-    let hd = {};
+    const [m, u, h, b, own] = r;
+    let hd = {}, auth = false;
     try { hd = JSON.parse(h || '{}') || {}; } catch (e) { }
-    for (const k of Object.keys(hd)) if (k.toLowerCase() === 'x-gt-auth' || k.toLowerCase() === 'host') delete hd[k];
+    // X-GT-Auth: the engine asks for this one signed in (ytsign.js adds the session, only for YouTube's own addresses)
+    for (const k of Object.keys(hd)) { const l = k.toLowerCase(); if (l === 'x-gt-auth') auth = !!sign && own; if (l === 'x-gt-auth' || l === 'host') delete hd[k]; }
     try {
       const url = new URL(u);
       if (url.protocol !== 'https:' && url.protocol !== 'http:') return send(res, 400, 'bad address');
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
-      const go = () => fetch(url, { method: m || 'GET', headers: hd, body: b && m !== 'GET' && m !== 'HEAD' ? b : undefined, signal: ctl.signal, redirect: 'follow' });
+      const opt = { method: m || 'GET', headers: hd, body: b && m !== 'GET' && m !== 'HEAD' ? b : undefined, signal: ctl.signal, redirect: 'follow' };
+      const go = () => auth ? fetchSigned(url, opt, sign.headers) : fetch(url, opt);
       let out = await go();
       // YouTube's channel feeds now and then answer 500/503 for a moment: a GET is asked again twice before giving up
       for (let i = 0; i < 2 && (!m || m === 'GET') && [500, 502, 503, 504].includes(out.status); i++) {
@@ -121,6 +128,8 @@ function start({ base, packed, version, country, downloads, dlDir, onReady }) {
     send(res, 200, JSON.stringify(out), MIME['.json']);
   }
 
+  // the sign-in is for the app's own windows only: another program on this PC could read a page here, but doesn't have the word
+  const mine = req => !!win && req.headers['x-gt-win'] === win;
   const srv = http.createServer((req, res) => {
     // only this app's pages: a page from anywhere else (a website pointing at 127.0.0.1) has another host or no secret
     if (req.headers.host !== host) return send(res, 403, '');
@@ -131,8 +140,20 @@ function start({ base, packed, version, country, downloads, dlDir, onReady }) {
       let body = '';
       req.on('data', c => { body += c; if (body.length > 4e6) req.destroy(); });
       req.on('end', () => {
-        try { const [i, m, url, h, b] = JSON.parse(body); PREP.set(String(i), [m, url, h, b]); setTimeout(() => PREP.delete(String(i)), 120000); send(res, 200, 'ok'); }
+        try { const [i, m, url, h, b] = JSON.parse(body); PREP.set(String(i), [m, url, h, b, mine(req)]); setTimeout(() => PREP.delete(String(i)), 120000); send(res, 200, 'ok'); }
         catch (e) { send(res, 400, 'bad'); }
+      });
+      return;
+    }
+    // GTNative's sign-in: is anyone signed in, open Google's page, another account, sign out, which channel to use
+    if (req.method === 'POST' && p === '/__acct') {
+      if (!sign || req.headers['x-gt'] !== SECRET || !mine(req)) return send(res, 403, '');
+      let body = '';
+      req.on('data', c => { body += c; if (body.length > 1000) req.destroy(); });
+      req.on('end', () => {
+        const op = u.searchParams.get('op');
+        if (op === 'is') return send(res, 200, sign.signedIn() ? '1' : '0');
+        send(res, sign.act(op, body) ? 200 : 400, '');
       });
       return;
     }
@@ -170,6 +191,9 @@ function start({ base, packed, version, country, downloads, dlDir, onReady }) {
     }
     if (p.startsWith('/dl/')) return DL.serve(req, res, p);
     // the Music page asks for its sound and album art on this port (as from the phone's server): the same proxy answers
+    // a radio station or an audiobook chapter, from its own server (as MainActivity.stream on the phone), and the song it says is on
+    if (p === '/api/stream') return station(req, res, u.searchParams.get('u') || '');
+    if (p === '/__radio') return send(res, 200, JSON.stringify(RADIO), MIME['.json']);
     if (p === '/api/media') return mediaReq ? mediaReq(req, res, true) : send(res, 503, '');
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, '');
     if (p.startsWith('/__http/')) {
@@ -222,6 +246,54 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const VIS_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
 const IOS_UA = 'com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)';
 const VR_UA = 'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip';
+/* Radio and audiobooks: played through this server, because the sound engine needs a header the stations don't send. https
+   only, redirects followed one at a time. A station that names its songs puts the words inside the stream, after every
+   `icy-metaint` bytes: they are taken out here and kept in RADIO for the page (/__radio). */
+const RADIO = { u: '', t: '' };
+async function station(req, res, asked) {
+  const end0 = code => { if (!res.headersSent) res.writeHead(code, { 'Access-Control-Allow-Origin': '*' }); res.end(); };
+  if (req.method !== 'GET' && req.method !== 'HEAD') return end0(405);
+  const ok = s => { try { const x = new URL(s); return x.protocol === 'https:' && !/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/i.test(x.hostname) ? x : null; } catch (e) { return null; } };
+  let url = ok(asked), up = null; if (!url) return end0(400);
+  const ctl = new AbortController(), slow = setTimeout(() => ctl.abort(), 15000); res.on('close', () => ctl.abort());
+  const h = { 'User-Agent': 'genretube', 'Icy-MetaData': '1' }; if (req.headers.range) h.Range = req.headers.range;
+  try {
+    for (let hop = 0; hop < 6; hop++) {
+      up = await fetch(url, { headers: h, redirect: 'manual', signal: ctl.signal });
+      if (up.status < 300 || up.status >= 400) break;
+      const to = up.headers.get('location'); if (up.body) up.body.cancel().catch(() => { });
+      url = to && ok(new URL(to, url).href); if (!url) { clearTimeout(slow); return end0(400); }
+    }
+  } catch (e) { clearTimeout(slow); return end0(502); }
+  clearTimeout(slow);
+  let type = (up.headers.get('content-type') || 'audio/mpeg').split(';')[0].trim().toLowerCase();
+  if (type === 'audio/aacp' || type === 'audio/x-aac') type = 'audio/aac';
+  else if (!/^(audio|image)\//.test(type) && type !== 'application/ogg') type = 'audio/mpeg';
+  const o = { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges', 'Cache-Control': 'no-store' };
+  const every = +(up.headers.get('icy-metaint') || 0) || 0;
+  for (const k of every ? [] : ['content-range', 'accept-ranges', 'content-length']) { const v = up.headers.get(k); if (v) o[k] = v; }
+  res.writeHead(up.status, o);
+  if (req.method === 'HEAD' || !up.body) { ctl.abort(); return res.end(); }
+  const write = async b => { if (b.length && !res.write(b)) await new Promise(go => { res.once('drain', go); res.once('close', go); }); };
+  const words = b => {
+    let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { s = b.toString('latin1'); }
+    const m = /StreamTitle='([\s\S]*?)';/.exec(s); if (m) { RADIO.u = asked; RADIO.t = m[1].trim(); }
+  };
+  let left = every, need = -1, got = [];   // bytes of sound until the next words; bytes of words still to come (-1: none)
+  try {
+    for await (const c of up.body) {
+      let b = Buffer.from(c);
+      if (!every) { await write(b); continue; }
+      while (b.length) {
+        if (left > 0) { const n = Math.min(left, b.length); await write(b.subarray(0, n)); b = b.subarray(n); left -= n; continue; }
+        if (need < 0) { need = b[0] * 16; b = b.subarray(1); got = []; if (!need) { need = -1; left = every; } continue; }
+        const n = Math.min(need, b.length); got.push(b.subarray(0, n)); b = b.subarray(n); need -= n;
+        if (!need) { words(Buffer.concat(got)); need = -1; left = every; }
+      }
+    }
+  } catch (e) { /* the player closed it, or the station did */ }
+  res.end();
+}
 let mediaReq = null;
 function media(port) {
   // own: asked on the page's port, whose server has checked the address already

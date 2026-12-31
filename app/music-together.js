@@ -1,4 +1,4 @@
-/* genretube Music: Together. Charts for any country, playlists brought over from Spotify, your YouTube Music library
+/* genretube Music: Together. Charts for any country, your YouTube Music library
    kept in step both ways, and Listen together (a room on ntfy.sh, sealed end to end with a key made from the room code,
    so the relay only ever carries ciphertext). Pages register with music.js through window.GTMusic. */
 'use strict';
@@ -43,13 +43,13 @@
   let chartAll = false;
   async function pCharts(tok, main) {
     const cc = ccNow(), name = (CC.find(c => c[0] === cc) || [, 'Global'])[1];
-    main.innerHTML = `${back}${M.head('Charts', '', `<button class="ib2 press tg-ccb" data-tg="ccpick" aria-label="Find a country">${ic('search')}</button>`)}
+    main.innerHTML = `${M.bhead('Charts', '', `<button class="ib2 press tg-ccb" data-tg="ccpick" aria-label="Find a country">${ic('search')}</button>`)}
       <p class="sub" style="margin-top:6px">Top songs and the artists rising fastest, from YouTube Music. Updated every week.</p>
       <div class="chips tg-cc" style="margin-top:16px">${ccChips(cc)}</div>
       <div id="tgch">${M.skel(2)}</div>`;
     const sc = $('.tg-cc .chip.on'); if (sc) sc.scrollIntoView({ inline: 'center', block: 'nearest' });
     let d;
-    try { d = await j('/api/m/charts?c=' + cc); } catch (e) { if (M.live(tok)) $('#tgch').innerHTML = M.errBox('The charts could not load. Check your connection.', 'reload'); return; }
+    try { d = await j('/api/m/charts?c=' + cc); } catch (e) { if (M.live(tok)) $('#tgch').innerHTML = M.errBox('The charts could not load. ' + M.because(e), 'reload'); return; }
     if (!M.live(tok)) return;
     if ((d.countries || []).length > 20 && JSON.stringify(d.countries) !== localStorage.getItem('gt.music.ccs')) {
       try { localStorage.setItem('gt.music.ccs', JSON.stringify(d.countries)); } catch (e) { /* full */ }
@@ -66,100 +66,6 @@
       <p class="foot" style="margin:22px 0 8px">From YouTube Music's own charts. Songs are its top music videos for ${esc(name)}.</p>`;
   }
 
-  /* ================= From Spotify ================= */
-  let IMP = null;   // { name, by, cover, src, rows:[{s, c:[candidates], pick, st}], done, busy }
-  const words = s => fold(s).replace(/\(.*?\)|\[.*?\]|- .*remaster.*|feat\..*|ft\..*/g, ' ').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
-  function score(c, s) {
-    const a = new Set(words(s.t)), b = new Set(words(c.t));
-    const inter = [...a].filter(x => b.has(x)).length, title = a.size ? inter / Math.max(a.size, Math.min(b.size, a.size + 2)) : 0;
-    const sa = s.a.split(/,\s*/).map(fold), ca = (c.a || []).map(x => fold(x.n));
-    const artist = sa.some(x => ca.some(y => y && (y.includes(x) || x.includes(y)))) ? 1 : 0;
-    const dur = c.d && s.d ? Math.max(0, 1 - Math.abs(c.d - s.d) / 15) : .5;
-    return title * .55 + artist * .35 + dur * .1;
-  }
-  async function matchOne(r) {
-    try {
-      const d = await j('/api/m/search?f=songs&q=' + enc(r.s.t + ' ' + r.s.a.split(/,\s*/)[0]));
-      const c = [].concat(d.top && d.top.id ? [d.top] : [], d.songs || [], d.videos || []).filter(M.playable);
-      const seen = new Set(), list = c.filter(x => !seen.has(x.id) && seen.add(x.id)).map(x => Object.assign(x, { sc: score(x, r.s) })).sort((p, q) => q.sc - p.sc).slice(0, 5);
-      r.c = list; r.pick = list[0] && list[0].sc >= .35 ? 0 : -1; r.st = !list[0] ? 'none' : list[0].sc >= .62 ? 'ok' : list[0].sc >= .35 ? 'unsure' : 'none';
-    } catch (e) { r.c = []; r.pick = -1; r.st = 'err'; }   // the search itself failed: that's not "not found"
-  }
-  const gap = ms => new Promise(res => setTimeout(res, ms + Math.random() * ms * .6));
-  async function readSpotify(u) {
-    const btn = $('[data-tg="spread"]'); if (btn) { btn.disabled = true; btn.textContent = 'Reading…'; }
-    let d;
-    try { d = await j('/api/m/spotify?u=' + enc(u)); }
-    catch (e) { toast(/Spotify|link|changed/.test(e.message) ? e.message : 'Spotify could not be reached'); if (btn) { btn.disabled = false; btn.textContent = 'Read it'; } return; }
-    if (!d.tracks.length) { toast('That one has no songs Spotify shows publicly'); if (btn) { btn.disabled = false; btn.textContent = 'Read it'; } return; }
-    if (btn) { btn.disabled = false; btn.textContent = 'Read it'; }
-    IMP = { name: d.name, by: d.by, cover: d.cover, src: u, kind: d.kind, rows: d.tracks.map(s => ({ s, c: null, pick: -1, st: 'wait' })), n: 0, busy: true };
-    paintImport();
-    const Q = IMP.rows.slice(), me = IMP;
-    // two at a time, with a pause between: a burst of searches (four at once, back to back) is what gets a connection
-    // Google's "Sorry" page, and then every search fails for a while
-    await Promise.all(Array.from({ length: 2 }, async () => { while (Q.length && IMP === me) { const r = Q.shift(); await matchOne(r); me.n++; paintImport(true); if (Q.length) await gap(450); } }));
-    // the ones whose search failed get one more try, slowly, one at a time
-    const again = me.rows.filter(r => r.st === 'err');
-    if (again.length && IMP === me) { await gap(2500); for (const r of again) { if (IMP !== me) break; await matchOne(r); paintImport(true); await gap(1100); } }
-    if (IMP === me) { me.busy = false; paintImport(); }
-  }
-  const stTag = r => r.st === 'wait' ? '<span class="tg-st wait">Matching</span>' : r.st === 'err' ? '<span class="tg-st no">Couldn\'t search</span>' : r.pick < 0 ? '<span class="tg-st no">Not found</span>' : r.st === 'unsure' ? '<span class="tg-st un">Check</span>' : r.st === 'fixed' ? '<span class="tg-st ok">Fixed</span>' : '';
-  function impRow(r, i) {
-    const c = r.pick >= 0 && r.c ? r.c[r.pick] : null;
-    return `<div class="tg-im${r.pick < 0 && r.st !== 'wait' ? ' miss' : ''}"><img src="${esc(c ? M.art(c) : IMP.cover || 'icons/icon-192.png')}" alt=""><div class="tx"><b class="one">${esc(c ? c.t : r.s.t)}</b><span class="one">${esc(c ? M.an(c) : r.s.a)}</span>${c && (fold(c.t) !== fold(r.s.t)) ? `<small class="one">Spotify: ${esc(r.s.t)} · ${esc(r.s.a)}</small>` : ''}</div>${stTag(r)}${r.st !== 'wait' ? `<button class="chip tg-fix" data-tg="fix" data-i="${i}">Fix</button>` : ''}</div>`;
-  }
-  function paintImport(light) {
-    const box = $('#tgimp'); if (!box || !IMP) return;
-    const R = IMP.rows, got = R.filter(r => r.pick >= 0).length, pct = R.length ? IMP.n / R.length * 100 : 0;
-    if (light && $('#tgimbar')) {   // while matching: only the bar, the count and the new rows
-      $('#tgimbar').style.width = pct + '%'; $('#tgimtx').textContent = `Matching ${IMP.n} of ${R.length}`;
-      $$('.tg-im', box).forEach((el, i) => { const r = R[i]; if (r && r.st !== 'wait' && !el.dataset.done) { el.outerHTML = impRow(r, i); } });
-      $$('.tg-im', box).forEach((el, i) => { if (R[i] && R[i].st !== 'wait') el.dataset.done = '1'; });
-      return;
-    }
-    box.innerHTML = `<div class="tg-imh"><img src="${esc(IMP.cover || 'icons/icon-192.png')}" alt=""><div class="tx"><small>Spotify ${esc(IMP.kind || 'playlist')}</small><b class="one">${esc(IMP.name)}</b><span class="one">${esc(IMP.by || '')}${IMP.by ? ' · ' : ''}${R.length} songs</span></div></div>
-      <div class="tg-prog"><i id="tgimbar" style="width:${pct}%"></i></div>
-      <div class="tg-progtx"><span id="tgimtx">${IMP.busy ? `Matching ${IMP.n} of ${R.length}` : `${got} of ${R.length} found on YouTube Music`}</span><span>${IMP.busy ? '' : R.filter(r => r.st === 'unsure').length ? 'Check the ones marked' : 'Tap Fix to change any'}</span></div>
-      <div class="tg-iml">${R.map(impRow).join('')}</div>
-      ${IMP.busy ? '' : `<div class="btns"><button class="pill g press" data-tg="impx">Start over</button><button class="pill press" data-tg="impgo"${got ? '' : ' disabled'}>Import ${got} song${got === 1 ? '' : 's'}</button></div>`}`;
-    $$('.tg-im', box).forEach((el, i) => { if (R[i] && R[i].st !== 'wait') el.dataset.done = '1'; });
-  }
-  function pImport(tok, main) {
-    main.innerHTML = `${back}${M.head('From Spotify')}
-      <p class="sub" style="margin-top:6px">Paste a playlist or album link. Each song is matched to YouTube Music, and any wrong match can be fixed with one tap. No Spotify account needed; private playlists can't be read.</p>
-      <form class="fx tg-imf" id="tgimf"><h4>Bring your Spotify playlists</h4><p class="s">In Spotify: ··· on a playlist, Share, Copy link.</p>
-        <div class="tg-in"><input class="inp" id="tgimu" placeholder="open.spotify.com/playlist/…" autocomplete="off" spellcheck="false" inputmode="url" value="${esc(IMP ? IMP.src : '')}"><button class="pill press" data-tg="spread" type="submit">Read it</button></div></form>
-      <div id="tgimp">${IMP ? '' : `<div class="empty"><b>Nothing to bring over yet</b>Playlists you import show up in Library, under Playlists.</div>`}</div>`;
-    if (IMP) paintImport();
-  }
-  function fixSheet(i) {
-    const r = IMP && IMP.rows[i]; if (!r) return;
-    M.sheet(`<h3>Fix a match</h3><p class="one">${esc(r.s.t)} · ${esc(r.s.a)}</p>
-      <div class="tg-alts">${!(r.c || []).length ? `<p class="s tg-none" id="tgnone">${r.st === 'wait' ? '' : 'Searching…'}</p>` : ''}${(r.c || []).map((c, k) => `<div class="tg-altw"><button class="tg-alt${k === r.pick ? ' on' : ''}" data-tg="pick" data-i="${i}" data-c="${k}"><img src="${esc(M.art(c))}" alt=""><div class="tx"><b class="one">${esc(c.t)}</b><span class="one">${esc(M.an(c))}${c.d ? ' · ' + M.clock(c.d) : ''}${c.kind === 'video' ? ' · video' : ''}</span></div>${k === r.pick ? ic('check') : ''}</button><button class="tg-pv press" data-tg="prev" data-i="${i}" data-c="${k}" aria-label="Play it">${ic('play', 1)}</button></div>`).join('') || '<p class="foot">YouTube Music had nothing close.</p>'}
-      <button class="tg-alt${r.pick < 0 ? ' on' : ''}" data-tg="pick" data-i="${i}" data-c="-1"><div class="tg-skip">${ic('x')}</div><div class="tx"><b>Leave it out</b><span>This song won't be imported</span></div></button></div>
-      <form class="tg-in" data-i="${i}" id="tgfixf" style="margin-top:12px"><input class="inp" id="tgfixq" placeholder="Search for it yourself" value="${esc(r.s.t + ' ' + r.s.a.split(/,\s*/)[0])}"><button class="pill g press" type="submit">Search</button></form>`);
-    if (!(r.c || []).length && r.st !== 'wait') fixSearch(i, r.s.t + ' ' + r.s.a.split(/,\s*/)[0]);
-  }
-  // Fix's own search: what comes back is listed to choose from, each with a play button to hear it first
-  function fixSearch(i, q) {
-    const r = IMP && IMP.rows[i]; if (!r || !q) return;
-    j('/api/m/search?f=songs&q=' + enc(q)).then(d => {
-      if (!IMP || IMP.rows[i] !== r) return;
-      r.c = [].concat(d.top && d.top.id ? [d.top] : [], d.songs || [], d.videos || []).filter(M.playable).filter((x, k, a) => a.findIndex(y => y.id === x.id) === k).slice(0, 8).map(x => Object.assign(x, { sc: score(x, r.s) }));
-      r.pick = r.c.length ? 0 : -1; r.st = r.c.length ? 'fixed' : 'none'; fixSheet(i); paintImport();
-      if (!r.c.length) { const n = $('#tgnone'); if (n) n.textContent = 'Nothing came back. Try other words.'; }
-    }).catch(() => { const n = $('#tgnone'); if (n) n.textContent = 'Search could not be reached. Try again in a minute.'; else toast('Search could not be reached'); });
-  }
-  function importNow() {
-    const R = IMP.rows.filter(r => r.pick >= 0), seen = new Set();
-    const tracks = R.map(r => M.slim(r.c[r.pick])).filter(x => !seen.has(x.id) && seen.add(x.id));
-    const p = { id: 'p' + Date.now().toString(36), n: IMP.name, tracks, at: Date.now(), up: Date.now(), from: 'spotify' };
-    M.ST.pls.unshift(p); M.save();
-    toast(`Imported ${tracks.length} song${tracks.length === 1 ? '' : 's'}`);
-    IMP = null; location.hash = 'pl/' + p.id;
-  }
-
   /* ================= YouTube Music sync ================= */
   const YK = 'gt.music.ysync';
   const YS = (() => { try { return Object.assign({ at: 0, likes: null, pls: [] }, JSON.parse(localStorage.getItem(YK) || '{}')); } catch (e) { return { at: 0, likes: null, pls: [] }; } })();
@@ -167,7 +73,41 @@
   let signed = null, ysBusy = false, ysErr = '';
   async function isSigned() { try { const d = await j('/api/signedin'); signed = !!(d && d.signedIn); } catch (e) { signed = false; } return signed; }
   // back from Google's page: the YouTube Music page changes in place (it kept saying "Sign in to YouTube first")
-  if (window.GTSignIn) GTSignIn.on(ok => { signed = !!ok; if (ok && ysErr === 'Sign in to YouTube first.') ysErr = ''; paintSync(); });
+  if (window.GTSignIn) GTSignIn.on(ok => { signed = !!ok; if (ok && ysErr === 'Sign in to YouTube first.') ysErr = ''; paintSync(); if (ok) setTimeout(offer, 1200); });
+  const unlinked = () => YS.pls.filter(p => !M.ST.pls.some(x => x.yid === p.bid));
+  // one of your YouTube Music playlists copied here and linked, so a change on either side reaches the other
+  async function bringOne(p) {
+    const R2 = await j('/api/m/yplaylist?b=' + enc(p.bid)), tr = (R2.tracks || []).filter(M.playable).map(M.slim);
+    M.ST.pls.unshift({ id: 'p' + Date.now().toString(36), n: p.t, tracks: tr, at: Date.now(), up: Date.now(), yid: p.bid, ybase: tr.map(x => x.id) }); M.save();
+  }
+  async function bringMany(L, step) {
+    let n = 0; const T = L.slice().reverse();   // the first one ends up on top of your Library
+    for (let i = 0; i < T.length; i++) { step(i + 1, T.length); try { await bringOne(T[i]); n++; } catch (e) { /* the rest still come */ } await new Promise(r => setTimeout(r, 250)); }
+    toast(n ? `${n === 1 ? L[0].t + ' is' : n + ' playlists are'} in your Library` : 'YouTube Music did not answer. Try again in a moment.');
+    return n;
+  }
+  /* just signed in: the playlists on YouTube Music are offered once, wherever in Music you are (Settings, YouTube Music has them after that) */
+  const OFK = 'gt.ytoffer';
+  let OF = null, ofBusy = false;
+  const ofBtn = () => { const n = OF.on.size; return n ? `Bring ${n === 1 ? '1 playlist' : n + ' playlists'}` : 'Pick a playlist'; };
+  async function offer() {
+    let at = 0; try { at = +(localStorage.getItem(OFK) || 0); } catch (e) { return; }
+    const c = document.body.classList;
+    if (!at || ofBusy || document.hidden || c.contains('vmode') || c.contains('sh-on') || M.isNP() || document.querySelector('.ms8')) return;
+    const done = () => { try { localStorage.removeItem(OFK); } catch (e) { /* blocked */ } };
+    if (Date.now() - at > 3 * 864e5 || /^#ytsync/.test(location.hash)) { done(); return; }
+    ofBusy = true;
+    try {
+      if (!(await isSigned())) return;
+      const d = await j('/api/m/yplaylists'); YS.pls = d.playlists || []; ysSave(); done();
+      const L = unlinked(); if (!L.length || c.contains('vmode') || c.contains('sh-on')) return;
+      OF = { L, on: new Set(L.map(p => p.bid)) };
+      M.sheet(`<h3>Bring your YouTube Music playlists?</h3><p>A song you add in one place shows up in both.${M.SET.ysL !== false ? ' Your liked songs come too.' : ''}</p>
+        <div class="tg-ofl" data-nopull>${L.map(p => `<button class="ms-song press" data-tg="ofp" data-v="${esc(p.bid)}" aria-pressed="true"><span class="ms-cv">${p.th ? `<img src="${esc(p.th)}" alt="" loading="lazy">` : ''}</span><span class="ms-st2"><b class="one">${esc(p.t)}</b><em class="one">${esc([p.by, p.count].filter(Boolean).join(' · '))}</em></span><i class="ms-ck">${M.ic('check')}</i></button>`).join('')}</div>
+        <div class="btn2" style="margin-top:16px"><button class="pill w press" id="ofgo" data-tg="ofgo">${ofBtn()}</button><button class="pill g press" data-a="sclose">Not now</button></div>`);
+    } catch (e) { /* asked again next time Music opens */ } finally { ofBusy = false; }
+  }
+  M.on.shown = offer; setTimeout(offer, 4500);
   // likes, three ways: what changed there since last time comes here, what changed here goes there
   async function syncLikes() {
     const d = await j('/api/m/ylikes');
@@ -220,24 +160,33 @@
     } catch (e) { ysErr = e.message === 'signin' ? 'Sign in to YouTube first.' : 'YouTube Music could not be reached. Nothing was changed.'; if (!quiet) toast(ysErr); }
     ysBusy = false; paintSync();
   }
+  // the playlists on YouTube Music you have picked to bring here
+  const SEL = new Set();
+  const YMK = '<svg class="im-src" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ff0033"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10.3 8.9v6.2l5-3.1z" fill="#fff"/></svg>';
   function paintSync() {
     const box = $('#tgys'); if (!box) return;
-    const nl = M.ST.liked.length, linked = M.ST.pls.filter(p => p.yid).length;
-    box.innerHTML = signed === false ? `<div class="fx tg-ysin"><h4>Sign in to YouTube first</h4><p class="s">Use the account your YouTube Music library is on. genretube keeps the sign-in on this phone and only sends it to YouTube.</p><button class="pill press" data-tg="signin" style="margin-top:16px;width:100%;justify-content:center;height:46px">Sign in to YouTube</button></div>` : `
-      <div class="fx"><div class="tg-sync${ysBusy ? ' on' : ''}"><img src="icons/icon-192.png" alt=""><svg viewBox="0 0 80 30"><path d="M4 10h70l-8-7M76 20H6l8 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/></svg><div class="yt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg></div></div>
-        <div class="tog"><div><b>Liked songs</b><span>${nl.toLocaleString('en-US')}${YS.at && M.SET.ysL !== false ? ' · synced ' + ago(YS.at) : ' · both directions'}</span></div><button class="sw2${M.SET.ysL !== false ? ' on' : ''}" data-tg="ys" data-v="ysL" role="switch" aria-label="Liked songs"></button></div>
-        <div class="tog"><div><b>Playlists</b><span>${YS.pls.length ? YS.pls.length + ' on YouTube Music · ' + linked + ' linked' : 'Both directions'}</span></div><button class="sw2${M.SET.ysP !== false ? ' on' : ''}" data-tg="ys" data-v="ysP" role="switch" aria-label="Playlists"></button></div>
-        <div class="tog"><div><b>Plays to your YouTube history</b><span>Better recommendations there too</span></div><button class="sw2${M.SET.ytm ? ' on' : ''}" data-set="ytm" role="switch" aria-label="Plays to your YouTube history"></button></div>
-        ${ysErr ? `<p class="foot" style="color:var(--love);margin-top:10px">${esc(ysErr)}</p>` : ''}
-        <button class="pill press" data-tg="sync" style="margin-top:16px;width:100%;justify-content:center;height:46px"${ysBusy ? ' disabled' : ''}>${ysBusy ? 'Syncing…' : 'Sync now'}</button></div>
-      ${YS.pls.length ? `<div class="sh"><h2>On YouTube Music</h2></div>${YS.pls.map((p, i) => { const l = M.ST.pls.find(x => x.yid === p.bid); return `<div class="row tg-yp"><img src="${esc(p.th)}" alt=""><div class="tx"><div class="hl one">${esc(p.t)}</div><div class="sub one">${esc([p.by, p.count].filter(Boolean).join(' · '))}</div></div>${l ? `<a class="chip" href="#pl/${esc(l.id)}">Open</a>` : `<button class="chip" data-tg="ypin" data-i="${i}">Bring here</button>`}</div>`; }).join('')}` : ''}
-      ${M.ST.pls.filter(p => !p.yid && p.tracks.length).length ? `<div class="sh"><h2>Only on this phone</h2></div>${M.ST.pls.filter(p => !p.yid && p.tracks.length).map(p => `<div class="row tg-yp"><img src="${esc(M.art(p.tracks[0]))}" alt=""><div class="tx"><div class="hl one">${esc(p.n)}</div><div class="sub one">${p.tracks.length} song${p.tracks.length === 1 ? '' : 's'}</div></div><button class="chip" data-tg="ypout" data-id="${esc(p.id)}">Copy there</button></div>`).join('')}` : ''}
-      <p class="foot" style="margin:20px 0 8px">Likes, playlist songs and removals stay the same on both sides.</p>`;
+    const bar = r => `<div class="im-b"><a class="im-rb press" href="#" data-a="back" aria-label="Back">${ic('chevL')}</a><span class="im-sp"></span>${r || ''}</div><h1 class="im-h" data-big>YouTube Music</h1>`;
+    if (signed == null) { box.innerHTML = `${bar()}<p class="im-sub">&nbsp;</p>${M.skel(1)}`; return; }
+    if (signed === false) {
+      box.innerHTML = `${bar()}<p class="im-sub">Your playlists and liked songs, the same in both places.</p><div class="im-sso"><img src="icons/icon-192.png" alt="">${YMK}</div>
+        <p class="im-p">Use the account your YouTube Music library is on. The sign-in stays on this ${M.wide() ? 'computer' : 'phone'} and only goes to YouTube.</p><button class="im-pb w press im-w" data-tg="signin">Sign in to YouTube</button>`;
+      return;
+    }
+    const U = unlinked(), both = YS.pls.map(p => [p, M.ST.pls.find(x => x.yid === p.bid)]).filter(([, l]) => l), only = M.ST.pls.filter(p => !p.yid && p.tracks.length), nl = M.ST.liked.length;
+    SEL.forEach(b => { if (!U.some(p => p.bid === b)) SEL.delete(b); });
+    const th = u => u ? `<img class="im-ti" src="${esc(u)}" alt="" loading="lazy">` : `<span class="im-ti">${ic('note')}</span>`, sub = x => x ? `<small class="one">${esc(x)}</small>` : '';
+    const sw = (at, t, s, on) => `<div class="im-ln im-nt"><span class="im-tx"><b>${t}</b><small>${s}</small></span><button class="sw2${on ? ' on' : ''}" ${at} role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
+    box.innerHTML = `${bar(`<button class="im-rb press${ysBusy ? ' im-spin' : ''}" data-tg="sync" aria-label="Sync now"${ysBusy ? ' disabled' : ''}>${ic('sync')}</button>`)}<p class="im-sub">${ysBusy ? 'Syncing\u2026' : YS.at ? 'Synced ' + ago(YS.at) : 'Not synced yet'}</p>
+      ${ysErr ? `<p class="im-err" style="margin-left:0" role="alert">${esc(ysErr)}</p>` : ''}
+      ${U.length ? `<div class="im-hr"><h2 class="im-h2">Your playlists</h2><button data-tg="yall">${SEL.size === U.length ? 'Clear' : 'Select all'}</button></div>${U.map(p => `<button class="im-ln press" role="checkbox" aria-checked="${SEL.has(p.bid)}" data-tg="ysel" data-v="${esc(p.bid)}">${th(p.th)}<span class="im-tx"><b class="one">${esc(p.t)}</b>${sub([p.by, p.count].filter(Boolean).join(' \u00b7 '))}</span><span class="im-sel">${ic('check')}</span></button>`).join('')}` : ''}
+      ${both.length ? `<h2 class="im-h2">In both places</h2>${both.map(([p, l]) => `<a class="im-ln press" href="#pl/${esc(l.id)}">${th(p.th)}<span class="im-tx"><b class="one">${esc(l.n)}</b>${sub(`${l.tracks.length} song${l.tracks.length === 1 ? '' : 's'}`)}</span><span class="im-step">${ic('check')}In step</span></a>`).join('')}` : ''}
+      ${only.length ? `<h2 class="im-h2">Only on this ${M.wide() ? 'computer' : 'phone'}</h2>${only.map(p => `<div class="im-ln">${th((window.GTLib && GTLib.cov(p)) || M.art(p.tracks[0]))}<span class="im-tx"><b class="one">${esc(p.n)}</b>${sub(`${p.tracks.length} song${p.tracks.length === 1 ? '' : 's'}`)}</span><button class="im-mini press" data-tg="ypout" data-id="${esc(p.id)}">Copy there</button></div>`).join('')}` : ''}
+      <h2 class="im-h2">Keep in step</h2>${sw('data-tg="ys" data-v="ysL"', 'Liked songs', `${nl.toLocaleString('en-US')}, both ways`, M.SET.ysL !== false)}${sw('data-tg="ys" data-v="ysP"', 'Playlists', 'Songs added or removed, both ways', M.SET.ysP !== false)}${sw('data-set="ytm"', 'What you play', 'Counts in your YouTube history', !!M.SET.ytm)}
+      ${SEL.size ? `<div class="im-pin"><button class="im-pb w press" data-tg="ypgo">Bring ${SEL.size} playlist${SEL.size === 1 ? '' : 's'}</button></div>` : ''}`;
   }
   async function pYtsync(tok, main) {
-    main.innerHTML = `${back}${M.head('YouTube Music')}
-      <p class="sub" style="margin-top:6px">Sign in once. Likes and playlists stay the same in both places, in both directions, and what you play here counts on YouTube too.</p>
-      <div id="tgys"><div class="fx">${M.skel(1)}</div></div>`;
+    main.innerHTML = '<div class="imp im-flat" id="tgys"></div>'; SEL.clear();
+    paintSync();
     await isSigned(); if (!M.live(tok)) return;
     paintSync();
     if (signed && Date.now() - YS.at > 5 * 60e3) syncNow(true);
@@ -260,7 +209,7 @@
   // a room message can run to two lines: the toast wraps for these and goes back to one line for the next toast
   const TW = new Set();
   function tw(s) { TW.add(s); toast(s); const t = $('#toast'); if (t) t.classList.add('tg-w'); }
-  (function () { const t = $('#toast'); if (t) new MutationObserver(() => { if (!TW.has(t.textContent)) t.classList.remove('tg-w'); }).observe(t, { childList: true, characterData: true, subtree: true }); })();
+  (function () { const t = $('#toast'); if (t) new MutationObserver(() => { if (!TW.has((window.GTLang ? GTLang.src(t) : t.textContent))) t.classList.remove('tg-w'); }).observe(t, { childList: true, characterData: true, subtree: true }); })();
   const te = new TextEncoder();
   async function keys(code) {
     const c = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -469,7 +418,7 @@
   // a song row, read off the page when the row has no list behind it
   function scrape(el) {
     const id = el && (el.dataset.id || (el.closest('[data-id]') || {}).dataset && el.closest('[data-id]').dataset.id); if (!id) return null;
-    const t = (el.querySelector('.hl, b, h3') || {}).textContent || '', a = ((el.querySelector('.sub, span') || {}).textContent || '').split(' · ')[0];
+    const t = (el.querySelector('.hl, b, h3') || {}).textContent || '', sb = el.querySelector('.sub, span'), a = (sb ? (window.GTLang ? GTLang.src(sb) : sb.textContent) : '').split(' · ')[0];
     const im = el.querySelector('img');
     return { id, t: t.trim() || 'A song', a: a.trim() ? [{ n: a.trim() }] : [], th: im ? im.getAttribute('src') || '' : '', kind: 'song' };
   }
@@ -764,7 +713,7 @@
     box.innerHTML = ADD.map((x, i) => `<div class="row tg-yp"><img src="${esc(M.art(x))}" alt=""><div class="tx"><div class="hl one">${esc(x.t)}</div><div class="sub one">${esc(M.an(x))}</div></div><button class="chip" data-tg="radd" data-i="${i}">Add</button></div>`).join('') || '<p class="foot" style="margin-top:10px">Nothing found.</p>';
   }
   function pTogether(tok, main) {
-    main.innerHTML = `${back}${M.head('Listen together')}<p class="sub" style="margin-top:6px">The same song, at the same second, on everyone's phone.</p><div id="tgroom"></div>`;
+    main.innerHTML = `${M.bhead('Listen together')}<p class="sub" style="margin-top:6px">The same song, at the same second, on everyone's phone.</p><div id="tgroom"></div>`;
     paintRoom();
   }
   // back in a room after the page reloaded (within six hours of the last thing that happened in it)
@@ -773,14 +722,9 @@
   /* ================= input ================= */
   document.addEventListener('submit', e => {
     const f = e.target;
-    if (f.id === 'tgimf') { e.preventDefault(); const u = $('#tgimu').value.trim(); if (u) readSpotify(u); else toast('Paste a Spotify link first'); }
-    else if (f.id === 'tgjf') { e.preventDefault(); peek($('#tgcode').value); }
+    if (f.id === 'tgjf') { e.preventDefault(); peek($('#tgcode').value); }
     else if (f.id === 'tgcf') { e.preventDefault(); const i = $('#tgmsg'), t = i.value.trim(); if (!t || !R) return; send({ k: 'chat', text: t }); R.chat.push({ from: R.me.id, n: R.me.n, text: t, at: Date.now() }); i.value = ''; paintRoom(); const n = $('#tgmsg'); if (n) n.focus(); }
     else if (f.id === 'tgaf') { e.preventDefault(); addSearch($('#tgaq').value); }
-    else if (f.id === 'tgfixf') {
-      e.preventDefault(); const i = +f.dataset.i, r = IMP && IMP.rows[i], q = $('#tgfixq').value.trim(); if (!r || !q) return;
-      fixSearch(i, q);
-    }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tg]'); if (!b) return;
@@ -790,25 +734,21 @@
     if (k === 'cc') { if (b.closest('#sheet')) M.closeSheet(); M.SET.cc = b.dataset.v; M.saveSet(); chartAll = false; M.render(); }
     else if (k === 'ccpick') ccSheet();
     else if (k === 'chall') { chartAll = !chartAll; M.render(); }
-    else if (k === 'fix') fixSheet(+b.dataset.i);
-    else if (k === 'prev') { const r = IMP && IMP.rows[+b.dataset.i], c = r && r.c && r.c[+b.dataset.c]; if (c) { M.addQueue([c], true); M.next(); } }   // hear it first; the queue stays
-    else if (k === 'pick') { const r = IMP && IMP.rows[+b.dataset.i]; if (r) { r.pick = +b.dataset.c; r.st = r.pick < 0 ? 'none' : 'fixed'; M.closeSheet(); paintImport(); } }
-    else if (k === 'impgo') importNow();
-    else if (k === 'impx') { IMP = null; M.render(); }
     else if (k === 'signin') { j('/api/signin').catch(() => { }); toast('Sign in, then come back here'); const iv = setInterval(async () => { if (document.hidden) return; if (await isSigned()) { clearInterval(iv); paintSync(); syncNow(); } }, 3000); setTimeout(() => clearInterval(iv), 5 * 60e3); }
     else if (k === 'sync') syncNow();
     else if (k === 'ys') { const f = b.dataset.v; M.SET[f] = M.SET[f] === false; M.saveSet(); b.classList.toggle('on', M.SET[f] !== false); }
-    else if (k === 'ypin') {
-      const p = YS.pls[+b.dataset.i]; if (!p) return; b.disabled = true; b.textContent = 'Bringing…';
-      j('/api/m/yplaylist?b=' + enc(p.bid)).then(R2 => { const tr = (R2.tracks || []).filter(M.playable).map(M.slim); const np = { id: 'p' + Date.now().toString(36), n: p.t, tracks: tr, at: Date.now(), up: Date.now(), yid: p.bid, ybase: tr.map(x => x.id) }; M.ST.pls.unshift(np); M.save(); toast(`${p.t} is here, linked both ways`); paintSync(); }).catch(() => { toast('That playlist could not be read'); paintSync(); });
-    }
+    else if (k === 'ofp') { const id = b.dataset.v, g = $('#ofgo'); if (!OF || !g || g.disabled) return; if (OF.on.has(id)) OF.on.delete(id); else OF.on.add(id); b.setAttribute('aria-pressed', OF.on.has(id)); g.textContent = ofBtn(); }
+    else if (k === 'ofgo') { if (!OF || !OF.on.size) return; b.disabled = true; bringMany(OF.L.filter(p => OF.on.has(p.bid)), (i, n) => { const g = $('#ofgo'); if (g) g.textContent = `Bringing ${i} of ${n}…`; }).then(() => { if ($('#ofgo')) M.closeSheet(); OF = null; if (/^#(library|pls)/.test(location.hash)) M.render(); syncNow(true); }); }
+    else if (k === 'ysel') { const v = b.dataset.v, y = scrollY; if (SEL.has(v)) SEL.delete(v); else SEL.add(v); paintSync(); scrollTo(0, y); }
+    else if (k === 'yall') { const U = unlinked(), all = SEL.size === U.length, y = scrollY; SEL.clear(); if (!all) U.forEach(p => SEL.add(p.bid)); paintSync(); scrollTo(0, y); }
+    else if (k === 'ypgo') { const L = unlinked().filter(p => SEL.has(p.bid)); if (!L.length) return; b.disabled = true; bringMany(L, (i, n) => { b.textContent = `Bringing ${i} of ${n}\u2026`; }).then(() => { SEL.clear(); paintSync(); }); }
     else if (k === 'ypout') {
       const p = M.ST.pls.find(x => x.id === b.dataset.id); if (!p) return; b.disabled = true; b.textContent = 'Copying…';
       j('/api/m/yplcreate?b=' + enc(JSON.stringify({ t: p.n, ids: p.tracks.map(x => x.id) }))).then(d => { if (!d.id) throw new Error('none'); p.yid = 'VL' + d.id; p.ybase = p.tracks.map(x => x.id); M.save(); toast(`${p.n} is on YouTube Music now, private`); syncNow(true); }).catch(() => { toast('YouTube Music did not take it. Try again later.'); paintSync(); });
     }
     else if (k === 'host') { let c = 'GT-'; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(x => { c += CODEA[x % CODEA.length]; }); join(c, true); }
     else if (k === 'leave') { leave(); toast('You left the room'); }
-    else if (k === 'share') { const t = `Listen with me on genretube Music. Room code: ${R.code}`; try { if (window.GTNative && GTNative.share) GTNative.share(t); else if (navigator.share) navigator.share({ text: t }); else { navigator.clipboard.writeText(R.code); toast('Code copied'); } } catch (er) { /* none */ } }
+    else if (k === 'share') { let t = `Listen with me on genretube Music. Room code: ${R.code}`; if (window.GTLang) t = GTLang.t(t); try { if (window.GTNative && GTNative.share) GTNative.share(t); else if (navigator.share) navigator.share({ text: t }); else { navigator.clipboard.writeText(R.code); toast('Code copied'); } } catch (er) { /* none */ } }
     else if (k === 'radd') { const x = ADD[+b.dataset.i]; if (!x || !R) return; roomAdd(x); b.textContent = 'Added'; b.disabled = true; }
     else if (k === 'offadd') { const tr = OFFER; OFFER = null; M.closeSheet(); if (tr) roomAdd(tr, b.dataset.nx === '1'); }
     else if (k === 'kick') kickSheet(b.dataset.id);
@@ -820,10 +760,9 @@
   });
 
   M.page('charts', 'Charts', pCharts);
-  M.page('import', 'From Spotify', pImport);
   M.page('ytsync', 'YouTube Music', pYtsync);
   M.page('together', 'Listen together', pTogether);
-  if (/^#(charts|import|ytsync|together)\b/.test(location.hash)) M.render();
+  if (/^#(charts|ytsync|together)\b/.test(location.hash)) M.render();
   // likes and linked playlists stay in step on their own, at most every half hour while Music is open
   setTimeout(async () => { if ((M.SET.ysL !== false || M.SET.ysP !== false) && YS.at && Date.now() - YS.at > 30 * 60e3 && await isSigned()) syncNow(true); }, 6000);
 })();

@@ -47,6 +47,15 @@
 .ms-face:active .ms-av,.ms-cat:active{transform:scale(.96)}
 .ms-av img.fadein,.ms-cat img.fadein{animation:catin .5s var(--ease,ease)}
 
+/* Follow artists from Liked songs: round pictures, and the button clear of the player and the tabs */
+.ms-rd,.ms-rd img{border-radius:50%!important}
+.chips.ms-all{margin:0 0 6px;padding:0}
+.ms-ab{bottom:calc(18px + var(--tab,0px) + env(safe-area-inset-bottom));z-index:6;margin:0;padding:22px 0 10px;background:none}
+.has-mini .ms-ab{bottom:calc(26px + var(--tab,0px) + var(--mini,0px) + env(safe-area-inset-bottom))}
+.ms-ab .ms-go{box-shadow:0 10px 34px rgba(0,0,0,.6)}
+.ms-ab .ms-go[disabled]{background:#2a2a2e;color:rgba(255,255,255,.6)}
+@media (min-width:900px){.ms-ab,.has-mini .ms-ab{bottom:calc(var(--bar,0px) + 16px)}}
+
 /* the one button, fixed at the bottom */
 .ms-foot{position:sticky;bottom:0;z-index:6;display:flex;justify-content:center;margin:24px -18px 0;padding:30px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg,#000) 58%,transparent);pointer-events:none}
 .ms-go{pointer-events:auto;width:100%;max-width:420px;height:52px;justify-content:center;font-size:16px;padding:0 24px}

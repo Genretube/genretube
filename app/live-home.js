@@ -5,7 +5,7 @@
    genre. Videos from channels still being checked are used only where a sub-genre would otherwise be thin.
    Results are kept in localStorage, so the next Home opens with them at once; a fresh fetch happens in the background. */
 (function () {
-  const KEY = 'gt.live.v1', REFRESH = 3600e3, KEEP = 3 * 86400e3, THIN = 12;
+  const KEY = 'gt.live.v1', REFRESH = 3 * 3600e3, KEEP = 3 * 86400e3, THIN = 12;
   let store = {};
   try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
   const subsOf = g => ((genre(g) || {}).subs || []).map(s => s[0]);
@@ -40,7 +40,10 @@
       const pick = [...new Set([...liked.slice(0, 2), ...thin])].slice(0, 3);
       pick.forEach(s => out.push([g, s, (cnt.get(g + '/' + s) || 0) < THIN]));
     }
-    return out.slice(0, 12);
+    // six at a time, the ones asked longest ago first: each is three YouTube searches, and all twelve at once on every
+    // start was part of what got people's connections refused
+    const at = ([g, s]) => (store[g + '/' + s] || {}).at || 0;
+    return out.slice(0, 12).sort((a, b) => at(a) - at(b)).slice(0, 6);
   }
 
   let dirty = false;

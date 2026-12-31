@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Your YouTube subscriptions</title>
 <link rel="icon" href="img/icon-192.png">
@@ -58,7 +59,7 @@
 <div class="win" id="win"><div class="main" id="main"><div class="view" id="view"></div></div></div>
 <script src="data.js"></script>
 <script src="gt-sync.js"></script><script src="store.js"></script>
-<script src="desk.js"></script>
+<script src="desk.js"></script><script src="subs-file.js"></script>
 <script>
 /* The report for your YouTube subscriptions, as on the phone (gt.js pgSubs). The engine reads them and checks each
    channel for slop in the background (gt-native sjStart, kept in localStorage gt.subjob); here you choose what to follow.
@@ -83,7 +84,8 @@ async function render() {
     let s = null; try { s = await fetch('/api/signedin').then(r => r.json()); } catch (e) { s = null; }
     const inn = s && s.signedIn;
     v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', 'Optional')}<p class="sbl">genretube reads the channels you subscribe to, checks each for slop in the background and sorts them into genres. Nothing is followed until you choose here.</p>
-      <div class="sbb">${inn ? `<button class="w" data-bring>Bring them</button>` : s && s.can ? `<button class="w" data-signin>Sign in with Google</button>` : ''}<a class="g" href="settings.html">Settings</a></div></div>`;
+      <div class="sbb">${inn ? `<button class="w" data-bring>Bring them</button>` : s && s.can ? `<button class="w" data-signin>Sign in with Google</button>` : ''}<button class="${inn || (s && s.can) ? 'g' : 'w'}" data-file>Choose a file</button></div>
+      <p class="sbl" style="margin-top:22px">No account? Use an export from NewPipe, LibreTube or FreeTube, or subscriptions.csv from Google Takeout (the whole .zip works too). Playlists in it come along, and the file never leaves this computer.</p></div>`;
     return;
   }
   const N = j.ch.length, done = Object.keys(j.res || {}).length;
@@ -93,7 +95,7 @@ async function render() {
     return;
   }
   if (j.state === 'done') {
-    v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', N + ' channels')}<p class="sbl">Done. You follow ${j.followed || 0} of them now; their new videos come to Home and the Feed.</p><div class="sbb"><a class="w" href="following.html">See Following</a><button class="g" data-again>Check again</button></div></div>`;
+    v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', N + ' channels')}<p class="sbl">Done. You follow ${j.followed || 0} of them now; their new videos come to Home and the Feed.</p><div class="sbb"><a class="w" href="following.html">See Following</a>${j.file ? '' : '<button class="g" data-again>Check again</button>'}<button class="g" data-file>Choose a file</button></div></div>`;
     return;
   }
   if (!j.seen) { j.seen = true; sjPut(j); }
@@ -137,15 +139,34 @@ document.addEventListener('click', e => {
   if (t.closest('[data-no]')) { history.length > 1 ? history.back() : location.replace('home.html'); return; }
   if (t.closest('[data-again]')) { localStorage.removeItem(SJ); bring(); return; }
   if (t.closest('[data-bring]')) { bring(); return; }
+  if (t.closest('[data-file]')) { GTImport.pick(fromFile); return; }
   if (t.closest('[data-signin]')) { fetch('/api/signin').catch(() => { }); return; }
 });
+// a file from another app or Google Takeout (subs-file.js): its channels go through the same check, its playlists into yours
+async function fromFile(f) {
+  toast('Reading the file…'); let r; try { r = await GTImport.read(f); } catch (e) { toast(e.message || 'That file couldn’t be read'); return; }
+  if (r.subs.length && window.GT_SUBJOB) { GT_SUBJOB(r.subs); render(); toast(`Checking ${r.subs.length === 1 ? '1 channel' : r.subs.length + ' channels'} in the background`); }
+  if (!r.lists.length) return;
+  const ids = [...new Set([].concat(...r.lists.map(l => l.ids)))].slice(0, 3000), V = {};
+  toast(`Adding ${r.lists.length === 1 ? '1 playlist' : r.lists.length + ' playlists'}…`);
+  for (let i = 0; i < ids.length; i += 200) { try { const d = await fetch('/api/vmeta?ids=' + ids.slice(i, i + 200).join(',')).then(x => x.json()); (d.videos || []).forEach(v => { V[v.id] = { id: v.id, t: v.t, ch: v.ch, cid: v.cid, dur: v.dur }; }); } catch (e) { } }
+  let n = 0;
+  for (const l of r.lists) {
+    const vs = l.ids.map(id => V[id]).filter(Boolean); if (!vs.length) continue; n++;
+    const L = GS.lists(), sys = /^watch later$/i.test(l.n) ? 'later' : /^(liked videos|favou?rites)$/i.test(l.n) ? 'fav' : '';
+    const uid = sys || Object.keys(L).find(k => L[k].n === l.n) || GS.newList(l.n);
+    vs.slice().reverse().forEach(v => { if (!GS.inList(uid, v.id)) GS.addTo(uid, v); });
+    if (!sys) await new Promise(x => setTimeout(x, 3));   // a list's id is the moment it was made
+  }
+  toast(n ? `Added ${n === 1 ? '1 playlist' : n + ' playlists'}` : 'Those videos couldn’t be read. Try again in a few minutes.');
+}
 function bring() {
   toast('Reading your subscriptions…');
   fetch('/api/ytsubs/start').then(r => r.json()).then(r => { if (!r || r.state === 'error') toast((r && r.msg) || 'Couldn’t read them. Check your connection and try again.'); render(); })
     .catch(() => { toast('Couldn’t read them. Check your connection and try again.'); render(); });
 }
 // back from Google's sign-in: the app calls this instead of reloading the page
-window.GT_SIGNIN = ok => { if (ok) bring(); else render(); };
+window.GT_SIGNIN = ok => { if (ok) { bring(); return true; } render(); };
 render();
 </script>
 <i id="ready" hidden></i>

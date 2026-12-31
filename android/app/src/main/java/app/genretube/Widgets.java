@@ -716,7 +716,7 @@ public class Widgets {
         rv.setImageViewBitmap(R.id.w_bg, o.bg);
         rv.setOnClickPendingIntent(R.id.w_root, btn(c, "open"));
         boolean none = id.isEmpty(), lay = WgDraw.layered();
-        String desc = none ? "Nothing playing. Open Music" : t + ", " + a;
+        String desc = none ? Words.t(c, "Nothing playing. Open Music") : t + ", " + a;
         for (WgDraw.Hit h : o.hits) if ("open".equals(h.act)) { desc = h.desc; break; }
         rv.setContentDescription(R.id.w_root, desc);
         // the buttons: invisible, over the ones drawn in the picture
@@ -754,7 +754,7 @@ public class Widgets {
     static RemoteViews turntable(Context c, AppWidgetManager m, int wid) {
         String pkg = c.getPackageName();
         boolean none = id.isEmpty(), on = playing && !none;
-        String title = none ? "Nothing playing" : t, artist = none ? "genretube Music" : a;
+        String title = none ? Words.t(c, "Nothing playing") : t, artist = none ? "genretube Music" : a;
         int[] sz = sizePx(c, m, wid, TT);
         int S = Math.max(64, Math.min(420, Math.min(sz[0], sz[1])));
         Bitmap rec = record(c, S);
@@ -772,7 +772,7 @@ public class Widgets {
         playIcon(rv, R.id.w_play_i, R.id.w_play, R.drawable.wg_ic_play, R.drawable.wg_ic_pause);
         rv.setOnClickPendingIntent(R.id.w_root, btn(c, "toggle"));
         rv.setOnClickPendingIntent(R.id.w_play, btn(c, "toggle"));
-        rv.setContentDescription(R.id.w_root, none ? "Turntable. Nothing playing" : title + ", " + artist + (playing ? ". Tap to pause" : ". Tap to play"));
+        rv.setContentDescription(R.id.w_root, none ? Words.t(c, "Turntable. Nothing playing") : title + ", " + artist + ". " + Words.t(c, playing ? "Tap to pause" : "Tap to play"));
         return rv;
     }
 
@@ -784,7 +784,7 @@ public class Widgets {
     static void playIcon(RemoteViews rv, int icon, int target, int playRes, int pauseRes) {
         boolean on = playing && !id.isEmpty();
         rv.setImageViewResource(icon, on ? pauseRes : playRes);
-        rv.setContentDescription(target, on ? "Pause" : "Play");
+        rv.setContentDescription(target, Words.t(null, on ? "Pause" : "Play"));
     }
 
     /** the record: grooves, a faint rim and the cover as its label (with the spindle hole). It is what turns. */
@@ -928,7 +928,7 @@ public class Widgets {
 
     // ---------- the status-bar island ----------
     /** the line being sung goes where the phone shows what plays (the island, the notification shade), only while the
-     *  phone is unlocked and the song plays; the lock screen and a paused song keep the artist (Raman, GitHub #48) */
+     *  phone is unlocked and the song plays; the lock screen and a paused song keep the artist (GitHub #48) */
     static final boolean ISLAND = true;
     static void island(Context c, int i) {
         MainActivity l = MainActivity.live;

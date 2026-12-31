@@ -71,14 +71,16 @@
       const h2 = s.querySelector('.sh h2'); if (!h2) continue;
       const a2 = h2.querySelector('a');
       const tl = s.querySelector('.sh a.tl');
-      const row = { k: 'row', title: txt(h2), sub: txt(s, '.sh > p') || txt(s, '.sh .t p'), href: a2 ? a2.getAttribute('href') : tl ? tl.getAttribute('href') : '', el: s };
+      // a shelf from a genre you made: its name without the phone's "Yours" mark, and which one it is
+      const yrs = h2.querySelector('.myy'), own = yrs ? (/#my\/([\w-]+)/.exec((a2 && a2.getAttribute('href')) || (tl && tl.getAttribute('href')) || '') || [])[1] || '' : '';
+      const row = { k: 'row', own, title: yrs ? txt(h2).slice(0, -txt(yrs).length).trim() : txt(h2), sub: txt(s, '.sh > p') || txt(s, '.sh .t p'), href: a2 ? a2.getAttribute('href') : tl ? tl.getAttribute('href') : '', el: s };
       row.cards = [...s.querySelectorAll('article.vc, a.pk[href*="#watch/"]')].map(a => {
         const id = idIn(a); if (!id) return null;
         const mt = a.querySelector('p.mt'), cn = mt && mt.querySelector('.cn');
         return { v: vidOf(win, id) || domVid(a, id), why: txt(a, 'p.why'), pre: txt(a, '.pre'), mt: mt ? txt(mt).slice(cn ? txt(cn).length : 0).trim() : '' };
       }).filter(Boolean);
       // a genre's creators: picture and name
-      row.crs = [...s.querySelectorAll('a.ca')].map(a => { const id = UC(a.getAttribute('href')); const im = a.querySelector('img'); return id && { id, n: a.getAttribute('title') || txt(a, '.nm'), img: im ? im.getAttribute('src') : '' }; }).filter(Boolean);
+      row.crs = [...s.querySelectorAll('a.ca')].map(a => { const id = UC(a.getAttribute('href')); const im = a.querySelector('img'); return id && { id, n: a.getAttribute('title') || txt(a, '.nm'), img: im ? im.getAttribute('src') : '', k: txt(a, '.sh-k') }; }).filter(Boolean);
       row.lists = [...s.querySelectorAll('article.plt')].map(a => {
         const m = /#list\/([^"'&\s]+)/.exec(a.innerHTML); if (!m) return null;
         return { key: m[1], t: txt(a, 'h3'), sub: txt(a, 'h3 + p'), cnt: txt(a, '.cnt'), imgs: [...a.querySelectorAll('img')].map(i => i.getAttribute('src')).filter(Boolean), c: a.style.getPropertyValue('--g') };

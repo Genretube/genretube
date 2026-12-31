@@ -15,6 +15,9 @@
   const MV = new Set();
   // the queue as Home last wrote it: one of these gone from the library was played on Watch
   const KQ = new Set(S.p.queue || []);
+  // a choice made in first-run setup that belongs to Settings: written there with the next save
+  const WSET = {};
+  window.gtSetPref = (k, v) => { WSET[k] = v; };
   function back() {
     let st = null; try { st = JSON.parse(localStorage.getItem(GTKEY) || 'null'); } catch (e) { return; }
     if (!st || st.v !== 2) st = { v: 2, fol: [], lvl: {}, gfol: [], sfol: [], mut: [], mutW: [], ni: [], rec: [], hist: [], hpause: 0, later: [], fav: [], pls: [], dl: [], notes: [], vx: {}, custom: [], set: {} };
@@ -45,9 +48,12 @@
     st.msub = (S.p.mutedSub || []).slice();
     // the queue (⋮ Play next, Add to queue): Watch plays it after the video on screen and takes out each one it starts
     if (Array.isArray(st.q)) { const lq = new Set(st.q); S.p.queue = S.p.queue.filter(id => lq.has(id) || !KQ.has(id)); }
-    st.q = S.p.queue.filter(id => vid(id)); KQ.clear(); st.q.forEach(id => KQ.add(id));
+    st.q = S.p.queue.filter(id => vid(id) || (st.vx || {})[id]); KQ.clear(); st.q.forEach(id => KQ.add(id));
     st.vx = st.vx || {};   // a video from outside the catalog: what Watch needs to show it as Up next
-    st.q.forEach(id => { const v = vid(id); if ('ext' in v && !st.vx[id]) st.vx[id] = { id, t: v.t, ch: v.ch, cid: v.cid, dur: v.dur, views: v.views, pub: v.pub, g: v.g, s: v.s }; });
+    st.q.forEach(id => { const v = vid(id); if (v && 'ext' in v && !st.vx[id]) st.vx[id] = { id, t: v.t, ch: v.ch, cid: v.cid, dur: v.dur, views: v.views, pub: v.pub, g: v.g, s: v.s }; });
+    st.set = Object.assign(st.set || {}, WSET); Object.keys(WSET).forEach(k => delete WSET[k]);
+    if (st.set.minlen === undefined) st.set.minlen = String(S.p.minLen || 0);   // chosen before these two were in Settings
+    if (st.set.deflen === undefined) st.set.deflen = S.p.defLen || 'any';
     if (window.__gtOnb) st.onb = 1;   // welcome finished or skipped: never shown again
     const cx = {}; Object.entries(S.p.place || {}).forEach(([n, ks]) => { const id = idOf(n); if (id && ks.length) cx[id] = ks.slice(); });
     Object.entries(st.cx || {}).forEach(([id, ks]) => { if (!known.has(id)) cx[id] = ks; });
@@ -63,6 +69,21 @@
     if (!st || st.v !== 2 || !Array.isArray(st.hist)) return;
     const before = CONT.map(c => c[0]).join(), vx = st.vx || {};
     let changed = false;
+    const know = id => { if (!vid(id)) { const x = vx[id]; if (x && x.t && typeof extVideo === 'function') extVideo({ id, t: x.t, ch: x.ch, cid: x.cid, dur: x.dur, g: x.g, s: x.s, pub: x.pub, views: x.views }); } };
+    // Watch later, the queue and your playlists changed there: Home's copies follow, or its next save put the old ones back
+    if (Array.isArray(st.later)) { S.saved.clear(); st.later.forEach(id => { know(id); S.saved.add(id); }); }
+    if (Array.isArray(st.q)) { S.p.queue = st.q.filter(id => typeof id === 'string'); KQ.clear(); S.p.queue.forEach(id => { know(id); KQ.add(id); }); }
+    if (Array.isArray(st.pls)) {
+      const L = {}; st.pls.forEach(pl => { if (pl && pl.id && pl.n && !pl.sys) { L[pl.id] = { name: pl.n, desc: pl.d || '', ids: (pl.v || []).slice() }; L[pl.id].ids.forEach(know); } });
+      S.p.lists = L; KL.clear(); Object.keys(L).forEach(k => KL.add(k));
+    }
+    // the shortest video to show, or the length you usually have, changed in Settings: Home is picked again
+    const se = st.set || {}, ml = se.minlen === undefined ? S.p.minLen : +se.minlen || 0, dl = se.deflen === undefined ? S.p.defLen : se.deflen;
+    if (ml !== S.p.minLen || dl !== S.p.defLen) {
+      if (dl !== S.p.defLen) S.len = dl;
+      S.p.minLen = ml; S.p.defLen = dl; PP = null;
+      try { _save(); if (/^#?(home)?$/.test(location.hash)) rerenderSoon(); } catch (x) { /* keep the page */ }
+    }
     // cleared or removed on another page (You, History, the laptop): what Home knew of goes from here too, or Home kept
     // showing it in Continue watching until the app was opened again. The library is the history's one copy.
     const inLib = new Set(st.hist.map(h => h && h.id).filter(Boolean));
@@ -97,12 +118,17 @@ mfyTile = function (L) {   // eslint-disable-line no-global-assign
   return `<article class="plt mfy"><a class="th mos" href="#list/${L.key}" tabindex="-1" aria-hidden="true">${mosaic}<span class="cnt">${I('lib')}${ids.length} videos · ${totalLen(ids)}</span></a>
     <h3><a href="#list/${L.key}">${esc(L.name)}</a></h3><p>${esc(L.desc)}</p><p class="pcn">${ids.length} videos · ${totalLen(ids)}</p></article>`;
 };
-if (/^#?(home)?$/.test(location.hash)) route();
-
-/* instant Home (see home.html) */
-(function () {
+/* instant Home (see home.html): the last Home stays on screen while the new one is worked out in small pieces, then it is
+   drawn once */
+(async function () {
   const isHome = () => /^#?(home)?$/.test(location.hash);
-  // boot.js's first route already replaced the snapshot, so a tap made on it was dropped: carry it out now
+  if (isHome()) {
+    window.__gtHomeOn = 1;
+    try { if (window.gtHomePrep) await gtHomePrep(); } catch (e) { /* it is worked out while drawing instead */ }
+    const s = document.getElementById('gtsnap'); if (s) window.__gtsnapTop = s.scrollTop;
+    if (isHome() || !document.getElementById('main')) route();
+  }
+  // the first route already replaced the snapshot, so a tap made on it was dropped: carry it out now
   const snap = document.getElementById('gtsnap');
   if (snap || window.__gtsnapWas) {
     const top = snap ? snap.scrollTop : window.__gtsnapTop || 0; if (snap) snap.remove(); if (top) scrollTo(0, top);

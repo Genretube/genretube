@@ -1,0 +1,66 @@
+/* Feed's filters (feed-filter.js): the button and the length chip in the chip row, and the sheet. Approved preview:
+   design-lab/feed-filters. Windows uses the same file for its panel. */
+.fs,.fbtn,.chip.len,.fnone{--ff-on:#fff;--ff-onfg:#000;--ff-chip:rgba(255,255,255,.08);--ff-btn:#141416;--b-l2:rgba(245,245,247,.64);--b-l3:rgba(245,245,247,.44);--b-hair:rgba(255,255,255,.08);--b-spring:cubic-bezier(.34,1.56,.64,1);--fs-bg:#161618}
+.fbtn{position:relative;flex:none;height:36px;min-width:44px;padding:0 12px;border-radius:99px;background:var(--ff-btn);color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:700 13.5px/1 var(--font);font-variant-numeric:tabular-nums;transition:background .22s,color .22s,transform .45s var(--b-spring)}
+.fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.fbtn circle{fill:var(--ff-knob,var(--ff-btn));transition:transform .5s var(--b-spring)}
+.fbtn.on circle:nth-of-type(1){transform:translateX(5px)}.fbtn.on circle:nth-of-type(2){transform:translateX(-6px)}
+.fbtn b{font-weight:750}.fbtn b:empty{display:none}
+.chip.len svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
+.chip.len .x{display:grid;place-items:center;width:30px;height:36px;margin:0 -13px 0 -5px}
+.chip.len .x svg{width:14px;height:14px;stroke-width:2.6;margin:0;opacity:.55}
+[data-pv=feed] #chips .chip{transition:background .22s,color .22s,transform .45s cubic-bezier(.34,1.56,.64,1);-webkit-user-select:none;user-select:none}
+[data-pv=feed] #chips .chip:active,.fs .chip:active,.fbtn:active{transform:scale(.94)}
+.fnone{grid-column:1/-1;padding:64px 0 40px;text-align:center}.fnone b{display:block;font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+.fnone button{margin-top:18px;height:44px;padding:0 22px;border-radius:99px;background:var(--ff-on);color:var(--ff-onfg);font:650 15px/1 var(--font)}
+
+.fs{scrollbar-width:none;overscroll-behavior:contain}
+.sheet.fs{max-height:90vh;padding-bottom:0!important}
+.fs::-webkit-scrollbar{display:none}
+.fs button{color:inherit;border:0;cursor:pointer}
+.fs section{padding:12px 0 18px}
+.fs section+section{border-top:1px solid var(--b-hair);padding-top:20px}
+.fs .hd{display:flex;align-items:center;justify-content:space-between;padding:0 22px;min-height:32px}
+.fs h3{margin:0;font:750 21px/1.2 var(--font);letter-spacing:-.025em}
+.fs h3 i{font-style:normal;color:var(--b-l3);margin-left:7px;font-variant-numeric:tabular-nums}
+/* Under, Over, Between: words, the chosen one white */
+.fs .md{display:flex;gap:16px;margin-right:-4px}
+.fs .md button{padding:9px 4px;background:none;font:650 14.5px/1 var(--font);color:var(--b-l3);transition:color .2s}
+.fs .md button[aria-pressed=true]{color:var(--ff-on)}
+/* the number you type */
+.fs .num{display:flex;align-items:baseline;justify-content:center;gap:12px;padding:14px 22px 6px;cursor:text}
+.fs .num input{width:var(--w,2ch);min-width:0;padding:0;border:0;outline:0;background:none;box-shadow:none;color:var(--ff-on);text-align:center;font:800 86px/1 var(--font);letter-spacing:-.055em;font-variant-numeric:tabular-nums;caret-color:var(--ff-on);transition:color .2s;-moz-appearance:textfield}
+.fs .num input::placeholder{color:var(--ff-on);opacity:1}
+.fs .num input::selection{background:color-mix(in srgb,var(--ff-on) 24%,transparent)}
+.fs .num input.dim{color:var(--b-l3)}
+.fs .num.any input:focus::placeholder{color:var(--b-l3)}
+.fs .num em{font:650 19px/1 var(--font);letter-spacing:-.02em;color:var(--b-l2)}
+.fs .num.any em{display:none}
+.fs .num .to{color:var(--b-l3);font:650 19px/1 var(--font)}
+/* the ruler: one mark a minute, what you'll see is lit */
+.fs .rul{position:relative;height:74px;margin-top:4px;-webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent)}
+.fs .sc0{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;cursor:grab;touch-action:pan-x;overscroll-behavior-x:contain}
+.fs .sc0.drag{scroll-snap-type:none;cursor:grabbing}
+.fs .sc0::-webkit-scrollbar{display:none}
+.fs .tr{position:relative;height:100%;width:calc(1800px + 100%)}
+.fs .sn{position:absolute;top:0;left:0;height:100%;width:100%;display:flex;pointer-events:none}
+.fs .sn i{flex:0 0 10px;scroll-snap-align:center}
+.fs .tk{position:absolute;left:calc(50% - 900px);top:10px;width:1802px;height:30px;margin-left:-1px;background:repeating-linear-gradient(90deg,var(--ff-on) 0 2px,transparent 2px 50px) 0 0/100% 26px no-repeat,repeating-linear-gradient(90deg,var(--ff-on) 0 2px,transparent 2px 10px) 0 6px/100% 14px no-repeat}
+.fs .tk.dm{opacity:.2}
+.fs .tk.lt{clip-path:inset(0 calc(1802px - var(--b)*1px) 0 calc(var(--a)*1px));transition:clip-path .12s linear}
+.fs .lb{position:absolute;top:48px;left:calc(50% - 900px)}
+.fs .lb button{position:absolute;top:-6px;width:48px;margin-left:-24px;padding:6px 0;background:none;text-align:center;font:600 12.5px/1 var(--font);color:var(--b-l3);font-variant-numeric:tabular-nums}
+.fs .nd{position:absolute;left:50%;top:4px;width:4px;height:38px;margin-left:-2px;border-radius:4px;background:var(--ff-on);box-shadow:0 0 0 5px var(--fs-bg);pointer-events:none}
+.fs .pk{display:flex;flex-wrap:wrap;gap:7px;padding:12px 22px 0}
+.fs .pk .chip{display:inline-flex;align-items:center;height:36px;padding:0 15px;border-radius:99px;background:var(--ff-chip);font:600 13.5px/1 var(--font);gap:7px;white-space:nowrap;transition:background .22s,color .22s,transform .45s var(--b-spring)}
+.fs .pk .chip .gd{display:block;width:7px;height:7px;border-radius:50%;background:var(--g);flex:none}
+.fs .pk .chip[aria-pressed=true]{background:var(--ff-on);color:var(--ff-onfg)}
+.fs .ft0{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;padding:14px 22px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--fs-bg) 26%)}
+.fs .ft0 button{height:50px;border-radius:99px;font:650 15.5px/1 var(--font);text-align:center;transition:transform .45s var(--b-spring),opacity .2s}
+.fs .ft0 button:active{transform:scale(.97)}
+.fs .ft0 .cl{flex:0 0 104px;background:var(--ff-chip)}.fs .ft0 .cl:disabled{opacity:.4}
+.fs .ft0 .go{flex:1;background:var(--ff-on);color:var(--ff-onfg)}
+/* opened from the length chip: only the number, so it sits right above the keyboard */
+.fs.just section:not(.fl0){display:none}
+@media (min-width:721px){.sheet.fs{max-width:620px;margin-inline:auto}}
+.more[hidden]{display:none}

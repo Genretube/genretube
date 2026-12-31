@@ -190,7 +190,7 @@
       <div class="k-hl"></div>
       <div class="k-lab">Got a tape?</div>
       <form class="k-open" data-sbf="topen"><input class="inp" placeholder="Paste the link or code" autocomplete="off" spellcheck="false"><button class="k-go" type="submit">Open</button></form>
-      ${kept.length ? `<div class="k-lab" style="margin-top:22px">Your tapes</div><div class="k-rows">${kept.map(x => `<a class="k-r" href="#st-tapeget/${esc(x.code)}"><span class="k-av" style="background:${colOf(x.f || x.to)}">${esc(ini(x.f || x.to || 'Y'))}</span><div class="k-t"><b>${esc(x.t || 'Untitled tape')}</b><span>${x.f ? esc(x.f) + ' made you this' : 'For ' + esc(x.to || 'a friend')}</span></div>${I('chevR')}</a>`).join('')}</div>` : ''}`;
+      ${kept.length ? `<div class="k-lab" style="margin-top:22px">Your tapes</div><div class="k-rows">${kept.map(x => `<a class="k-r" href="#st-tapeget/${esc(x.code)}"><span class="k-av" style="background:${colOf(x.f || x.to)}">${esc(ini(x.f || x.to || 'Y'))}</span><div class="k-t"><b>${esc(x.t || 'Untitled tape')}</b><span>${x.f ? esc(x.f) + ' made you this' : (window.GTLang ? GTLang.f('For {}', esc(x.to || 'a friend')) : 'For ' + esc(x.to || 'a friend'))}</span></div>${I('chevR')}</a>`).join('')}</div>` : ''}`;
   }
   function songSheet(side, i) {
     const t = T().ed, l = t[side], s = l[i]; if (!s) return;
@@ -332,7 +332,7 @@
       <div class="k-pct"><b data-o="pct">0%</b><span>of your taste is the same as ${F}’s</span></div>
       <div class="k-hl"></div>
       <div class="k-sl" style="padding-top:0"><div class="k-top">Leans<em data-o="lean">Half and half</em></div><input type="range" min="0" max="100" value="${d.lean}" data-o="lr"><div class="k-ends"><span>What we share</span><span>New to me</span></div></div>
-      <div class="k-chips" data-o="f"><button class="k-on" data-f="">Everything</button><button data-f="Both">You both love</button><button data-f="F">From ${F}</button><button data-f="Me">From you</button></div>
+      <div class="k-chips" data-o="f"><button class="k-on" data-f="">Everything</button><button data-f="Both">You both love</button><button data-f="F">${window.GTLang ? GTLang.f('From {}', F) : 'From ' + F}</button><button data-f="Me">From you</button></div>
       <div class="k-rows" style="margin-top:10px" data-o="rows"></div>
       ${dock(dbtn('Play', 'bplay', 'play', 1), dbtn('Save', 'bsave', 'heart'))}
       ${d.fr.length > 1 ? `<div class="k-hl"></div><div class="k-lab">Your blends</div><div class="k-chips" style="flex-wrap:wrap">${d.fr.map((f, i) => `<button class="${i === (d.cur || 0) ? 'k-on' : ''}" data-sb="bpick" data-i="${i}">${esc(f.n)}</button>`).join('')}</div>` : ''}`;
@@ -809,7 +809,7 @@
     svg.addEventListener('pointerdown', e => { const kn = e.target.closest('.k-kn'); if (!kn) return; drag = +kn.dataset.i; svg.setPointerCapture(e.pointerId); });
     svg.addEventListener('pointermove', e => { if (drag == null) return; const r = svg.getBoundingClientRect(); const y = (e.clientY - r.top) / r.height * H; d.v[drag] = clamp(1 - (y - pad) / (H - 2 * pad - 20)); draw(1); });
     svg.addEventListener('pointerup', () => { if (drag != null) { drag = null; $$('[data-o=pre] button', main).forEach(x => x.classList.remove('k-on')); S.save(); draw(); } });
-    $$('[data-o=pre] button', main).forEach(b => b.onclick = () => { $$('[data-o=pre] button', main).forEach(x => x.classList.toggle('k-on', x === b)); d.v = PRE[b.textContent].slice(); S.save(); draw(); });
+    $$('[data-o=pre] button', main).forEach(b => b.onclick = () => { $$('[data-o=pre] button', main).forEach(x => x.classList.toggle('k-on', x === b)); d.v = PRE[(window.GTLang ? GTLang.src(b) : b.textContent)].slice(); S.save(); draw(); });
     $$('[data-o=len] button', main).forEach(b => b.onclick = () => { d.len = +b.dataset.v; S.save(); rerender(); });
     $$('[data-o=src] button', main).forEach(b => b.onclick = () => { $$('[data-o=src] button', main).forEach(x => x.classList.toggle('k-on', x === b)); d.src = b.dataset.v; S.save(); draw(); });
     const nm = $('[data-af=name]', main); nm.addEventListener('input', () => { d.name = nm.value; S.save(); });

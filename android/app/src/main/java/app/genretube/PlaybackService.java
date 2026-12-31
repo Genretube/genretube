@@ -30,6 +30,8 @@ public class PlaybackService extends Service {
     static volatile boolean playing;
     /** Music plays songs: Previous and Next. A video gets 10 seconds back and forward. */
     static volatile boolean music;
+    /** The sound is on the paired laptop and this phone only works it: nothing here needs to stay awake for it. */
+    static volatile boolean far;
 
     /** Show or refresh the notification; starts the service the first time something plays. */
     static void update(Context c) {
@@ -50,7 +52,7 @@ public class PlaybackService extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override
-    public void onCreate() { super.onCreate(); inst = this; LockPlayer.attach(this); }
+    public void onCreate() { super.onCreate(); inst = this; LockPlayer.attach(this); QuietWait.attach(this); }
 
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
@@ -59,13 +61,13 @@ public class PlaybackService extends Service {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(ID, n);
         } catch (Exception e) { end(); return START_NOT_STICKY; }
-        locks(playing);
+        locks((playing && !far) || QuietWait.waiting);
         return START_NOT_STICKY;
     }
 
     void refresh() {
         try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(ID, build()); } catch (Exception e) { /* gone */ }
-        locks(playing);
+        locks((playing && !far) || QuietWait.waiting);   // stopped by an ad in another app: awake until it is over (three minutes at most)
     }
 
     // While something plays with the screen off, the phone may idle its CPU and put Wi-Fi into power saving, which
@@ -96,6 +98,7 @@ public class PlaybackService extends Service {
 
     @SuppressWarnings("deprecation")
     void end() {
+        QuietWait.detach();
         locks(false);
         LockPlayer.detach(this);
         inst = null;
@@ -106,7 +109,7 @@ public class PlaybackService extends Service {
     // swiped away from recent apps: nothing is left to play
     @Override public void onTaskRemoved(Intent root) { end(); super.onTaskRemoved(root); }
 
-    @Override public void onDestroy() { locks(false); LockPlayer.detach(this); if (inst == this) inst = null; super.onDestroy(); }
+    @Override public void onDestroy() { if (inst == this) QuietWait.detach(); locks(false); LockPlayer.detach(this); if (inst == this) inst = null; super.onDestroy(); }
 
     Notification.Action act(String a, int icon, String label, int code) {
         Intent i = new Intent(MainActivity.PIP_ACT).setPackage(getPackageName()).putExtra("a", a);
@@ -119,7 +122,7 @@ public class PlaybackService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CH, "Playing now", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(CH, Words.t(this, "Playing now"), NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
             b = new Notification.Builder(this, CH);
@@ -131,20 +134,20 @@ public class PlaybackService extends Service {
             .setContentText(artist == null ? "" : artist)
             .setContentIntent(content)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(playing)
+            .setOngoing(playing || QuietWait.waiting)
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_TRANSPORT);
         if (art != null) b.setLargeIcon(art);
         if (music) {
-            b.addAction(act("prev", android.R.drawable.ic_media_previous, "Previous", 5));
-            b.addAction(act("toggle", playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", 2));
-            b.addAction(act("next", android.R.drawable.ic_media_next, "Next", 4));
+            b.addAction(act("prev", android.R.drawable.ic_media_previous, Words.t(this, "Previous"), 5));
+            b.addAction(act("toggle", playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? Words.t(this, "Pause") : Words.t(this, "Play"), 2));
+            b.addAction(act("next", android.R.drawable.ic_media_next, Words.t(this, "Next"), 4));
         } else {
-            b.addAction(act("back", android.R.drawable.ic_media_rew, "Back 10 seconds", 1));
-            b.addAction(act("toggle", playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", 2));
-            b.addAction(act("fwd", android.R.drawable.ic_media_ff, "Forward 10 seconds", 3));
-            b.addAction(act("next", android.R.drawable.ic_media_next, "Next video", 4));
+            b.addAction(act("back", android.R.drawable.ic_media_rew, Words.t(this, "Back 10 seconds"), 1));
+            b.addAction(act("toggle", playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? Words.t(this, "Pause") : Words.t(this, "Play"), 2));
+            b.addAction(act("fwd", android.R.drawable.ic_media_ff, Words.t(this, "Forward 10 seconds"), 3));
+            b.addAction(act("next", android.R.drawable.ic_media_next, Words.t(this, "Next video"), 4));
         }
         Notification.MediaStyle st = new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2);
         if (token != null) st.setMediaSession(token);

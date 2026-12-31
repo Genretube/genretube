@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wg_np">지금 재생 중</string>
+    <string name="wg_tt">턴테이블</string>
+    <string name="wg_ly">실시간 가사</string>
+    <string name="wg_glass">플레이어</string>
+    <string name="wg_obs">커버</string>
+    <string name="wg_np_d">커버 색을 입힌 카드에 곡을 보여줘요.</string>
+    <string name="wg_tt_d">음악이 나오는 동안 돌아가는 레코드판. 탭하면 일시중지돼요.</string>
+    <string name="wg_ly_d">지금 부르는 가사를 커버 색 유리 위에 단어 단위로 보여줘요.</string>
+    <string name="wg_glass_d">컨트롤, 좋아요, 공유, 셔플, 반복, 다음 곡까지 한곳에.</string>
+    <string name="wg_obs_d">커버를 화면 가득 채우고 그 위에 곡과 컨트롤을 올렸어요.</string>
+</resources>

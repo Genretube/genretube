@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Watch</title>
 <link rel="icon" href="img/icon-192.png">
@@ -201,7 +202,7 @@ body.t-light .amb{opacity:.38}
 .shc .f i{position:absolute;left:0;bottom:0;height:3px;background:#fff;width:0;border-radius:0 2px 2px 0}
 .shc .f em{position:absolute;left:7px;bottom:8px;height:20px;padding:0 6px;border-radius:5px;display:grid;place-items:center;background:rgba(0,0,0,.66);font:700 11.5px Inter;font-style:normal;font-variant-numeric:tabular-nums}
 .shc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-size:13px;font-weight:620;line-height:1.3}
-.shc.on b::before{content:"Now playing · ";color:rgba(255,255,255,.6);font-weight:600}
+.shc.on b::before{content:var(--l-nowp,"Now playing") " · ";color:rgba(255,255,255,.6);font-weight:600}
 
 /* up next, when this one ends */
 .endc{position:absolute;right:18px;top:18px;z-index:3;width:330px;padding:12px;border-radius:20px;color:#fff;display:grid;grid-template-columns:128px 1fr;gap:12px;
@@ -224,7 +225,8 @@ body.t-light .amb{opacity:.38}
 .away b{display:block;font-size:20px;font-weight:720;letter-spacing:-.02em;margin:14px 0 6px}
 .away p{color:rgba(255,255,255,.7);font-size:14px;margin-bottom:20px}
 .away svg.big{width:44px;height:44px;stroke-width:1.4}
-.away .b1{height:40px;font-size:14px;background:#fff;color:#000}
+.away .b1,.away .b2{height:40px;font-size:14px;background:#fff;color:#000}
+.away .adl{display:inline-flex;gap:10px}.away .b1+.b2{background:rgba(255,255,255,.16);color:#fff}
 .plr.out .away{display:grid}
 .plr.out{view-transition-name:none}
 .plr.out>:not(.away){visibility:hidden}
@@ -643,6 +645,7 @@ body.reading .tb::before{opacity:1}
 <script src="data.js"></script>
 <script src="gt-sync.js"></script><script src="store.js"></script>
 <script src="desk.js"></script>
+<script src="p/net-say.js"></script>
 <script>
 // Opened as a file the board plays its recorded sample. Served with the engine (the app, live.py) it is the real page:
 // watch.html#v=<id>[&t=<s>][&list=<list>|&path=<video>][&pip=1][&short=1] plays that video through the phone app's own engine.
@@ -675,6 +678,7 @@ if (LIVE) {
   DUR = Math.max(DUR, T0 + 1); document.body.classList.add('live');
   const cs = +GS.pref('ccs'); if ([.75, 1, 1.25, 1.5, 2].includes(cs)) st.ccs = cs;   // caption size and background: the player's menu or Settings › Playback
   st.ccbg = GS.pref('ccbg') === 'shadow' ? 'shadow' : 'box';
+  if (GS.pref('glow') === false) $('#amb').classList.add('off');   // Ambient light: the player's menu or Settings › Playback
 }
 let E = null, SRC = null, everPlayed = false, ended = false, ERRN = 0, ERRMSG = '', EXT = false, bringing = false, sleepAt = 0, sleepK = '0', lastSave = 0, ambNext = 0, CHI = null, CAT = null, LM = null;
 const LD = { rel: null, chv: null, cues: [], cueWait: LIVE, cueErr: false, capKey: '', topWait: LIVE && !PIPWIN, chipSig: '', listSig: '' };
@@ -850,7 +854,7 @@ pl.innerHTML = FR + `<div class="scr"></div><div class="cc"><span></span></div>
     </div>
   </div>
   <div class="away" style="--bg:url(${LIVE ? YT(W.id) + 'hqdefault.jpg' : 'img/w/f0.webp'})"><div>${I(P.pip, 'i big')}<b>Playing in a floating window</b><p>It stays on top while you use other apps.</p><button class="b1" id="back">${I(P.left)}Bring it back</button></div></div>`
-  + (LIVE ? `<div class="away" id="perr" style="display:none;--bg:url(${YT(W.id)}hqdefault.jpg)"><div>${I(IC.warn, 'i big')}<b id="perrt"></b><p id="perrp"></p><button class="b1" id="perrb">Try again</button></div></div><span class="spin" style="display:none"></span>` : '');
+  + (LIVE ? `<div class="away" id="perr" style="display:none;--bg:url(${YT(W.id)}hqdefault.jpg)"><div>${I(IC.warn, 'i big')}<b id="perrt"></b><p id="perrp"></p><button class="b1" id="perrb">Try again</button><span class="adl" id="perra" style="display:none"><button class="b1" id="perrs">Sign in</button><button class="b2" id="perry">Open in YouTube</button></span></div></div><span class="spin" style="display:none"></span>` : '');
 if (LIVE) pl.querySelector('.fr').innerHTML = `<img class="on" src="${YT(W.id)}hqdefault.jpg" alt="">`;   // every video has this one (hq720 is missing for some)
 $('#sgs').innerHTML = CH.map(sgc).join('');
 $('#skl').innerHTML = `${IC.back10}<span id="skln">${DT} s</span>`; $('#skr').innerHTML = `<span id="skrn">${DT} s</span>${IC.fwd10}`;
@@ -1274,7 +1278,7 @@ const nextVideo = () => { const n = nextUp(); if (LIVE && n) return openVideo(n.
 $('#nx').addEventListener('click', nextVideo);
 $('#trem').addEventListener('click', () => { st.rem = !st.rem; render(); });
 const setCC = (on, quiet) => { st.cc = on; pl.classList.toggle('cc-on', on); $('#pip').classList.toggle('cc-on', on); $('#ccb').classList.toggle('on', on);
-  if (LIVE && !quiet) { const p = GS.pref('cc'); GS.pref('cc', on ? (p === 'tr' ? 'tr' : 'on') : 'off'); if (on && SRC && !W.caps.length) toast('This video has no captions'); } };
+  if (LIVE && !quiet) { const p = GS.pref('cc'); GS.pref('cc', on ? (p === 'tr' || (window.GTLang && GTLang.on) ? 'tr' : 'on') : 'off'); if (on && SRC && !W.caps.length) toast('This video has no captions'); } };
 $('#ccb').addEventListener('click', () => setCC(!st.cc));
 setCC(LIVE ? st.cc : true, true);
 // caption size and background, as on the phone (the Captions menu, + and −, or Settings › Playback); kept for every video
@@ -1315,6 +1319,7 @@ const SLEEP = [['0', 'Off'], ['15', '15 min'], ['30', '30 min'], ['60', '1 hour'
 const audName = x => !x || x.original || !x.name || /^und/i.test(x.name) ? 'Original' : x.name;
 // languages YouTube can translate captions into, the most spoken first (the phone's list); 't-hi' is Hindi made from the captions
 const TRL = [['en', 'English'], ['hi', 'Hindi'], ['bn', 'Bengali'], ['mr', 'Marathi'], ['te', 'Telugu'], ['ta', 'Tamil'], ['gu', 'Gujarati'], ['ur', 'Urdu'], ['kn', 'Kannada'], ['ml', 'Malayalam'], ['pa', 'Punjabi'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['ar', 'Arabic'], ['ru', 'Russian'], ['uk', 'Ukrainian'], ['tr', 'Turkish'], ['id', 'Indonesian'], ['vi', 'Vietnamese'], ['th', 'Thai'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh-Hans', 'Chinese (Simplified)'], ['zh-Hant', 'Chinese (Traditional)'], ['nl', 'Dutch'], ['pl', 'Polish'], ['sv', 'Swedish'], ['fa', 'Persian'], ['he', 'Hebrew'], ['el', 'Greek'], ['ne', 'Nepali'], ['si', 'Sinhala'], ['sw', 'Swahili']];
+if (window.GTLang && GTLang.on) TRL.unshift(...TRL.splice(TRL.findIndex(x => x[0] === GTLang.cur), 1));   // the reader's own language first
 const trName = c => (TRL.find(x => x[0] === c) || [c, c])[1];
 const capName = k => { k = String(k || ''); const c = W.caps.find(x => x.key === k); return c ? c.name + (c.auto && !/\(auto/i.test(c.name) ? ' (auto)' : '') : k.startsWith('t-') ? trName(k.slice(2)) + ' (auto-translated)' : 'Off'; };
 // the captions to choose from, as on the phone: the creator's own (up to 12), then YouTube's automatic English
@@ -1331,7 +1336,7 @@ function capMenu(X, Y) {
   const back = t => `<button data-a="back">${I(P.left)}<b>${t}</b></button><hr>`, row = (k, l, v) => `<button data-a="${k}">${NOIC}${l}<kbd>${esc(v)}</kbd></button>`;
   open(`<button data-a="off">${ck(!cur)}Off</button>` + capList().map(c => `<button data-a="${esc(c.key)}">${ck(cur === c.key)}${esc(c.name)}<small>${c.auto ? 'Made automatically by YouTube' : 'Written by the creator'}</small></button>`).join('')
     + `<hr>${W.caps.length ? row('cctr', 'Auto-translate', cur.startsWith('t-') ? trName(cur.slice(2)) : 'Off') : ''}${row('ccsize', 'Size', Math.round(st.ccs * 100) + '%')}${row('ccbg', 'Background', st.ccbg === 'shadow' ? 'None' : 'Dark box')}`, k => {
-    if (k === 'cctr') return open(back('Auto-translate') + '<div class="mn">YouTube translates this video’s captions into the language you pick.</div>' + TRL.map(([c, n]) => `<button data-a="t-${c}">${ck(cur === 't-' + c)}${esc(n)}</button>`).join(''), v => { if (v !== 'back') capPick(v); again(); });
+    if (k === 'cctr') return open(back('Auto-translate') + '<div class="mn">Google Translate turns this video’s captions into the language you pick.</div>' + TRL.map(([c, n]) => `<button data-a="t-${c}">${ck(cur === 't-' + c)}${esc(n)}</button>`).join(''), v => { if (v !== 'back') capPick(v); again(); });
     if (k === 'ccsize') return open(back('Caption size') + CCS.map(s => `<button data-a="${s}">${ck(st.ccs === s)}${Math.round(s * 100)}%</button>`).join(''), v => { if (v !== 'back') ccStyle(+v); again(); });
     if (k === 'ccbg') return open(back('Caption background') + `<button data-a="box">${ck(st.ccbg !== 'shadow')}Dark box</button><button data-a="shadow">${ck(st.ccbg === 'shadow')}None, outlined text</button>`, v => { if (v !== 'back') ccStyle(null, v); again(); });
     capPick(k);
@@ -1351,7 +1356,7 @@ function setList(a, X, Y) {
 $('#set').addEventListener('click', e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(), amb = !$('#amb').classList.contains('off');
   const qk = !LIVE ? 'Auto · 1080p' : E && E.q ? (GTEngine.P.quality === 'auto' ? 'Auto · ' : '') + E.q + 'p' : 'Auto', ak = !LIVE ? 'Original' : audName(E && E.curA()), ck = st.cc && LD.capKey ? capName(LD.capKey) : 'Off', sk = (SLEEP.find(([k]) => k === sleepK) || SLEEP[0])[1];
   openMenu(`<button data-a="q">${I('M3 5.5h18v13H3zM7.5 9.5v5M7.5 12h3.4M10.9 9.5v5M14 9.5v5h1.4a2.5 2.5 0 0 0 0-5z')}Quality<kbd>${esc(qk)}</kbd></button><button data-a="a">${I('M4 15v-3a8 8 0 0 1 16 0v3M3 14h5v7H3zM16 14h5v7h-5z')}Audio track<kbd>${esc(ak)}</kbd></button><button data-a="c">${I('M3 5.5h18v13H3zM10.6 10.2a2.4 2.4 0 1 0 0 3.6M17.1 10.2a2.4 2.4 0 1 0 0 3.6')}Captions<kbd>${esc(ck)}</kbd></button><button data-a="s">${I(P.later)}Sleep timer<kbd>${sk}</kbd></button><button data-a="ab">${I('M17 3.5l3 3-3 3M4 11.5v-1a4 4 0 0 1 4-4h12M7 20.5l-3-3 3-3M20 12.5v1a4 4 0 0 1-4 4H4')}A–B repeat<kbd>${abLabel()}</kbd></button><hr><button data-a="amb">${I('M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z')}Ambient light<kbd>${amb ? 'On' : 'Off'}</kbd></button><button data-a="keys">${I('M3.5 7.5h17v10h-17zM7 11h.01M10.5 11h.01M14 11h.01M17.5 11h.01M8 14.5h8')}Keyboard shortcuts<kbd>?</kbd></button>`, r.left - 170, r.top - 8,
-    a => a === 'amb' ? ($('#amb').classList.toggle('off'), toast('Ambient light ' + ($('#amb').classList.contains('off') ? 'off' : 'on'))) : a === 'keys' ? $('#keys').classList.add('on') : LIVE || a === 'c' || a === 'ab' ? setList(a, r.left - 170, r.top - 8) : toast('Each setting opens its own list')); });
+    a => a === 'amb' ? ($('#amb').classList.toggle('off'), LIVE && GS.pref('glow', !$('#amb').classList.contains('off')), toast('Ambient light ' + ($('#amb').classList.contains('off') ? 'off' : 'on'))) : a === 'keys' ? $('#keys').classList.add('on') : LIVE || a === 'c' || a === 'ab' ? setList(a, r.left - 170, r.top - 8) : toast('Each setting opens its own list')); });
 $('#pipb').addEventListener('click', () => floatOut());
 $('#thb').addEventListener('click', () => theater());
 $('#fsb').addEventListener('click', () => fullscreen());
@@ -1436,7 +1441,7 @@ pip.addEventListener('pointerdown', e => {
 });
 addEventListener('resize', () => st.pip && !PIPWIN && placePip(pipCorner));
 // the board paints its own taskbar; inside the app Windows minimizes the real window (desk.js)
-if (!window.GTApp) $('.cap button[aria-label=Minimize]').addEventListener('click', () => { $('#win').classList.add('min'); $('#task').classList.add('on'); });
+if (!window.GTApp) $('.cap .mn').addEventListener('click', () => { $('#win').classList.add('min'); $('#task').classList.add('on'); });
 $('#task').addEventListener('click', () => { $('#win').classList.remove('min'); $('#task').classList.remove('on'); });
 
 /* ---------- keyboard: the same keys as YouTube, plus B and N ---------- */
@@ -1515,11 +1520,17 @@ function saveProg() {   // history: what you watched and where you stopped (not 
   const t = ended ? DUR : st.t; if (t < 3) return;
   GS.watched(vrec(), Math.round(t));
 }
+const ADULT = /confirm your age|age[- ]restricted|inappropriate for some users/i;
 function errShow() {
   if (EXT) return;   // the floating window says it itself
   spin(false); st.want = false; uiPlay(false); if (E) E.pause();
-  $('#perrt').textContent = everPlayed ? 'This video keeps stopping' : 'This video didn’t load';
-  $('#perrp').textContent = !everPlayed && / \S/.test(ERRMSG) ? ERRMSG : 'Check your connection, or try again in a minute.';
+  // only adults may watch it, as on the phone: "Try again" can't help. Signed out: Sign in (the video starts on its own when
+  // you're back) and Open in YouTube; signed in and still refused: Open in YouTube
+  const adult = !everPlayed && ADULT.test(ERRMSG), N = window.GTNative, inn = adult && !!(N && N.signedIn && N.signedIn());
+  $('#perra').style.display = adult ? '' : 'none'; $('#perrb').style.display = adult ? 'none' : ''; $('#perrs').style.display = adult && !inn && N && N.signIn ? '' : 'none';
+  $('#perrt').textContent = adult ? 'This video is for adults only' : everPlayed ? 'This video keeps stopping' : 'This video didn’t load';
+  const w = window.GTWhy ? GTWhy(ERRMSG) : { t: '' };
+  $('#perrp').textContent = adult ? (inn ? 'You’re signed in, but YouTube still won’t send this video to genretube.' : 'YouTube shows it only to a signed-in account that’s 18 or over.') : !everPlayed && w.t ? w.t : !everPlayed && / \S/.test(ERRMSG) ? ERRMSG : 'Check your connection, or try again in a minute.';
   $('#perr').style.display = 'grid';
 }
 const errHide = () => { $('#perr').style.display = 'none'; };
@@ -1666,10 +1677,12 @@ function mediaMeta() {
 }
 // captions and the transcript: the creator's English, else YouTube's English, else the first (Settings › Captions)
 function pickCap() {
+  const mine = GS.pref('cc') === 'tr' && window.GTLang ? GTLang.cap(W.caps) : null;   // Translated to …: the video's own in that language, or a translation
+  if (mine === '') setCC(false, true); else if (mine) return mine;
   const cs = W.caps, en = c => /^en\b/i.test(c.lang || ''), own = cs.find(c => en(c) && !c.auto) || cs.find(c => en(c));
   if (own) return own.key;
   const first = cs.find(c => !c.auto) || cs[0];
-  return first ? (GS.pref('cc') === 'tr' ? 't-' + first.key : first.key) : '';
+  return first ? first.key : '';
 }
 function loadCues(key, asked) {   // asked: picked in Captions (a translation takes a few seconds; the last one picked wins)
   if (!key) return;
@@ -1818,7 +1831,7 @@ const AIT = /\b(ai[- ](generated|made|voice\w*|narrat\w*|story|stories)|made wit
 function relAI() {   // asks YouTube's label for the related videos from outside the catalog, then draws Up next again
   const ids = (LD.rel || []).filter(x => x && x.id && !(x.id in AIL) && !(CHI && CHI.get(x.cid))).map(x => x.id).slice(0, 40);
   if (!ids.length) return;
-  getJSON('/api/ailabel?ids=' + ids.join(',')).then(m => { ids.forEach(id => { AIL[id] = m && m[id] || ''; }); try { localStorage.setItem('gt.ail', JSON.stringify(AIL)); } catch (e) { } liveLists(); }).catch(() => { });
+  getJSON('/api/ailabel?ids=' + ids.join(',')).then(m => { ids.forEach(id => { if (m && m[id] != null) AIL[id] = m[id]; }); try { localStorage.setItem('gt.ail', JSON.stringify(AIL)); } catch (e) { } liveLists(); }).catch(() => { });
 }
 function relMake() {   // YouTube's related videos that passed the check (or are from creators you follow)
   const seen = seenSet(), hid = GS.hidden(), fol = new Set(GS.follows().map(c => c.id)), mute = mutedT(), strict = LEVEL() === 'strict';
@@ -1841,7 +1854,7 @@ function liveLists() {
   if (W.verdict === 'rejected' || W.ai) UL.ver = [];
   if (cat) ['phy', 'sci', 'new', 'cls', 'u30', 'lng', 'deep', 'fol', 'diff'].forEach(k => UL[k] = cat[k]);
   const nm = (W.ch || '').replace(/ with .*/, '');
-  const chips = [['ver', nm ? 'From ' + nm : ''], ['phy', W.sn], ['sci', W.g && G[W.g] ? G[W.g].name : ''], ['new', 'New'], ['cls', 'Classics'], ['u30', 'Under 30 min'], ['lng', 'Long watches'], ['deep', 'Deep cuts'], ['fol', 'Creators you follow'], ['diff', 'Something different']]
+  const chips = [['ver', nm ? (window.GTLang ? GTLang.f('From {}', nm) : 'From ' + nm) : ''], ['phy', W.sn], ['sci', W.g && G[W.g] ? G[W.g].name : ''], ['new', 'New'], ['cls', 'Classics'], ['u30', 'Under 30 min'], ['lng', 'Long watches'], ['deep', 'Deep cuts'], ['fol', 'Creators you follow'], ['diff', 'Something different']]
     .filter(([k, l]) => l && UL[k] && UL[k].length);
   const next = [...(QL ? [['list', QL.n]] : []), ...(PT ? [['path', 'Path']] : []), ['fy', 'For you'], ...chips], sig = JSON.stringify(next);
   if (sig !== LD.chipSig) { LD.chipSig = sig; UNCH = next; if (!UNCH.some(([k]) => k === st.chip)) st.chip = 'fy'; $('#unc').innerHTML = chipsHTML(); placePill($('#unc'), true); unArrows(); }
@@ -1870,6 +1883,9 @@ async function bootLive() {
   }
   history.replaceState(null, '', '#v=' + W.id + QS + (SHORTQ ? '&short=1' : '') + (PIPWIN ? '&pip=1' : ''));
   setSpeed(st.speed); setVol(st.vol); clearTimeout(volT); uiPlay(st.want); spin(st.want); render();
+  $('#perrs').addEventListener('click', e => { e.stopPropagation(); fetch('/api/signin').catch(() => { }); });
+  $('#perry').addEventListener('click', e => { e.stopPropagation(); openExt('https://www.youtube.com/watch?v=' + W.id); });
+  if (window.GTSignIn) GTSignIn.on(ok => { if (ok && ADULT.test(ERRMSG) && $('#perr').style.display !== 'none') $('#perrb').click(); });
   $('#perrb').addEventListener('click', e => { e.stopPropagation(); errHide(); ERRN = 0; ERRMSG = ''; st.want = true; uiPlay(true); spin(true);
     getPlay(true).then(async s => { await engineJs(); if (!SRC) { applySrc(s); engineStart(st.t); afterPlay(); } else if (!E) { Object.assign(SRC, s); engineStart(st.t); } else { Object.assign(SRC, s); E.src = SRC; E.load(E.t || st.t); E.play(); dog(); } })
       .catch(er => { ERRMSG = er && er.message || ''; errShow(); }); });
@@ -1888,7 +1904,7 @@ function afterPlay() {
   if (W.cid) loadChannel();
   rydLoad(W.id);
   // chapters, the upload date and the like count, as on the phone
-  getJSON(`/api/vmeta/${W.id}`).then(m => { if (!m) return; if (+m.likes) W.likes = +m.likes; if (typeof m.summary === 'string' && m.summary.trim()) W.aisum = m.summary.trim(); if (m.upload_date && !W.up) W.up = String(m.upload_date).replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3'); if (CH.length < 2 && (m.chapters || []).length > 1) { setChapters(m.chapters); trList(); LM = null; drawLearn(); } drawDetails(); }).catch(() => { });
+  getJSON(`/api/vmeta/${W.id}`).then(m => { if (!m) return; if (+m.likes) W.likes = +m.likes; if (typeof m.summary === 'string' && m.summary.trim()) W.aisum = m.summary.trim(); if (m.upload_date && !W.up) W.up = String(m.upload_date).replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3'); if (m.title && m.title !== (W.t0 || W.t)) { if (W.t0) W.t0 = m.title; else { W.t = m.title; drawTop(); } } if (CH.length < 2 && (m.chapters || []).length > 1) { setChapters(m.chapters); trList(); LM = null; drawLearn(); } drawDetails(); }).catch(() => { });
   // the catalog (5 MB) once the video has started, so it never holds up the first frame
   const cat = () => addJs('gt-data.js').catch(() => { }).then(() => {
     if (fromCatalog()) autoPath(); else { if (W.cid) loadCheck(); if (!W.live) getJSON('/api/ailabel?ids=' + W.id).then(m => { if (m && m[W.id] === 'Made with AI') { W.ai = true; drawDetails(); } }).catch(() => { }); }

@@ -32,59 +32,11 @@ b.mv.nw{width:auto;height:auto;font-size:10px;font-weight:800;letter-spacing:.04
 .tg-more{width:100%;justify-content:center;height:44px;margin-top:14px}
 .tg-ca span{display:flex!important;align-items:center;justify-content:center;gap:5px}
 
-/* ---- from Spotify ---- */
-.tg-imf{margin-top:18px}
-.tg-imh{display:flex;align-items:center;gap:14px;margin-top:22px}
-.tg-imh img{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--s2);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.tg-imh .tx{min-width:0;flex:1}
-.tg-imh small{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--l3)}
-.tg-imh b{display:block;font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
-.tg-imh span{display:block;font-size:13px;color:var(--l2)}
-.tg-iml{margin-top:10px}
-.tg-im{display:flex;align-items:center;gap:12px;padding:7px 0;animation:tgin .45s var(--settle) both}
-.tg-im img{width:44px;height:44px;border-radius:6px;object-fit:cover;flex:none;background:var(--s2)}
-.tg-im .tx{flex:1;min-width:0}
-.tg-im .tx b{display:block;font-size:14.5px;font-weight:600}
-.tg-im .tx span{display:block;font-size:12.5px;color:var(--l2)}
-.tg-im .tx small{display:block;font-size:11.5px;color:var(--l3);margin-top:1px}
-.tg-im.miss img{opacity:.35;filter:grayscale(1)}
-.tg-im.miss .tx b{color:var(--l2)}
-.tg-im .chip{height:30px;padding:0 12px;font-size:12.5px}
-.tg-st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;flex:none;letter-spacing:.02em}
-.tg-st.wait{color:var(--l3);background:var(--s2)}
-.tg-st.no{color:var(--love);background:rgba(255,55,95,.14)}
-.tg-st.un{color:#ff9f0a;background:rgba(255,159,10,.14)}
-.tg-st.ok{color:var(--ok);background:rgba(48,209,88,.14)}
+.tg-ccr small{color:var(--l3);font-size:13px;flex:none}
 @keyframes tgin{from{opacity:0;transform:translateY(6px)}}
-.tg-alts{margin-top:12px;display:flex;flex-direction:column;gap:4px}
-.tg-alt{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;text-align:left;width:100%;transition:background .2s}
-.tg-alt.on{background:rgba(255,255,255,.07)}
-.tg-altw{display:flex;align-items:center;gap:6px}
-.tg-altw .tg-alt{flex:1;min-width:0}
-.tg-pv{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--s2);color:var(--l1)}
-.tg-pv svg{width:18px;height:18px}
-.tg-none{margin:6px 2px 4px;color:var(--l2)}
-.tg-alt img,.tg-skip{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none}
-.tg-skip{display:grid;place-items:center;background:var(--s2);color:var(--l2)}
-.tg-skip svg{width:20px;height:20px}
-.tg-alt .tx{flex:1;min-width:0}
-.tg-alt .tx b{display:block;font-size:14.5px;font-weight:600}
-.tg-alt .tx span{display:block;font-size:12.5px;color:var(--l2)}
-.tg-alt>svg{width:20px;height:20px;color:var(--ok);flex:none}
-
-/* ---- YouTube Music sync ---- */
-.tg-sync{display:flex;align-items:center;justify-content:space-around;margin:8px 0 10px}
-.tg-sync>img,.tg-sync .yt{width:64px;height:64px;border-radius:18px}
-.tg-sync .yt{background:#ff0033;display:grid;place-items:center}
-.tg-sync .yt svg{width:34px;height:34px}
-.tg-sync>svg{width:90px}
-.tg-sync>svg path{animation:tgdash .7s linear infinite;animation-play-state:paused}
-.tg-sync.on>svg path{animation-play-state:running}
-@keyframes tgdash{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .tg-yp .tx{flex:1;min-width:0}
 .tg-yp .chip{height:32px;padding:0 13px;font-size:12.5px}
 .tg-yp .chip[disabled]{opacity:.6}
-.tg-ysin{background:linear-gradient(160deg,#2a0a10,#0b0b0d 62%)}
 
 /* ---- Listen together ---- */
 .tg-room{background:linear-gradient(160deg,#1a1033,#0b0b0d 60%)}
@@ -186,3 +138,6 @@ b.mv.nw{width:auto;height:auto;font-size:10px;font-weight:800;letter-spacing:.04
 .tg-off .btn2 .pill{flex:1 1 auto;white-space:nowrap;padding:0 20px}
 .tg-nw{white-space:nowrap}
 :root:not(.desk) #sheet .tg-pkw .tg-lb{font-size:12.5px;font-weight:650;letter-spacing:0;text-transform:none}
+/* your YouTube Music playlists, offered after signing in */
+.tg-ofl .ms-song{width:100%}
+.tg-ofl{margin:14px -4px 0;padding:0 4px;max-height:44vh;overflow-y:auto;overscroll-behavior:contain}

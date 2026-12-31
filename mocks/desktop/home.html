@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="p/lang.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>genretube for Windows · Home</title>
 <link rel="icon" href="img/icon-192.png">
@@ -110,6 +111,7 @@
 .ehsw[aria-checked=true]::after{transform:translateX(18px)}
 .ehf{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px 20px;box-shadow:inset 0 1px 0 var(--hair)}
 .ehf .b1,.ehf .b2{height:38px;padding:0 20px;font-size:14px}
+.yrs{display:inline-block;margin-left:9px;padding:3px 8px;border-radius:99px;background:var(--f1);color:var(--fg2);font-size:11.5px;font-weight:650;letter-spacing:0;line-height:1.2;vertical-align:3px}
 </style>
 </head>
 <body data-page="home" data-label="Home · approved">
@@ -353,11 +355,11 @@ function rowCards(r) {
 }
 function rowHTML(r, i) {
   const k = 'p' + i, chips = r.chips.length > 1 ? `<div class="chips" data-set="ph"><span class="pl"></span>${r.chips.map(c => `<button class="chip" data-v="${esc(c.t)}" aria-pressed="${c.on}">${esc(c.t)}</button>`).join('')}</div>` : '';
-  const href = r.gts.length ? 'genres.html' : isCont(r) ? 'you.html#history' : /new in your genres/i.test(r.title) ? 'genres.html' : '';
+  const href = r.gts.length ? 'genres.html' : isCont(r) ? 'you.html#history' : /new in your genres/i.test(r.title) ? 'genres.html' : r.own ? 'genres.html#my/' + r.own : '';
   const body = r.gts.length ? r.gts.map(gtile).join('') : r.tv.length ? r.tv.map(ttile).join('') : r.lists.length ? r.lists.map(l => ltile(l, k)).join('') : rowCards(r);
   const long = chips && r.chips.length > 3 && !/how long/i.test(r.title);   // a long chip list (genres) goes under the title
-  const sk = skOf(r.title);   // which of the phone's shelves it is, for Edit home
-  return sec(k, esc(r.title), esc(r.sub), body, { href: href || '#', all: !!href, chips: long ? '' : chips, under: long ? `<div class="under">${chips}</div>` : '' })
+  const sk = r.own ? '' : skOf(r.title);   // which of the phone's shelves it is, for Edit home
+  return sec(k, esc(r.title) + (r.own ? '<span class="yrs">Yours</span>' : ''), esc(r.sub), body, { href: href || '#', all: !!href, chips: long ? '' : chips, under: long ? `<div class="under">${chips}</div>` : '' })
     .replace('<section class="sh rv"', `<section class="sh rv"${sk ? ` data-sk="${sk}"` : ''}`);
 }
 // soft: the same Home drawn again with the phone's newer rows; the carousel stays if it is the same, and only the

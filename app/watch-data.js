@@ -56,7 +56,7 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   const dur = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${p2(m)}:${p2(x)}` : `${m}:${p2(x)}`; };
   const CV = {}; PD.v.forEach(r => { CV[r[0]] = r; });
   const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-  const today = ymd(new Date()), days = p => Math.round((new Date(today + 'T12:00:00') - new Date(p + 'T12:00:00')) / 864e5);
+  const today = ymd(new Date()), noon = +new Date(today + 'T12:00:00'), DAYM = new Map(), days = p => { let d = DAYM.get(p); if (d === undefined) { d = Math.round((noon - new Date(p + 'T12:00:00')) / 864e5); DAYM.set(p, d); } return d; };
   const pubFromAgo = a => { if (!a) return ''; /* "mo" first: "3 months ago" was read as 3 minutes, so "today" */ const m = String(a).match(/(\d+)\s*(mo|[smhdwy])/); if (!m) return ''; const n = +m[1], k = m[2]; const d = new Date(); d.setDate(d.getDate() - (k === 'y' ? n * 365 : k === 'mo' ? n * 30 : k === 'w' ? n * 7 : k === 'd' ? n : 0)); return ymd(d); };
   // "5 hours ago" / "12 minutes ago": the moment, so the page can say how long ago instead of "today"
   const atFromAgo = a => { const m = String(a || '').match(/(\d+)\s*(second|minute|hour)s?\b/); return m ? Date.now() - +m[1] * { second: 1e3, minute: 6e4, hour: 36e5 }[m[2]] : 0; };
@@ -109,7 +109,8 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
         if (window.GTSignIn) GTSignIn.on(ok => { if (ok) location.reload(); });
         return;
       }
-      fail(window.GTNative ? (/^YouTube says: /.test(e.message || '') ? e.message.replace(/([^.!?])$/, '$1.') : (e.message || 'YouTube didn’t send this video').replace(/([^.!?])$/, '$1.') + ' Check your connection, or try again in a minute.') : 'The server couldn’t get it from YouTube: ' + (e.message || 'unknown error') + '. Try again in a minute.'); return;
+      const w = window.GTWhy ? GTWhy(e) : { t: '' };
+      fail(w.t ? w.t : window.GTNative ? (/^YouTube says: /.test(e.message || '') ? e.message.replace(/([^.!?])$/, '$1.') : (e.message || 'YouTube didn’t send this video').replace(/([^.!?])$/, '$1.') + ' Check your connection, or try again in a minute.') : 'The server couldn’t get it from YouTube: ' + (e.message || 'unknown error') + '. Try again in a minute.'); return;
     }
   }
   if (TV0) sessionStorage.removeItem('gt.tv.fails');
@@ -257,7 +258,7 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   })();
   const L = [
     ['For you', 'For you', fyMake(relIds)],
-    ['More from ' + W.ch, 'From ' + W.ch.replace(/ with .*/, ''), sameChIds],
+    ['More from ' + W.ch, (window.GTLang ? GTLang.f('From {}', W.ch.replace(/ with .*/, '')) : 'From ' + W.ch.replace(/ with .*/, '')), sameChIds],
     [subName || '', subName || '', take(byViews(inS).slice(0, 120).sort(() => Math.random() - .5))],
     [GN[W.g].name, GN[W.g].name, take(byViews(inG).slice(0, 200).sort(() => Math.random() - .5))],
     ['New', 'New', take(byNew(inG).filter(r => days(r[5]) <= 21))],
@@ -329,10 +330,13 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
   const whenUp = f => { const go = () => (window.gtLate && typeof render === 'function') ? f() : setTimeout(go, 150); go(); };
   window.gtTrWait = !!late.tr;
   // a transcript that comes late: the panel's lines are rebuilt from it, and an open panel shows them
-  if (late.tr) trP.then(t => { CUES = (t && t.cues || []).map(c => [+c[0], +c[1], String(c[2])]); W.trKey = t && t.key; window.gtTrErr = !!(t && t.error && !CUES.length); })
+  if (late.tr) trP.then(t => { if (W.cap && String(W.cap).startsWith('t-')) return; CUES = (t && t.cues || []).map(c => [+c[0], +c[1], String(c[2])]); W.trKey = t && t.key; window.gtTrErr = !!(t && t.error && !CUES.length); })
     .finally(() => whenUp(() => { window.gtTrWait = false; if (typeof tgBuild === 'function') { tgBuild(); LM = null; } if (ST.panel === 'transcript') mountPanel('transcript'); }));
   if (late.sb) sbP.then(x => { SBSEG = (Array.isArray(x) ? x : []).map(y => ({ c: y.category, a: y.segment[0], b: y.segment[1] })).filter(y => y.b > y.a); whenUp(() => { if (typeof sbMarks === 'function') sbMarks(); }); });
   daP.then(t => { if (t && t !== W.t) whenUp(() => { W.t0 = W.t; W.t = t; document.title = t + ' · genretube'; document.querySelectorAll('.wt,.ptt,.dtt').forEach(e => { e.textContent = t; }); }); });
+  // Settings › Playback › Original video titles: the title as its creator wrote it (only sent while that is on)
+  meta.then(x => { const t = x && x.title; if (!t || t === (W.t0 || W.t)) return; if (W.t0) { W.t0 = t; return; }
+    whenUp(() => { W.t = t; document.title = t + ' · genretube'; document.querySelectorAll('.wt,.ptt,.dtt').forEach(e => { e.textContent = t; }); }); });
   if (late.rd) ryd.then(x => whenUp(() => { if (x && (x.likes || x.dislikes)) { if (!W.likes) W.likes = +x.likes || 0; W.dislikes = +x.dislikes || 0; const l = document.querySelector('.lk'); if (l) l.outerHTML = lkHTML(); } }));
   window.gtCmWait = late.cm;
   if (late.cm) cmP.then(x => whenUp(() => {
@@ -355,7 +359,7 @@ let W, CUES = [], SBSEG = [], CM = { count: '', list: [] }, NX = {}, VD = {}, CR
     if (!ids.length) return;
     NX[key] = ids;
     if (!GT_CHIPS.some(c => c[0] === key)) {
-      const label = 'From ' + W.ch.replace(/ with .*/, '');
+      const label = (window.GTLang ? GTLang.f('From {}', W.ch.replace(/ with .*/, '')) : 'From ' + W.ch.replace(/ with .*/, ''));
       GT_CHIPS.splice(1, 0, [key, label]);
       const unc = document.getElementById('unc');
       if (unc) unc.innerHTML = GT_CHIPS.map(([k, l]) => `<button class="chip" data-chip="${k.replace(/"/g, '&quot;')}" aria-pressed="${ST.chip === k}">${l.replace(/</g, '&lt;')}</button>`).join('');
