@@ -1,4 +1,4 @@
-# Copies the creator list from the private build repo once a day.
+# Once a day: the creator list from the private build repo, and the channels people added from the counter.
 name: Update creator list
 on:
   schedule:
@@ -17,10 +17,28 @@ jobs:
           SRC: ${{ secrets.PRIVATE_REPO }}
         run: |
           gh api repos/$SRC/contents/release-data/gt-verdicts.json -H "Accept: application/vnd.github.raw" > gt-verdicts.json
+      # Totals only: channel, genre and how many people. Kept as it was when nothing changed or the counter doesn't answer.
+      - name: Channels people added
+        continue-on-error: true
+        run: |
+          curl -fsS --max-time 30 --max-filesize 4000000 -o "$RUNNER_TEMP/shared.json" https://share.genretube.workers.dev/list
+          python3 - "$RUNNER_TEMP/shared.json" <<'PY'
+          import json, os, re, sys
+          new = json.load(open(sys.argv[1], encoding='utf-8'))
+          old = json.load(open('gt-shared.json', encoding='utf-8')) if os.path.exists('gt-shared.json') else {}
+          assert new['v'] == 1 and isinstance(new['g'], dict) and isinstance(new['my'], list)
+          rows = [r for l in new['g'].values() for r in l] + [r for m in new['my'] for r in m['l']]
+          assert all(re.fullmatch(r'UC[\w-]{22}', r[0]) and int(r[1]) > 0 for r in rows)
+          if (new['g'], new['my']) != (old.get('g'), old.get('my')):
+              with open('gt-shared.json', 'w', encoding='utf-8') as f:
+                  json.dump(new, f, ensure_ascii=False, separators=(',', ':'))
+          print(len(rows), 'rows')
+          PY
       - name: Commit if changed
         run: |
           python3 -c "import json;json.load(open('gt-verdicts.json'))"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add gt-verdicts.json
+          if [ -f gt-shared.json ]; then git add gt-shared.json; fi
           git diff --cached --quiet || (git commit -m "Update creator list" && git push)

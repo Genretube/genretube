@@ -1,6 +1,7 @@
 # Publishes a release: takes the files and notes from the private build repo's release with the same tag.
-# vX.Y: the Android APK, marked latest (the app's updater reads the latest release).
-# windows-vX.Y.Z: the Windows installer, never marked latest.
+# vX.Y: the Android APK and, when the release has one, the Windows installer, marked latest (the phone's updater reads the latest
+# release; the Windows app takes the newest installer in any release).
+# windows-vX.Y.Z: the Windows installer alone, never marked latest (Windows 1.0.0 only looks for these).
 name: Publish release
 on:
   workflow_dispatch:
@@ -23,7 +24,7 @@ jobs:
           SRC: ${{ secrets.PRIVATE_REPO }}
           TAG: ${{ inputs.tag }}
         run: |
-          if [[ "$TAG" == windows-v* ]]; then gh release download "$TAG" -R "$SRC" -p '*.exe'; else gh release download "$TAG" -R "$SRC" -p genretube.apk; fi
+          if [[ "$TAG" == windows-v* ]]; then gh release download "$TAG" -R "$SRC" -p '*.exe'; else gh release download "$TAG" -R "$SRC" -p genretube.apk -p 'genretube-setup-*.exe'; test -f genretube.apk; fi
           gh release view "$TAG" -R "$SRC" --json body -q .body > notes.md
       - name: Publish
         env:
@@ -34,5 +35,6 @@ jobs:
           if [[ "$TAG" == windows-v* ]]; then
             gh release create "$TAG" ./*.exe -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube for Windows ${TAG#windows-v}}" --notes-file notes.md --latest=false
           else
-            gh release create "$TAG" genretube.apk -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube ${TAG#v}}" --notes-file notes.md --latest
+            shopt -s nullglob
+            gh release create "$TAG" genretube.apk genretube-setup-*.exe -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube ${TAG#v}}" --notes-file notes.md --latest
           fi
