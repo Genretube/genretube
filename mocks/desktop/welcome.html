@@ -77,7 +77,7 @@ button.rw:hover{background:var(--f1)}
    with nothing picked it draws from every genre. Finishing or skipping marks it done (onb) so it shows once. */
 const HAS_SIGNIN = !!(window.GTNative && GTNative.signIn);
 const STEPS = HAS_SIGNIN ? ['Genres', 'Your YouTube'] : ['Genres'];
-const IC = { check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', go: 'M9.5 6l6 6-6 6', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', g: 'M12 3a9 9 0 1 0 9 9h-9' };
+const IC = { check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', go: 'M9.5 6l6 6-6 6', ph: 'M8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3zM11 18h2', fl: 'M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7zM14 3v4h4', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', g: 'M12 3a9 9 0 1 0 9 9h-9' };
 let step = Math.min(STEPS.length, Math.max(1, +(location.hash.match(/^#(\d)/) || [])[1] || 1));
 
 function finish() { GS.pref('onb', 1); location.replace('home.html'); }
@@ -89,7 +89,7 @@ function render() {
   if (step === 1) body = `${window.GTLang ? `<div class="wlang" role="radiogroup" aria-label="Language" translate="no">${Object.entries(GTLang.all).map(([k, n]) => `<button role="radio" data-wlang="${k}" aria-checked="${k === GTLang.cur}">${n}</button>`).join('')}</div>` : ''}<h1>What do you like watching?</h1><p class="lead">Pick a few genres. You can change this any time.</p>
     <div class="gp">${D.genres.map(g => { const on = mine.includes(g.id); return `<button class="gb" style="--c:${col(g.id)}" data-pick="${g.id}" aria-pressed="${on}"><i class="d"></i>${esc(g.name)}<small>${(g.count || 0).toLocaleString('en')} videos</small>${I(on ? IC.check : IC.plus)}</button>`; }).join('')}</div>
     <div class="rows"><button class="rw" data-restore><span class="ic">${I(IC.ext)}</span><span class="t"><b>Had genretube before?</b><span>Restore the library you exported (follows, history, playlists)</span></span>${I(IC.go, 'go')}</button></div>`;
-  else body = `<h1>Bring your YouTube</h1><p class="lead">Optional. Sign in with Google and your Feed starts from your own YouTube recommendations, each one checked for slop. Your subscriptions can come along too, sorted into genres.</p>
+  else body = `<h1>Bring your YouTube</h1><p class="lead">Optional. Bring the channels you follow, from your phone or from a file.</p>
     <div class="rows" id="wyt"><div class="rw"><span class="t"><b>Checking…</b></span></div></div>
     <p class="hint">Google’s own page takes your password, and the session stays on this PC. You can do this later in Settings.</p>`;
   const last = step === STEPS.length;
@@ -110,7 +110,14 @@ async function wyt() {
   const box = $('#wyt'); if (!box) return;
   let st = null; try { st = await fetch('/api/signedin').then(r => r.json()); } catch (e) { st = null; }
   if (!$('#wyt')) return;
-  if (!st || !st.signedIn) { box.innerHTML = `<button class="rw" data-signin><span class="ic">${I(IC.g)}</span><span class="t"><b>Sign in with Google</b><span>Your Feed, minus the slop</span></span>${I(IC.go, 'go')}</button>`; return; }
+  // Google often refuses a sign-in inside an app (ytsign.js), so what always works comes first
+  if (!st || !st.signedIn) {
+    const on = window.GTSync && GTSync.paired();
+    box.innerHTML = (window.GTSync ? `<button class="rw" data-gtsync="open"><span class="ic">${I(on ? IC.check : IC.ph, on ? 'ok' : '')}</span><span class="t"><b>${on ? 'Your phone' : 'Pair your phone'}</b><span>${on ? esc(GTSync.status()) : 'Your library, playlists and history from genretube on Android'}</span></span>${I(IC.go, 'go')}</button>` : '')
+      + `<a class="rw" href="subs.html#file"><span class="ic">${I(IC.fl)}</span><span class="t"><b>Use a subscriptions file</b><span>From NewPipe, LibreTube, FreeTube or Google Takeout</span></span>${I(IC.go, 'go')}</a>`
+      + (st && st.can ? `<button class="rw" data-signin><span class="ic">${I(IC.g)}</span><span class="t"><b>Sign in with Google</b><span>Google often blocks this inside apps</span></span>${I(IC.go, 'go')}</button>` : '');
+    return;
+  }
   const j = subjob(), n = j && j.ch ? j.ch.length : 0, done = j && j.res ? Object.keys(j.res).length : 0;
   box.innerHTML = `<div class="rw"><span class="ic">${I(IC.check, 'ok')}</span><span class="t"><b>Signed in to YouTube</b><span>The Feed now starts from your recommendations.</span></span></div>`
     + (j && j.state === 'checking' ? `<div class="rw"><span class="t"><b>Checking your ${n} subscriptions</b><span>They’re sorted into genres in the background. You’ll get a note to pick which ones to follow.</span><div class="bar"><i style="width:${n ? Math.round(done / n * 100) : 0}%"></i></div></span></div>`
@@ -148,6 +155,7 @@ addEventListener('hashchange', () => { step = Math.min(STEPS.length, Math.max(1,
 // back from Google's sign-in: the app calls this instead of reloading the page
 window.GT_SIGNIN = ok => { if (step === 2) wyt(); };   // the note comes from the engine (gt-native.js)
 addEventListener('focus', () => { if (step === 2) wyt(); });
+addEventListener('popstate', () => { if (step === 2) wyt(); });   // the pairing screen closed
 render();
 </script>
 <i id="ready" hidden></i>

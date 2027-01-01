@@ -1,7 +1,7 @@
 # The Watch board's Read panel: the Wikipedia topics of the video, cleaned the same way the app does (app/wiki.py).
 # Writes read.json and img/w/rd/*. Run from this folder: python fetch_read.py
 import sys, json, io, re, os, hashlib, urllib.request
-sys.path.insert(0, r'C:\Users\stopi\genretube\app')
+sys.path.insert(0, r'app')
 import wiki
 from PIL import Image
 os.makedirs('img/w/rd', exist_ok=True)

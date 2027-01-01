@@ -414,6 +414,12 @@ const makeSign = () => ytsign.setup(require('electron'), {
   dir: app.getPath('userData'), base: () => BASE, preload: path.join(__dirname, 'preload.js'), icon: ICON, hidden: !!process.env.GT_HIDDEN, basics,
   parent: () => win && !win.isDestroyed() ? win : null,
   told: (ok, more) => { tellPage(askedFrom(), more ? 'GTSignIn.all(true,true)' : `GTSignIn.all(${ok})`); if (ok) tellRest(true); },
+  // Google said no: pair with the phone (on the page you asked from), or bring the subscriptions from a file
+  other: (way, more) => {
+    if (!more) { tellPage(askedFrom(), 'GTSignIn.tell(false,true)'); tellRest(false); }
+    if (way === 'file') showSide('video', BASE + '/subs.html#file');
+    else { const a = askedFrom(); if (a && !a.isDestroyed()) { a.focus(); a.executeJavaScript('window.GTSync&&GTSync.open()').catch(() => {}); } }
+  },
   moved: ok => tellRest(ok),
 });
 

@@ -363,18 +363,27 @@ function listMenu(v, X, Y) {
     GS.addTo(k, v); toast('Added to “' + GS.lists()[k].n + '”');
   });
 }
+// a video's menu shows only what works here: no Download where the app can't, no Go to for a channel it doesn't know
+function vMenuOf(html, cid) {
+  if (LIVEPG) { if (!DLON) html = html.replace(/<button data-a="dl">.*?<\/button>/, ''); if (!cid) html = html.replace(/<button data-a="ch">.*?<\/button>/, ''); }
+  return html;
+}
+// the two items every page's menu does the same way; the playlists open where the menu was. true: done here
+function vMore(a, x) {
+  if (!LIVEPG || (a !== 'list' && a !== 'dl')) return false;
+  if (a === 'dl') fetch(`/api/download/${x.id}?h=${DQ() === 'audio' ? 0 : DQ()}`).then(r => r.json()).then(j => toast(j && j.error ? j.error : `Downloading in ${{ 2160: '4K', audio: 'audio only' }[DQ()] || DQ() + 'p'}. It’s in You, Downloads.`)).catch(() => toast('The download didn’t start. Try again.'));
+  else { const m = $('#menu').style, X = parseFloat(m.left) || 0, Y = parseFloat(m.top) || 0; setTimeout(() => listMenu(x, X, Y), 0); }   // after this click, which closes menus
+  return true;
+}
 document.addEventListener('contextmenu', e => {
   const v = e.target.closest('.v[data-id]'); if (!v || !v.closest('.win')) return; e.preventDefault();
   const x = vOfCard(v);
-  let html = VMENU(x.ch || '');
-  if (LIVEPG) { if (!DLON) html = html.replace(/<button data-a="dl">.*?<\/button>/, ''); if (!x.cid) html = html.replace(/<button data-a="ch">.*?<\/button>/, ''); }
-  openMenu(html, e.clientX, e.clientY, a => {
+  openMenu(vMenuOf(VMENU(x.ch || ''), x.cid), e.clientX, e.clientY, a => {
     if (a === 'play') location.href = 'watch.html#v=' + x.id;
     else if (a === 'pip') playPip(x.id);
     else if (!LIVEPG) toast(VSAY[a]);
     else if (a === 'later') { GS.addTo('later', x); toast('Saved to Watch later'); }
-    else if (a === 'dl') fetch(`/api/download/${x.id}?h=${DQ() === 'audio' ? 0 : DQ()}`).then(r => r.json()).then(j => toast(j && j.error ? j.error : `Downloading in ${{ 2160: '4K', audio: 'audio only' }[DQ()] || DQ() + 'p'}. It’s in You, Downloads.`)).catch(() => toast('The download didn’t start. Try again.'));
-    else if (a === 'list') setTimeout(() => listMenu(x, e.clientX, e.clientY), 0);
+    else if (vMore(a, x)) return;
     else if (a === 'ch') location.href = 'following.html#c/' + x.cid;
     else if (a === 'link') { navigator.clipboard.writeText('https://www.youtube.com/watch?v=' + x.id).then(() => toast('Link copied'), () => toast('Link copied')); }
     else if (a === 'no') { GS.hideVideo(x.id); v.style.transition = 'opacity .3s'; v.style.opacity = '.25'; toast('You will see less like this'); }

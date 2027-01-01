@@ -2,7 +2,7 @@
 // its biggest creators that passed the slop check, and the most watched videos of its biggest sub-genres
 // (the app sorts a sub-genre's rail by views). "New this week" is added by fetch_genres.py from the creators' RSS.
 const fs = require('fs');
-let pd = fs.readFileSync('C:/Users/stopi/genretube/app/gt-data.js', 'utf8').replace(/^const PD=/m, 'global.PD='); eval(pd);
+let pd = fs.readFileSync('app/gt-data.js', 'utf8').replace(/^const PD=/m, 'global.PD='); eval(pd);
 const clean = t => t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\uFE0F]/gu, '').replace(/\s{2,}/g, ' ').trim();
 const clock = s => { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 // the app hides shouting, drama and gambling titles wherever they come from (feed.js)

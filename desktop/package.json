@@ -1,7 +1,7 @@
 {
   "name": "genretube",
   "productName": "genretube",
-  "version": "1.65.0",
+  "version": "1.65.1",
   "description": "genretube for Windows",
   "main": "main.js",
   "author": "Genretube",

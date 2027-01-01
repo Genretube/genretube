@@ -53,6 +53,8 @@ async function fetchSigned(url, opt, headers) {
 /* ---------- how far Google's page has got ---------- */
 const hostOf = u => { try { return new URL(u).hostname; } catch (e) { return ''; } };
 const onYouTube = u => { const h = hostOf(u); return (h === 'youtube.com' || h.endsWith('.youtube.com')) && !h.startsWith('accounts.') && !u.includes('/signin'); };
+// Google's page that says no ("This browser or app may not be secure"). Known by its address: the page itself isn't read
+const refused = u => { try { const a = new URL(u); return /^accounts\.google\.[a-z.]{2,6}$/.test(a.hostname) && /\/signin\/(v\d+\/)?(rejected|deniedsigninrejected)\b/.test(a.pathname); } catch (e) { return false; } };
 // asked every second, not only when a page finishes: some of Google's last pages never finish loading.
 // 'done': signed in; 'hand': Google is done with you but never went on to YouTube, so go there; '': still busy
 function progress(st, { url, signed, google, now }) {
@@ -117,11 +119,11 @@ function account({ ses, file }) {
 /* ---------- the window with Google's page in it ---------- */
 // The top bar is the app's own page (signin.html): whose page this is, Cancel, and what to do when it doesn't open.
 // Google's page is a view under it, with no way to reach the app.
-const BAR = 57;
+const BAR = 57, FOOT = 49;   // the bar, and the line under Google's page with the other ways
 function win(el, A, { base, preload, icon, hidden }) {
   const { BrowserWindow, WebContentsView, ipcMain, screen, shell } = el;
   let W = null;
-  ipcMain.on('signin', (e, cmd) => { if (W && !W.w.isDestroyed() && e.sender === W.w.webContents && typeof W[cmd] === 'function' && ['cancel', 'back', 'retry', 'hello'].includes(cmd)) W[cmd](); });
+  ipcMain.on('signin', (e, cmd) => { if (W && !W.w.isDestroyed() && e.sender === W.w.webContents && typeof W[cmd] === 'function' && ['cancel', 'back', 'retry', 'hello', 'ways', 'pair', 'file'].includes(cmd)) W[cmd](); });
   // ses: Google's session; add: another account next to the first; done(ok) is called once
   return async function open({ ses, parent, add, lang, basics, done }) {
     if (W && !W.w.isDestroyed()) { W.w.focus(); return; }
@@ -141,18 +143,20 @@ function win(el, A, { base, preload, icon, hidden }) {
     v.setVisible(false);
     g.setAudioMuted(true);
     w.contentView.addChildView(v);
-    const fit = () => { const [a, c] = w.getContentSize(); v.setBounds({ x: 0, y: BAR, width: a, height: Math.max(0, c - BAR) }); };
+    const fit = () => { const [a, c] = w.getContentSize(); v.setBounds({ x: 0, y: BAR, width: a, height: Math.max(0, c - BAR - FOOT) }); };
     const tell = () => { const u = g.isDestroyed() ? '' : g.getURL(); if (!w.isDestroyed()) w.webContents.send('signin', { phase, busy, host: hostOf(u), safe: u.startsWith('https:'), back: !g.isDestroyed() && phase === 'page' && g.navigationHistory.canGoBack() }); };
     const go = p => { phase = p; v.setVisible(p === 'page'); if (p === 'page') g.focus(); tell(); };
     const load = u => { failed = u; g.loadURL(u).catch(() => { /* did-fail-load says it */ }); };
-    const end = ok => {
+    // way: 'pair' or 'file', picked here instead of signing in
+    const end = (ok, way) => {
       if (ended) return; ended = true; clearInterval(tick);
-      if (!ok) { if (!w.isDestroyed()) w.close(); return done(false); }
+      if (!ok) { if (!w.isDestroyed()) w.close(); return done(false, way); }
       go('finishing');
       // a moment more on YouTube's page: it is still setting the rest of its cookies when the first one appears
       setTimeout(async () => { await A.flush().catch(() => { }); await A.read().catch(() => { }); if (!w.isDestroyed()) w.close(); done(true); }, 1500);
     };
-    W = { w, cancel: () => end(false), back: () => { if (g.navigationHistory.canGoBack()) g.navigationHistory.goBack(); }, retry: () => { go('opening'); load(failed || startUrl(add, hl)); }, hello: tell };
+    W = { w, cancel: () => end(false), back: () => { if (g.navigationHistory.canGoBack()) g.navigationHistory.goBack(); }, retry: () => { go('opening'); load(failed || startUrl(add, hl)); }, hello: tell,
+      ways: () => { if (!ended) go('blocked'); }, pair: () => end(false, 'pair'), file: () => end(false, 'file') };
     fit(); w.on('resize', fit);
     w.once('ready-to-show', () => { if (!hidden) w.show(); });
     w.on('closed', () => { W = null; clearInterval(tick); if (!g.isDestroyed()) g.close(); if (!ended) { ended = true; done(false); } });
@@ -166,8 +170,8 @@ function win(el, A, { base, preload, icon, hidden }) {
     g.on('did-start-loading', () => { busy = true; tell(); });
     g.on('did-stop-loading', () => { busy = false; tell(); });
     // YouTube's front page isn't shown on the way out; a question of YouTube's own (its cookie notice) is
-    g.on('did-navigate', () => { failed = ''; if (ended) return; const u = g.getURL(); if (phase !== 'finishing') shown = Date.now(); go(onYouTube(u) && !/^consent\./.test(hostOf(u)) && !slow ? 'finishing' : 'page'); });
-    g.on('did-navigate-in-page', tell);
+    g.on('did-navigate', () => { failed = ''; if (ended) return; const u = g.getURL(); if (refused(u)) return go('blocked'); if (phase !== 'finishing') shown = Date.now(); go(onYouTube(u) && !/^consent\./.test(hostOf(u)) && !slow ? 'finishing' : 'page'); });
+    g.on('did-navigate-in-page', () => { if (!ended && phase === 'page' && refused(g.getURL())) go('blocked'); else tell(); });
     g.on('did-fail-load', (e, code, text, url, main) => { if (main && code !== -3 && !ended) { failed = url || failed; go('error'); } });
     let asking = false;
     const look = async () => {
@@ -190,8 +194,9 @@ function win(el, A, { base, preload, icon, hidden }) {
   };
 }
 
-// everything main.js needs: el = require('electron'); told(ok, more) after the window closes; moved() when the account changes
-function setup(el, { dir, base, preload, icon, hidden, basics, parent, told, moved }) {
+// everything main.js needs: el = require('electron'); told(ok, more) after the window closes; other(way, more) when
+// 'pair' or 'file' was picked there instead; moved() when the account changes
+function setup(el, { dir, base, preload, icon, hidden, basics, parent, told, other, moved }) {
   const ses = el.session.fromPartition('persist:youtube');
   // Google refuses to sign in inside an app's own browser: this window gives the name of the browser it is built from
   ses.setUserAgent(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome.split('.')[0]}.0.0.0 Safari/537.36`);
@@ -200,7 +205,7 @@ function setup(el, { dir, base, preload, icon, hidden, basics, parent, told, mov
   const A = account({ ses, file: path.join(dir, 'youtube.json') }), open = win(el, A, { base, preload, icon, hidden });
   const start = (add, lang) => {
     if (!parent()) return;
-    open({ ses, parent: parent(), add, lang, basics, done: ok => { if (ok && !add) A.set('0', ''); if (ok || !add) told(ok, add); } }).catch(() => { });
+    open({ ses, parent: parent(), add, lang, basics, done: (ok, way) => { if (ok && !add) A.set('0', ''); if (way) other(way, add); else if (ok || !add) told(ok, add); } }).catch(() => { });
   };
   return {
     ready: () => A.read().catch(() => { }),
@@ -216,4 +221,4 @@ function setup(el, { dir, base, preload, icon, hidden, basics, parent, told, mov
   };
 }
 
-module.exports = { setup, account, headersFor, withHeaders, fetchSigned, progress, startUrl, handoff, onYouTube, signedIn };
+module.exports = { setup, account, headersFor, withHeaders, fetchSigned, progress, startUrl, handoff, onYouTube, refused, win, signedIn };

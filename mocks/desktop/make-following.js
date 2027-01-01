@@ -2,7 +2,7 @@
 // real uploads from YouTube's RSS (feed-rss.json, fetched for the Feed board), plus uploads this week from
 // passed creators you don't follow in your genres. Shorts are left out. fetch_following.py adds lengths and pictures.
 const fs = require('fs');
-eval(fs.readFileSync('C:/Users/stopi/genretube/app/gt-data.js', 'utf8').replace(/^const PD=/m, 'global.PD='));
+eval(fs.readFileSync('app/gt-data.js', 'utf8').replace(/^const PD=/m, 'global.PD='));
 const RSS = JSON.parse(fs.readFileSync('feed-rss.json', 'utf8'));
 const byName = {}; PD.ch.forEach(c => byName[c.n] = c);
 const FOL = ['Practical Engineering', 'Branch Education', 'Asianometry', 'Technology Connections', 'Kurzgesagt – In a Nutshell',

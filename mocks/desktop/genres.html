@@ -520,14 +520,15 @@ document.addEventListener('click', e => {
 // right-click a video: Play opens it, Go to opens its channel; live, Watch later and Not for me are kept by the app
 document.addEventListener('contextmenu', e => {
   const c = e.target.closest('.v[data-id]'); if (!c || !c.closest('.win')) return; e.preventDefault(); e.stopImmediatePropagation();
-  const id = c.dataset.id, x = VID[id] || {};
-  openMenu(VMENU(x.ch || ''), e.clientX, e.clientY, a => {
-    if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id;
+  const id = c.dataset.id, x = VID[id] || vOfCard(c);
+  openMenu(vMenuOf(VMENU(x.ch || ''), x.cid), e.clientX, e.clientY, a => {
+    if (LIVE && a === 'pip') playPip(id);
+    else if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id;
     else if (a === 'ch' && x.cid) location.href = 'following.html#c/' + x.cid;
     else if (LIVE && a === 'later') { GS.addTo('later', gsV(x)); toast(VSAY.later); }
     else if (LIVE && a === 'no') { GS.hideVideo(id); toast(VSAY.no); }
     else if (LIVE && a === 'link') { if (navigator.clipboard) navigator.clipboard.writeText('https://www.youtube.com/watch?v=' + id).catch(() => {}); toast(VSAY.link); }
-    else toast(VSAY[a]);
+    else if (!vMore(a, gsV(x))) toast(VSAY[a]);
   });
 }, true);
 $('#q').addEventListener('blur', () => { if (!$('#q').value) $('#q').placeholder = 'Search videos, creators, genres'; });

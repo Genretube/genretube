@@ -813,7 +813,7 @@ function act(a, v, w, at) {
   else if (a === 'less') lessFrom(v);
   else if (a === 'why') whyPop(w, at);
   else if (a === 'link' && LIVE) { try { navigator.clipboard.writeText('https://youtu.be/' + v.id).catch(() => {}); } catch (e) { } toast(VSAY.link); }
-  else toast(VSAY[a]);
+  else if (!vMore(a, vRec(v))) toast(VSAY[a]);
 }
 fl.addEventListener('click', e => {
   const sh = e.target.closest('[data-short]'); if (sh) { if (LIVE) return; e.preventDefault(); toast('Shorts get their own board'); return; }
@@ -822,12 +822,12 @@ fl.addEventListener('click', e => {
   const w = e.target.closest('.fw'); if (!w) return; const v = vOf(w);
   const wb = e.target.closest('[data-why]'); if (wb) { e.preventDefault(); closeMenu(); whyPop(w, wb); return; }
   const b = e.target.closest('.acts [data-a]'); if (!b) return; e.preventDefault();
-  if (b.dataset.a === 'more') { e.stopPropagation(); const r = b.getBoundingClientRect(); openMenu(FMENU(v), r.left, r.bottom + 6, a => act(a, v, w, $('[data-why]', w))); return; }
+  if (b.dataset.a === 'more') { e.stopPropagation(); const r = b.getBoundingClientRect(); openMenu(vMenuOf(FMENU(v), v.cid), r.left, r.bottom + 6, a => act(a, v, w, $('[data-why]', w))); return; }
   act(b.dataset.a, v, w);
 });
 fl.addEventListener('contextmenu', e => {
   const w = e.target.closest('.fw'); if (!w) return; e.preventDefault(); e.stopPropagation(); const v = vOf(w);
-  openMenu(FMENU(v), e.clientX, e.clientY, a => act(a, v, w, $('[data-why]', w)));
+  openMenu(vMenuOf(FMENU(v), v.cid), e.clientX, e.clientY, a => act(a, v, w, $('[data-why]', w)));
 });
 // a second click on Hide Shorts hides them everywhere, as in the app
 function hideShorts(b) {

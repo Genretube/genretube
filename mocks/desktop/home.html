@@ -205,7 +205,7 @@ $('#hero').addEventListener('click', e => {
   if (LIVE) { on ? GS.addTo('later', vRec(HERO[hi])) : GS.rmFrom('later', HERO[hi].id); toast(on ? 'Saved to Watch later' : 'Removed from Watch later'); }
   else if (on) toast('Saved to Watch later'); });
 $('#hero').addEventListener('contextmenu', e => { if (e.target.closest('.hn') || !HERO[hi]) return; e.preventDefault();
-  openMenu(VMENU(HERO[hi].ch), e.clientX, e.clientY, a => LIVE ? vAct(a, HERO[hi]) : a === 'play' ? location.href = 'watch.html' : a === 'pip' ? location.href = 'watch.html#pip' : toast(VSAY[a])); });
+  openMenu(vMenuOf(VMENU(HERO[hi].ch), HERO[hi].cid), e.clientX, e.clientY, a => LIVE ? vAct(a, HERO[hi]) : a === 'play' ? location.href = 'watch.html' : a === 'pip' ? location.href = 'watch.html#pip' : toast(VSAY[a])); });
 
 /* ---------- Home's layout: the phone's Edit home (Settings › Home › Edit Home; pages.js editHomePage) ----------
    The shelves in the order you want, the ones you never use switched off, the carousel turning by itself or not, and
@@ -295,7 +295,7 @@ function vAct(a, v) {
     const k = HERO.findIndex(x => x.id === v.id); if (k >= 0) { HERO.splice(k, 1); if (HERO.length) heroDraw(); else $('#hero').hidden = true; }
     toast(VSAY.no);
   }
-  else toast(VSAY[a]);
+  else if (!vMore(a, vRec(v))) toast(VSAY[a]);
 }
 
 // skim: YouTube's own storyboard frames, asked for when you rest on a picture
@@ -320,7 +320,7 @@ if (LIVE) {
   document.addEventListener('mousemove', e => { const th = e.target.closest && e.target.closest('.v .th'); if (!th || !th._sb) return;
     const r = th.getBoundingClientRect(); sbFrame(th.querySelector('.sk'), th._sb, Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width))); });
   $('#main').addEventListener('contextmenu', e => { const el = e.target.closest('.v[data-id]'); const v = el && LVV.get(el.dataset.id); if (!v) return;
-    e.preventDefault(); e.stopPropagation(); openMenu(VMENU(v.ch), e.clientX, e.clientY, a => vAct(a, v)); });
+    e.preventDefault(); e.stopPropagation(); openMenu(vMenuOf(VMENU(v.ch), v.cid), e.clientX, e.clientY, a => vAct(a, v)); });
 }
 
 /* ---------- live: the phone's Home, drawn here ---------- */

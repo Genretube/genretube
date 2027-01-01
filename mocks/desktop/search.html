@@ -677,12 +677,27 @@ document.addEventListener('click', e => {
   if (t.closest('[data-chan]')) { e.preventDefault(); location.href = 'following.html#c/' + t.closest('[data-chan]').dataset.chan; return; }
   const vm = t.closest('[data-vm]'); if (vm) { e.preventDefault(); e.stopPropagation(); const r = vm.getBoundingClientRect(); rowMenu(vm.closest('.sr'), r.right, r.bottom + 4); return; }
   const cm = t.closest('[data-cm]'); if (cm) { e.stopPropagation(); const id = cm.dataset.cm, c = allChans().find(x => x.id === id) || { name: (CR[id] || {}).n || '' }, r = cm.getBoundingClientRect();
-    openMenu(CMENU(c.name), r.right, r.bottom + 4, a => { if (a === 'open') location.href = 'following.html#c/' + id; else if (a === 'link') toast('Link copied'); else toast(`${c.name} is blocked. It won’t show up anywhere.`); }); return; }
+    openMenu(CMENU(c.name), r.right, r.bottom + 4, a => { if (a === 'open') location.href = 'following.html#c/' + id; else if (!LIVE) toast(a === 'link' ? 'Link copied' : `${c.name} is blocked. It won’t show up anywhere.`); else if (a === 'link') copyLink('channel/' + id); else { GS.hideChannel(id); snack(`${c.name} is blocked. It won’t show up anywhere.`, () => GS.unhide('c', id)); } }); return; }
 });
 // ⋯ and right-click on a result: Play opens the video, Go to opens the channel's page
+const copyLink = p => { if (navigator.clipboard) navigator.clipboard.writeText('https://www.youtube.com/' + p).catch(() => {}); toast('Link copied'); };
+// a result as your playlists keep it
+function recOf(row) {
+  const id = row.dataset.id, r = ((RAW() || {}).vids || []).find(x => x.id === id), v = r ? ytV(r) : vOfCard(row);
+  return { id, t: v.t, ch: v.ch || '', cid: v.cid || '', dur: v.dur || 0, views: v.views || 0, up: v.pub || '' };
+}
 function rowMenu(row, x, y) {
   const id = row.dataset.id, v = VID[id] || {}, cid = row.dataset.cid || v.cid;
-  openMenu(VMENU(v.ch || ''), x, y, a => { if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id; else if (a === 'ch' && cid) location.href = 'following.html#c/' + cid; else toast(VSAY[a]); });
+  openMenu(vMenuOf(VMENU(v.ch || ''), cid), x, y, a => {
+    if (LIVE && a === 'pip') playPip(id);
+    else if (a === 'play' || a === 'pip') location.href = 'watch.html#v=' + id;
+    else if (a === 'ch' && cid) location.href = 'following.html#c/' + cid;
+    else if (!LIVE) toast(VSAY[a]);
+    else if (a === 'later') { GS.addTo('later', recOf(row)); toast(VSAY.later); }
+    else if (a === 'link') copyLink('watch?v=' + id);
+    else if (a === 'no') { GS.hideVideo(id); snack(VSAY.no, () => GS.unhide('v', id)); }
+    else vMore(a, recOf(row));
+  });
 }
 document.addEventListener('contextmenu', e => { const r = e.target.closest('.sr[data-id]'); if (!r) return; e.preventDefault(); e.stopImmediatePropagation(); rowMenu(r, e.clientX, e.clientY); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'addin') addGo(); });

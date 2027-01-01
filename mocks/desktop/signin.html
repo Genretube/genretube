@@ -35,8 +35,17 @@ header button{-webkit-app-region:no-drag}
 main{height:calc(100% - 57px);display:grid;place-items:center;padding:0 36px 70px;text-align:center}
 main b{display:block;font-size:22px;line-height:1.2;font-weight:760;letter-spacing:-.025em}
 main p{margin-top:8px;font-size:14px;line-height:1.5;color:rgba(245,245,247,.6);max-width:36ch}
-main button{height:40px;margin-top:22px;padding:0 20px;border-radius:99px;background:#fff;color:#000;font-size:14px;font-weight:650;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+main button{height:40px;margin-top:22px;flex:none;padding:0 20px;border-radius:99px;background:#fff;color:#000;font-size:14px;font-weight:650;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 main button:active{transform:scale(.95)}
+/* Google said no: what still works, one under the other */
+main .ways{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:24px}
+main .ways button{margin:0;min-width:228px}
+main .ways .g{background:rgba(255,255,255,.1);color:#f5f5f7}
+main .ways .t{background:none;color:rgba(245,245,247,.62);font-weight:600}
+/* under Google's page, all the time: nobody is stuck on a page that says no */
+footer{position:fixed;left:0;right:0;bottom:0;height:49px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:rgba(245,245,247,.6);background:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+footer button{height:32px;padding:0 10px;border-radius:99px;font-weight:600;color:#f5f5f7;transition:background .2s}
+footer button:hover{background:rgba(255,255,255,.09)}
 @media (prefers-reduced-motion:reduce){.ln::after{animation-duration:3s}}
 </style>
 </head>
@@ -48,6 +57,7 @@ main button:active{transform:scale(.95)}
   <i class="ln"></i>
 </header>
 <main id="m" aria-live="polite"></main>
+<footer id="ft" hidden>Google won’t let you in?<button id="ow">Other ways</button></footer>
 <script>
 const $ = s => document.querySelector(s), A = window.GTApp || {};
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>';
@@ -55,20 +65,22 @@ const SAY = {
   opening: '<div><b>Opening Google’s sign-in page</b></div>',
   finishing: '<div><b>Signing you in</b></div>',
   error: '<div><b>Google’s page didn’t open</b><p>Check your internet connection, then try again.</p><button id="again">Try again</button></div>',
+  blocked: '<div><b>Google blocked this sign-in</b><p>Google often doesn’t allow signing in inside apps. You can still bring your YouTube over without it.</p><div class="ways"><button id="pr">Pair your phone</button><button id="fl" class="g">Use a subscriptions file</button><button id="again" class="t">Try again</button></div></div>',
 };
 let was = '';
-// s: { phase: opening | page | finishing | error, busy, host, safe, back }
+// s: { phase: opening | page | finishing | error | blocked, busy, host, safe, back }
 function draw(s) {
-  document.body.classList.toggle('busy', s.phase !== 'error' && (s.busy || s.phase !== 'page'));
+  document.body.classList.toggle('busy', s.phase !== 'error' && s.phase !== 'blocked' && (s.busy || s.phase !== 'page'));
+  $('#ft').hidden = s.phase !== 'page';
   $('#bk').hidden = !s.back;
   // whose page this is, so you can see it is Google's before typing a password
   if (s.phase === 'page' && s.host) { $('#at').innerHTML = (s.safe ? LOCK : '') + '<span translate="no"></span>'; $('#at span').textContent = s.host; }
   else $('#at').textContent = 'Sign in to YouTube';
-  if (s.phase !== was) { was = s.phase; $('#m').innerHTML = SAY[was] || ''; if (was === 'error') $('#again').focus(); }
+  if (s.phase !== was) { was = s.phase; $('#m').innerHTML = SAY[was] || ''; if (was === 'error') $('#again').focus(); if (was === 'blocked') $('#pr').focus(); }
 }
 draw({ phase: 'opening', busy: true });
 if (A.onSignin) { A.onSignin(draw); A.signin('hello'); }
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && A.signin) A.signin({ bk: 'back', cx: 'cancel', again: 'retry' }[b.id]); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && A.signin) A.signin({ bk: 'back', cx: 'cancel', again: 'retry', ow: 'ways', pr: 'pair', fl: 'file' }[b.id]); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && A.signin) A.signin('cancel'); });
 </script>
 </body>

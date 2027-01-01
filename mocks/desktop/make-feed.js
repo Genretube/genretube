@@ -2,8 +2,8 @@
 // Catalogue rows come from app/catalog-data.js, new uploads and Shorts from the channels' RSS (feed-rss.json).
 // Writes feed.json; fetch_feed.py then adds durations for RSS videos and downloads the pictures.
 const fs = require('fs');
-let src = fs.readFileSync('C:/Users/stopi/genretube/app/catalog-data.js', 'utf8').replace('const REAL =', 'global.REAL ='); eval(src);
-let pd = fs.readFileSync('C:/Users/stopi/genretube/app/gt-data.js', 'utf8').replace(/^const PD=/m, 'global.PD='); eval(pd);
+let src = fs.readFileSync('app/catalog-data.js', 'utf8').replace('const REAL =', 'global.REAL ='); eval(src);
+let pd = fs.readFileSync('app/gt-data.js', 'utf8').replace(/^const PD=/m, 'global.PD='); eval(pd);
 const RSS = JSON.parse(fs.readFileSync('feed-rss.json', 'utf8'));
 const V = {}; for (const v of REAL.videos) V[v.id] = v;
 const R = {}; for (const l of Object.values(RSS)) if (Array.isArray(l)) for (const v of l) R[v.id] = v;

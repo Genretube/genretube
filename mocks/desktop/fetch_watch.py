@@ -1,7 +1,7 @@
 # The Watch board's video: details, chapters, transcript, comments, channel, Wikipedia, seek-bar frames.
 # Writes watch.json and img/w/*. Run from this folder: python fetch_watch.py
 import sys, json, io, re, os, urllib.request
-sys.path.insert(0, r'C:\Users\stopi\genretube\app')
+sys.path.insert(0, r'app')
 import fastplay, yt, wiki
 from PIL import Image
 VID = 'MiUHjLxm3V0'

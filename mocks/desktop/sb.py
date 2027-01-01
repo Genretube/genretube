@@ -1,5 +1,5 @@
 import sys,json,io,urllib.request
-sys.path.insert(0,r'C:\Users\stopi\genretube\app')
+sys.path.insert(0,r'app')
 import fastplay
 from PIL import Image
 d=json.load(open('data.json',encoding='utf-8'))

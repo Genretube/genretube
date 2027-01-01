@@ -82,9 +82,9 @@ async function render() {
   const j = sjGet(), v = $('#view');
   if (!j) {
     let s = null; try { s = await fetch('/api/signedin').then(r => r.json()); } catch (e) { s = null; }
-    const inn = s && s.signedIn;
+    const inn = s && s.signedIn; if (s && location.hash === '#file') s.can = false;   // Google just said no (signin.html)
     v.innerHTML = `<div class="sbw">${head('Your YouTube subscriptions', 'Optional')}<p class="sbl">genretube reads the channels you subscribe to, checks each for slop in the background and sorts them into genres. Nothing is followed until you choose here.</p>
-      <div class="sbb">${inn ? `<button class="w" data-bring>Bring them</button>` : s && s.can ? `<button class="w" data-signin>Sign in with Google</button>` : ''}<button class="${inn || (s && s.can) ? 'g' : 'w'}" data-file>Choose a file</button></div>
+      <div class="sbb">${inn ? `<button class="w" data-bring>Bring them</button>` : ''}<button class="${inn ? 'g' : 'w'}" data-file>Choose a file</button>${!inn && s && s.can ? `<button class="g" data-signin>Sign in with Google</button>` : ''}</div>
       <p class="sbl" style="margin-top:22px">No account? Use an export from NewPipe, LibreTube or FreeTube, or subscriptions.csv from Google Takeout (the whole .zip works too). Playlists in it come along, and the file never leaves this computer.</p></div>`;
     return;
   }

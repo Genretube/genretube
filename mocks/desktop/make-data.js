@@ -1,4 +1,4 @@
-const fs=require('fs');let src=fs.readFileSync('C:/Users/stopi/genretube/app/catalog-data.js','utf8');src=src.replace('const REAL =','global.REAL =');eval(src);
+const fs=require('fs');let src=fs.readFileSync('app/catalog-data.js','utf8');src=src.replace('const REAL =','global.REAL =');eval(src);
 const G={};for(const g of REAL.genres){G[g.id]=g}
 const sub=(g,s)=>{const x=(G[g].subs||[]).concat(G[g].hsubs||[]).find(a=>a[0]===s);return x?x[1]:''};
 const V={};for(const v of REAL.videos)V[v.id]=v;
