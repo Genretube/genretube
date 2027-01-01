@@ -1,6 +1,7 @@
 # Publishes a release: takes the files and notes from the private build repo's release with the same tag.
 # vX.Y: the Android APK and, when the release has one, the Windows installer, marked latest (the phone's updater reads the latest
 # release; the Windows app takes the newest installer in any release).
+# Run again for a vX.Y that is already out, it only swaps the Windows installer for a newer one (and the notes).
 # windows-vX.Y.Z: the Windows installer alone, never marked latest (Windows 1.0.0 only looks for these).
 name: Publish release
 on:
@@ -34,6 +35,12 @@ jobs:
         run: |
           if [[ "$TAG" == windows-v* ]]; then
             gh release create "$TAG" ./*.exe -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube for Windows ${TAG#windows-v}}" --notes-file notes.md --latest=false
+          elif gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # already out: the newest Windows installer takes the place of the older one. The APK stays as it is
+            NEW=$(ls genretube-setup-*.exe | sort -V | tail -n 1)
+            gh release upload "$TAG" "$NEW" -R "$GITHUB_REPOSITORY"
+            gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | { grep '^genretube-setup-' || true; } | { grep -vxF "$NEW" || true; } | while read -r OLD; do gh release delete-asset "$TAG" "$OLD" -R "$GITHUB_REPOSITORY" -y; done
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file notes.md
           else
             shopt -s nullglob
             gh release create "$TAG" genretube.apk genretube-setup-*.exe -R "$GITHUB_REPOSITORY" --title "${TITLE:-genretube ${TAG#v}}" --notes-file notes.md --latest
